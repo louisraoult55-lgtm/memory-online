@@ -1,0 +1,37 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ma coach sportive//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Ma coach sportive
+BEGIN:VEVENT
+UID:ma-coach-sportive-jour2@louisraoult55-lgtm.github.io
+DTSTAMP:20261128T120000Z
+DTSTART:20261201T140000
+DURATION:PT30M
+RRULE:FREQ=WEEKLY
+SUMMARY:💪 Séance avec Mira
+DESCRIPTION:Ta séance t’attend ! Ouvre Ma coach sportive et c’est parti.
+URL:https://louisraoult55-lgtm.github.io/memory-online/sport/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:C’est l’heure de ta séance avec Mira 💪
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ma-coach-sportive-jour0@louisraoult55-lgtm.github.io
+DTSTAMP:20261128T120000Z
+DTSTART:20261206T140000
+DURATION:PT30M
+RRULE:FREQ=WEEKLY
+SUMMARY:💪 Séance avec Mira
+DESCRIPTION:Ta séance t’attend ! Ouvre Ma coach sportive et c’est parti.
+URL:https://louisraoult55-lgtm.github.io/memory-online/sport/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:C’est l’heure de ta séance avec Mira 💪
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

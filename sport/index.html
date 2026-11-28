@@ -263,6 +263,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .pl-pic:not(.noimg){background:#fdf4ee}
 .pl-pic.wide{aspect-ratio:3/2;width:min(92vw,440px)}
 
+.card.remind{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #ffd2c4;background:linear-gradient(135deg,#fff,#fff3ee);cursor:pointer;font:inherit;color:inherit}
+.card.remind .ri{width:44px;height:44px;border-radius:14px;background:var(--acc-soft);display:grid;place-items:center;font-size:22px;flex:none}
+.card.remind .tx{flex:1;display:flex;flex-direction:column}.card.remind small{color:var(--mute);font-size:13.5px;margin-top:2px}
+.card.remind .go{color:#c9bfb8;font-size:22px}
+
 </style>
 </head>
 <body>
@@ -804,6 +809,8 @@ function renderHome(){
   <button class="btn" data-a="preview" data-k="${kind}">Voir et commencer</button></div>`;}
  else if(done){const s=doneOn(k)[0];html+=`<div class="today done"><div class="k">Aujourd’hui</div><h2>✓ Séance faite !</h2><div class="hint" style="color:#fff;opacity:.92">${esc(KIND[s.kind]?KIND[s.kind].t:'Séance')} · ${fmtMin(s.secs||0)}</div><div class="meta"></div><button class="btn" data-a="walk">🚶‍♀️ Ajouter une marche</button></div>`;}
  else{html+=`<div class="today rest"><div class="k">Aujourd’hui</div><h2>🌙 Jour de repos</h2><div class="hint" style="color:#fff;opacity:.92">Tes muscles se renforcent pendant le repos. Une marche de 15 à 30 minutes est idéale aujourd’hui.</div><div class="meta"></div><button class="btn" data-a="walk">🚶‍♀️ J’ai marché</button></div>`;}
+ const rs=remindState();
+ if(rs==='off'||rs==='changed')html+=`<button class="card remind" data-a="remind"><span class="ri">🔔</span><span class="tx"><b>${rs==='changed'?'Mets à jour tes rappels':'Active tes rappels'}</b><small>${rs==='changed'?'Tes jours ou ton heure ont changé':'Une notification à l’heure de chaque séance'}</small></span><span class="go">›</span></button>`;
  const mins=weekMinutes(ws),goal=150;
  html+=`<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="ring">${ringSVG(mins/goal,86,10,'#ff6a4d')}<div class="rv">${mins}<small>/ ${goal} min</small></div></div><div style="flex:1"><b>Cette semaine</b><div class="hint" style="margin-top:2px">${did} séance${did>1?'s':''} sur ${planned} prévue${planned>1?'s':''}</div><div class="hint">${mins} minutes actives sur ${goal} conseillées (séances + marche)</div></div></div><div class="week" style="margin-top:14px">${wk}</div></div>`;
  html+=`<div class="acts">
@@ -1192,6 +1199,35 @@ function protCalc(){const w=S.profile.weight;
  return `<div class="calc"><b>Ta quantité de protéines</b><div class="row" style="margin-top:8px;align-items:center"><input type="number" inputmode="decimal" id="nutW" placeholder="Ton poids en kg" value="${w||''}" style="font-size:16px;padding:11px 12px"><button class="btn small" data-a="nutCalc" style="flex:0 0 auto">Calculer</button></div>
  ${w?`<div class="calc-r">Vise environ <b>${Math.round(w*1.2)} à ${Math.round(w*1.6)} g</b> de protéines par jour, soit à peu près <b>${Math.round(w*1.4/3.5)} g</b> à chacun de tes 3 repas et une collation.</div><div class="hint">Calcul : 1,2 à 1,6 g par kilo de poids et par jour. Au-delà de 1,6 g, les études ne trouvent plus de bénéfice pour les muscles. Ton poids reste uniquement sur ton téléphone.</div>`:'<div class="hint" style="margin-top:6px">Facultatif. Ton poids reste uniquement sur ton téléphone.</div>'}</div>`;}
 
+/* ================= Rappels (calendrier de l’iPhone) ================= */
+const APP_URL='https://louisraoult55-lgtm.github.io/memory-online/sport/';
+const ICS_BASE='https://louisraoult55-lgtm.github.io/memory-online/rappels/';
+function remindHour(h){const m=/^(\d{1,2}):(\d{2})/.exec(h||'18:30');let t=m?(+m[1])*60+(+m[2]):1110;t=Math.round(t/30)*30;t=Math.min(Math.max(t,360),1350);return String(Math.floor(t/60)).padStart(2,'0')+String(t%60).padStart(2,'0');}
+function remindDays(days){return days.slice().map(Number).sort((a,b)=>((a+6)%7)-((b+6)%7));}
+function remindKey(P){return remindDays(P.days).join('-')+'_'+remindHour(P.hour);}
+function remindLabel(P){const h=remindHour(P.hour);return remindDays(P.days).map(x=>JOURS[x]).join(', ')+' à '+(+h.slice(0,2))+' h '+h.slice(2);}
+function icsFor(days,hhmm){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ma coach sportive//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Ma coach sportive'];
+ // Semaine de référence : lundi 30 novembre 2026
+ remindDays(days).forEach(wd=>{const off=(wd+6)%7;const dd=new Date(Date.UTC(2026,10,30+off));const ds=dd.getUTCFullYear()+String(dd.getUTCMonth()+1).padStart(2,'0')+String(dd.getUTCDate()).padStart(2,'0');
+  L.push('BEGIN:VEVENT','UID:ma-coach-sportive-jour'+wd+'@louisraoult55-lgtm.github.io','DTSTAMP:20261128T120000Z','DTSTART:'+ds+'T'+hhmm+'00','DURATION:PT30M','RRULE:FREQ=WEEKLY','SUMMARY:💪 Séance avec Mira','DESCRIPTION:Ta séance t’attend ! Ouvre Ma coach sportive et c’est parti.','URL:'+APP_URL,
+   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:C’est l’heure de ta séance avec Mira 💪','TRIGGER:PT0M','END:VALARM','END:VEVENT');});
+ L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';}
+function remindState(){const P=S.profile;if(!P)return 'none';const r=S.settings.remind;if(!r)return 'off';return r===remindKey(P)?'on':'changed';}
+function openRemind(){const P=S.profile,st=remindState(),key=remindKey(P);
+ openSheet(`<div class="grab"></div><div style="text-align:center;font-size:52px;margin:4px 0 6px">🔔</div><h2 style="text-align:center">${st==='changed'?'Mets à jour tes rappels':'Tes rappels de séance'}</h2>
+ <p class="lead" style="text-align:center;margin-bottom:12px">Une vraie notification sur ton iPhone, à l’heure de ta séance : <b>${esc(remindLabel(P))}</b>.</p>
+ ${st==='changed'?`<div class="note-sci" style="margin-bottom:12px">⚠️ Tes jours ou ton heure ont changé. Supprime d’abord l’ancien rappel : dans l’app Calendrier, ouvre « 💪 Séance avec Mira » › Supprimer l’évènement › <b>Supprimer tous les évènements futurs</b> (à faire pour chaque jour). Puis ajoute les nouveaux ci-dessous.</div>`:''}
+ <div class="card"><b>Comment faire</b><ol class="steps" style="margin-top:10px">
+ <li>Appuie sur le bouton ci-dessous.</li><li>Une fenêtre s’ouvre : appuie sur <b>Ajouter tout</b>.</li><li>Choisis ton calendrier, puis <b>OK</b>. C’est fini !</li></ol></div>
+ <a class="btn" id="remGo" href="${ICS_BASE}${key}.ics" target="_blank" rel="noopener" style="text-decoration:none;display:block;text-align:center">🔔 Ajouter mes rappels</a>
+ <button class="btn ghost small" id="remFile" style="margin-top:10px;width:100%">Ça ne s’ouvre pas ? Enregistrer le fichier</button>
+ <div class="hint" style="margin-top:12px">💡 Les rappels arrivent même quand l’appli est fermée. Si tu changes tes jours ou ton heure, Mira te préviendra pour les mettre à jour.</div>`);
+ const mark=()=>{S.settings.remind=key;save();setTimeout(()=>{if(tab==='home')renderHome();},400);};
+ el('remGo').onclick=()=>{mark();toast('Appuie sur « Ajouter tout » 👍');};
+ el('remFile').onclick=()=>{mark();saveFile(new Blob([icsFor(P.days,remindHour(P.hour))],{type:'text/calendar'}),'rappels-ma-coach.ics');};
+}
+if(typeof module!=='undefined')module.exports={icsFor,remindDays};
+
 /* ================= Progrès ================= */
 let calMonth=null;
 function renderProg(){
@@ -1230,6 +1266,7 @@ function openSettings(){
  <div class="card"><b>Repos entre deux exercices</b><div class="seg" style="margin:8px 0 14px">${[20,30,45,60].map(v=>`<button class="${st.restEx===v?'on':''}" data-r="restEx" data-v="${v}">${v} s</button>`).join('')}</div>
  <b>Repos entre deux tours</b><div class="seg" style="margin-top:8px">${[60,75,90,120].map(v=>`<button class="${st.restRound===v?'on':''}" data-r="restRound" data-v="${v}">${v} s</button>`).join('')}</div>
  <div class="hint" style="margin-top:10px">Les exercices s’enchaînent en changeant de muscle, donc chaque muscle se repose déjà plusieurs minutes entre deux séries.</div></div>
+ <div class="card"><button class="exrow" data-x="remind"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🔔</span></span><div class="tx"><b>Rappels de séance</b><span>${{on:'Activés · '+esc(remindLabel(S.profile)),off:'Pas encore activés',changed:'À mettre à jour',none:''}[remindState()]}</span></div><span class="go">›</span></button></div>
  <div class="card"><button class="exrow" data-x="profile"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">✏️</span></span><div class="tx"><b>Modifier mon programme</b><span>Matériel, objectifs, jours, durée</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="why"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🔬</span></span><div class="tx"><b>Pourquoi ça marche</b><span>Les études derrière le programme</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="export"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">💾</span></span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder en lieu sûr</span></div><span class="go">›</span></button>
@@ -1241,6 +1278,7 @@ function openSettings(){
   s.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{st[b.dataset.r]=+b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
   s.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
    if(x==='profile'){closeSheet();startOnboarding(true);}
+   else if(x==='remind'){closeSheet();openRemind();}
    else if(x==='why'){closeSheet();openWhy();}
    else if(x==='export')exportData();
    else if(x==='import')s.querySelector('#impF').click();
@@ -1293,6 +1331,7 @@ document.addEventListener('click',e=>{
  else if(a==='why')openWhy();
  else if(a==='settings')openSettings();
  else if(a==='editProfile')startOnboarding(true);
+ else if(a==='remind')openRemind();
  else if(a==='editGoals')startOnboarding(true,'goals');
  else if(a==='nutCalc'){const v=parseFloat((el('nutW').value||'').replace(',','.'));if(!(v>30&&v<250)){toast('Indique ton poids en kilos');return;}S.profile.weight=Math.round(v*10)/10;save();renderNut();setTimeout(()=>{const d=document.querySelector('details.nut[open] .calc');if(d)d.scrollIntoView({block:'center'});},50);}
  else if(a==='libz'){libZone=b.dataset.z;renderLib();}
