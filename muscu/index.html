@@ -679,8 +679,8 @@ const DAYS={
 };
 const ORDER=['legsA','pushA','pullA','legsB','pushB','pullB'];
 /* Les 6 séances se suivent du lundi au dimanche, en sautant le jour de repos.
- Repos le jeudi (par défaut) : lun Push A, mar Pull A, mer Jambes A, ven Push B, sam Pull B, dim Jambes B. */
-function weekPlan(){const r=S.profile?S.profile.rest:4;const plan={};let i=0;[1,2,3,4,5,6,0].forEach(wd=>{plan[wd]=wd===r?null:ORDER[i++];});return plan;}
+ Repos le samedi (par défaut) : lun Jambes A, mar Push A, mer Pull A, jeu Jambes B, ven Push B, dim Pull B. */
+function weekPlan(){const r=S.profile&&S.profile.rest!=null?S.profile.rest:6;const plan={};let i=0;[1,2,3,4,5,6,0].forEach(wd=>{plan[wd]=wd===r?null:ORDER[i++];});return plan;}
 function dayOf(k){return weekPlan()[parseKey(k).getDay()];}
 function plannedOn(k){return dayOf(k);}
 /* Semaine glissante : les séances se font dans l’ordre. Une séance ratée n’est pas perdue,
@@ -1200,7 +1200,7 @@ function startOnboarding(edit){const P=S.profile||{};const ob=document.createEle
  <label class="fld"><span>Prénom</span><input id="o_pre" autocomplete="given-name" value="${esc(P.prenom||'')}" placeholder="Ton prénom"></label>
  <div class="row2"><label class="fld"><span>Poids (kg)</span><input id="o_w" inputmode="decimal" autocomplete="off" value="${P.weight?fmtKg(P.weight):''}" placeholder="70"></label><label class="fld"><span>Taille (cm)</span><input id="o_h" inputmode="numeric" autocomplete="off" value="${P.height||''}" placeholder="178"></label></div>
  <div class="row2"><label class="fld"><span>Âge</span><input id="o_a" inputmode="numeric" autocomplete="off" value="${P.age||''}" placeholder="23"></label><label class="fld"><span>Heure des séances</span><input id="o_t" type="time" value="${P.hour||'18:30'}"></label></div>
- <label class="fld"><span>Jour de repos</span><select id="o_r">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${(P.rest!=null?P.rest:4)===d?' selected':''}>${cap(JOURS[d])}</option>`).join('')}</select></label>
+ <label class="fld"><span>Jour de repos</span><select id="o_r">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${(P.rest!=null?P.rest:6)===d?' selected':''}>${cap(JOURS[d])}</option>`).join('')}</select></label>
  <p class="hint">Les 6 séances s’enchaînent du lundi au dimanche en sautant ton jour de repos.</p>
  <button class="btn" id="o_ok" style="margin-top:14px">${edit?'Enregistrer':'C’est parti'}</button>${edit?'<button class="btn ghost" id="o_x" style="margin-top:8px">Annuler</button>':''}</div>`;
  document.body.appendChild(ob);document.body.style.overflow='hidden';
@@ -1269,7 +1269,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
 /* ---------- Démarrage ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* Profil de Louis déjà rempli : pas de questionnaire */
-if(!S.mig2){if(!S.profile)S.profile={prenom:'Louis',hour:'18:30',rest:4,start:todayKey()};Object.assign(S.profile,{weight:75,height:185,age:23,eq:LOUIS_EQ.slice()});S.swap={};if(!Object.keys(S.bw).length)S.bw[todayKey()]=75;S.mig2=1;save();}
+if(!S.mig2){if(!S.profile)S.profile={prenom:'Louis',hour:'18:30',rest:6,start:todayKey()};Object.assign(S.profile,{weight:75,height:185,age:23,eq:LOUIS_EQ.slice()});S.swap={};if(!Object.keys(S.bw).length)S.bw[todayKey()]=75;S.mig2=1;save();}
+if(!S.mig3){if(S.profile)S.profile.rest=6;S.mig3=1;save();}
 if(S.profile)autoCloseStale();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&autoCloseStale())render();});
 if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cours : touche la carte pour la reprendre'),600);}else startOnboarding();
