@@ -232,6 +232,7 @@ details.meal .tx{flex:1;display:flex;flex-direction:column}details.meal .tx span
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chip{padding:9px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:14px;color:#c9ced8}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .dlcard .sub{margin:6px 0 10px}
+.lg.typing .restbar{transform:translateY(110%)}
 
 </style>
 </head>
@@ -906,7 +907,7 @@ function startWorkout(day){
   S.cur={day,date:todayKey(),start:Date.now(),items,restEnd:0,restTot:0,dl:dl?1:0,last:null};save();}
  audioInit();openWorkout();
 }
-function openWorkout(){closeSheet();let ov=el('lg');if(!ov){ov=document.createElement('div');ov.id='lg';ov.className='lg';document.body.appendChild(ov);ov.addEventListener('click',lgClick);ov.addEventListener('input',lgInput);}
+function openWorkout(){closeSheet();let ov=el('lg');if(!ov){ov=document.createElement('div');ov.id='lg';ov.className='lg';document.body.appendChild(ov);ov.addEventListener('click',lgClick);ov.addEventListener('input',lgInput);ov.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))ov.classList.add('typing');});ov.addEventListener('focusout',()=>setTimeout(()=>{if(!ov.contains(document.activeElement)||!document.activeElement.matches('input,textarea'))ov.classList.remove('typing');},50));}
  document.body.style.overflow='hidden';keepAwake(true);drawWorkout();clearInterval(restTimer);restTimer=setInterval(lgTick,250);}
 function closeWorkout(){const ov=el('lg');if(ov)ov.remove();clearInterval(restTimer);keepAwake(false);document.body.style.overflow='';render();}
 function drawWorkout(){const C=S.cur,ov=el('lg');if(!C||!ov)return;
