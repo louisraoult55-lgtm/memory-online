@@ -242,6 +242,18 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .seg{display:flex;background:#f3ebe6;border-radius:12px;padding:3px}
 .seg button{flex:1;padding:8px 6px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--mute)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.nut summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;font-size:16px}
+.nut summary::-webkit-details-marker{display:none}
+.nut summary:after{content:"›";margin-left:auto;color:#c9bfb8;font-size:22px;transition:.2s}
+.nut[open] summary:after{transform:rotate(90deg)}
+.nut .ne{width:44px;height:44px;border-radius:14px;background:var(--acc-soft);display:grid;place-items:center;font-size:23px;flex:none}
+.nut .nl{font-size:15px;margin:8px 0}
+.nlist{margin:4px 0 8px;padding-left:20px}.nlist li{margin:6px 0;font-size:15px}
+.nlist.food li::marker{content:"🥄 "}
+.nut .src{font-size:12.5px;color:var(--mute);margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.calc{background:var(--ok-soft);border-radius:16px;padding:12px;margin:10px 0}
+.calc-r{margin-top:10px;font-size:15.5px}
+.tabs button{padding:4px 6px}
 
 </style>
 </head>
@@ -250,12 +262,14 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 <section class="view" id="v-home"></section>
 <section class="view" id="v-plan"></section>
 <section class="view" id="v-lib"></section>
+<section class="view" id="v-nut"></section>
 <section class="view" id="v-prog"></section>
 </main>
 <nav class="tabs">
 <button data-tab="home" class="on"><i>🏠</i>Accueil</button>
 <button data-tab="plan"><i>📅</i>Programme</button>
 <button data-tab="lib"><i>📚</i>Exercices</button>
+<button data-tab="nut"><i>🥗</i>Nutrition</button>
 <button data-tab="prog"><i>📈</i>Progrès</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -759,7 +773,7 @@ function msg(type){const P=S.profile||{};return rnd(MSG[type]).replace(/\{p\}/g,
 /* ================= Navigation ================= */
 let tab='home';
 function show(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();window.scrollTo(0,0);}
-function render(){if(!S.profile)return;({home:renderHome,plan:renderPlan,lib:renderLib,prog:renderProg}[tab]||renderHome)();}
+function render(){if(!S.profile)return;({home:renderHome,plan:renderPlan,lib:renderLib,nut:renderNut,prog:renderProg}[tab]||renderHome)();}
 
 /* ================= Accueil ================= */
 function doneOn(k){return S.sessions.filter(s=>s.date===k&&s.done);}
@@ -794,7 +808,8 @@ function renderHome(){
 /* ================= Programme ================= */
 function renderPlan(){
  const P=S.profile,k=todayKey(),ws=weekStart(k);
- let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${phaseName()} · ${P.days.length} séances par semaine · ${P.dur} min</div></div><button class="iconbtn" data-a="editProfile" aria-label="Modifier">✏️</button></div>`;
+ let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${phaseName()} · ${P.days.length} séances par semaine · ${P.dur} min</div></div><button class="iconbtn" data-a="editProfile" aria-label="Modifier">✏️</button></div>
+ <div class="card"><b>🎯 Mes objectifs</b><div class="zones" style="margin:8px 0 10px">${P.goals.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><div class="row"><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button><button class="btn ghost small" data-a="editProfile">Tout modifier</button></div><div class="hint" style="margin-top:8px">Tu peux changer à tout moment : tes progrès sont gardés.</div></div>`;
  const r=phaseRounds();
  html+=`<div class="card"><b>Où tu en es</b><div class="hint" style="margin:4px 0 10px">${r===1?'Les 4 premières séances servent à apprendre les mouvements : 1 tour seulement, sans forcer.':r===2?'Ton corps s’habitue : on passe à 2 tours.':'Tu es prête pour 3 tours (si ton temps le permet).'}</div>
  <div class="row"><div><span class="pill ${r>=1?'':'gray'}">1. Découverte</span></div><div><span class="pill ${r>=2?'':'gray'}">2. Construction</span></div><div><span class="pill ${r>=3?'':'gray'}">3. Progression</span></div></div></div>`;
@@ -876,7 +891,13 @@ function audioInit(){try{AC=AC||new (window.AudioContext||window.webkitAudioCont
 function beep(f,d,v){if(!S.settings.sound||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(v||0.25,AC.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+0.05);}catch(e){}}
 function ding(){beep(880,.15);setTimeout(()=>beep(1320,.25),160);}
 let voiceFr=null;
-function say(t){if(!S.settings.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.02;if(!voiceFr){const vs=speechSynthesis.getVoices();voiceFr=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Marie|Thomas|Google/.test(v.name))||vs.find(v=>/^fr/i.test(v.lang))||null;}if(voiceFr)u.voice=voiceFr;speechSynthesis.speak(u);}catch(e){}}
+const FEM=/Audrey|Marie|Amélie|Am[eé]lie|Aurélie|Aurelie|Céline|Celine|Virginie|Julie|Denise|Eloise|Éloïse|Hortense|Vivienne|Brigitte|Coralie|Jacqueline|Charline|Sylvie|Yvette|Joséphine|Josephine|Océane|Google français|Google French|Femme|female|frc|-frb-/i;
+const MASC=/Thomas|Daniel|Henri|Paul|Rémy|Remy|Jacques|Nicolas|Claude|Antoine|Jean|Fabrice|Gérard|Gerard|Alain|Maxime|Rémi|Jérôme|Male|Homme|frd|-fre-/i;
+function voiceScore(v){let s=0;if(/^fr/i.test(v.lang))s+=10;if(/fr[-_]FR/i.test(v.lang))s+=4;if(FEM.test(v.name))s+=20;if(MASC.test(v.name))s-=40;if(/Premium|Enhanced|Améliorée|Amelioree|Natural|Neural|Online/i.test(v.name))s+=8;if(/Audrey/i.test(v.name))s+=3;return s;}
+function frVoices(){try{return speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));}catch(e){return [];}}
+function pickVoice(){const vs=frVoices();if(!vs.length)return null;const w=S.settings.voiceName&&vs.find(v=>v.name===S.settings.voiceName);return w||vs[0];}
+if(window.speechSynthesis)try{speechSynthesis.onvoiceschanged=()=>{voiceFr=null;};speechSynthesis.getVoices();}catch(e){}
+function say(t,force){if((!S.settings.voice&&!force)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(!voiceFr)voiceFr=pickVoice();if(voiceFr){u.voice=voiceFr;u.lang=voiceFr.lang;}const fem=voiceFr&&FEM.test(voiceFr.name)&&!MASC.test(voiceFr.name);u.pitch=fem?1.05:1.18;u.rate=0.98;speechSynthesis.speak(u);}catch(e){}}
 let wakeLock=null;
 async function keepAwake(on){try{if(on&&'wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen');}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null;}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PL&&!PL.paused)keepAwake(true);});
@@ -1014,10 +1035,10 @@ function confetti(){const c=document.createElement('canvas');c.className='confet
 
 /* ================= Questionnaire de départ ================= */
 let OB=null;
-function startOnboarding(edit){
+function startOnboarding(edit,step){
  const P=S.profile||{};
  OB={i:0,edit:!!edit,d:{prenom:P.prenom||'Kira',eq:(P.eq||['tapis']).slice(),goals:(P.goals||[]).slice(),avoid:(P.avoid||[]).slice(),days:(P.days||[1,3,5]).slice(),dur:P.dur||20,hour:P.hour||'18:30',kg:P.kg||2}};
- if(edit)OB.i=2;
+ if(edit)OB.i=step==='goals'?3:2;OB.only=step||null;
  let ov=el('ob');if(!ov){ov=document.createElement('div');ov.id='ob';ov.className='ob';ov.addEventListener('click',obClick);document.body.appendChild(ov);}
  document.body.style.overflow='hidden';obDraw();
 }
@@ -1029,7 +1050,7 @@ function obDraw(){
  else if(id==='eq'){body=`<h2>Quel matériel as-tu ?</h2><p class="lead">Coche tout ce que tu as. Une chaise et une table suffisent pour commencer.</p>${Object.entries(EQ).map(([k,v])=>`<button class="opt ${d.eq.includes(k)?'on':''}" data-o="eq" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b><small>${v.d}</small></span><span class="ck"></span></button>`).join('')}
   ${d.eq.includes('halteres')?`<div class="card" style="margin-top:6px"><b>Poids de chaque haltère</b><div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3,4,5].map(k=>`<button class="chip ${d.kg===k?'on':''}" data-o="kg" data-v="${k}">${String(k).replace('.',',')} kg</button>`).join('')}</div></div>`:''}`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='goals'){canNext=d.goals.length>0;body=`<h2>Qu’est-ce que tu aimerais ?</h2><p class="lead">Choisis jusqu’à 3 objectifs. Le programme s’adapte à ce que tu choisis.</p>${Object.entries(GOALS).map(([k,v])=>`<button class="opt ${d.goals.includes(k)?'on':''}" data-o="goal" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b></span><span class="ck"></span></button>`).join('')}
-  ${d.goals.includes('ventre')||d.goals.includes('poids')?`<div class="note-sci">🔬 <b>À savoir :</b> on ne peut pas choisir où le corps perd sa graisse. Des études l’ont vérifié : faire beaucoup d’abdos n’affine pas plus le ventre que le reste. Ce qui fait baisser la graisse, c’est l’ensemble des séances, la marche et l’alimentation. Par contre, renforcer le ventre le rend plus ferme et améliore la posture.</div>`:''}`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>Continuer</button>`;}
+  ${d.goals.includes('ventre')||d.goals.includes('poids')?`<div class="note-sci">🔬 <b>À savoir :</b> on ne peut pas choisir où le corps perd sa graisse. Des études l’ont vérifié : faire beaucoup d’abdos n’affine pas plus le ventre que le reste. Ce qui fait baisser la graisse, c’est l’ensemble des séances, la marche et l’alimentation. Par contre, renforcer le ventre le rend plus ferme et améliore la posture.</div>`:''}`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>${OB.only==='goals'?'Enregistrer mes objectifs':'Continuer'}</button>`;}
  else if(id==='avoid'){body=`<h2>Une zone fragile ?</h2><p class="lead">Si une zone te fait mal souvent, j’évite les exercices qui la sollicitent.</p>${Object.entries(AVOID).map(([k,v])=>`<button class="opt ${d.avoid.includes(k)?'on':''}" data-o="avoid" data-v="${k}"><span class="oe">${{genoux:'🦵',dos:'🔙',poignets:'✋',epaules:'💪'}[k]}</span><span class="ot"><b>${v}</b></span><span class="ck"></span></button>`).join('')}<button class="opt ${!d.avoid.length?'on':''}" data-o="avoidNone"><span class="oe">👍</span><span class="ot"><b>Aucune</b></span><span class="ck"></span></button>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='days'){const n=d.days.length;canNext=n>=2&&n<=4;const ord=[1,2,3,4,5,6,0];const consec=ord.some((x,i)=>d.days.includes(x)&&d.days.includes(ord[(i+1)%7]));
   body=`<h2>Quels jours pour le sport ?</h2><p class="lead">Choisis 2 à 4 jours. 3 jours non consécutifs, c’est l’idéal pour débuter.</p><div class="days">${ord.map(x=>`<button class="${d.days.includes(x)?'on':''}" data-o="day" data-v="${x}">${JC[x]}</button>`).join('')}</div>
@@ -1047,13 +1068,13 @@ function obDraw(){
   <div class="note-sci">À la fin de chaque séance, tu me dis si c’était facile ou trop dur, et j’adapte la suivante. Il faut environ 2 mois pour qu’une habitude devienne automatique, et rater une séance de temps en temps ne change rien.</div>`;
   foot=`<button class="btn" data-o="finish">${OB.edit?'Enregistrer':'Découvrir mon programme'}</button>`;}
  const pct=Math.round(OB.i/(OB_STEPS.length-1)*100);
- ov.innerHTML=`<div class="ob-top">${OB.i>0&&!(OB.edit&&OB.i===2)?'<button class="iconbtn" data-o="back" aria-label="Retour">‹</button>':OB.edit?'<button class="iconbtn" data-o="close" aria-label="Fermer">✕</button>':''}<div class="ob-bar"><i style="width:${pct}%"></i></div></div><div class="ob-body">${body}</div><div class="ob-foot">${foot}</div>`;
+ ov.innerHTML=`<div class="ob-top">${OB.i>0&&!(OB.edit&&(OB.i===2||OB.only==='goals'))?'<button class="iconbtn" data-o="back" aria-label="Retour">‹</button>':OB.edit?'<button class="iconbtn" data-o="close" aria-label="Fermer">✕</button>':''}<div class="ob-bar"><i style="width:${pct}%"></i></div></div><div class="ob-body">${body}</div><div class="ob-foot">${foot}</div>`;
 }
 function obClick(e){
  const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o,v=b.dataset.v,d=OB.d;
  const n=el('obName');if(n)d.prenom=n.value.trim()||d.prenom;const h=el('obHour');if(h&&h.value)d.hour=h.value;
  const tog=(arr,x)=>{const i=arr.indexOf(x);if(i>=0)arr.splice(i,1);else arr.push(x);};
- if(a==='next'){if(b.disabled)return;OB.i++;obDraw();el('ob').scrollTo(0,0);}
+ if(a==='next'){if(b.disabled)return;if(OB.only==='goals'){finishOb();return;}OB.i++;obDraw();el('ob').scrollTo(0,0);}
  else if(a==='back'){OB.i--;obDraw();}
  else if(a==='close'){el('ob').remove();OB=null;document.body.style.overflow='';}
  else if(a==='eq'){tog(d.eq,v);obDraw();}
@@ -1063,9 +1084,104 @@ function obClick(e){
  else if(a==='avoidNone'){d.avoid=[];obDraw();}
  else if(a==='day'){const x=+v;if(!d.days.includes(x)&&d.days.length>=4){toast('4 jours maximum');return;}tog(d.days,x);obDraw();}
  else if(a==='dur'){d.dur=+v;obDraw();}
- else if(a==='finish'){const wasNew=!S.profile;S.profile=Object.assign({},S.profile||{},d);if(!S.startDate)S.startDate=todayKey();save();el('ob').remove();OB=null;document.body.style.overflow='';
+ else if(a==='finish')finishOb();
+}
+function finishOb(){const d=OB.d;{const wasNew=!S.profile;S.profile=Object.assign({},S.profile||{},d);if(!S.startDate)S.startDate=todayKey();save();el('ob').remove();OB=null;document.body.style.overflow='';
   document.querySelector('.tabs').style.display='';show('home');toast(wasNew?'Bienvenue '+d.prenom+' ! ✨':'Programme mis à jour ✓');}
 }
+
+/* ================= Nutrition =================
+ Chaque leçon s’appuie sur des études (voir « src »). On ne donne que ce qui a fait ses preuves. */
+const NUT=[
+{id:'assiette',e:'🍽️',t:'L’assiette qui marche pour tout',g:'all',
+ intro:'Pas de régime compliqué : une assiette bien composée suffit à aider tous les objectifs.',
+ why:'Les fibres (légumes, fruits, légumineuses, céréales complètes) sont liées à un poids plus bas et à une meilleure santé. Les grandes analyses conseillent au moins 25 à 30 g de fibres par jour, alors que la plupart des gens en mangent moins de 20 g.',
+ todo:['La moitié de l’assiette : des légumes (crus, cuits, soupe, salade).','Un quart : une source de protéines (viande, poisson, œufs, légumineuses, laitages).','Un quart : des féculents, de préférence complets (riz complet, pain complet, pâtes complètes, pommes de terre, quinoa, boulgour).','Un filet d’huile d’olive ou une poignée d’oléagineux (amandes, noix).','Un fruit au dessert ou en collation.'],
+ foods:['Légumineuses : lentilles, pois chiches, haricots rouges','Céréales complètes : flocons d’avoine, pain complet, riz complet','Légumes faciles : carottes, courgettes, haricots verts, épinards, tomates, légumes surgelés'],
+ src:'Reynolds et al., The Lancet (2019) · Recommandations internationales SOPK (2023)'},
+{id:'proteines',e:'🍗',t:'Les protéines, le carburant des muscles',g:['tonifier','fessiers','bras','dos','ventre','poids'],
+ intro:'Ce sont les protéines qui permettent aux muscles de se reconstruire après les séances.',
+ why:'Une grande méta-analyse de 49 études montre que manger plus de protéines augmente les gains de force et de muscle avec le renforcement. Au-delà d’environ 1,6 g par kilo de poids et par jour, il n’y a plus de bénéfice supplémentaire. Le moment de la journée compte peu : c’est le total de la journée qui fait la différence.',
+ todo:['Mets une source de protéines à chaque repas, y compris au petit-déjeuner.','Une portion, c’est à peu près la taille de la paume de ta main pour la viande ou le poisson.','Pas besoin de manger juste après la séance : un repas normal dans la journée suffit.','Utilise le calcul ci-dessous pour connaître ta quantité par jour.'],
+ foods:['Poulet ou dinde (100 g) : environ 25 g de protéines','Thon en boîte (100 g) : environ 25 g','2 œufs : environ 12 g','Skyr ou yaourt grec (150 g) : environ 15 g','Fromage blanc (200 g) : environ 15 g','Lentilles cuites (200 g) : environ 18 g','Pois chiches cuits (200 g) : environ 15 g'],
+ src:'Morton et al., British Journal of Sports Medicine (2018) · Schoenfeld et al. (2013, 2017)',calc:true},
+{id:'graisse',e:'⚖️',t:'Perdre de la graisse sans perdre de muscle',g:['poids','ventre'],
+ intro:'Pour perdre de la graisse, il faut manger un peu moins que ce que le corps dépense. Le reste, c’est comment le faire sans souffrir et sans perdre ses muscles.',
+ why:'Quand on mange un peu moins, une alimentation riche en protéines fait perdre plus de graisse et protège mieux les muscles. Les aliments ultra-transformés font manger environ 500 calories de plus par jour sans s’en rendre compte, d’après une étude contrôlée en hôpital. Pour le SOPK, aucun régime particulier (sans glucides, cétogène…) n’a montré qu’il était meilleur qu’une alimentation équilibrée.',
+ todo:['Petite baisse, pas de régime extrême : les régimes très stricts font perdre du muscle et sont rarement tenus.','Garde des protéines à chaque repas, pour avoir moins faim et garder tes muscles.','Remplis la moitié de ton assiette de légumes : beaucoup de volume pour peu de calories.','Limite les plats industriels, biscuits, chips, viennoiseries et boissons sucrées : ce sont eux qui font manger trop sans s’en rendre compte.','Bois de l’eau plutôt que des sodas ou des jus.','Les séances de renforcement servent à garder tes muscles pendant que tu perds de la graisse.'],
+ foods:['Collations rassasiantes : skyr, fruit, poignée d’amandes, œuf dur','Bouillon ou soupe de légumes en entrée','Eau pétillante avec du citron à la place du soda'],
+ src:'Wycherley et al., American Journal of Clinical Nutrition (2012) · Hall et al., Cell Metabolism (2019) · Recommandations SOPK (2023)'},
+{id:'tonifier',e:'✨',t:'Tonifier : manger assez pour se construire',g:['tonifier','fessiers','bras','dos'],
+ intro:'Un corps « tonique », c’est un peu plus de muscle et un peu moins de graisse. Les muscles ne se construisent que si on leur donne de quoi le faire.',
+ why:'Le renforcement donne le signal, les protéines fournissent les briques. Manger beaucoup trop peu ralentit la construction des muscles. Les femmes gagnent autant de muscle que les hommes en proportion : pas besoin de s’entraîner ou de manger différemment.',
+ todo:['Ne saute pas de repas les jours de séance.','Vise ta quantité de protéines (calcul ci-dessous).','Garde des féculents : ils donnent l’énergie pour les séances.','Sois patiente : les premiers changements visibles arrivent souvent après 6 à 8 semaines.'],
+ foods:['Après une séance : yaourt grec + fruit + flocons d’avoine','Dîner : poulet, riz complet, légumes rôtis','Végétarien : dahl de lentilles + riz'],
+ src:'Morton et al. (2018) · Roberts et al. (2020)'},
+{id:'ventre',e:'🌙',t:'Ventre plat : ce qui marche vraiment',g:['ventre'],
+ intro:'Il n’existe aucun aliment qui fait fondre la graisse du ventre en particulier.',
+ why:'Les études montrent qu’on ne choisit pas où le corps perd sa graisse : le ventre s’affine quand la graisse baisse partout. Par contre, un ventre gonflé peut venir des ballonnements, et ça, l’alimentation peut l’aider.',
+ todo:['Pour la graisse : suis la leçon « Perdre de la graisse sans perdre de muscle ».','Pour les ballonnements : augmente les fibres petit à petit, pas d’un coup.','Bois suffisamment d’eau quand tu manges plus de fibres.','Mange lentement et mâche bien.','Repère dans ton carnet santé les aliments qui te font gonfler, au lieu de supprimer des familles entières d’aliments.'],
+ foods:['Fibres douces pour commencer : flocons d’avoine, carottes cuites, courgettes, banane','Les légumineuses : en petite quantité au début, bien cuites'],
+ src:'Ramírez-Campillo et al. (2022) · Reynolds et al. (2019)'},
+{id:'energie',e:'🔋',t:'Énergie et moral : ce que l’assiette peut faire',g:['energie'],
+ intro:'Ce que tu manges influence ton énergie et ton humeur.',
+ why:'Dans l’essai SMILES, des personnes déprimées qui ont amélioré leur alimentation (type méditerranéen : légumes, fruits, légumineuses, céréales complètes, poisson, huile d’olive) ont eu une amélioration nette de leur moral par rapport au groupe témoin. Chez les femmes qui ont leurs règles et sont très fatiguées avec un fer bas (ferritine), le fer réduit la fatigue d’après un essai contrôlé.',
+ todo:['Mange à des heures régulières, sans sauter le petit-déjeuner si tu as un coup de barre le matin.','Adopte le style méditerranéen : légumes, fruits, légumineuses, céréales complètes, poisson, huile d’olive.','Si tes règles sont abondantes, mange des aliments riches en fer avec de la vitamine C (qui aide à l’absorber).','Si tu es souvent épuisée, la ferritine (le stock de fer) se vérifie par une simple prise de sang.','Le café ou le thé : pas après 14 h, pour ne pas abîmer ton sommeil.'],
+ foods:['Fer : viande rouge, lentilles, pois chiches, épinards, œufs','Avec de la vitamine C : agrumes, kiwi, poivron, tomate','Poisson gras : sardines, maquereau, saumon'],
+ src:'Jacka et al., essai SMILES, BMC Medicine (2017) · Vaucher et al., CMAJ (2012)'},
+{id:'regles',e:'🌸',t:'Moins mal pendant les règles',g:['regles'],
+ intro:'Deux aliments ont été étudiés et donnent de vrais résultats sur les douleurs de règles.',
+ why:'Les méta-analyses montrent que les oméga-3 (présents dans le poisson gras) réduisent nettement l’intensité des douleurs de règles et la quantité d’antidouleurs prise. Le gingembre en poudre (750 à 2 000 mg par jour pendant les 3 ou 4 premiers jours des règles) réduit aussi la douleur d’après plusieurs essais.',
+ todo:['Mange du poisson gras 2 fois par semaine (sardines, maquereau, saumon, hareng).','Les oméga-3 agissent sur la durée : il faut en manger régulièrement, pas seulement pendant les règles.','Le gingembre : une infusion de gingembre frais râpé, ou en poudre dans les plats, les premiers jours des règles.','Pendant les règles abondantes, pense aux aliments riches en fer.','Le sport régulier réduit aussi les douleurs : la séance douce est faite pour ces jours-là.'],
+ foods:['Sardines ou maquereau en boîte : pratiques et pas chers','Infusion : gingembre frais râpé + citron + miel','Fer : lentilles, viande rouge, épinards + un agrume'],
+ src:'Méta-analyses oméga-3 (2022, 2023) · Daily et al., Pain Medicine (2015) · Cochrane (2019)'},
+{id:'sopk',e:'🧬',t:'Si tu as un SOPK',g:'all',
+ intro:'Ce que disent vraiment les recommandations internationales sur l’alimentation et le SOPK.',
+ why:'Les recommandations internationales de 2023, faites par des experts du monde entier, concluent qu’aucun régime précis n’est meilleur qu’un autre pour le SOPK : changer les protéines, les glucides ou les graisses donne des effets similaires. Ce qui compte, c’est une alimentation équilibrée tenue dans la durée, avec du sport.',
+ todo:['Pas besoin de régime « spécial SOPK » vendu sur internet.','Privilégie les féculents complets et les légumes : ils font moins monter le sucre dans le sang.','Garde des protéines à chaque repas.','Limite les produits ultra-transformés et les boissons sucrées.','Le sport régulier compte autant que l’assiette.'],
+ foods:['Petit-déjeuner : flocons d’avoine + skyr + fruits rouges','Midi : salade de lentilles, œufs, légumes, huile d’olive','Soir : poisson, quinoa, légumes'],
+ src:'Recommandations internationales SOPK (2023) · Cowan et al., BMC Endocrine Disorders (2023)'},
+{id:'seance',e:'⏰',t:'Avant et après la séance',g:'all',
+ intro:'Pas besoin de rituel compliqué autour du sport.',
+ why:'Prendre ses protéines juste avant ou juste après la séance donne les mêmes résultats : la fameuse « fenêtre de 30 minutes » n’a pas été confirmée par les études. C’est le total de la journée qui compte.',
+ todo:['Si tu as faim avant la séance, prends une petite collation 1 à 2 heures avant (banane, yaourt).','Bois un peu d’eau avant, pendant et après.','Après la séance, mange normalement à ton prochain repas.','Évite une séance juste après un gros repas : attends environ 2 heures.'],
+ foods:['Avant : banane, yaourt, tartine de pain complet','Après : ton repas habituel, avec des protéines'],
+ src:'Schoenfeld et al. (2013, 2017)'},
+{id:'complements',e:'💊',t:'Compléments : ce qui marche, ce qui ne sert à rien',g:'all',
+ intro:'La plupart des compléments sont inutiles. Quelques-uns ont fait leurs preuves.',
+ why:'La créatine associée au renforcement augmente la force du haut et du bas du corps d’après les méta-analyses récentes, et elle a été étudiée aussi chez les femmes. Les oméga-3 aident les douleurs de règles. Le fer n’aide que si le stock de fer est bas.',
+ todo:['Créatine monohydrate (3 à 5 g par jour) : efficace pour la force, optionnelle.','Protéine en poudre (whey ou végétale) : seulement pratique si tu n’arrives pas à ta quantité avec les repas.','Oméga-3 : utile pour les règles douloureuses si tu ne manges pas de poisson gras.','Fer et vitamine D : seulement si une prise de sang montre un manque.','Inutiles : brûleurs de graisse, cures détox, thés minceur, BCAA si tu manges assez de protéines.'],
+ foods:[],
+ src:'Méta-analyses créatine (Nutrients, 2024, 2025) · Morton et al. (2018) · Vaucher et al. (2012)'},
+{id:'eau',e:'💧',t:'Bien boire',g:'all',
+ intro:'L’eau aide le transit, l’énergie et les séances.',
+ why:'Il n’existe pas de quantité magique pour tout le monde. Boire à sa soif, un peu plus les jours de sport et quand on mange plus de fibres, suffit chez une personne en bonne santé.',
+ todo:['Garde une bouteille d’eau à portée de main.','Un verre d’eau à chaque repas.','Une urine jaune clair indique que tu bois assez.','Bois un peu plus les jours de séance et quand il fait chaud.'],
+ foods:['Eau, eau pétillante, infusions, thé léger','Les soupes et les fruits comptent aussi'],
+ src:'Recommandations générales de santé publique'}
+];
+const NUT_OPEN=new Set();
+function renderNut(){
+ const P=S.profile,G=P.goals;
+ const mine=NUT.filter(n=>n.g!=='all'&&n.g.some(x=>G.includes(x))),base=NUT.filter(n=>n.g==='all'),other=NUT.filter(n=>n.g!=='all'&&!mine.includes(n));
+ let html=`<div class="top"><div><h1>Nutrition</h1><div class="sub">Des conseils prouvés, adaptés à tes objectifs</div></div></div>
+ <div class="cannelle">${canImg('plan')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>Ici, pas de régime miracle : uniquement ce que les études ont vraiment montré. Commence par les leçons de tes objectifs.</div></div>
+ <div class="card"><b>🎯 Tes objectifs</b><div class="zones" style="margin:8px 0 10px">${G.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button></div>`;
+ const card=n=>`<details class="card nut" data-nut="${n.id}"${NUT_OPEN.has(n.id)?' open':''}><summary><span class="ne">${n.e}</span><b>${esc(n.t)}</b></summary><p class="nl">${esc(n.intro)}</p>
+  <div class="sec-t">Pourquoi</div><p class="nl">${esc(n.why)}</p>
+  <div class="sec-t">Ce que tu fais</div><ul class="nlist">${n.todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${n.calc?protCalc():''}
+  ${n.foods.length?`<div class="sec-t">Idées concrètes</div><ul class="nlist food">${n.foods.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <div class="src">🔬 ${esc(n.src)}</div></details>`;
+ if(mine.length)html+=`<div class="sec-t">Pour tes objectifs</div>${mine.map(card).join('')}`;
+ html+=`<div class="sec-t">Les bases</div>${base.map(card).join('')}`;
+ if(other.length)html+=`<div class="sec-t">Pour aller plus loin</div>${other.map(card).join('')}`;
+ el('v-nut').innerHTML=html;
+ el('v-nut').querySelectorAll('details.nut').forEach(d=>d.addEventListener('toggle',()=>{d.open?NUT_OPEN.add(d.dataset.nut):NUT_OPEN.delete(d.dataset.nut);}));
+}
+function protCalc(){const w=S.profile.weight;
+ return `<div class="calc"><b>Ta quantité de protéines</b><div class="row" style="margin-top:8px;align-items:center"><input type="number" inputmode="decimal" id="nutW" placeholder="Ton poids en kg" value="${w||''}" style="font-size:16px;padding:11px 12px"><button class="btn small" data-a="nutCalc" style="flex:0 0 auto">Calculer</button></div>
+ ${w?`<div class="calc-r">Vise environ <b>${Math.round(w*1.2)} à ${Math.round(w*1.6)} g</b> de protéines par jour, soit à peu près <b>${Math.round(w*1.4/3.5)} g</b> à chacun de tes 3 repas et une collation.</div><div class="hint">Calcul : 1,2 à 1,6 g par kilo de poids et par jour. Au-delà de 1,6 g, les études ne trouvent plus de bénéfice pour les muscles. Ton poids reste uniquement sur ton téléphone.</div>`:'<div class="hint" style="margin-top:6px">Facultatif. Ton poids reste uniquement sur ton téléphone.</div>'}</div>`;}
 
 /* ================= Progrès ================= */
 let calMonth=null;
@@ -1100,7 +1216,8 @@ function openSettings(){
  const st=S.settings,P=S.profile;
  openSheet(`<div class="grab"></div><h2>⚙️ Réglages</h2>
  <div class="card"><div class="switch"><span><b>Bips</b><div class="hint">Compte à rebours et fin d’exercice</div></span><button class="tog ${st.sound?'on':''}" data-s="sound"></button></div>
- <div class="switch"><span><b>Voix</b><div class="hint">Annonce le nom des exercices</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div></div>
+ <div class="switch"><span><b>Voix de Mira</b><div class="hint">Annonce les exercices pendant la séance</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div>
+ <div id="voiceBox" style="margin-top:10px"></div></div>
  <div class="card"><b>Repos entre deux exercices</b><div class="seg" style="margin:8px 0 14px">${[20,30,45,60].map(v=>`<button class="${st.restEx===v?'on':''}" data-r="restEx" data-v="${v}">${v} s</button>`).join('')}</div>
  <b>Repos entre deux tours</b><div class="seg" style="margin-top:8px">${[60,75,90,120].map(v=>`<button class="${st.restRound===v?'on':''}" data-r="restRound" data-v="${v}">${v} s</button>`).join('')}</div>
  <div class="hint" style="margin-top:10px">Les exercices s’enchaînent en changeant de muscle, donc chaque muscle se repose déjà plusieurs minutes entre deux séries.</div></div>
@@ -1110,7 +1227,8 @@ function openSettings(){
  <button class="exrow" data-x="import"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">📂</span></span><div class="tx"><b>Restaurer une sauvegarde</b><span>Remplace les données actuelles</span></div><span class="go">›</span></button>
  ${S.excluded.length?`<button class="exrow" data-x="unex"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">♻️</span></span><div class="tx"><b>Remettre les exercices retirés</b><span>${S.excluded.length} retiré${S.excluded.length>1?'s':''} pour douleur</span></div><span class="go">›</span></button>`:''}</div>
  <button class="btn ghost" data-x="reset" style="color:#d9485f;background:#fde8ec">Tout effacer</button><input type="file" id="impF" accept=".json,application/json" style="display:none">`,s=>{
-  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st[b.dataset.s]=!st[b.dataset.s];b.classList.toggle('on',st[b.dataset.s]);save();if(b.dataset.s==='sound'&&st.sound){audioInit();ding();}if(b.dataset.s==='voice'&&st.voice)say('Bonjour, la voix est activée.');});
+  drawVoiceBox();
+  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st[b.dataset.s]=!st[b.dataset.s];b.classList.toggle('on',st[b.dataset.s]);save();if(b.dataset.s==='sound'&&st.sound){audioInit();ding();}if(b.dataset.s==='voice'&&st.voice)say('Coucou, c’est Mira. On y va ensemble !');});
   s.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{st[b.dataset.r]=+b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
   s.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
    if(x==='profile'){closeSheet();startOnboarding(true);}
@@ -1166,6 +1284,8 @@ document.addEventListener('click',e=>{
  else if(a==='why')openWhy();
  else if(a==='settings')openSettings();
  else if(a==='editProfile')startOnboarding(true);
+ else if(a==='editGoals')startOnboarding(true,'goals');
+ else if(a==='nutCalc'){const v=parseFloat((el('nutW').value||'').replace(',','.'));if(!(v>30&&v<250)){toast('Indique ton poids en kilos');return;}S.profile.weight=Math.round(v*10)/10;save();renderNut();setTimeout(()=>{const d=document.querySelector('details.nut[open] .calc');if(d)d.scrollIntoView({block:'center'});},50);}
  else if(a==='libz'){libZone=b.dataset.z;renderLib();}
  else if(a==='libm'){libMine=b.dataset.v==='1';renderLib();}
  else if(a==='calp'||a==='caln'){const cm=calMonth||todayKey().slice(0,7);const [y,m]=cm.split('-').map(Number);const d=new Date(y,m-1+(a==='caln'?1:-1),1);calMonth=d.getFullYear()+'-'+pad(d.getMonth()+1);renderProg();}
@@ -1178,6 +1298,17 @@ function init(){
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 init();
+
+function drawVoiceBox(){const box=el('voiceBox');if(!box)return;
+ if(!window.speechSynthesis){box.innerHTML='<div class="hint">La voix n’est pas disponible sur ce navigateur.</div>';return;}
+ const vs=frVoices();if(!vs.length){box.innerHTML='<div class="hint">Chargement des voix…</div>';setTimeout(drawVoiceBox,600);return;}
+ const cur=pickVoice();
+ box.innerHTML=`<label class="hint" for="voiceSel">Choix de la voix</label><select id="voiceSel" style="width:100%;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;margin:4px 0 8px">${vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?' selected':''}>${FEM.test(v.name)&&!MASC.test(v.name)?'👩 ':''}${esc(v.name.replace(/\s*\(.*?\)\s*$/,m=>/Premium|Enhanced|Améliorée/i.test(m)?' ✨ qualité supérieure':''))}</option>`).join('')}</select>
+ <button class="btn ghost small" id="voiceTest">▶︎ Écouter la voix</button>
+ <div class="hint" style="margin-top:8px">💡 Sur iPhone, la voix la plus naturelle est <b>Audrey (qualité supérieure)</b> : Réglages › Accessibilité › Contenu énoncé › Voix › Français › Audrey › télécharger « Qualité supérieure ». Elle apparaît ensuite ici.</div>`;
+ el('voiceSel').onchange=e=>{S.settings.voiceName=e.target.value;voiceFr=null;save();say('Coucou, c’est Mira. On y va ensemble !',true);};
+ el('voiceTest').onclick=()=>say('Coucou, c’est Mira. Prête pour ta séance ? On commence par l’échauffement.',true);
+}
 
 </script>
 </body>
