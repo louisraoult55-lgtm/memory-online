@@ -298,6 +298,14 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .chk span{flex:1;font-size:15.5px}.chk small{color:var(--mute);font-size:14px;white-space:nowrap}
 .chk.on span{text-decoration:line-through;color:var(--mute)}
 
+/* Icônes illustrées */
+img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display:inline-block}
+.tabs button i img.ico{width:27px;height:27px;vertical-align:middle}
+.nlist.food li::marker{content:"• ";color:var(--acc)}
+.moods button img.ico{width:40px;height:40px}
+.badge .lockic{font-size:18px;opacity:.75;margin-left:auto}
+.badge.lock .be img.ico{filter:grayscale(1);opacity:.5}
+
 </style>
 </head>
 <body>
@@ -309,11 +317,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 <section class="view" id="v-prog"></section>
 </main>
 <nav class="tabs">
-<button data-tab="home" class="on"><i>🏠</i>Accueil</button>
-<button data-tab="plan"><i>📅</i>Programme</button>
-<button data-tab="lib"><i>📚</i>Exercices</button>
-<button data-tab="nut"><i>🥗</i>Nutrition</button>
-<button data-tab="prog"><i>📈</i>Progrès</button>
+<button data-tab="home" class="on"><i><img class="ico" src="img/ic/tab-accueil.webp" alt="" data-e="🏠" onerror="this.replaceWith(this.dataset.e)"></i>Accueil</button>
+<button data-tab="plan"><i><img class="ico" src="img/ic/tab-programme.webp" alt="" data-e="📅" onerror="this.replaceWith(this.dataset.e)"></i>Programme</button>
+<button data-tab="lib"><i><img class="ico" src="img/ic/tab-exercices.webp" alt="" data-e="📚" onerror="this.replaceWith(this.dataset.e)"></i>Exercices</button>
+<button data-tab="nut"><i><img class="ico" src="img/ic/tab-nutrition.webp" alt="" data-e="🥗" onerror="this.replaceWith(this.dataset.e)"></i>Nutrition</button>
+<button data-tab="prog"><i><img class="ico" src="img/ic/tab-progres.webp" alt="" data-e="📈" onerror="this.replaceWith(this.dataset.e)"></i>Progrès</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
@@ -639,15 +647,31 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function emptyState(){return {v:1,profile:null,prog:{},chosen:{},excluded:[],sessions:[],walks:{},settings:{sound:true,voice:true,restEx:30,restRound:75},startDate:null};}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);return Object.assign(emptyState(),s,{settings:Object.assign(emptyState().settings,s.settings||{})});}}catch(e){}return emptyState();}
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast('⚠️ Impossible d’enregistrer sur cet appareil');return false;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast('Impossible d’enregistrer sur cet appareil');return false;}}
 let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
 
 /* ================= Images (générées à part) ================= */
 function imgTag(src,emo,cls){return `<span class="pic ${cls||''}"><img src="${src}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="pic-emo">${emo||'✨'}</span></span>`;}
 const WIDE=new Set(["assis-debout", "developpe-elastique", "developpe-epaules-debout", "developpe-epaules", "fente-arriere-halteres", "fente-arriere", "fente-statique-appui", "fente-statique", "pompe-genoux", "pont-fessier-elastique", "souleve-roumain", "squat-appui", "squat-elastique", "squat-goblet", "squat-pause", "squat-sumo", "squat", "step-up-halteres", "step-up"]);
 const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.webp',e.emo,(cls||'')+(WIDE.has(e.id)?' wide':''));
-const COACH={coucou:'👋',sport:'💪',bravo:'🎉',repos:'🌙',fier:'🏅',plan:'🎯'};
-const canImg=(k,cls)=>imgTag('img/mira.webp',COACH[k]||'✨',(cls||'')+' can');
+const COACH={coucou:'👋',sport:'💪',bravo:'🎉',repos:'🌙',fier:'🏅',plan:'🎯',regles:'🌸',nutrition:'🥗'};
+const MIRA_POSES=new Set(Object.keys(COACH));
+const canImg=(k,cls)=>`<span class="pic ${cls||''} can"><img src="img/mira-${MIRA_POSES.has(k)?k:'coucou'}.webp" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/mira.webp'}else{this.parentNode.classList.add('noimg');this.remove()}"><span class="pic-emo">${COACH[k]||'✨'}</span></span>`;
+/* Icônes : image img/ic/<nom>.webp, et l’emoji en secours tant que l’image n’existe pas */
+const EMO={'tab-accueil':'🏠','tab-programme':'📅','tab-exercices':'📚','tab-nutrition':'🥗','tab-progres':'📈',reglages:'⚙️',modifier:'✏️',son:'🔊',muet:'🔇',
+ 'seance-a':'💪','seance-b':'🔥','seance-c':'💃','seance-doux':'🌸','seance-express':'⚡',repos:'🌙',soleil:'☀️',marche:'🚶‍♀️',regles:'🌸',
+ rappels:'🔔',objectifs:'🎯',mesures:'📏',photos:'📸',defis:'🏅',calendrier:'📅',chrono:'⏱️',tours:'🔁',fait:'✅',
+ passe:'⏭️',astuce:'💡',souffle:'🫁',science:'🔬',attention:'⚠️',bravo:'🎉',panier:'🛒',portions:'🍽️',pousse:'🌱',
+ 'zone-genoux':'🦵','zone-dos':'🔙','zone-poignets':'✋','zone-epaules':'💪','zone-aucune':'👍',
+ 'mood-1':'😫','mood-2':'😕','mood-3':'🙂','mood-4':'😊','mood-5':'🤩',stop:'🛑',feminin:'👩',cerveau:'🧠','a-deux':'👫',
+ 'badge-premiere':'🌱','badge-5':'🔥','badge-10':'💪','badge-25':'🏆','badge-5h':'⏱️','badge-marches':'🚶‍♀️','badge-defis':'🏅','badge-niveau3':'📈','badge-4semaines':'📅','badge-66jours':'🧠',
+ sauvegarder:'💾',restaurer:'📂',recycler:'♻️','rayon-fl':'🥦','rayon-vp':'🍗','rayon-fr':'🥚','rayon-ep':'🥫','rayon-su':'❄️','rayon-bo':'🥖','rayon-pl':'🧂',
+ partager:'📤',supprimer:'🗑️',cadenas:'🔒',ajouter:'➕',semaine:'🗓️','eq-chaise':'🪑','eq-table':'🍽️'};
+const ic=(n,emo)=>`<img class="ico" src="img/ic/${n}.webp" alt="" data-e="${emo||EMO[n]||''}" onerror="this.replaceWith(this.dataset.e)">`;
+const E=n=>ic(n,EMO[n]);
+Object.entries(EQ).forEach(([k,v])=>{EMO['eq-'+k]=v.e;v.e=ic('eq-'+k,v.e);});
+Object.entries(GOALS).forEach(([k,v])=>{EMO['goal-'+k]=v.e;v.e=ic('goal-'+k,v.e);});
+Object.entries(FB).forEach(([k,v])=>{EMO['fb-'+k]=v.e;v.e=ic('fb-'+k,v.e);});
 
 /* ================= Disponibilité des exercices ================= */
 function hasEq(e){const P=S.profile||{eq:[]};return e.eq.every(q=>SOFT_EQ.includes(q)||P.eq.includes(q));}
@@ -752,6 +776,7 @@ function catchup(){
  return null;
 }
 const KIND={A:{t:'Force · Corps entier A',e:'💪',d:'Jambes, poussée, fessiers, dos, ventre'},B:{t:'Force · Corps entier B',e:'🔥',d:'Arrière des cuisses, fentes, épaules, posture, gainage'},C:{t:'Cardio doux & ventre',e:'💃',d:'Bouger sans sauter, et renforcer le ventre'},doux:{t:'Séance douce',e:'🌸',d:'Pour les jours de règles ou de fatigue'},express:{t:'Express 10 min',e:'⚡',d:'Quand tu as peu de temps'}};
+Object.entries(KIND).forEach(([k,v])=>{v.e=ic('seance-'+k.toLowerCase(),v.e);});
 
 function makeSession(kind,dur){
  const P=S.profile;dur=dur||P.dur;
@@ -801,7 +826,7 @@ function applyFeedback(id,fb,slot){
 
 /* ================= Messages de Mira, la coach ================= */
 const MSG={
- regles:['Pendant tes règles, la séance douce est parfaite : elle aide même à avoir moins mal. Écoute ton corps, {p} 🌸','Jour de règles ? On y va en douceur aujourd’hui, et c’est tout aussi utile.'],
+ regles:['Pendant tes règles, la séance douce est parfaite : elle aide même à avoir moins mal. Écoute ton corps, {p}.','Jour de règles ? On y va en douceur aujourd’hui, et c’est tout aussi utile.'],
  matin:['Bonjour {p} ! Aujourd’hui, on bouge un peu ?','Bien dormi {p} ? Une petite séance pour bien démarrer la journée ?','Nouvelle journée, nouvelle petite victoire à aller chercher.'],
  aprem:['Hey {p} ! C’est le bon moment pour ta séance.','Un petit effort maintenant, une grosse fierté après !','Quelques minutes pour toi, ça compte.'],
  soir:['Bonsoir {p} ! Une séance avant de te poser ?','Ce soir on bouge un peu, et après repos bien mérité.','Pas besoin d’être parfaite, juste de commencer.'],
@@ -829,45 +854,45 @@ function renderHome(){
  const ws=weekStart(k);let planned=0,did=0;
  let wk='';for(let i=0;i<7;i++){const d=addDays(ws,i),pk=planFor(d),dn=doneOn(d).length>0;if(pk)planned++;if(dn)did++;
   const cls=(dn?'done':pk?(d<k?'miss':'plan'):'')+(d===k?' tdy':'');
-  wk+=`<div class="wd ${cls}">${JC[parseKey(d).getDay()]}<span class="dot">${dn?'✓':pk==='past'?'–':pk?(pk==='C'?'💃':'💪'):(S.walks[d]?'🚶‍♀️':'·')}</span></div>`;}
+  wk+=`<div class="wd ${cls}">${JC[parseKey(d).getDay()]}<span class="dot">${dn?'✓':pk==='past'?'–':pk?KIND[pk].e:(S.walks[d]?E('marche'):'·')}</span></div>`;}
  const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(isPlanned(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
  const pd=periodDay(k),np=nextPeriod(),soon=np&&!pd&&diffDays(k,np.d)>=0&&diffDays(k,np.d)<=2;
- if(checkChallenges())setTimeout(()=>{confetti();toast('🏅 Tous tes défis du mois sont réussis !');},500);
+ if(checkChallenges())setTimeout(()=>{confetti();toast('Tous tes défis du mois sont réussis !');},500);
  let bub=done?msg('fait'):pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
- let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?'☀️':'🌙'}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">⚙️</button></div>
- <div class="cannelle">${canImg(done?'bravo':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
- if(pd&&!done)html+=`<div class="card cyc"><span class="ri">🌸</span><div style="flex:1"><b>Jour ${pd} de tes règles</b><div class="hint">${kind?'Mira te propose la séance douce aujourd’hui. Si tu te sens bien, ta séance normale reste possible.':'Une marche douce ou la séance douce peuvent soulager les douleurs.'}</div><div class="row" style="margin-top:10px"><button class="btn small" data-a="preview" data-k="doux">🌸 Séance douce</button><button class="btn ghost small" data-a="cycle">Mes règles</button></div></div></div>`;
- else if(soon)html+=`<div class="card cyc"><span class="ri">🌸</span><div style="flex:1"><b>Tes règles arrivent bientôt</b><div class="hint">Estimation : vers le ${fmtLong(np.d)}. Quand elles commencent, note-le pour que Mira adapte tes séances.</div><button class="btn ghost small" data-a="cycle" style="margin-top:10px">Mes règles ont commencé</button></div></div>`;
+ let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?E('soleil'):E('repos')}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div>
+ <div class="cannelle">${canImg(done?'bravo':pd?'regles':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
+ if(pd&&!done)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Jour ${pd} de tes règles</b><div class="hint">${kind?'Mira te propose la séance douce aujourd’hui. Si tu te sens bien, ta séance normale reste possible.':'Une marche douce ou la séance douce peuvent soulager les douleurs.'}</div><div class="row" style="margin-top:10px"><button class="btn small" data-a="preview" data-k="doux">🌸 Séance douce</button><button class="btn ghost small" data-a="cycle">Mes règles</button></div></div></div>`;
+ else if(soon)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Tes règles arrivent bientôt</b><div class="hint">Estimation : vers le ${fmtLong(np.d)}. Quand elles commencent, note-le pour que Mira adapte tes séances.</div><button class="btn ghost small" data-a="cycle" style="margin-top:10px">Mes règles ont commencé</button></div></div>`;
  if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
   html+=`<div class="today"><div class="k">${cu?'Rattrapage · séance de '+JOURS[parseKey(cu.day).getDay()]:'Séance du jour'}</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
-  <div class="meta"><span>⏱️ ${fmtMin(sessionSeconds(sess))}</span><span>🔁 ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>🏋️ ${n} exercices</span></div>
+  <div class="meta"><span>${E('chrono')} ${fmtMin(sessionSeconds(sess))}</span><span>${E('tours')} ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>${EQ.halteres.e} ${n} exercices</span></div>
   <button class="btn" data-a="preview" data-k="${kind}">Voir et commencer</button></div>`;}
- else if(done){const s=doneOn(k)[0];html+=`<div class="today done"><div class="k">Aujourd’hui</div><h2>✓ Séance faite !</h2><div class="hint" style="color:#fff;opacity:.92">${esc(KIND[s.kind]?KIND[s.kind].t:'Séance')} · ${fmtMin(s.secs||0)}</div><div class="meta"></div><button class="btn" data-a="walk">🚶‍♀️ Ajouter une marche</button></div>`;}
- else{html+=`<div class="today rest"><div class="k">Aujourd’hui</div><h2>🌙 Jour de repos</h2><div class="hint" style="color:#fff;opacity:.92">Tes muscles se renforcent pendant le repos. Une marche de 15 à 30 minutes est idéale aujourd’hui.</div><div class="meta"></div><button class="btn" data-a="walk">🚶‍♀️ J’ai marché</button></div>`;}
+ else if(done){const s=doneOn(k)[0];html+=`<div class="today done"><div class="k">Aujourd’hui</div><h2>✓ Séance faite !</h2><div class="hint" style="color:#fff;opacity:.92">${esc(KIND[s.kind]?KIND[s.kind].t:'Séance')} · ${fmtMin(s.secs||0)}</div><div class="meta"></div><button class="btn" data-a="walk">${E('marche')} Ajouter une marche</button></div>`;}
+ else{html+=`<div class="today rest"><div class="k">Aujourd’hui</div><h2>${E('repos')} Jour de repos</h2><div class="hint" style="color:#fff;opacity:.92">Tes muscles se renforcent pendant le repos. Une marche de 15 à 30 minutes est idéale aujourd’hui.</div><div class="meta"></div><button class="btn" data-a="walk">${E('marche')} J’ai marché</button></div>`;}
  const rs=remindState();
- if(rs==='off'||rs==='changed')html+=`<button class="card remind" data-a="remind"><span class="ri">🔔</span><span class="tx"><b>${rs==='changed'?'Mets à jour tes rappels':'Active tes rappels'}</b><small>${rs==='changed'?'Tes jours ou ton heure ont changé':'Une notification à l’heure de chaque séance'}</small></span><span class="go">›</span></button>`;
+ if(rs==='off'||rs==='changed')html+=`<button class="card remind" data-a="remind"><span class="ri">${E('rappels')}</span><span class="tx"><b>${rs==='changed'?'Mets à jour tes rappels':'Active tes rappels'}</b><small>${rs==='changed'?'Tes jours ou ton heure ont changé':'Une notification à l’heure de chaque séance'}</small></span><span class="go">›</span></button>`;
  const mins=weekMinutes(ws),goal=150;
- html+=`<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="ring">${ringSVG(mins/goal,86,10,'#ff6a4d')}<div class="rv">${mins}<small>/ ${goal} min</small></div></div><div style="flex:1"><b>Cette semaine</b><div class="hint" style="margin-top:2px">${did} séance${did>1?'s':''} sur ${planned} prévue${planned>1?'s':''}</div><div class="hint">${mins} minutes actives sur ${goal} conseillées (séances + marche)</div></div></div><div class="week" style="margin-top:14px">${wk}</div></div>`;
+ html+=`<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="ring">${ringSVG(mins/goal,86,10,'#ff6a4d')}<div class="rv">${mins}<small>/ ${goal} min</small></div></div><div style="flex:1"><b>${E('semaine')} Cette semaine</b><div class="hint" style="margin-top:2px">${did} séance${did>1?'s':''} sur ${planned} prévue${planned>1?'s':''}</div><div class="hint">${mins} minutes actives sur ${goal} conseillées (séances + marche)</div></div></div><div class="week" style="margin-top:14px">${wk}</div></div>`;
  html+=`<div class="acts">
-  <button class="act" data-a="preview" data-k="doux"><span class="ai">🌸</span><b>Séance douce</b><small>Règles, fatigue ou douleurs : 12 min tout en douceur</small></button>
-  <button class="act" data-a="preview" data-k="express"><span class="ai">⚡</span><b>Express 10 min</b><small>Peu de temps ? Le minimum qui compte</small></button>
-  <button class="act" data-a="walk"><span class="ai">🚶‍♀️</span><b>J’ai marché</b><small>${S.walks[k]?S.walks[k]+' min notées aujourd’hui':'Note tes minutes de marche'}</small></button>
-  <button class="act" data-a="cycle"><span class="ai">🩸</span><b>Mes règles</b><small>${pd?'Jour '+pd+' · séances adaptées':np?'Prochaines vers le '+parseKey(np.d).getDate()+' '+MOIS[parseKey(np.d).getMonth()]:'Note-les : Mira adapte tes séances'}</small></button></div>`;
+  <button class="act" data-a="preview" data-k="doux"><span class="ai">${E('seance-doux')}</span><b>Séance douce</b><small>Règles, fatigue ou douleurs : 12 min tout en douceur</small></button>
+  <button class="act" data-a="preview" data-k="express"><span class="ai">${E('seance-express')}</span><b>Express 10 min</b><small>Peu de temps ? Le minimum qui compte</small></button>
+  <button class="act" data-a="walk"><span class="ai">${E('marche')}</span><b>J’ai marché</b><small>${S.walks[k]?S.walks[k]+' min notées aujourd’hui':'Note tes minutes de marche'}</small></button>
+  <button class="act" data-a="cycle"><span class="ai">${E('regles')}</span><b>Mes règles</b><small>${pd?'Jour '+pd+' · séances adaptées':np?'Prochaines vers le '+parseKey(np.d).getDate()+' '+MOIS[parseKey(np.d).getMonth()]:'Note-les : Mira adapte tes séances'}</small></button></div>`;
  el('v-home').innerHTML=html;
 }
 
 /* ================= Programme ================= */
 function renderPlan(){
  const P=S.profile,k=todayKey(),ws=weekStart(k);
- let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${phaseName()} · ${P.days.length} séances par semaine · ${P.dur} min</div></div><button class="iconbtn" data-a="editProfile" aria-label="Modifier">✏️</button></div>
- <div class="card"><b>🎯 Mes objectifs</b><div class="zones" style="margin:8px 0 10px">${P.goals.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><div class="row"><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button><button class="btn ghost small" data-a="editProfile">Tout modifier</button></div><div class="hint" style="margin-top:8px">Tu peux changer à tout moment : tes progrès sont gardés.</div></div>`;
+ let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${phaseName()} · ${P.days.length} séances par semaine · ${P.dur} min</div></div><button class="iconbtn" data-a="editProfile" aria-label="Modifier">${E('modifier')}</button></div>
+ <div class="card"><b>${E('objectifs')} Mes objectifs</b><div class="zones" style="margin:8px 0 10px">${P.goals.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><div class="row"><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button><button class="btn ghost small" data-a="editProfile">Tout modifier</button></div><div class="hint" style="margin-top:8px">Tu peux changer à tout moment : tes progrès sont gardés.</div></div>`;
  const r=phaseRounds();
  html+=`<div class="card"><b>Où tu en es</b><div class="hint" style="margin:4px 0 10px">${r===1?'Les 4 premières séances servent à apprendre les mouvements : 1 tour seulement, sans forcer.':r===2?'Ton corps s’habitue : on passe à 2 tours.':'Tu es prête pour 3 tours (si ton temps le permet).'}</div>
  <div class="row"><div><span class="pill ${r>=1?'':'gray'}">1. Découverte</span></div><div><span class="pill ${r>=2?'':'gray'}">2. Construction</span></div><div><span class="pill ${r>=3?'':'gray'}">3. Progression</span></div></div></div>`;
  html+=`<div class="sec-t">Cette semaine</div><div class="card">`;
  for(let i=0;i<7;i++){const d=addDays(ws,i),pk=planFor(d),dn=doneOn(d).length>0;
   let pk2=pk;const cu2=d===k&&!pk&&catchup();if(cu2)pk2=cu2.kind;const past=pk==='past',ok=pk2&&!past&&!dn;
-  html+=`<div class="exrow" ${ok?`data-a="preview" data-k="${pk2}"`:''} style="cursor:${ok?'pointer':'default'}"><span class="pic" style="width:46px;height:46px;border-radius:14px;background:${dn?'#e1f6ee':past?'#f3eeea':pk2?'#ffe9e2':'#f6f0eb'}"><span class="pic-emo" style="display:block;font-size:22px">${dn?'✅':past?'⏭️':pk2?KIND[pk2].e:'🌙'}</span></span><div class="tx"><b>${cap(JOURS[parseKey(d).getDay()])}${d===k?' · aujourd’hui':''}</b><span>${dn?(KIND[(doneOn(d)[0]||{}).kind]||KIND.A).t+' · faite':past?'Séance manquée · elle sera faite à la prochaine séance':cu2?'Rattrapage possible : '+KIND[pk2].t:pk?KIND[pk].t:'Repos · marche conseillée'}</span></div>${ok?'<span class="go">›</span>':''}</div>`;}
+  html+=`<div class="exrow" ${ok?`data-a="preview" data-k="${pk2}"`:''} style="cursor:${ok?'pointer':'default'}"><span class="pic" style="width:46px;height:46px;border-radius:14px;background:${dn?'#e1f6ee':past?'#f3eeea':pk2?'#ffe9e2':'#f6f0eb'}"><span class="pic-emo" style="display:block;font-size:22px">${dn?E('fait'):past?E('passe'):pk2?KIND[pk2].e:E('repos')}</span></span><div class="tx"><b>${cap(JOURS[parseKey(d).getDay()])}${d===k?' · aujourd’hui':''}</b><span>${dn?(KIND[(doneOn(d)[0]||{}).kind]||KIND.A).t+' · faite':past?'Séance manquée · elle sera faite à la prochaine séance':cu2?'Rattrapage possible : '+KIND[pk2].t:pk?KIND[pk].t:'Repos · marche conseillée'}</span></div>${ok?'<span class="go">›</span>':''}</div>`;}
  html+=`</div>`;
  ['A','B'].concat(P.days.length>=3?['C']:[]).forEach(kd=>{const sess=makeSession(kd);
   html+=`<div class="sec-t">${KIND[kd].e} ${KIND[kd].t}</div><div class="card">`;
@@ -892,13 +917,13 @@ function renderLib(){
 }
 function openEx(id,slot){
  const e=EXI[id];const t=target(e);
- const eqTxt=e.eq.filter(q=>!SOFT_EQ.includes(q)).map(q=>EQ[q]?EQ[q].e+' '+EQ[q].t:q).concat(e.eq.includes('chaise')?['🪑 Chaise']:[]).concat(e.eq.includes('table')?['🍽️ Table ou plan de travail']:[]);
+ const eqTxt=e.eq.filter(q=>!SOFT_EQ.includes(q)).map(q=>EQ[q]?EQ[q].e+' '+EQ[q].t:q).concat(e.eq.includes('chaise')?[E('eq-chaise')+' Chaise']:[]).concat(e.eq.includes('table')?[E('eq-table')+' Table ou plan de travail']:[]);
  let html=`<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2>
  <div class="zones"><span class="pill">${CAT[e.cat]}</span>${e.z.filter(z=>ZONES[z]&&z!=='echauffement'&&z!=='etirement').map(z=>`<span class="pill vio">${ZONES[z]}</span>`).join('')}<span class="pill gray">Niveau ${e.lvl}/5</span></div>
  <div class="hint" style="margin-bottom:6px">${eqTxt.length?'Matériel : '+eqTxt.join(', '):'Sans matériel'} · Ton objectif actuel : <b style="color:var(--acc)">${targetTxt(e,t)}</b></div>
  <div class="sec-t" style="margin-top:12px">Comment faire</div><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
- ${(e.tips||[]).map(s=>`<div class="tip">💡 <span>${esc(s)}</span></div>`).join('')}
- <div class="tip" style="background:var(--vio-soft)">🫁 <span>${esc(e.breath)}</span></div>`;
+ ${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}
+ <div class="tip" style="background:var(--vio-soft)">${E('souffle')} <span>${esc(e.breath)}</span></div>`;
  const alt=[];if(e.easier&&EXI[e.easier])alt.push(['Plus facile',EXI[e.easier]]);if(e.harder&&EXI[e.harder])alt.push(['Plus difficile',EXI[e.harder]]);
  if(alt.length)html+=`<div class="sec-t" style="margin-top:14px">Variantes</div><div class="card" style="margin-bottom:8px">${alt.map(([l,a])=>`<button class="exrow" data-a="ex" data-id="${a.id}" ${slot?`data-slot="${slot}"`:''}>${exImg(a)}<div class="tx"><b>${esc(a.n)}</b><span>${l}${okEx(a)?'':' · pas disponible pour toi'}</span></div><span class="go">›</span></button>`).join('')}</div>`;
  if(slot&&SLOTS[slot]){const others=EX.filter(x=>SLOTS[slot].pat.includes(x.pat)&&okEx(x)&&x.id!==id&&(x.cat==='force'||x.cat==='gainage'));const cur=slotEx(slot);
@@ -910,7 +935,7 @@ function openEx(id,slot){
 /* ================= Feuilles ================= */
 function openSheet(html,mount){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheetBg';bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)closeSheet();});document.body.appendChild(bg);document.body.style.overflow='hidden';if(mount)mount(bg.querySelector('.sheet'));}
 function closeSheet(){const b=el('sheetBg');if(b)b.remove();if(!el('pl')&&!el('ob'))document.body.style.overflow='';}
-function openWalk(){const k=todayKey();openSheet(`<div class="grab"></div><h2>🚶‍♀️ J’ai marché</h2><p class="hint">La marche rapide compte dans tes minutes actives de la semaine. Objectif santé : 150 minutes par semaine au total.</p>
+function openWalk(){const k=todayKey();openSheet(`<div class="grab"></div><h2>${E('marche')} J’ai marché</h2><p class="hint">La marche rapide compte dans tes minutes actives de la semaine. Objectif santé : 150 minutes par semaine au total.</p>
  <div class="chips" style="margin:12px 0">${[10,15,20,30,45,60].map(m=>`<button class="chip" data-m="${m}">${m} min</button>`).join('')}</div>
  <input type="number" id="wMin" inputmode="numeric" placeholder="Ou écris le nombre de minutes" value="${S.walks[k]||''}">
  <div style="height:12px"></div><button class="btn" id="wOk">Enregistrer</button>${S.walks[k]?'<button class="btn ghost" id="wDel" style="margin-top:8px">Effacer la marche du jour</button>':''}`,s=>{
@@ -925,13 +950,13 @@ function openPreview(kind){
  const sess=makeSession(kind,dur||undefined);const secs=sessionSeconds(sess);
  const row=(e,txt,slot)=>`<button class="exrow" data-a="ex" data-id="${e.id}" ${slot&&SLOTS[slot]?`data-slot="${slot}"`:''}>${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${txt}</span></div><span class="go">›</span></button>`;
  let html=`<div class="grab"></div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><p class="hint" style="margin:0 0 10px">${KIND[kind].d}</p>
- <div class="zones"><span class="pill">⏱️ environ ${fmtMin(secs)}</span><span class="pill vio">🔁 ${sess.rounds} tour${sess.rounds>1?'s':''}</span>${kind!=='doux'&&kind!=='express'?`<span class="pill gray">${phaseName()}</span>`:''}</div>`;
+ <div class="zones"><span class="pill">${E('chrono')} environ ${fmtMin(secs)}</span><span class="pill vio">${E('tours')} ${sess.rounds} tour${sess.rounds>1?'s':''}</span>${kind!=='doux'&&kind!=='express'?`<span class="pill gray">${phaseName()}</span>`:''}</div>`;
  if(dur)html+=`<div class="seg" style="margin:10px 0 4px">${[10,20,30].map(d=>`<button class="${d===dur?'on':''}" data-a="pdur" data-d="${d}" data-k="${kind}">${d} min</button>`).join('')}</div>`;
  html+=`<div class="sec-t" style="margin-top:12px">1 · Échauffement</div><div class="card">${sess.wu.map(id=>row(EXI[id],EXI[id].s[0]+' s')).join('')}</div>
  <div class="sec-t">2 · Circuit${sess.rounds>1?' × '+sess.rounds+' tours':''}</div><div class="card">${sess.main.map(m=>{const e=EXI[m.id];return row(e,m.work?m.work+' s':targetTxt(e,m.easy?(e.u==='reps'?e.r[0]:e.s[0]):null),m.slot);}).join('')}
  <div class="hint" style="margin-top:8px">Repos ${S.settings.restEx} s entre deux exercices, ${S.settings.restRound} s entre deux tours. Touche un exercice pour le voir ou le remplacer.</div></div>
  <div class="sec-t">3 · Retour au calme</div><div class="card">${sess.cd.map(id=>{const e=EXI[id];return row(e,e.s[0]+' s'+(e.side?' de chaque côté':''));}).join('')}</div>`;
- if(S.sessions.filter(s=>s.done).length<2)html+=`<div class="note-sci">💡 <b>Pour ta première séance :</b> va doucement. Arrête chaque série quand il te resterait encore 2 ou 3 répétitions possibles. C’est normal d’avoir un peu de courbatures le lendemain, elles diminuent très vite les séances suivantes.</div><div style="height:10px"></div>`;
+ if(S.sessions.filter(s=>s.done).length<2)html+=`<div class="note-sci">${E('astuce')} <b>Pour ta première séance :</b> va doucement. Arrête chaque série quand il te resterait encore 2 ou 3 répétitions possibles. C’est normal d’avoir un peu de courbatures le lendemain, elles diminuent très vite les séances suivantes.</div><div style="height:10px"></div>`;
  html+=`<button class="btn" data-a="start" data-k="${kind}" data-d="${dur||''}">▶︎ Commencer</button>`;
  openSheet(html);
 }
@@ -1022,16 +1047,16 @@ function draw(){
   if(s.sec)body+=`${plRing()}`;
   else body+=`<div class="tgt">${s.reps} ${e.side?'<span style="font-size:20px">de chaque côté</span>':'<span style="font-size:20px">répétitions</span>'}</div><div class="cue">${esc(e.steps[Math.min(2,e.steps.length-1)])}</div>`;
   body+=`<button class="pl-howto" data-p="how">Comment faire ?</button></div>`;
-  foot=s.sec?`<div class="pl-mini"><button data-p="back">⏮ Retour</button><button data-p="pause">⏸ Pause</button><button data-p="skip">Passer ⏭</button></div>`
-   :`<button class="btn" data-p="done">✓ C’est fait</button><div class="pl-mini"><button data-p="back">⏮ Retour</button><button data-p="pause">⏸ Pause</button><button data-p="skip">Passer ⏭</button></div>`;
+  foot=s.sec?`<div class="pl-mini"><button data-p="back">Retour</button><button data-p="pause">Pause</button><button data-p="skip">Passer</button></div>`
+   :`<button class="btn" data-p="done">✓ C’est fait</button><div class="pl-mini"><button data-p="back">Retour</button><button data-p="pause">Pause</button><button data-p="skip">Passer</button></div>`;
  }else{const n=nextExStep(PL.i+1);const ne=n&&EXI[n.id];
   body=`<div class="pl-phase">${s.t==='switch'?'Change de côté':esc(s.label||'Repos')}</div><div class="pl-body">${plRing()}`;
   if(ne&&s.t!=='switch')body+=`<div class="pl-next">${exImg(ne)}<div><small>Ensuite</small><b>${esc(ne.n)}</b><span>${n.reps?n.reps+(ne.side?' de chaque côté':' répétitions'):n.sec+' s'+(ne.side?' de chaque côté':'')}</span></div></div>`;
   if(s.t==='switch')body+=`<div class="cue">Même exercice, de l’autre côté.</div>`;
   else body+=`<div class="pl-can">${canImg(s.big?'bravo':'repos')}<span>${esc(s.big&&s.label?msg('bravo'):msg('repos_ex'))}</span></div>`;
   body+=`</div>`;
-  foot=`<div class="pl-mini"><button data-p="plus">+15 s</button><button data-p="pause">⏸ Pause</button><button data-p="skip">Passer ⏭</button></div>`;}
- ov.innerHTML=`<div class="pl-top"><button data-p="pause" aria-label="Pause">✕</button>${prog}<button data-p="sound" aria-label="Son">${S.settings.sound?'🔊':'🔇'}</button></div>${body}<div class="pl-foot">${foot}</div>`;
+  foot=`<div class="pl-mini"><button data-p="plus">+15 s</button><button data-p="pause">Pause</button><button data-p="skip">Passer</button></div>`;}
+ ov.innerHTML=`<div class="pl-top"><button data-p="pause" aria-label="Pause">✕</button>${prog}<button data-p="sound" aria-label="Son">${S.settings.sound?E('son'):E('muet')}</button></div>${body}<div class="pl-foot">${foot}</div>`;
  updRing();
 }
 function pause(on){if(!PL)return;const s=curStep();
@@ -1052,7 +1077,7 @@ function plClick(e){
  else if(a==='how'){const s=curStep();const id=s.t==='ex'?s.id:(nextExStep(PL.i)||{}).id;if(id){pause(true);openSheet(howHTML(EXI[id]));const bg=el('sheetBg');bg.style.zIndex=70;}}
  else if(a==='stop'){const any=Object.keys(PL.doneMain).length>0;finishSession(false,any);}
 }
-function howHTML(e){return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${(e.tips||[]).map(s=>`<div class="tip">💡 <span>${esc(s)}</span></div>`).join('')}<div class="tip" style="background:var(--vio-soft)">🫁 <span>${esc(e.breath)}</span></div><div style="height:12px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
+function howHTML(e){return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div class="tip" style="background:var(--vio-soft)">${E('souffle')} <span>${esc(e.breath)}</span></div><div style="height:12px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
 
 /* ================= Fin de séance ================= */
 function finishSession(complete,partial){
@@ -1066,7 +1091,7 @@ function finishSession(complete,partial){
  let html=`<div class="grab"></div><div class="fin">${canImg('bravo','can-big')}<h2 style="font-size:28px">${complete?'Séance terminée !':'Bien joué quand même !'}</h2><p class="hint" style="margin:4px 0 0">${esc(msg('fait'))}</p>
  <div class="stats3"><div><b>${fmtMin(secs)}</b><small>de sport</small></div><div><b>${doneIds.length}</b><small>exercices</small></div><div><b>${S.sessions.filter(s=>s.done).length+1}</b><small>séances en tout</small></div></div></div>`;
  if(fbList.length)html+=`<div class="sec-t">Comment c’était ? (pour adapter la prochaine séance)</div><div class="card">${fbList.map(x=>{const e=EXI[x.id];return `<div class="fbrow" data-id="${x.id}" data-slot="${x.slot}"><b>${esc(e.n)}</b> <span class="hint">· ${targetTxt(e)}</span><div class="chips">${Object.entries(FB).map(([k,v])=>`<button class="chip ${k==='ok'?'on':''}" data-v="${k}">${v.e} ${v.t}</button>`).join('')}</div></div>`;}).join('')}<div class="hint" style="margin-top:10px">« Facile » : tu aurais pu en faire beaucoup plus. « Trop dur » : tu n’as pas réussi ou c’était épuisant. « Douleur » : une douleur qui pique, pas la brûlure normale du muscle.</div></div>`;
- html+=`<div class="sec-t">Comment tu te sens ?</div><div class="moods">${['😫','😕','🙂','😊','🤩'].map((m,i)=>`<button data-mood="${i+1}">${m}</button>`).join('')}</div><div style="height:16px"></div><button class="btn" id="finOk">Enregistrer</button>`;
+ html+=`<div class="sec-t">Comment tu te sens ?</div><div class="moods">${[1,2,3,4,5].map(i=>`<button data-mood="${i}">${E('mood-'+i)}</button>`).join('')}</div><div style="height:16px"></div><button class="btn" id="finOk">Enregistrer</button>`;
  openSheet(html,s=>{
   s.querySelectorAll('.fbrow .chip').forEach(c=>c.onclick=()=>{c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');});
   s.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{s.querySelectorAll('[data-mood]').forEach(x=>x.classList.remove('on'));b.classList.add('on');rec.mood=+b.dataset.mood;});
@@ -1101,21 +1126,21 @@ function obDraw(){
  else if(id==='eq'){body=`<h2>Quel matériel as-tu ?</h2><p class="lead">Coche tout ce que tu as. Une chaise et une table suffisent pour commencer.</p>${Object.entries(EQ).map(([k,v])=>`<button class="opt ${d.eq.includes(k)?'on':''}" data-o="eq" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b><small>${v.d}</small></span><span class="ck"></span></button>`).join('')}
   ${d.eq.includes('halteres')?`<div class="card" style="margin-top:6px"><b>Poids de chaque haltère</b><div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3,4,5].map(k=>`<button class="chip ${d.kg===k?'on':''}" data-o="kg" data-v="${k}">${String(k).replace('.',',')} kg</button>`).join('')}</div></div>`:''}`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='goals'){canNext=d.goals.length>0;body=`<h2>Qu’est-ce que tu aimerais ?</h2><p class="lead">Choisis jusqu’à 3 objectifs. Le programme s’adapte à ce que tu choisis.</p>${Object.entries(GOALS).map(([k,v])=>`<button class="opt ${d.goals.includes(k)?'on':''}" data-o="goal" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b></span><span class="ck"></span></button>`).join('')}
-  ${d.goals.includes('ventre')||d.goals.includes('poids')?`<div class="note-sci">🔬 <b>À savoir :</b> on ne peut pas choisir où le corps perd sa graisse. Des études l’ont vérifié : faire beaucoup d’abdos n’affine pas plus le ventre que le reste. Ce qui fait baisser la graisse, c’est l’ensemble des séances, la marche et l’alimentation. Par contre, renforcer le ventre le rend plus ferme et améliore la posture.</div>`:''}`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>${OB.only==='goals'?'Enregistrer mes objectifs':'Continuer'}</button>`;}
- else if(id==='avoid'){body=`<h2>Une zone fragile ?</h2><p class="lead">Si une zone te fait mal souvent, j’évite les exercices qui la sollicitent.</p>${Object.entries(AVOID).map(([k,v])=>`<button class="opt ${d.avoid.includes(k)?'on':''}" data-o="avoid" data-v="${k}"><span class="oe">${{genoux:'🦵',dos:'🔙',poignets:'✋',epaules:'💪'}[k]}</span><span class="ot"><b>${v}</b></span><span class="ck"></span></button>`).join('')}<button class="opt ${!d.avoid.length?'on':''}" data-o="avoidNone"><span class="oe">👍</span><span class="ot"><b>Aucune</b></span><span class="ck"></span></button>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+  ${d.goals.includes('ventre')||d.goals.includes('poids')?`<div class="note-sci">${E('science')} <b>À savoir :</b> on ne peut pas choisir où le corps perd sa graisse. Des études l’ont vérifié : faire beaucoup d’abdos n’affine pas plus le ventre que le reste. Ce qui fait baisser la graisse, c’est l’ensemble des séances, la marche et l’alimentation. Par contre, renforcer le ventre le rend plus ferme et améliore la posture.</div>`:''}`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>${OB.only==='goals'?'Enregistrer mes objectifs':'Continuer'}</button>`;}
+ else if(id==='avoid'){body=`<h2>Une zone fragile ?</h2><p class="lead">Si une zone te fait mal souvent, j’évite les exercices qui la sollicitent.</p>${Object.entries(AVOID).map(([k,v])=>`<button class="opt ${d.avoid.includes(k)?'on':''}" data-o="avoid" data-v="${k}"><span class="oe">${E('zone-'+k)}</span><span class="ot"><b>${v}</b></span><span class="ck"></span></button>`).join('')}<button class="opt ${!d.avoid.length?'on':''}" data-o="avoidNone"><span class="oe">${E('zone-aucune')}</span><span class="ot"><b>Aucune</b></span><span class="ck"></span></button>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='days'){const n=d.days.length;canNext=n>=2&&n<=4;const ord=[1,2,3,4,5,6,0];const consec=ord.some((x,i)=>d.days.includes(x)&&d.days.includes(ord[(i+1)%7]));
   body=`<h2>Quels jours pour le sport ?</h2><p class="lead">Choisis 2 à 4 jours. 3 jours non consécutifs, c’est l’idéal pour débuter.</p><div class="days">${ord.map(x=>`<button class="${d.days.includes(x)?'on':''}" data-o="day" data-v="${x}">${JC[x]}</button>`).join('')}</div>
   <p class="hint" style="margin-top:12px;text-align:center">${n} jour${n>1?'s':''} choisi${n>1?'s':''}${n<2?' · il en faut au moins 2':n>4?' · 4 maximum pour bien récupérer':''}</p>
   ${consec&&canNext?`<div class="note-sci">Deux jours d’affilée, c’est possible : les séances alternent les exercices pour que les muscles récupèrent.</div>`:''}
-  <div class="note-sci">🔬 Les recommandations pour débuter le renforcement musculaire, et celles pour le SOPK, conseillent au moins 2 séances par semaine, sur des jours non consécutifs.</div>`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>Continuer</button>`;}
+  <div class="note-sci">${E('science')} Les recommandations pour débuter le renforcement musculaire, et celles pour le SOPK, conseillent au moins 2 séances par semaine, sur des jours non consécutifs.</div>`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>Continuer</button>`;}
  else if(id==='dur'){body=`<h2>Combien de temps par séance ?</h2><p class="lead">Tu pourras changer à chaque séance. Commencer court, c’est plus facile à tenir.</p><div class="bigchoices">${[10,20,30].map(m=>`<button class="${d.dur===m?'on':''}" data-o="dur" data-v="${m}"><b>${m}</b><small>minutes</small></button>`).join('')}</div>
   <div style="margin-top:22px"><b>À quelle heure tu préfères faire ta séance ?</b><p class="hint" style="margin:4px 0 8px">Pour te le rappeler. Faire son sport toujours au même moment aide à en faire une habitude.</p><input type="time" id="obHour" value="${esc(d.hour)}"></div>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='ready'){const days=d.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>JOURS[x]).join(', ');
   body=`<div style="text-align:center">${canImg('plan','').replace('class="pic','style="width:130px;height:130px;border-radius:50%;margin:0 auto 14px;box-shadow:var(--sh)" class="pic')}</div><h2>Ton programme est prêt, ${esc(d.prenom)} !</h2>
-  <div class="card"><div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">📅</span></span><div class="tx"><b>${d.days.length} séances par semaine</b><span>${cap(days)}</span></div></div>
-  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">⏱️</span></span><div class="tx"><b>${d.dur} minutes</b><span>Échauffement, circuit, retour au calme</span></div></div>
-  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🌱</span></span><div class="tx"><b>On commence tout doux</b><span>4 séances de découverte, puis ça augmente petit à petit selon ce que tu ressens</span></div></div>
-  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🎯</span></span><div class="tx"><b>${d.goals.map(g=>GOALS[g].t).join(', ')}</b><span>Exercices choisis pour tes objectifs</span></div></div></div>
+  <div class="card"><div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('calendrier')}</span></span><div class="tx"><b>${d.days.length} séances par semaine</b><span>${cap(days)}</span></div></div>
+  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('chrono')}</span></span><div class="tx"><b>${d.dur} minutes</b><span>Échauffement, circuit, retour au calme</span></div></div>
+  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('pousse')}</span></span><div class="tx"><b>On commence tout doux</b><span>4 séances de découverte, puis ça augmente petit à petit selon ce que tu ressens</span></div></div>
+  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('objectifs')}</span></span><div class="tx"><b>${d.goals.map(g=>GOALS[g].t).join(', ')}</b><span>Exercices choisis pour tes objectifs</span></div></div></div>
   <div class="note-sci">À la fin de chaque séance, tu me dis si c’était facile ou trop dur, et j’adapte la suivante. Il faut environ 2 mois pour qu’une habitude devienne automatique, et rater une séance de temps en temps ne change rien.</div>`;
   foot=`<button class="btn" data-o="finish">${OB.edit?'Enregistrer':'Découvrir mon programme'}</button>`;}
  const pct=Math.round(OB.i/(OB_STEPS.length-1)*100);
@@ -1138,7 +1163,7 @@ function obClick(e){
  else if(a==='finish')finishOb();
 }
 function finishOb(){const d=OB.d;{const wasNew=!S.profile;S.profile=Object.assign({},S.profile||{},d);if(!S.startDate)S.startDate=todayKey();save();el('ob').remove();OB=null;document.body.style.overflow='';
-  document.querySelector('.tabs').style.display='';show('home');toast(wasNew?'Bienvenue '+d.prenom+' ! ✨':'Programme mis à jour ✓');}
+  document.querySelector('.tabs').style.display='';show('home');toast(wasNew?'Bienvenue '+d.prenom+' !':'Programme mis à jour ✓');}
 }
 
 /* ================= Nutrition =================
@@ -1211,19 +1236,20 @@ const NUT=[
  foods:['Eau, eau pétillante, infusions, thé léger','Les soupes et les fruits comptent aussi'],
  src:'Recommandations générales de santé publique'}
 ];
+NUT.forEach(n=>{EMO['nut-'+n.id]=n.e;n.e=ic('nut-'+n.id,n.e);});
 const NUT_OPEN=new Set();
 function renderNut(){
  const P=S.profile,G=P.goals;
  const mine=NUT.filter(n=>n.g!=='all'&&n.g.some(x=>G.includes(x))),base=NUT.filter(n=>n.g==='all'),other=NUT.filter(n=>n.g!=='all'&&!mine.includes(n));
  let html=`<div class="top"><div><h1>Nutrition</h1><div class="sub">Des conseils prouvés, adaptés à tes objectifs</div></div></div>
- <div class="cannelle">${canImg('plan')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>Ici, pas de régime miracle : uniquement ce que les études ont vraiment montré. Commence par les leçons de tes objectifs.</div></div>
- <div class="card"><b>🎯 Tes objectifs</b><div class="zones" style="margin:8px 0 10px">${G.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button></div>`;
+ <div class="cannelle">${canImg('nutrition')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>Ici, pas de régime miracle : uniquement ce que les études ont vraiment montré. Commence par les leçons de tes objectifs.</div></div>
+ <div class="card"><b>${E('objectifs')} Tes objectifs</b><div class="zones" style="margin:8px 0 10px">${G.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button></div>`;
  const card=n=>`<details class="card nut" data-nut="${n.id}"${NUT_OPEN.has(n.id)?' open':''}><summary><span class="ne">${n.e}</span><b>${esc(n.t)}</b></summary><p class="nl">${esc(n.intro)}</p>
   <div class="sec-t">Pourquoi</div><p class="nl">${esc(n.why)}</p>
   <div class="sec-t">Ce que tu fais</div><ul class="nlist">${n.todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   ${n.calc?protCalc():''}
   ${n.foods.length?`<div class="sec-t">Idées concrètes</div><ul class="nlist food">${n.foods.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  <div class="src">🔬 ${esc(n.src)}</div></details>`;
+  <div class="src">${E('science')} ${esc(n.src)}</div></details>`;
  if(mine.length)html+=`<div class="sec-t">Pour tes objectifs</div>${mine.map(card).join('')}`;
  html+=recCard();
  html+=`<div class="sec-t">Les bases</div>${base.map(card).join('')}`;
@@ -1250,16 +1276,16 @@ function icsFor(days,hhmm){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//M
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';}
 function remindState(){const P=S.profile;if(!P)return 'none';const r=S.settings.remind;if(!r)return 'off';return r===remindKey(P)?'on':'changed';}
 function openRemind(){const P=S.profile,st=remindState(),key=remindKey(P);
- openSheet(`<div class="grab"></div><div style="text-align:center;font-size:52px;margin:4px 0 6px">🔔</div><h2 style="text-align:center">${st==='changed'?'Mets à jour tes rappels':'Tes rappels de séance'}</h2>
+ openSheet(`<div class="grab"></div><div style="text-align:center;font-size:52px;margin:4px 0 6px">${E('rappels')}</div><h2 style="text-align:center">${st==='changed'?'Mets à jour tes rappels':'Tes rappels de séance'}</h2>
  <p class="lead" style="text-align:center;margin-bottom:12px">Une vraie notification sur ton iPhone, à l’heure de ta séance : <b>${esc(remindLabel(P))}</b>.</p>
- ${st==='changed'?`<div class="note-sci" style="margin-bottom:12px">⚠️ Tes jours ou ton heure ont changé. Supprime d’abord l’ancien rappel : dans l’app Calendrier, ouvre « 💪 Séance avec Mira » › Supprimer l’évènement › <b>Supprimer tous les évènements futurs</b> (à faire pour chaque jour). Puis ajoute les nouveaux ci-dessous.</div>`:''}
+ ${st==='changed'?`<div class="note-sci" style="margin-bottom:12px">${E('attention')} Tes jours ou ton heure ont changé. Supprime d’abord l’ancien rappel : dans l’app Calendrier, ouvre « 💪 Séance avec Mira » › Supprimer l’évènement › <b>Supprimer tous les évènements futurs</b> (à faire pour chaque jour). Puis ajoute les nouveaux ci-dessous.</div>`:''}
  <div class="card"><b>Comment faire</b><ol class="steps" style="margin-top:10px">
  <li>Appuie sur le bouton ci-dessous.</li><li>Une fenêtre s’ouvre : appuie sur <b>Ajouter tout</b>.</li><li>Choisis ton calendrier, puis <b>OK</b>. C’est fini !</li></ol></div>
- <a class="btn" id="remGo" href="${ICS_BASE}${key}.ics" target="_blank" rel="noopener" style="text-decoration:none;display:block;text-align:center">🔔 Ajouter mes rappels</a>
+ <a class="btn" id="remGo" href="${ICS_BASE}${key}.ics" target="_blank" rel="noopener" style="text-decoration:none;display:block;text-align:center">Ajouter mes rappels</a>
  <button class="btn ghost small" id="remFile" style="margin-top:10px;width:100%">Ça ne s’ouvre pas ? Enregistrer le fichier</button>
- <div class="hint" style="margin-top:12px">💡 Les rappels arrivent même quand l’appli est fermée. Si tu changes tes jours ou ton heure, Mira te préviendra pour les mettre à jour.</div>`);
+ <div class="hint" style="margin-top:12px">${E('astuce')} Les rappels arrivent même quand l’appli est fermée. Si tu changes tes jours ou ton heure, Mira te préviendra pour les mettre à jour.</div>`);
  const mark=()=>{S.settings.remind=key;save();setTimeout(()=>{if(tab==='home')renderHome();},400);};
- el('remGo').onclick=()=>{mark();toast('Appuie sur « Ajouter tout » 👍');};
+ el('remGo').onclick=()=>{mark();toast('Appuie sur « Ajouter tout »');};
  el('remFile').onclick=()=>{mark();saveFile(new Blob([icsFor(P.days,remindHour(P.hour))],{type:'text/calendar'}),'rappels-ma-coach.ics');};
 }
 if(typeof module!=='undefined')module.exports={icsFor,remindDays};
@@ -1268,15 +1294,15 @@ if(typeof module!=='undefined')module.exports={icsFor,remindDays};
 const MEAS=[['taille','Tour de taille','au niveau du nombril'],['hanches','Tour de hanches','au plus large des fesses'],['cuisse','Tour de cuisse','au plus large, jambe droite'],['bras','Tour de bras','au milieu, bras droit détendu'],['poids','Poids (facultatif)','le matin, à jeun']];
 function measCard(){
  const M=S.meas||[];const last=M[M.length-1],first=M[0];
- let h=`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b>📏 Mes mesures</b>${last?`<span class="hint">le ${parseKey(last.d).getDate()} ${MOIS[parseKey(last.d).getMonth()]}</span>`:''}</div>`;
+ let h=`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b>${E('mesures')} Mes mesures</b>${last?`<span class="hint">le ${parseKey(last.d).getDate()} ${MOIS[parseKey(last.d).getMonth()]}</span>`:''}</div>`;
  if(!last)h+=`<p class="hint" style="margin:6px 0 10px">Quand on prend du muscle, la balance bouge peu : les centimètres montrent mieux tes progrès. Mesure-toi toutes les 4 semaines.</p>`;
  else{h+=`<div class="mgrid">${MEAS.filter(m=>last[m[0]]!=null).map(([k,t])=>{const v=last[k],f=first[k];const d=(f!=null&&M.length>1)?Math.round((v-f)*10)/10:null;return `<div><small>${t.replace(' (facultatif)','')}</small><b>${String(v).replace('.',',')} ${k==='poids'?'kg':'cm'}</b>${d!=null&&d!==0?`<span class="dl ${d<0?'dn':'up'}">${d>0?'+':''}${String(d).replace('.',',')} ${k==='poids'?'kg':'cm'}</span>`:d===0?'<span class="dl">=</span>':''}</div>`;}).join('')}</div>`;
   if(M.length>1)h+=`<div class="hint" style="margin:2px 0 10px">Écart depuis ta première mesure, le ${parseKey(first.d).getDate()} ${MOIS[parseKey(first.d).getMonth()]}.</div>`;}
  const due=!last||diffDays(last.d,todayKey())>=28;
- h+=`<button class="btn ${due?'':'ghost'} small" data-a="measAdd">${due?'Prendre mes mesures':'Ajouter des mesures'}</button></div>`;
+ h+=`<button class="btn ${due?'':'ghost'} small" data-a="measAdd">${E('ajouter')} ${due?'Prendre mes mesures':'Ajouter des mesures'}</button></div>`;
  return h;}
 function openMeas(){const last=(S.meas||[]).slice(-1)[0]||{};
- openSheet(`<div class="grab"></div><h2>📏 Mes mesures</h2><p class="hint" style="margin-bottom:12px">Avec un mètre ruban souple, le matin, toujours dans les mêmes conditions. Le ruban touche la peau sans serrer. Ces chiffres restent uniquement sur ton téléphone.</p>
+ openSheet(`<div class="grab"></div><h2>${E('mesures')} Mes mesures</h2><p class="hint" style="margin-bottom:12px">Avec un mètre ruban souple, le matin, toujours dans les mêmes conditions. Le ruban touche la peau sans serrer. Ces chiffres restent uniquement sur ton téléphone.</p>
  ${MEAS.map(([k,t,d])=>`<label class="mrow"><span><b>${t}</b><small>${d}</small></span><span class="mi"><input type="text" inputmode="decimal" autocomplete="off" id="m_${k}" placeholder="${last[k]!=null?String(last[k]).replace('.',','):'—'}"><i>${k==='poids'?'kg':'cm'}</i></span></label>`).join('')}
  <button class="btn" id="measOk" style="margin-top:14px">Enregistrer</button>
  ${(S.meas||[]).length?`<button class="btn ghost small" id="measHist" style="margin-top:8px;width:100%">Voir l’historique</button>`:''}`);
@@ -1292,13 +1318,13 @@ const PDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((o
  async del(d){const db=await this.open();return new Promise(ok=>{const t=db.transaction('p','readwrite');t.objectStore('p').delete(d);t.oncomplete=ok;});}};
 let PHOTOS=null;
 async function loadPhotos(){try{PHOTOS=await PDB.all();}catch(e){PHOTOS=[];}const b=el('photoBox');if(b)b.innerHTML=photoInner();}
-function photoCard(){if(PHOTOS===null)loadPhotos();return `<div class="card"><b>📸 Photos de progrès</b><div id="photoBox">${PHOTOS?photoInner():'<div class="hint">Chargement…</div>'}</div><input type="file" id="photoIn" accept="image/*" style="display:none"></div>`;}
+function photoCard(){if(PHOTOS===null)loadPhotos();return `<div class="card"><b>${E('photos')} Photos de progrès</b><div id="photoBox">${PHOTOS?photoInner():'<div class="hint">Chargement…</div>'}</div><input type="file" id="photoIn" accept="image/*" style="display:none"></div>`;}
 function photoInner(){const P=PHOTOS||[];const last=P[P.length-1];const due=!last||diffDays(last.d,todayKey())>=28;
  let h=P.length?`<div class="pgrid">${P.slice(-6).map(p=>`<button data-a="photoView" data-d="${p.d}"><img src="${p.img}" alt=""><small>${parseKey(p.d).getDate()}/${parseKey(p.d).getMonth()+1}</small></button>`).join('')}</div>`:`<p class="hint" style="margin:6px 0 10px">Une photo par mois, même endroit, même lumière, même tenue. Au bout de 2 ou 3 mois, la comparaison est souvent la meilleure motivation. Tes photos restent uniquement sur ton téléphone.</p>`;
- h+=`<div class="row" style="margin-top:10px"><button class="btn ${due?'':'ghost'} small" data-a="photoAdd">${due?'Prendre ma photo du mois':'Ajouter une photo'}</button>${P.length>1?'<button class="btn ghost small" data-a="photoCmp">Avant / après</button>':''}</div>`;return h;}
+ h+=`<div class="row" style="margin-top:10px"><button class="btn ${due?'':'ghost'} small" data-a="photoAdd">${E('ajouter')} ${due?'Prendre ma photo du mois':'Ajouter une photo'}</button>${P.length>1?'<button class="btn ghost small" data-a="photoCmp">Avant / après</button>':''}</div>`;return h;}
 function photoAdd(){const i=el('photoIn');i.value='';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  try{await PDB.put({d:todayKey(),img:c.toDataURL('image/jpeg',.8)});toast('Photo enregistrée ✓');}catch(e){toast('⚠️ Impossible d’enregistrer la photo');}loadPhotos();};im.src=r.result;};r.readAsDataURL(f);};i.click();}
-function photoView(d){const p=(PHOTOS||[]).find(x=>x.d===d);if(!p)return;openSheet(`<div class="grab"></div><h2>${cap(fmtLong(d))}</h2><img src="${p.img}" class="pbig" alt=""><button class="btn ghost small" id="phDel" style="width:100%;margin-top:12px;color:#d9485f">Supprimer cette photo</button>`);
+  try{await PDB.put({d:todayKey(),img:c.toDataURL('image/jpeg',.8)});toast('Photo enregistrée ✓');}catch(e){toast('Impossible d’enregistrer la photo');}loadPhotos();};im.src=r.result;};r.readAsDataURL(f);};i.click();}
+function photoView(d){const p=(PHOTOS||[]).find(x=>x.d===d);if(!p)return;openSheet(`<div class="grab"></div><h2>${cap(fmtLong(d))}</h2><img src="${p.img}" class="pbig" alt=""><button class="btn ghost small" id="phDel" style="width:100%;margin-top:12px;color:#d9485f">${E('supprimer')} Supprimer cette photo</button>`);
  el('phDel').onclick=async()=>{await PDB.del(d);closeSheet();loadPhotos();toast('Photo supprimée');};}
 function photoCmp(){const P=PHOTOS||[];if(P.length<2)return;let a=P[0].d,b=P[P.length-1].d;
  const draw=()=>{const A=P.find(x=>x.d===a),B=P.find(x=>x.d===b);const sel=(id,v)=>`<select id="${id}" class="psel">${P.map(p=>`<option value="${p.d}"${p.d===v?' selected':''}>${parseKey(p.d).getDate()} ${MOIS[parseKey(p.d).getMonth()]} ${parseKey(p.d).getFullYear()}</option>`).join('')}</select>`;
@@ -1313,14 +1339,14 @@ function cycleAvg(){const s=cyc().starts;const g=[];for(let i=1;i<s.length;i++){
 function nextPeriod(){const c=cycleAvg(),s=cyc().starts;if(!c||!s.length)return null;let n=addDays(s[s.length-1],c.avg);while(n<todayKey())n=addDays(n,c.avg);return {d:n,irr:c.spread>7};}
 function openCycle(){const k=todayKey(),pd=periodDay(k),C=cyc(),np=nextPeriod();
  const last=C.starts[C.starts.length-1];
- openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px">🌸</div><h2 style="text-align:center">Mes règles</h2>
+ openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px">${E('regles')}</div><h2 style="text-align:center">Mes règles</h2>
  ${pd?`<p class="lead" style="text-align:center">Jour ${pd} de tes règles.</p>`:''}
  <div class="card"><p class="nl" style="margin:0 0 10px">Pendant les règles, Mira te propose la <b>séance douce</b> : bouger en douceur peut réduire les douleurs de règles (revue Cochrane, 2019). Si tu te sens bien, tu peux faire ta séance normale : ce n’est pas dangereux.</p>
  ${pd?`<button class="btn" id="cyEnd">Mes règles sont finies</button>`:`<button class="btn" id="cyStart">Mes règles ont commencé aujourd’hui</button>
  <div class="row" style="margin-top:10px;align-items:center"><input type="date" id="cyDate" max="${k}" value="${addDays(k,-1)}" style="font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);flex:1"><button class="btn ghost small" id="cyStartD" style="flex:0 0 auto">Commencées ce jour-là</button></div>`}</div>
- ${np?`<div class="card"><b>📅 Prochaines règles</b><div class="nl" style="margin-top:6px">Vers le <b>${fmtLong(np.d)}</b>${np.irr?' (estimation, tes cycles varient beaucoup)':' (estimation)'}.</div><div class="hint">Cycle moyen : ${cycleAvg().avg} jours, calculé sur ${cycleAvg().n} cycle${cycleAvg().n>1?'s':''}.</div></div>`:`<div class="hint" style="margin:4px 2px 10px">Après deux débuts de règles notés, Mira estime la date des prochaines.</div>`}
- ${C.starts.length?`<div class="sec-t">Derniers débuts notés</div><div class="card">${C.starts.slice(-4).reverse().map(s=>`<div class="exrow" style="padding:8px 0"><div class="tx"><b>${cap(fmtLong(s))}</b><span>${C.ends[s]?'durée : '+(diffDays(s,C.ends[s])+1)+' jours':''}</span></div><button class="iconbtn" data-cydel="${s}" aria-label="Effacer" style="width:34px;height:34px;box-shadow:none;background:#f6f0eb">✕</button></div>`).join('')}</div>`:''}`);
- const add=d=>{if(!d)return;if(C.starts.some(s=>Math.abs(diffDays(s,d))<10)){toast('Un début est déjà noté autour de cette date');return;}C.starts.push(d);C.starts.sort();save();closeSheet();render();toast('C’est noté 🌸');};
+ ${np?`<div class="card"><b>${E('calendrier')} Prochaines règles</b><div class="nl" style="margin-top:6px">Vers le <b>${fmtLong(np.d)}</b>${np.irr?' (estimation, tes cycles varient beaucoup)':' (estimation)'}.</div><div class="hint">Cycle moyen : ${cycleAvg().avg} jours, calculé sur ${cycleAvg().n} cycle${cycleAvg().n>1?'s':''}.</div></div>`:`<div class="hint" style="margin:4px 2px 10px">Après deux débuts de règles notés, Mira estime la date des prochaines.</div>`}
+ ${C.starts.length?`<div class="sec-t">Derniers débuts notés</div><div class="card">${C.starts.slice(-4).reverse().map(s=>`<div class="exrow" style="padding:8px 0"><div class="tx"><b>${cap(fmtLong(s))}</b><span>${C.ends[s]?'durée : '+(diffDays(s,C.ends[s])+1)+' jours':''}</span></div><button class="iconbtn" data-cydel="${s}" aria-label="Effacer" style="width:34px;height:34px;box-shadow:none;background:#f6f0eb">${E('supprimer')}</button></div>`).join('')}</div>`:''}`);
+ const add=d=>{if(!d)return;if(C.starts.some(s=>Math.abs(diffDays(s,d))<10)){toast('Un début est déjà noté autour de cette date');return;}C.starts.push(d);C.starts.sort();save();closeSheet();render();toast('C’est noté');};
  const s1=el('cyStart');if(s1)s1.onclick=()=>add(k);const s2=el('cyStartD');if(s2)s2.onclick=()=>add(el('cyDate').value);
  const e1=el('cyEnd');if(e1)e1.onclick=()=>{const st=C.starts.filter(s=>s<=k).pop();if(st){C.ends[st]=k;save();}closeSheet();render();toast('C’est noté ✓');};
  document.querySelectorAll('[data-cydel]').forEach(b=>b.onclick=()=>{const s=b.dataset.cydel;C.starts=C.starts.filter(x=>x!==s);delete C.ends[s];save();openCycle();});
@@ -1335,19 +1361,20 @@ function challenges(mk){mk=mk||monthKey();const P=S.profile;const [y,m]=mk.split
  const walk=Object.entries(S.walks).filter(([d])=>inM(d)).reduce((a,[,v])=>a+(+v||0),0);
  const days=new Set([...S.sessions.filter(s=>s.done&&inM(s.date)).map(s=>s.date),...Object.keys(S.walks).filter(inM)]).size;
  const gS=Math.max(2,Math.round(P.days.length*4.3*frac*0.85)),gW=Math.max(60,Math.round(300*frac/30)*30),gD=Math.max(4,Math.round(15*frac));
- return [{id:'s',e:'💪',t:`${gS} séances`,d:'Toutes les séances comptent : normales, douces, express ou rattrapage.',v:sess,g:gS,u:''},
-  {id:'w',e:'🚶‍♀️',t:`${gW} minutes de marche`,d:'Note tes marches avec « J’ai marché ». La marche compte dans tes 150 minutes par semaine.',v:walk,g:gW,u:' min'},
-  {id:'d',e:'📅',t:`Bouger ${gD} jours`,d:'Un jour compte dès qu’il y a une séance ou une marche.',v:days,g:gD,u:' j'}];}
+ return [{id:'s',e:E('seance-a'),t:`${gS} séances`,d:'Toutes les séances comptent : normales, douces, express ou rattrapage.',v:sess,g:gS,u:''},
+  {id:'w',e:E('marche'),t:`${gW} minutes de marche`,d:'Note tes marches avec « J’ai marché ». La marche compte dans tes 150 minutes par semaine.',v:walk,g:gW,u:' min'},
+  {id:'d',e:E('calendrier'),t:`Bouger ${gD} jours`,d:'Un jour compte dès qu’il y a une séance ou une marche.',v:days,g:gD,u:' j'}];}
 function chalCard(){const mk=monthKey(),C=challenges(mk);const ok=C.filter(c=>c.v>=c.g).length;
- return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b>🏅 Défis de ${MOIS[+mk.slice(5)-1]}</b><span class="pill ${ok===3?'ok':''}">${ok}/3</span></div>
- ${C.map(c=>{const p=Math.min(1,c.v/c.g);return `<div class="chal ${p>=1?'done':''}"><span class="ce">${p>=1?'✅':c.e}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><b>${c.t}</b><small>${Math.min(c.v,c.g)}${c.u} / ${c.g}${c.u}</small></div><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div><div class="hint">${c.d}</div></div></div>`;}).join('')}
- ${ok===3?'<div class="hint" style="text-align:center;margin-top:6px">🎉 Tous les défis du mois sont réussis, bravo !</div>':''}</div>`;}
+ return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b>${E('defis')} Défis de ${MOIS[+mk.slice(5)-1]}</b><span class="pill ${ok===3?'ok':''}">${ok}/3</span></div>
+ ${C.map(c=>{const p=Math.min(1,c.v/c.g);return `<div class="chal ${p>=1?'done':''}"><span class="ce">${p>=1?E('fait'):c.e}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><b>${c.t}</b><small>${Math.min(c.v,c.g)}${c.u} / ${c.g}${c.u}</small></div><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div><div class="hint">${c.d}</div></div></div>`;}).join('')}
+ ${ok===3?'<div class="hint" style="text-align:center;margin-top:6px">'+E('bravo')+' Tous les défis du mois sont réussis, bravo !</div>':''}</div>`;}
 function checkChallenges(){const mk=monthKey();S.chal=S.chal||{};if(S.chal[mk])return false;if(challenges(mk).every(c=>c.v>=c.g)){S.chal[mk]=todayKey();save();return true;}return false;}
 function chalWon(){return Object.keys(S.chal||{}).length;}
 
 /* ================= Recettes halal riches en protéines + liste de courses =================
  Quantités pour 2 portions. Protéines par portion : estimation à partir des tables nutritionnelles (Ciqual). */
-const RAY={fl:'🥦 Fruits et légumes',vp:'🍗 Viande et poisson',fr:'🥚 Frais',ep:'🥫 Épicerie',su:'❄️ Surgelés',bo:'🥖 Boulangerie',pl:'🧂 Placard (à vérifier)'};
+const RAYT={fl:'Fruits et légumes',vp:'Viande et poisson',fr:'Frais',ep:'Épicerie',su:'Surgelés',bo:'Boulangerie',pl:'Placard (à vérifier)'};
+const RAY=new Proxy(RAYT,{get:(t,k)=>typeof k==='string'&&t[k]?E('rayon-'+k)+' '+t[k]:t[k]});
 const I=(q,u,n,r)=>({q,u,n,r});
 const REC=[
 {id:'overnight',e:'🥣',t:'Overnight oats au skyr',m:'Petit-déjeuner',min:5,p:22,
@@ -1400,28 +1427,28 @@ const RECI=Object.fromEntries(REC.map(r=>[r.id,r]));
 const recImg=(r,cls)=>imgTag('img/rec/'+r.id+'.webp',r.e,(cls||'')+' rec');
 function recCard(){const n=(S.cart||[]).length;
  return `<div class="sec-t">Recettes</div><div class="card"><p class="hint" style="margin:0 0 6px">15 recettes halal, simples et riches en protéines. Quantités pour 2 portions.</p>
- ${REC.map(r=>`<button class="exrow" data-a="rec" data-id="${r.id}">${recImg(r)}<div class="tx"><b>${esc(r.t)}</b><span>${esc(r.m)} · ${r.min} min · ${r.p} g de protéines${(S.cart||[]).includes(r.id)?' · 🛒':''}</span></div><span class="go">›</span></button>`).join('')}
- <button class="btn ${n?'':'ghost'}" data-a="cart" style="margin-top:12px">🛒 Ma liste de courses${n?' ('+n+' recette'+(n>1?'s':'')+')':''}</button></div>`;}
+ ${REC.map(r=>`<button class="exrow" data-a="rec" data-id="${r.id}">${recImg(r)}<div class="tx"><b>${esc(r.t)}</b><span>${esc(r.m)} · ${r.min} min · ${r.p} g de protéines${(S.cart||[]).includes(r.id)?' · '+E('panier'):''}</span></div><span class="go">›</span></button>`).join('')}
+ <button class="btn ${n?'':'ghost'}" data-a="cart" style="margin-top:12px">${E('panier')} Ma liste de courses${n?' ('+n+' recette'+(n>1?'s':'')+')':''}</button></div>`;}
 const PLU={'boîte':'boîtes','gousse':'gousses','morceau':'morceaux','bouquet':'bouquets'};
 const fmtQ=(q,u)=>{const v=Math.round(q*10)/10;return String(v).replace('.',',')+(u?' '+(v>1&&PLU[u]?PLU[u]:u):'');};
 function openRec(id){const r=RECI[id],inC=(S.cart||[]).includes(id);
  openSheet(`<div class="grab"></div>${recImg(r,'exhero')}<h2>${esc(r.t)}</h2>
- <div class="zones" style="margin:6px 0 12px"><span class="pill">⏱️ ${r.min} min</span><span class="pill">🍽️ 2 portions</span><span class="pill ok">💪 ${r.p} g de protéines par portion</span></div>
+ <div class="zones" style="margin:6px 0 12px"><span class="pill">${E('chrono')} ${r.min} min</span><span class="pill">${E('portions')} 2 portions</span><span class="pill ok">${E('nut-proteines')} ${r.p} g de protéines par portion</span></div>
  <div class="sec-t">Ingrédients</div><div class="card"><ul class="nlist">${r.ing.map(i=>`<li>${i.u||i.q!==1?fmtQ(i.q,i.u)+' ':'1 '}${esc(i.n)}</li>`).join('')}<li>Sel, poivre</li></ul></div>
  <div class="sec-t">Préparation</div><ol class="steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
- <button class="btn ${inC?'ghost':''}" id="recCart" style="margin-top:14px">${inC?'✓ Dans ma liste · retirer':'🛒 Ajouter à ma liste de courses'}</button>
- <div class="hint" style="margin-top:10px">🔬 Protéines estimées avec la table Ciqual (Anses). Choisis une viande halal certifiée.</div>`);
- el('recCart').onclick=()=>{S.cart=S.cart||[];if(inC)S.cart=S.cart.filter(x=>x!==id);else S.cart.push(id);save();toast(inC?'Retirée de la liste':'Ajoutée à ta liste 🛒');openRec(id);if(tab==='nut')renderNut();};}
+ <button class="btn ${inC?'ghost':''}" id="recCart" style="margin-top:14px">${inC?'✓ Dans ma liste · retirer':E('panier')+' Ajouter à ma liste de courses'}</button>
+ <div class="hint" style="margin-top:10px">${E('science')} Protéines estimées avec la table Ciqual (Anses). Choisis une viande halal certifiée.</div>`);
+ el('recCart').onclick=()=>{S.cart=S.cart||[];if(inC)S.cart=S.cart.filter(x=>x!==id);else S.cart.push(id);save();toast(inC?'Retirée de la liste':'Ajoutée à ta liste');openRec(id);if(tab==='nut')renderNut();};}
 function cartItems(){const m={};(S.cart||[]).forEach(id=>{const r=RECI[id];if(!r)return;r.ing.forEach(i=>{const k=i.n+'|'+i.u;if(!m[k])m[k]=Object.assign({},i,{q:0});m[k].q+=i.q;});});return Object.values(m);}
 function openCart(){const items=cartItems(),chk=S.cartChk||{};
- if(!items.length){openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px">🛒</div><h2 style="text-align:center">Ta liste est vide</h2><p class="lead" style="text-align:center">Ouvre une recette et appuie sur « Ajouter à ma liste de courses ». Les ingrédients s’additionnent tout seuls.</p>`);return;}
- let h=`<div class="grab"></div><h2>🛒 Ma liste de courses</h2><div class="hint" style="margin-bottom:10px">Pour : ${(S.cart||[]).map(id=>esc(RECI[id].t)).join(', ')}.</div>`;
+ if(!items.length){openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px">${E('panier')}</div><h2 style="text-align:center">Ta liste est vide</h2><p class="lead" style="text-align:center">Ouvre une recette et appuie sur « Ajouter à ma liste de courses ». Les ingrédients s’additionnent tout seuls.</p>`);return;}
+ let h=`<div class="grab"></div><h2>${E('panier')} Ma liste de courses</h2><div class="hint" style="margin-bottom:10px">Pour : ${(S.cart||[]).map(id=>esc(RECI[id].t)).join(', ')}.</div>`;
  Object.keys(RAY).forEach(rk=>{const L=items.filter(i=>i.r===rk);if(!L.length)return;h+=`<div class="sec-t">${RAY[rk]}</div><div class="card">${L.map(i=>{const k=i.n+'|'+i.u;return `<label class="chk ${chk[k]?'on':''}"><input type="checkbox" data-k="${esc(k)}" ${chk[k]?'checked':''}><span>${esc(i.n)}</span><small>${i.u||i.q!==1?fmtQ(i.q,i.u):'1'}</small></label>`;}).join('')}</div>`;});
- h+=`<div class="row"><button class="btn ghost small" id="cartShare">Envoyer la liste</button><button class="btn ghost small" id="cartClear" style="color:#d9485f">Vider la liste</button></div>`;
+ h+=`<div class="row"><button class="btn ghost small" id="cartShare">${E('partager')} Envoyer la liste</button><button class="btn ghost small" id="cartClear" style="color:#d9485f">Vider la liste</button></div>`;
  openSheet(h);
  document.querySelectorAll('.chk input').forEach(c=>c.onchange=()=>{S.cartChk=S.cartChk||{};S.cartChk[c.dataset.k]=c.checked;c.parentNode.classList.toggle('on',c.checked);save();});
  el('cartClear').onclick=()=>{S.cart=[];S.cartChk={};save();closeSheet();if(tab==='nut')renderNut();toast('Liste vidée');};
- el('cartShare').onclick=async()=>{const txt='🛒 Liste de courses\n'+Object.keys(RAY).map(rk=>{const L=items.filter(i=>i.r===rk);return L.length?'\n'+RAY[rk]+'\n'+L.map(i=>'- '+i.n+' : '+(i.u||i.q!==1?fmtQ(i.q,i.u):'1')).join('\n'):'';}).join('\n');
+ el('cartShare').onclick=async()=>{const txt='Liste de courses\n'+Object.keys(RAY).map(rk=>{const L=items.filter(i=>i.r===rk);return L.length?'\n'+RAYT[rk]+'\n'+L.map(i=>'- '+i.n+' : '+(i.u||i.q!==1?fmtQ(i.q,i.u):'1')).join('\n'):'';}).join('\n');
   try{if(navigator.share){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(txt);toast('Liste copiée ✓');}catch(e){toast('Impossible de partager ici');}};}
 
@@ -1441,36 +1468,36 @@ function renderProg(){
  // calendrier
  const cm=calMonth||k.slice(0,7);const [y,mo]=cm.split('-').map(Number);const first=new Date(y,mo-1,1);const nd=new Date(y,mo,0).getDate();const off=(first.getDay()+6)%7;
  let cal=['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');for(let i=0;i<off;i++)cal+='<div></div>';
- for(let d=1;d<=nd;d++){const dk=y+'-'+pad(mo)+'-'+pad(d);const sd=doneOn(dk).length,w=S.walks[dk];cal+=`<div class="d ${sd?'s':w?'w':''} ${dk===k?'t':''}">${sd?'💪':w?'🚶‍♀️':d}</div>`;}
+ for(let d=1;d<=nd;d++){const dk=y+'-'+pad(mo)+'-'+pad(d);const sd=doneOn(dk).length,w=S.walks[dk];cal+=`<div class="d ${sd?'s':w?'w':''} ${dk===k?'t':''}">${sd?KIND.A.e:w?E('marche'):d}</div>`;}
  html+=`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><button class="iconbtn" data-a="calp" style="width:34px;height:34px;box-shadow:none;background:#f6f0eb">‹</button><b>${cap(MOIS[mo-1])} ${y}</b><button class="iconbtn" data-a="caln" style="width:34px;height:34px;box-shadow:none;background:#f6f0eb">›</button></div><div class="cal">${cal}</div></div>`;
  // niveaux
  const used=Object.keys(S.prog).filter(id=>EXI[id]&&S.prog[id].hist&&S.prog[id].hist.length);
  if(used.length){html+=`<div class="sec-t">Tes exercices</div><div class="card">${used.map(id=>{const e=EXI[id],p=S.prog[id];const start=e.u==='reps'?e.r[0]:e.s[0];const up=p.t-start;return `<button class="exrow" data-a="ex" data-id="${id}">${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${targetTxt(e,p.t)} ${up>0?`<span class="pill ok">+${up}${e.u==='reps'?'':' s'}</span>`:''} ${lvlDots(e.lvl)}</span></div><span class="go">›</span></button>`;}).join('')}</div>`;}
  // badges
  const nb=done.length,minutes=Math.round(totalSec/60),walkDays=Object.keys(S.walks).length,lvl3=Object.keys(S.chosen).some(s=>EXI[S.chosen[s]]&&EXI[S.chosen[s]].lvl>=3);
- const B=[['🌱','Première séance','Le plus dur, c’est de commencer.',nb>=1],['🔥','5 séances','Le corps commence à s’adapter.',nb>=5],['💪','10 séances','Tu passes à la phase Progression.',nb>=10],['🏆','25 séances','Une vraie sportive.',nb>=25],['⏱️','5 heures de sport','Au total depuis le début.',minutes>=300],['🚶‍♀️','10 marches','La marche compte aussi.',walkDays>=10],['🏅','Défis du mois','Réussir les 3 défis d’un mois.',chalWon()>=1],['📈','Niveau 3 débloqué','Un exercice plus difficile débloqué.',lvl3],['📅','4 semaines d’affilée','Avec au moins 2 séances chaque semaine.',streak>=4],['🧠','66 jours','Durée moyenne pour qu’une habitude devienne automatique.',S.startDate&&diffDays(S.startDate,k)>=66&&nb>=16]];
- html+=`<div class="sec-t">Récompenses</div><div class="card">${B.map(([e,t,d,ok])=>`<div class="badge ${ok?'':'lock'}"><span class="be">${e}</span><div><b>${t}</b><div class="hint">${d}</div></div></div>`).join('')}</div>`;
+ const B=[[E('badge-premiere'),'Première séance','Le plus dur, c’est de commencer.',nb>=1],[E('badge-5'),'5 séances','Le corps commence à s’adapter.',nb>=5],[E('badge-10'),'10 séances','Tu passes à la phase Progression.',nb>=10],[E('badge-25'),'25 séances','Une vraie sportive.',nb>=25],[E('badge-5h'),'5 heures de sport','Au total depuis le début.',minutes>=300],[E('badge-marches'),'10 marches','La marche compte aussi.',walkDays>=10],[E('badge-defis'),'Défis du mois','Réussir les 3 défis d’un mois.',chalWon()>=1],[E('badge-niveau3'),'Niveau 3 débloqué','Un exercice plus difficile débloqué.',lvl3],[E('badge-4semaines'),'4 semaines d’affilée','Avec au moins 2 séances chaque semaine.',streak>=4],[E('badge-66jours'),'66 jours','Durée moyenne pour qu’une habitude devienne automatique.',S.startDate&&diffDays(S.startDate,k)>=66&&nb>=16]];
+ html+=`<div class="sec-t">Récompenses</div><div class="card">${B.map(([e,t,d,ok])=>`<div class="badge ${ok?'':'lock'}"><span class="be">${e}</span><div style="flex:1"><b>${t}</b><div class="hint">${d}</div></div>${ok?'':`<span class="lockic">${E('cadenas')}</span>`}</div>`).join('')}</div>`;
  const last=done.slice(-6).reverse();
- if(last.length)html+=`<div class="sec-t">Dernières séances</div><div class="card">${last.map(s=>`<div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${(KIND[s.kind]||KIND.A).e}</span></span><div class="tx"><b>${esc((KIND[s.kind]||KIND.A).t)}</b><span>${cap(fmtLong(s.date))} · ${fmtMin(s.secs||0)}${s.mood?' · '+['😫','😕','🙂','😊','🤩'][s.mood-1]:''}</span></div></div>`).join('')}</div>`;
+ if(last.length)html+=`<div class="sec-t">Dernières séances</div><div class="card">${last.map(s=>`<div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${(KIND[s.kind]||KIND.A).e}</span></span><div class="tx"><b>${esc((KIND[s.kind]||KIND.A).t)}</b><span>${cap(fmtLong(s.date))} · ${fmtMin(s.secs||0)}${s.mood?' · '+E('mood-'+s.mood):''}</span></div></div>`).join('')}</div>`;
  el('v-prog').innerHTML=html;
 }
 
 /* ================= Réglages ================= */
 function openSettings(){
  const st=S.settings,P=S.profile;
- openSheet(`<div class="grab"></div><h2>⚙️ Réglages</h2>
+ openSheet(`<div class="grab"></div><h2>${E('reglages')} Réglages</h2>
  <div class="card"><div class="switch"><span><b>Bips</b><div class="hint">Compte à rebours et fin d’exercice</div></span><button class="tog ${st.sound?'on':''}" data-s="sound"></button></div>
  <div class="switch"><span><b>Voix de Mira</b><div class="hint">Annonce les exercices pendant la séance</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div>
  <div id="voiceBox" style="margin-top:10px"></div></div>
  <div class="card"><b>Repos entre deux exercices</b><div class="seg" style="margin:8px 0 14px">${[20,30,45,60].map(v=>`<button class="${st.restEx===v?'on':''}" data-r="restEx" data-v="${v}">${v} s</button>`).join('')}</div>
  <b>Repos entre deux tours</b><div class="seg" style="margin-top:8px">${[60,75,90,120].map(v=>`<button class="${st.restRound===v?'on':''}" data-r="restRound" data-v="${v}">${v} s</button>`).join('')}</div>
  <div class="hint" style="margin-top:10px">Les exercices s’enchaînent en changeant de muscle, donc chaque muscle se repose déjà plusieurs minutes entre deux séries.</div></div>
- <div class="card"><button class="exrow" data-x="remind"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🔔</span></span><div class="tx"><b>Rappels de séance</b><span>${{on:'Activés · '+esc(remindLabel(S.profile)),off:'Pas encore activés',changed:'À mettre à jour',none:''}[remindState()]}</span></div><span class="go">›</span></button></div>
- <div class="card"><button class="exrow" data-x="profile"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">✏️</span></span><div class="tx"><b>Modifier mon programme</b><span>Matériel, objectifs, jours, durée</span></div><span class="go">›</span></button>
- <button class="exrow" data-x="why"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🔬</span></span><div class="tx"><b>Pourquoi ça marche</b><span>Les études derrière le programme</span></div><span class="go">›</span></button>
- <button class="exrow" data-x="export"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">💾</span></span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder en lieu sûr</span></div><span class="go">›</span></button>
- <button class="exrow" data-x="import"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">📂</span></span><div class="tx"><b>Restaurer une sauvegarde</b><span>Remplace les données actuelles</span></div><span class="go">›</span></button>
- ${S.excluded.length?`<button class="exrow" data-x="unex"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">♻️</span></span><div class="tx"><b>Remettre les exercices retirés</b><span>${S.excluded.length} retiré${S.excluded.length>1?'s':''} pour douleur</span></div><span class="go">›</span></button>`:''}</div>
+ <div class="card"><button class="exrow" data-x="remind"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('rappels')}</span></span><div class="tx"><b>Rappels de séance</b><span>${{on:'Activés · '+esc(remindLabel(S.profile)),off:'Pas encore activés',changed:'À mettre à jour',none:''}[remindState()]}</span></div><span class="go">›</span></button></div>
+ <div class="card"><button class="exrow" data-x="profile"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('modifier')}</span></span><div class="tx"><b>Modifier mon programme</b><span>Matériel, objectifs, jours, durée</span></div><span class="go">›</span></button>
+ <button class="exrow" data-x="why"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('science')}</span></span><div class="tx"><b>Pourquoi ça marche</b><span>Les études derrière le programme</span></div><span class="go">›</span></button>
+ <button class="exrow" data-x="export"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('sauvegarder')}</span></span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder en lieu sûr</span></div><span class="go">›</span></button>
+ <button class="exrow" data-x="import"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('restaurer')}</span></span><div class="tx"><b>Restaurer une sauvegarde</b><span>Remplace les données actuelles</span></div><span class="go">›</span></button>
+ ${S.excluded.length?`<button class="exrow" data-x="unex"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('recycler')}</span></span><div class="tx"><b>Remettre les exercices retirés</b><span>${S.excluded.length} retiré${S.excluded.length>1?'s':''} pour douleur</span></div><span class="go">›</span></button>`:''}</div>
  <button class="btn ghost" data-x="reset" style="color:#d9485f;background:#fde8ec">Tout effacer</button><input type="file" id="impF" accept=".json,application/json" style="display:none">`,s=>{
   drawVoiceBox();
   s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st[b.dataset.s]=!st[b.dataset.s];b.classList.toggle('on',st[b.dataset.s]);save();if(b.dataset.s==='sound'&&st.sound){audioInit();ding();}if(b.dataset.s==='voice'&&st.voice)say('Coucou, c’est Mira. On y va ensemble !');});
@@ -1499,22 +1526,22 @@ function exportData(){saveFile(new Blob([JSON.stringify(S)],{type:'application/j
 /* ================= Pourquoi ça marche ================= */
 function openWhy(){
  const W=[
- ['💪 2 à 3 séances, corps entier','Pour une débutante, les grandes recommandations sur le renforcement musculaire conseillent 2 à 3 séances par semaine qui font travailler tout le corps. Les recommandations internationales sur le SOPK conseillent aussi du renforcement au moins 2 jours non consécutifs par semaine.','American College of Sports Medicine (2009, mise à jour 2026) · Recommandations internationales SOPK (2023)'],
- ['🌱 Commencer avec 1 seule série','Au début, une seule série par exercice suffit à progresser. Les doses minimales (peu de séries, séances courtes) améliorent déjà la force chez les personnes qui ne font pas de sport. On ajoute des tours ensuite.','Revue « Minimal dose » (Sports Medicine, 2024)'],
- ['🏋️ Des poids légers, ça marche','Avec des charges légères comme des haltères de 2 kg, les muscles se développent presque autant qu’avec des charges lourdes, à condition de faire assez de répétitions et de finir la série proche de la fatigue. C’est pour ça que tes répétitions augmentent, et que certains exercices sont faits lentement.','Méta-analyse Schoenfeld et al. (2017)'],
+ [E('seance-a')+' 2 à 3 séances, corps entier','Pour une débutante, les grandes recommandations sur le renforcement musculaire conseillent 2 à 3 séances par semaine qui font travailler tout le corps. Les recommandations internationales sur le SOPK conseillent aussi du renforcement au moins 2 jours non consécutifs par semaine.','American College of Sports Medicine (2009, mise à jour 2026) · Recommandations internationales SOPK (2023)'],
+ [E('pousse')+' Commencer avec 1 seule série','Au début, une seule série par exercice suffit à progresser. Les doses minimales (peu de séries, séances courtes) améliorent déjà la force chez les personnes qui ne font pas de sport. On ajoute des tours ensuite.','Revue « Minimal dose » (Sports Medicine, 2024)'],
+ [E('eq-halteres')+' Des poids légers, ça marche','Avec des charges légères comme des haltères de 2 kg, les muscles se développent presque autant qu’avec des charges lourdes, à condition de faire assez de répétitions et de finir la série proche de la fatigue. C’est pour ça que tes répétitions augmentent, et que certains exercices sont faits lentement.','Méta-analyse Schoenfeld et al. (2017)'],
  ['〰️ L’élastique vaut les haltères','Les études qui comparent l’entraînement avec élastique et avec des poids ou des machines trouvent des gains de force similaires.','Méta-analyse Lopes et al. (2019)'],
- ['🛑 Pas besoin d’aller jusqu’à l’épuisement','S’arrêter quand il reste 2 ou 3 répétitions possibles donne quasiment les mêmes résultats qu’aller jusqu’au bout, avec moins de fatigue. D’où le bouton « Facile / Parfait / Trop dur » à la fin.','Méta-analyse Refalo et al. (2023)'],
- ['⏱️ Les temps de repos','Se reposer un peu plus d’une minute entre deux séries d’un même muscle aide un peu plus le muscle, mais au-delà d’1 min 30 ça ne change plus grand-chose. En circuit, chaque muscle se repose pendant que tu en fais travailler un autre.','Méta-analyse Singer et al. (2024)'],
- ['🎯 Le « ciblage » des graisses n’existe pas','Faire travailler une zone ne fait pas fondre la graisse de cette zone en particulier. On peut en revanche renforcer et raffermir les muscles d’une zone (fessiers, bras…).','Méta-analyse Ramírez-Campillo et al. (2022)'],
- ['🍑 Fessiers : plusieurs exercices se valent','Le hip thrust et le squat développent les fessiers de façon similaire. Le programme mélange ponts, squats, fentes et écarts de jambes.','Plotkin et al. (2023)'],
- ['👩 Les femmes progressent autant que les hommes','En proportion, les femmes gagnent autant de muscle que les hommes avec le même entraînement, et même un peu plus de force du haut du corps.','Méta-analyse Roberts et al. (2020)'],
- ['🧬 SOPK','Le sport régulier améliore la condition physique, le tour de taille et la sensibilité à l’insuline chez les femmes avec un SOPK. Les recommandations visent 150 minutes d’activité modérée par semaine au total : c’est l’anneau de l’accueil.','Recommandations internationales SOPK (2023) · Position d’Exercise & Sports Science Australia (2024)'],
- ['🌸 Règles douloureuses','Faire du sport régulièrement, même doux, réduit nettement l’intensité des douleurs de règles selon une revue Cochrane. Tu peux t’entraîner pendant tes règles : l’effet du cycle sur la performance est très faible.','Revue Cochrane Armour et al. (2019) · McNulty et al. (2020)'],
- ['😊 Moral','Le renforcement musculaire, la marche et le yoga diminuent les symptômes de dépression, et le renforcement semble particulièrement efficace chez les femmes.','Méta-analyse Noetel et al., BMJ (2024)'],
- ['🧘‍♀️ Échauffement et étirements','L’échauffement se fait en bougeant, pas en s’étirant longtemps : les étirements longs avant l’effort ne préviennent pas les blessures. Les étirements de fin servent à se détendre et à gagner en souplesse.','Revues systématiques Small et al. (2008) · Behm et al.'],
- ['🧠 L’habitude','Il faut en moyenne 66 jours pour qu’un geste devienne automatique (entre 18 et 254 selon les gens). Rater une fois n’empêche pas l’habitude de se former. Faire sa séance au même moment de la journée aide beaucoup.','Lally et al. (2010)'],
- ['👫 À deux, c’est plus facile','S’entraîner avec un partenaire, même à distance, aide à tenir plus longtemps l’effort.','Études sur l’effet Köhler (Feltz et al.)']];
- openSheet(`<div class="grab"></div><h2>🔬 Pourquoi ça marche</h2><p class="hint">Chaque règle du programme vient d’études scientifiques. Voici l’essentiel, en simple.</p><div class="why">${W.map(([t,p,s])=>`<h3>${t}</h3><p>${p}</p><div class="src">${s}</div>`).join('')}</div><div style="height:14px"></div><button class="btn" onclick="closeSheet()">Fermer</button>`);
+ [E('stop')+' Pas besoin d’aller jusqu’à l’épuisement','S’arrêter quand il reste 2 ou 3 répétitions possibles donne quasiment les mêmes résultats qu’aller jusqu’au bout, avec moins de fatigue. D’où le bouton « Facile / Parfait / Trop dur » à la fin.','Méta-analyse Refalo et al. (2023)'],
+ [E('chrono')+' Les temps de repos','Se reposer un peu plus d’une minute entre deux séries d’un même muscle aide un peu plus le muscle, mais au-delà d’1 min 30 ça ne change plus grand-chose. En circuit, chaque muscle se repose pendant que tu en fais travailler un autre.','Méta-analyse Singer et al. (2024)'],
+ [E('objectifs')+' Le « ciblage » des graisses n’existe pas','Faire travailler une zone ne fait pas fondre la graisse de cette zone en particulier. On peut en revanche renforcer et raffermir les muscles d’une zone (fessiers, bras…).','Méta-analyse Ramírez-Campillo et al. (2022)'],
+ [E('goal-fessiers')+' Fessiers : plusieurs exercices se valent','Le hip thrust et le squat développent les fessiers de façon similaire. Le programme mélange ponts, squats, fentes et écarts de jambes.','Plotkin et al. (2023)'],
+ [E('feminin')+' Les femmes progressent autant que les hommes','En proportion, les femmes gagnent autant de muscle que les hommes avec le même entraînement, et même un peu plus de force du haut du corps.','Méta-analyse Roberts et al. (2020)'],
+ [E('nut-sopk')+' SOPK','Le sport régulier améliore la condition physique, le tour de taille et la sensibilité à l’insuline chez les femmes avec un SOPK. Les recommandations visent 150 minutes d’activité modérée par semaine au total : c’est l’anneau de l’accueil.','Recommandations internationales SOPK (2023) · Position d’Exercise & Sports Science Australia (2024)'],
+ [E('regles')+' Règles douloureuses','Faire du sport régulièrement, même doux, réduit nettement l’intensité des douleurs de règles selon une revue Cochrane. Tu peux t’entraîner pendant tes règles : l’effet du cycle sur la performance est très faible.','Revue Cochrane Armour et al. (2019) · McNulty et al. (2020)'],
+ [E('mood-4')+' Moral','Le renforcement musculaire, la marche et le yoga diminuent les symptômes de dépression, et le renforcement semble particulièrement efficace chez les femmes.','Méta-analyse Noetel et al., BMJ (2024)'],
+ [E('eq-tapis')+' Échauffement et étirements','L’échauffement se fait en bougeant, pas en s’étirant longtemps : les étirements longs avant l’effort ne préviennent pas les blessures. Les étirements de fin servent à se détendre et à gagner en souplesse.','Revues systématiques Small et al. (2008) · Behm et al.'],
+ [E('cerveau')+' L’habitude','Il faut en moyenne 66 jours pour qu’un geste devienne automatique (entre 18 et 254 selon les gens). Rater une fois n’empêche pas l’habitude de se former. Faire sa séance au même moment de la journée aide beaucoup.','Lally et al. (2010)'],
+ [E('a-deux')+' À deux, c’est plus facile','S’entraîner avec un partenaire, même à distance, aide à tenir plus longtemps l’effort.','Études sur l’effet Köhler (Feltz et al.)']];
+ openSheet(`<div class="grab"></div><h2>${E('science')} Pourquoi ça marche</h2><p class="hint">Chaque règle du programme vient d’études scientifiques. Voici l’essentiel, en simple.</p><div class="why">${W.map(([t,p,s])=>`<h3>${t}</h3><p>${p}</p><div class="src">${s}</div>`).join('')}</div><div style="height:14px"></div><button class="btn" onclick="closeSheet()">Fermer</button>`);
 }
 
 /* ================= Clics ================= */
@@ -1557,9 +1584,9 @@ function drawVoiceBox(){const box=el('voiceBox');if(!box)return;
  if(!window.speechSynthesis){box.innerHTML='<div class="hint">La voix n’est pas disponible sur ce navigateur.</div>';return;}
  const vs=frVoices();if(!vs.length){box.innerHTML='<div class="hint">Chargement des voix…</div>';setTimeout(drawVoiceBox,600);return;}
  const cur=pickVoice();
- box.innerHTML=`<label class="hint" for="voiceSel">Choix de la voix</label><select id="voiceSel" style="width:100%;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;margin:4px 0 8px">${vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?' selected':''}>${FEM.test(v.name)&&!MASC.test(v.name)?'👩 ':''}${esc(v.name.replace(/\s*\(.*?\)\s*$/,m=>/Premium|Enhanced|Améliorée/i.test(m)?' ✨ qualité supérieure':''))}</option>`).join('')}</select>
+ box.innerHTML=`<label class="hint" for="voiceSel">Choix de la voix</label><select id="voiceSel" style="width:100%;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;margin:4px 0 8px">${vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?' selected':''}>${esc(v.name.replace(/\s*\(.*?\)\s*$/,m=>/Premium|Enhanced|Améliorée/i.test(m)?' · qualité supérieure':''))}</option>`).join('')}</select>
  <button class="btn ghost small" id="voiceTest">▶︎ Écouter la voix</button>
- <div class="hint" style="margin-top:8px">💡 Sur iPhone, la voix la plus naturelle est <b>Audrey (qualité supérieure)</b> : Réglages › Accessibilité › Contenu énoncé › Voix › Français › Audrey › télécharger « Qualité supérieure ». Elle apparaît ensuite ici.</div>`;
+ <div class="hint" style="margin-top:8px">${E('astuce')} Sur iPhone, la voix la plus naturelle est <b>Audrey (qualité supérieure)</b> : Réglages › Accessibilité › Contenu énoncé › Voix › Français › Audrey › télécharger « Qualité supérieure ». Elle apparaît ensuite ici.</div>`;
  el('voiceSel').onchange=e=>{S.settings.voiceName=e.target.value;voiceFr=null;save();say('Coucou, c’est Mira. On y va ensemble !',true);};
  el('voiceTest').onclick=()=>say('Coucou, c’est Mira. Prête pour ta séance ? On commence par l’échauffement.',true);
 }
