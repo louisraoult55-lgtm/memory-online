@@ -1123,12 +1123,10 @@ function renderProg(){const k=todayKey();let html=`<div class="top"><div><h1>Pro
  html+=`<div class="card"><div class="row-b"><b>${E('poids')} Poids (moyenne par semaine)</b><button class="btn small ghost" data-a="weigh">Me peser</button></div>${lineChart(wpts,{empty:'Pèse-toi quelques matins par semaine : la courbe apparaîtra après 2 semaines.',label:'Moyenne de la semaine',goal:0.0035,goalLabel:'Rythme visé (+0,35 %/sem.)',noBest:true})}${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
  // Volume sur 7 jours
  html+=`<div class="sec-t">Séries faites sur les 7 derniers jours</div><div class="card">${volBars(weekVolume())}<div class="hint" style="margin-top:8px">Vert : 10 à 20 séries, la zone efficace. Orange : plus de 20, voulu sur tes priorités (dos, bras) : encore un peu de gain, mais plus de fatigue. Gris : moins de 10, muscles travaillés en complément. Les muscles secondaires comptent pour une demi-série.</div></div>`;
- // Force : les exercices principaux, puis le reste regroupé par séance
- const done=id=>histOf(id).length>0;const main=[...new Set(ORDER.flatMap(d=>dayItems(d).slice(0,2).map(it=>it.id)))].filter(done);
- const groups=ORDER.map(d=>[d,dayItems(d).slice(2).map(it=>it.id).filter(id=>done(id)&&!main.includes(id))]).filter(g=>g[1].length);
- const seen=new Set(main);const nRest=groups.reduce((a,g)=>a+g[1].filter(id=>!seen.has(id)&&seen.add(id)).length,0);
- html+=`<div class="sec-t">${E('courbe')} Force sur tes exercices principaux</div><div class="card">${main.length?main.map(exRow).join(''):'<div class="hint">Tes courbes de force apparaîtront après ta première séance.</div>'}
- ${nRest?`<details class="fold2"><summary>Tous les autres exercices (${nRest})</summary>${(()=>{const sh=new Set(main);return groups.map(([d,ids])=>{const L=ids.filter(id=>!sh.has(id)&&sh.add(id));return L.length?`<div class="grp">${esc(DAYS[d].t)}</div>`+L.map(exRow).join(''):'';}).join('');})()}</details>`:''}
+ // Force : tous les exercices faits, rangés par séance
+ const shown=new Set();const groups=ORDER.map(d=>[d,dayItems(d).map(it=>it.id).filter(id=>histOf(id).length&&!shown.has(id)&&shown.add(id))]).filter(g=>g[1].length);
+ const extra=[...new Set(S.logs.flatMap(l=>l.ex.map(x=>x.id)))].filter(id=>EXI[id]&&!shown.has(id));
+ html+=`<div class="sec-t">${E('courbe')} Force par exercice</div><div class="card">${groups.length||extra.length?groups.map(([d,ids])=>`<div class="grp">${esc(DAYS[d].t)}</div>`+ids.map(exRow).join('')).join('')+(extra.length?`<div class="grp">Exercices remplacés</div>`+extra.map(exRow).join(''):''):'<div class="hint">Tes courbes de force apparaîtront après ta première séance.</div>'}
  <div class="hint" style="margin-top:6px">Le % compare ta force estimée de la 1re séance à la dernière.</div></div>`;
  // Mensurations
  const M=S.meas,last=M[M.length-1],first=M[0];
