@@ -759,14 +759,14 @@ function suggest(it){const e=EXI[it.id];const inc=e.inc||2.5;const {hi,lo}=rirOf
  const allTop=full&&reps.every(r=>r>=it.max);
  const near=W2=>W2.ws.length>=it.sets&&W2.ws.every(s=>s.r>=it.max-1)&&W2.ws.filter(s=>s.r>=it.max).length>=Math.ceil(it.sets/2);
  const nearTwice=near(W)&&samePrev&&(near(PW)||PW.ws.every(s=>s.r>=it.max));
- const over=ws.some(s=>s.r>=it.max+2);const logged=ws.filter(s=>s.rir!=null);const easy=logged.length===n&&n>0&&logged.reduce((a,s)=>a+s.rir,0)/n>=hi+2&&reps.every(r=>r>=it.min);
+ const over=ws.some(s=>s.r>=it.max+2||(s.rir!=null&&s.rir>=hi+2&&s.r+s.rir-lo>it.max));const logged=ws.filter(s=>s.rir!=null);const easy=logged.length===n&&n>0&&logged.reduce((a,s)=>a+s.rir,0)/n>=hi+2&&reps.every(r=>r>=it.min);
  const up=(nw,why)=>({w:nw,why,reps:R,up:true});
  if(allTop||nearTwice||over||easy){
   if(e.band)return {w:w+1,why:`Tu es au plafond de ${it.max} reps : passe à l’élastique plus dur`,reps:R,up:true};
   if(!inc)return {w,why:'Tu es au plafond : ralentis la descente et fais une pause en bas pour rendre l’exercice plus dur',reps:R};
   let nw=w+inc,why;
   if((over||easy)&&!e.bw&&w>0){const tR=Math.round(it.min+(it.max-it.min)*0.35);const est=estW(ws,lo,tR);nw=Math.max(w+inc,Math.min(est,w*1.15));
-   why=over?`Tu as dépassé ${it.max} reps : charge calculée sur ta force pour retomber vers ${tR} reps`:`Tu avais 4 reps ou plus en réserve : charge calculée pour retomber vers ${tR} reps`;}
+   why=over?(ws.some(s=>s.r>=it.max+2)?`Tu as dépassé ${it.max} reps`:`Tu avais trop de reps en réserve`)+` : charge calculée sur ta force pour retomber vers ${tR} reps`:`Tu avais 4 reps ou plus en réserve : charge calculée pour retomber vers ${tR} reps`;}
   else why=allTop?`Toutes tes séries ont atteint ${it.max} reps : on monte`:`2 séances de suite au plafond à 1 rep près : on monte`;
   nw=e.bw?Math.round(nw*100)/100:snapW(e,Math.round(nw*100)/100,(over||easy)?0:1);if(nw<=w)nw=snapW(e,w+0.01,1);
   return up(nw,why+` (+${fmtKg(Math.round((nw-w)*100)/100)} kg)`);}
@@ -783,7 +783,10 @@ function suggest(it){const e=EXI[it.id];const inc=e.inc||2.5;const {hi,lo}=rirOf
 /* Conseil en direct après une série */
 function liveAdv(it,j){const e=EXI[it.id],s=it.sets[j];if(!s||!s.done||e.band)return null;const inc=e.inc||2.5;if(!inc)return null;const {hi,lo}=rirOf(it);
  const left=it.sets.filter((x,k)=>k>j&&!x.done).length;if(!left)return null;const w=+s.w||0;
- const tooEasy=s.r>=it.max+2||(s.rir!=null&&s.rir>=hi+2&&s.r>=it.max);
+ const eff=s.r+(s.rir!=null?s.rir-lo:0);/* reps que tu aurais pu faire en gardant le RIR visé */
+ const bigRir=s.rir!=null&&s.rir>=hi+2;
+ const tooEasy=s.r>=it.max+2||(bigRir&&eff>it.max);
+ if(s.rir!=null&&s.rir>hi&&!tooEasy&&s.r<it.max&&eff>s.r)return {k:'info',txt:`Il t’en restait ${s.rir===4?'4 ou plus':s.rir} : sur la suivante, garde la charge et pousse jusqu’à ${Math.min(it.max,eff)} reps`};
  if(tooEasy){if(e.bw)return {k:'up',w:Math.round((w+inc)*100)/100,txt:`Trop facile : ajoute ${fmtKg(inc)} kg de lest pour les séries suivantes`};
   const tR=Math.round((it.min+it.max)/2);const est=w*(1+effR(s,lo)/30)/(1+(tR+lo)/30);const nw0=snapW(e,Math.max(w+inc,Math.min(est,w*1.2)),0);const nw=nw0>w?nw0:snapW(e,w+0.01,1);
   return {k:'up',w:nw,txt:`Trop facile : passe à ${fmtKg(nw)} kg pour les séries suivantes (vise environ ${tR} reps)`};}
