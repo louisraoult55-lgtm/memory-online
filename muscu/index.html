@@ -898,7 +898,7 @@ function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><h2
 
 /* ================= Carnet de séance ================= */
 let restTimer=null;
-function startWorkout(day){
+function startWorkout(day){autoCloseStale();
  if(S.cur&&S.cur.day!==day){openSheet(`<div class="grab"></div><h2>Une séance est déjà en cours</h2><p class="lead">${esc(DAYS[S.cur.day].t)} commencée ${S.cur.date===todayKey()?'aujourd’hui':'le '+fmtShort(S.cur.date)}.</p><button class="btn" onclick="closeSheet();openWorkout()">Reprendre ${esc(DAYS[S.cur.day].t)}</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet();S.cur=null;save();startWorkout('${day}')">L’abandonner et commencer ${esc(DAYS[day].t)}</button>`);return;}
  if(!S.cur){const dl=deloadOn();const items=dayItems(day).map(it=>{let sg=suggest(it);
    if(dl){const L=lastOf(it.id);const lw=L?Math.max(...L.sets.map(s=>+s.w||0)):sg.w;it.sets=Math.max(1,Math.ceil(it.sets/2));it.rir='4-3';
@@ -947,7 +947,7 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b)return;const a=
   const w=wv===''?(it.sg&&it.sg.w!=null?it.sg.w:(EXI[it.id].bw?0:null)):num(wv);const r=parseInt(rv,10);
   if(w==null){toast('Entre la charge utilisée');row.querySelector('[data-w]').focus();return;}
   if(!(r>0)){toast('Entre le nombre de répétitions');row.querySelector('[data-r]').focus();return;}
-  s.w=w;s.r=r;s.done=true;it.sets.forEach((x,k)=>{if(k>j&&!x.done&&(x.w===''||x.w==null))x.w=w;});
+  s.w=w;s.r=r;s.done=true;C.act=Date.now();it.sets.forEach((x,k)=>{if(k>j&&!x.done&&(x.w===''||x.w==null))x.w=w;});
   const isLast=it.sets.every(x=>x.done);const lastEx=C.items.every(x=>x.sets.every(y=>y.done));
   it.adv=liveAdv(it,j);if(it.adv)it.adv.j=j;C.last={i,j};
   if(!lastEx){const nx=nextSet(i);const rs=isLast&&nx?Math.max(it.rest,nx.it.rest):it.rest;startRest(rs);}else{C.restEnd=0;}
@@ -1004,12 +1004,17 @@ function howHTML(e,it){const D=DET[e.id]||{};return `<div class="grab"></div>${e
  ${D.br?`<div class="tip vio">${E('souffle')} <span><b>Respiration :</b> ${esc(D.br)}</span></div>`:''}
  ${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div style="height:10px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
 /* ---------- Fin de séance ---------- */
+function curToLog(C,end){return {date:C.date,day:C.day,dl:C.dl||undefined,dur:Math.max(60,Math.round((end-C.start)/1000)),ex:C.items.map(it=>({id:it.id,min:it.min,max:it.max,sets:it.sets.filter(s=>s.done).map(s=>{const o={w:+s.w||0,r:s.r,done:true};if(s.rir!=null)o.rir=s.rir;return o;})})).filter(x=>x.sets.length)};}
+/* Séance oubliée (pas appuyé sur Terminer) : enregistrée toute seule le lendemain ou après 4 h sans rien valider */
+function autoCloseStale(){const C=S.cur;if(!C||el('lg'))return false;const last=C.act||C.start;if(C.date>=todayKey()&&Date.now()-last<4*3600e3)return false;
+ const n=C.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);S.cur=null;
+ if(n){S.logs.push(curToLog(C,last));save();toast(`${DAYS[C.day].t} du ${fmtShort(C.date)} était restée ouverte : enregistrée (${n} série${n>1?'s':''})`);}else save();return true;}
 function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);
  if(!done){openSheet(`<div class="grab"></div><h2>Aucune série validée</h2><p class="lead">Valide tes séries avec ✓ au fur et à mesure.</p><button class="btn" onclick="closeSheet()">OK</button>`);el('sheetBg').style.zIndex=80;return;}
  const left=C.items.reduce((a,it)=>a+it.sets.filter(s=>!s.done).length,0);
  if(left&&!C.confirmEnd){C.confirmEnd=true;openSheet(`<div class="grab"></div><h2>Il reste ${left} série${left>1?'s':''}</h2><p class="lead">Les séries non validées ne seront pas enregistrées.</p><button class="btn" onclick="closeSheet();finishWorkout()">Terminer quand même</button><button class="btn ghost" style="margin-top:8px" onclick="S.cur.confirmEnd=false;closeSheet()">Continuer la séance</button>`);el('sheetBg').style.zIndex=80;return;}
  const before={};C.items.forEach(it=>{before[it.id]=bestOf(it.id);});
- const log={date:C.date,day:C.day,dl:C.dl||undefined,dur:Math.round((Date.now()-C.start)/1000),ex:C.items.map(it=>({id:it.id,min:it.min,max:it.max,sets:it.sets.filter(s=>s.done).map(s=>{const o={w:+s.w||0,r:s.r,done:true};if(s.rir!=null)o.rir=s.rir;return o;})})).filter(x=>x.sets.length)};
+ const log=curToLog(C,Date.now());
  S.logs.push(log);S.cur=null;save();el('toast').classList.remove('show');
  const prs=[];log.ex.forEach(x=>{const e=EXI[x.id];if(e.band||(e.bw&&x.sets.every(s=>!s.w)))return;const b=before[x.id];const best=x.sets.reduce((m,s)=>{const v=e1rm(s.w,s.r);return !m||v>m.v?{v,w:s.w,r:s.r}:m;},null);if(best&&b&&best.v>b.v+0.01)prs.push({e,best});});
  const sets=log.ex.reduce((a,x)=>a+x.sets.length,0),ton=log.ex.reduce((a,x)=>a+(EXI[x.id].bw||EXI[x.id].band?0:x.sets.reduce((b,s)=>b+s.w*s.r*(EXI[x.id].per==='h'?2:1),0)),0);
@@ -1249,6 +1254,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* Profil de Louis déjà rempli : pas de questionnaire */
 if(!S.mig2){if(!S.profile)S.profile={prenom:'Louis',hour:'18:30',rest:4,start:todayKey()};Object.assign(S.profile,{weight:75,height:185,age:23,eq:LOUIS_EQ.slice()});S.swap={};if(!Object.keys(S.bw).length)S.bw[todayKey()]=75;S.mig2=1;save();}
+if(S.profile)autoCloseStale();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&autoCloseStale())render();});
 if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cours : touche la carte pour la reprendre'),600);}else startOnboarding();
 
 /* ---------- Ma barre et mes disques ---------- */
