@@ -74,7 +74,7 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 .dbadge.on{background:var(--acc);color:#fff}
 .pc{font-weight:800;font-size:14px;color:var(--mute)}.pc.up{color:var(--ok)}.pc.dn{color:#ff8a7a}
 /* Images */
-.pic{position:relative;display:grid;place-items:center;overflow:hidden;background:#f3efe9;flex:none}
+.pic{position:relative;display:grid;place-items:center;overflow:hidden;background:#171a21;border:1px solid var(--line);flex:none}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .pic .pic-emo{display:none;font-size:24px}.pic.noimg{background:var(--card2)}.pic.noimg .pic-emo{display:block}
 .pic.th{width:54px;height:54px;border-radius:14px}.pic.th img{object-fit:contain}.pic.th.rec img{object-fit:cover}
@@ -191,6 +191,18 @@ input.big{font-size:28px;font-weight:800;text-align:center;padding:14px;border-r
 .eqrow input{width:22px;height:22px;accent-color:var(--acc);flex:none}.eqrow.on span{color:#fff;font-weight:700}.eqrow:not(.on) span{color:#c9ced8}
 .eqfoot{position:sticky;bottom:0;padding:14px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 
+.exh .tempo{color:var(--acc2);font-size:12.5px;font-weight:700;margin-top:1px}
+.howmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}.howmeta>div{background:var(--card2);border-radius:12px;padding:8px;text-align:center}.howmeta small{display:block;color:var(--mute);font-size:11.5px}.howmeta b{font-size:15px}
+.tip.ok{background:var(--ok-soft)}.tip.vio{background:rgba(150,130,255,.12)}
+.nlist.err li::marker{content:"✕  ";color:#ff8a7a;font-weight:800}
+
+details.meal{border-bottom:1px solid var(--line);padding:4px 0}details.meal:last-of-type{border-bottom:0}
+details.meal summary{list-style:none;display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}details.meal summary::-webkit-details-marker{display:none}
+details.meal summary:after{content:"›";margin-left:auto;color:#5e6573;font-size:22px;transition:.2s}details.meal[open] summary:after{transform:rotate(90deg)}
+details.meal .ne{width:40px;height:40px;border-radius:12px;background:var(--acc-soft);display:grid;place-items:center;font-size:20px;flex:none}details.meal .ne img.ico{width:28px;height:28px}
+details.meal .tx{flex:1;display:flex;flex-direction:column}details.meal .tx span{color:var(--mute);font-size:13px}
+.mi2{display:flex;justify-content:space-between;gap:10px;padding:7px 0 7px 52px;font-size:14.5px;color:#d7dbe3}.mi2 b{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -259,12 +271,12 @@ X('dm-machine','Développé épaules à la machine','machine',['avant'],['epaule
 X('el-halteres','Élévations latérales haltères','halteres',['epaules'],[],1,{req:[['halteres']],per:'h',alt:['el-poulie','el-machine','el-elastique'],
  steps:['Debout, un haltère dans chaque main le long du corps, buste très légèrement penché.','Coudes légèrement fléchis.','Monte les bras sur les côtés jusqu’à hauteur des épaules, en menant avec les coudes.','Redescends lentement.'],
  tips:['C’est l’exercice qui élargit les épaules : léger et propre, sans élan.','Monte à 1 kg près : les sauts de charge sont énormes en proportion.']}),
-X('el-poulie','Élévations latérales à la poulie','poulie',['epaules'],[],1.25,{req:[['poulie']],alt:['el-halteres','el-machine','el-elastique'],
+X('el-poulie','Élévations latérales à la poulie','poulie',['epaules'],[],1.25,{req:[['pb'],['poulie']],alt:['el-halteres','el-machine','el-elastique'],
  steps:['Poulie basse, poignée dans la main opposée, câble passant devant toi.','Debout de profil, tiens-toi à la machine avec l’autre main.','Monte le bras sur le côté jusqu’à hauteur de l’épaule.','Redescends lentement jusqu’à ce que la main passe devant ta hanche.'],
  tips:['La poulie garde la tension en bas du mouvement, là où les haltères n’en ont presque plus.']}),
 X('el-machine','Élévations latérales à la machine','machine',['epaules'],[],2.5,{req:[['latmach']],alt:['el-halteres','el-poulie'],
  steps:['Règle le siège : l’axe de la machine au niveau de tes épaules.','Coudes contre les coussins.','Monte les bras sur les côtés jusqu’à hauteur des épaules.','Redescends lentement.'],tips:[]}),
-X('face-pull','Face pull à la poulie','poulie',['arriere'],['trapezes'],2.5,{req:[['poulie']],alt:['reverse-deck','oiseau','face-pull-elastique'],
+X('face-pull','Face pull à la poulie','poulie',['arriere'],['trapezes'],2.5,{req:[['ph'],['poulie']],alt:['reverse-deck','oiseau','face-pull-elastique'],
  steps:['Poulie haute, corde tenue avec les pouces vers l’arrière.','Recule d’un pas, bras tendus.','Tire la corde vers ton visage en écartant les mains, coudes hauts.','Finis mains à côté des oreilles, puis reviens lentement.'],
  tips:['Excellent pour des épaules larges et en bonne santé.']}),
 X('reverse-deck','Pec deck inversé','machine',['arriere'],['trapezes'],2.5,{req:[['pecdeck']],alt:['face-pull','oiseau'],
@@ -272,14 +284,14 @@ X('reverse-deck','Pec deck inversé','machine',['arriere'],['trapezes'],2.5,{req
 X('oiseau','Oiseau haltères (buste penché)','halteres',['arriere'],[],1,{req:[['halteres']],per:'h',alt:['face-pull','reverse-deck','face-pull-elastique'],
  steps:['Buste penché vers l’avant presque à l’horizontale, dos droit.','Haltères sous la poitrine, coudes légèrement fléchis.','Écarte les bras sur les côtés jusqu’à hauteur du dos.','Redescends lentement.'],tips:[]}),
 /* ---------- Triceps ---------- */
-X('ext-tri-poulie','Extension triceps au-dessus de la tête à la poulie','poulie',['triceps'],[],2.5,{req:[['poulie']],alt:['ext-tri-halt','barre-front'],
+X('ext-tri-poulie','Extension triceps au-dessus de la tête à la poulie','poulie',['triceps'],[],2.5,{req:[['ph'],['poulie']],alt:['ext-tri-halt','barre-front'],
  steps:['Dos à la poulie, corde tenue au-dessus de la tête, un pied devant.','Coudes pointés vers l’avant, près de la tête.','Tends les bras vers l’avant et le haut.','Reviens lentement jusqu’à un grand étirement derrière la tête.'],
  tips:['Bras au-dessus de la tête : le triceps travaille étiré, ce qui le fait grossir plus (étude de Maeo, 2023).']}),
 X('ext-tri-halt','Extension triceps haltère au-dessus de la tête','halteres',['triceps'],[],2,{req:[['halteres']],alt:['ext-tri-poulie','barre-front','pompes-serrees'],
  steps:['Assis, dossier vertical, un haltère tenu à deux mains au-dessus de la tête.','Coudes pointés vers le haut.','Descends l’haltère derrière la tête jusqu’au grand étirement.','Remonte jusqu’aux bras tendus.'],tips:[]}),
 X('barre-front','Barre au front (barre EZ)','barre',['triceps'],[],2.5,{req:[['ez','banc'],['ez','bancinc'],['barre','banc'],['barre','bancinc']],alt:['ext-tri-poulie','ext-tri-halt'],
  steps:['Allongé sur un banc, barre EZ tenue bras tendus au-dessus du visage.','Coudes fixes, légèrement inclinés vers la tête.','Plie les coudes pour descendre la barre derrière le front.','Tends les bras pour remonter.'],tips:['Contrôle la descente : les coudes n’aiment pas les à-coups.']}),
-X('pushdown','Extension triceps à la poulie haute (pushdown)','poulie',['triceps'],[],2.5,{req:[['poulie'],['tirage']],alt:['barre-front','ext-tri-poulie','ext-tri-halt'],
+X('pushdown','Extension triceps à la poulie haute (pushdown)','poulie',['triceps'],[],2.5,{req:[['ph'],['poulie'],['tirage']],alt:['barre-front','ext-tri-poulie','ext-tri-halt'],
  steps:['Face à la poulie haute, barre ou corde en main.','Coudes collés au corps.','Pousse vers le bas jusqu’aux bras tendus.','Remonte jusqu’à ce que les avant-bras dépassent l’horizontale.'],tips:['Seuls les avant-bras bougent.']}),
 /* ---------- Dos ---------- */
 X('tractions-pro','Tractions pronation','pdc',['dos'],['biceps','arriere'],2.5,{req:[['traction']],bw:true,alt:['tirage-large','tractions-assist','tirage-elastique'],
@@ -295,9 +307,9 @@ X('tirage-neutre','Tirage vertical prise neutre','poulie',['dos'],['biceps'],2.5
  steps:['Assis, cuisses bloquées.','Poignée en V ou poignées parallèles, paumes face à face.','Tire vers le haut de la poitrine, coudes le long du corps.','Remonte lentement jusqu’au grand étirement.'],tips:[]}),
 X('tirage-sup','Tirage vertical prise supination','poulie',['dos','biceps'],[],2.5,{req:[['tirage']],alt:['tractions-sup'],
  steps:['Assis, cuisses bloquées.','Barre tenue à la largeur des épaules, paumes vers toi.','Tire vers le haut de la poitrine.','Remonte lentement.'],tips:[]}),
-X('row-poulie','Rowing poulie basse (prise serrée)','poulie',['dos'],['biceps','arriere'],2.5,{req:[['row'],['poulie']],alt:['row-machine','row-halt'],
+X('row-poulie','Rowing poulie basse (prise serrée)','poulie',['dos'],['biceps','arriere'],2.5,{req:[['pb'],['row'],['poulie']],alt:['row-machine','row-halt'],
  steps:['Assis, pieds sur les cales, poignée en V.','Dos droit, bras tendus, laisse les épaules partir vers l’avant pour bien t’étirer.','Tire la poignée vers le nombril en serrant les omoplates.','Reviens lentement.'],tips:['Le buste reste presque immobile.']}),
-X('row-poulie-large','Rowing poulie basse prise large','poulie',['dos','arriere'],['biceps'],2.5,{req:[['row'],['poulie']],alt:['row-machine','row-poulie','row-barre','row-halt'],
+X('row-poulie-large','Rowing poulie basse prise large','poulie',['dos','arriere'],['biceps'],2.5,{req:[['pb'],['row'],['poulie']],alt:['row-machine','row-poulie','row-barre','row-halt'],
  steps:['Assis, barre large tenue paumes vers le bas.','Dos droit, bras tendus.','Tire la barre vers le bas de la poitrine, coudes écartés.','Reviens lentement.'],tips:['Prise large et coudes écartés : plus de haut du dos et d’arrière d’épaules.']}),
 X('row-machine','Rowing machine (appui poitrine)','machine',['dos'],['biceps','arriere'],2.5,{req:[['rowmach']],alt:['row-poulie','row-halt'],
  steps:['Poitrine contre le coussin, règle le siège pour que les poignées soient à hauteur de poitrine.','Bras tendus.','Tire en serrant les omoplates.','Reviens lentement.'],tips:['Le dos est soutenu : idéal pour aller proche de l’échec.']}),
@@ -305,7 +317,7 @@ X('row-barre','Rowing barre buste penché','barre',['dos'],['biceps','arriere','
  steps:['Debout, barre en main, genoux légèrement fléchis.','Penche le buste vers l’avant à environ 45°, dos bien droit.','Tire la barre vers le bas du ventre en serrant les omoplates.','Redescends bras tendus sans arrondir le dos.'],tips:['Si le dos s’arrondit, la charge est trop lourde.']}),
 X('row-halt','Rowing haltère un bras','halteres',['dos'],['biceps','arriere'],2,{req:[['halteres','banc'],['halteres','bancinc']],alt:['row-barre','row-machine','row-elastique'],
  steps:['Une main et un genou sur le banc, dos plat.','Haltère dans l’autre main, bras tendu.','Tire l’haltère vers la hanche, coude près du corps.','Redescends jusqu’au grand étirement.'],tips:['Fais toutes les répétitions d’un côté puis de l’autre.']}),
-X('pullover-poulie','Pull-over à la poulie bras tendus','poulie',['dos'],[],2.5,{req:[['poulie'],['tirage']],alt:['tirage-neutre','pullover-halt','tirage-elastique'],
+X('pullover-poulie','Pull-over à la poulie bras tendus','poulie',['dos'],[],2.5,{req:[['ph'],['poulie'],['tirage']],alt:['tirage-neutre','pullover-halt','tirage-elastique'],
  steps:['Face à la poulie haute, corde ou barre en main.','Penche-toi légèrement, bras presque tendus devant toi.','Ramène les mains vers les cuisses en arc de cercle.','Remonte lentement jusqu’à l’étirement du dos.'],tips:['Les coudes restent fixes.']}),
 X('shrugs-barre','Shrugs barre','barre',['trapezes'],[],2.5,{req:[['barre']],alt:['shrugs-halt'],
  steps:['Debout, barre tenue bras tendus devant les cuisses.','Monte les épaules vers les oreilles le plus haut possible.','Tiens une seconde en haut.','Redescends lentement.'],tips:['Ne fais pas rouler les épaules : monte et descends, c’est tout.']}),
@@ -318,13 +330,13 @@ X('curl-halt','Curl haltères debout','halteres',['biceps'],['avantbras'],2,{req
  steps:['Debout, haltères le long du corps.','Monte les haltères en tournant les paumes vers le haut.','Serre en haut.','Redescends lentement.'],tips:[]}),
 X('curl-incline','Curl incliné haltères','halteres',['biceps'],[],2,{req:[['halteres','bancinc']],per:'h',alt:['curl-halt','curl-poulie','curl-elastique'],
  steps:['Assis sur un banc incliné à 45-60°, bras pendants derrière le corps.','Paumes vers l’avant.','Monte les haltères sans avancer les coudes.','Redescends jusqu’au grand étirement.'],tips:['Bras en arrière : le biceps travaille étiré.']}),
-X('curl-poulie','Curl à la poulie basse','poulie',['biceps'],[],2.5,{req:[['poulie'],['row']],alt:['curl-incline','curl-halt'],
+X('curl-poulie','Curl à la poulie basse','poulie',['biceps'],[],2.5,{req:[['pb'],['poulie'],['row']],alt:['curl-incline','curl-halt'],
  steps:['Face à la poulie basse, barre ou corde en main.','Coudes collés au corps.','Monte en pliant les coudes.','Redescends lentement.'],tips:[]}),
 X('curl-pupitre','Curl au pupitre','barre',['biceps'],[],2.5,{req:[['pupitre','ez'],['pupitre','barre']],alt:['curl-barre','curl-poulie'],
  steps:['Assis au pupitre, bras posés sur le coussin.','Barre EZ en main.','Monte la barre.','Redescends jusqu’aux bras presque tendus.'],tips:[]}),
 X('curl-marteau','Curl marteau haltères','halteres',['biceps','avantbras'],[],2,{req:[['halteres']],per:'h',alt:['curl-corde','curl-elastique'],
  steps:['Debout, haltères le long du corps, paumes face à face.','Monte les haltères en gardant les paumes face à face.','Serre en haut.','Redescends lentement.'],tips:['Il grossit le muscle entre le biceps et l’avant-bras : des bras plus épais vus de face.']}),
-X('curl-corde','Curl marteau à la corde','poulie',['biceps','avantbras'],[],2.5,{req:[['poulie'],['row']],alt:['curl-marteau'],
+X('curl-corde','Curl marteau à la corde','poulie',['biceps','avantbras'],[],2.5,{req:[['pb'],['poulie'],['row']],alt:['curl-marteau'],
  steps:['Face à la poulie basse, corde en main, paumes face à face.','Coudes collés au corps.','Monte la corde vers les épaules.','Redescends lentement.'],tips:[]}),
 X('reverse-curl','Curl prise pronation (reverse curl)','barre',['avantbras'],['biceps'],2.5,{req:[['ez'],['barre']],alt:['curl-marteau'],
  steps:['Debout, barre EZ tenue paumes vers le bas.','Coudes collés au corps.','Monte la barre en pliant les coudes.','Redescends lentement.'],tips:['Charge légère : les avant-bras fatiguent vite.']}),
@@ -403,10 +415,159 @@ X('mollets-halt','Mollets debout sur une marche','pdc',['mollets'],[],2,{per:'h'
  steps:['L’avant d’un pied sur une marche, un haltère dans la main du même côté (ou sans charge), l’autre main au mur.','Descends le talon le plus bas possible, tiens 1 à 2 secondes.','Monte sur la pointe le plus haut possible.','Fais toutes les répétitions d’un côté puis de l’autre.'],tips:[]}),
 X('pullover-halt','Pull-over haltère','halteres',['dos'],['pecs'],2,{req:[['halteres','banc'],['halteres','bancinc']],alt:['pullover-poulie'],
  steps:['Allongé sur un banc, un haltère tenu à deux mains au-dessus de la poitrine.','Bras presque tendus.','Descends l’haltère derrière la tête jusqu’au grand étirement.','Ramène-le au-dessus de la poitrine.'],tips:[]}),
-];
+/* ---------- Exercices adaptés au matériel de Louis (rack, banc, poulie haute et basse, sangle de cheville) ---------- */
+X('tirage-genou','Tirage vertical à la poulie haute, à genoux','poulie',['dos'],['biceps','arriere'],2.5,{req:[['ph']],alt:['tractions-pro','tirage-elastique'],
+ steps:['À genoux face à la poulie haute, la barre tenue un peu plus large que les épaules.','Recule les genoux pour que le câble tombe pile au-dessus de tes mains, bras tendus, buste très légèrement penché en arrière.','Tire la barre vers le haut de la poitrine en abaissant les coudes vers les hanches.','Remonte lentement jusqu’aux bras tendus, en laissant les épaules monter pour bien étirer le dos.'],tips:[]}),
+X('leg-ext-poulie','Leg extension à la poulie basse (sangle de cheville)','poulie',['quadri'],[],1.25,{req:[['pb','cheville','banc'],['pb','cheville','bancinc']],alt:['sissy','goblet-squat'],
+ steps:['Place le banc devant la poulie basse, assieds-toi dos à la poulie, la sangle à la cheville, le câble passe sous le banc.','Tiens le banc à deux mains, cuisse bien à plat, genou plié à 90° ou plus.','Tends la jambe jusqu’à ce qu’elle soit droite, serre le quadriceps 1 seconde.','Redescends lentement. Fais toutes les répétitions d’une jambe puis de l’autre.'],tips:[]}),
+X('sissy','Sissy squat tenu au rack','pdc',['quadri'],[],2.5,{req:[['rack']],bw:true,alt:['leg-ext-poulie'],
+ steps:['Debout, une main tenant un montant du rack.','Monte sur la pointe des pieds.','Avance les genoux et descends en penchant tout le corps en arrière, hanches tendues.','Remonte en poussant avec les quadriceps.'],tips:[]}),
+X('mollets-barre','Mollets debout à la barre (dans le rack)','barre',['mollets'],[],2.5,{req:[['barre','rack','disques'],['barre','rack']],alt:['mollets-halt'],
+ steps:['Barre sur le haut du dos comme pour un squat, l’avant des pieds sur un disque épais posé à plat.','Jambes tendues mais genoux pas verrouillés.','Descends les talons le plus bas possible et tiens 2 secondes en bas.','Monte sur la pointe des pieds le plus haut possible, tiens 1 seconde.'],tips:[]}),
+X('mollets-assis-barre','Mollets assis (barre ou haltères sur les genoux)','barre',['mollets'],[],2.5,{req:[['barre','banc'],['halteres','banc'],['barre','bancinc'],['halteres','bancinc']],alt:['mollets-halt'],
+ steps:['Assis au bout du banc, l’avant des pieds sur un disque, une serviette pliée sur les cuisses.','Pose la barre (ou deux haltères) sur le bas des cuisses, juste au-dessus des genoux.','Descends les talons le plus bas possible, tiens 2 secondes.','Monte sur la pointe des pieds le plus haut possible.'],tips:[]}),
+X('tibialis','Relevés de pointes (tibial antérieur)','pdc',['mollets'],[],0,{req:[[]],bw:true,alt:[],
+ steps:['Dos et fesses contre un mur, talons à 30 cm du mur, jambes tendues.','Laisse les pointes de pieds au sol.','Relève les pointes de pieds le plus haut possible vers les tibias.','Redescends lentement sans laisser les pointes taper le sol.'],tips:[]}),
+X('squat-talons','Squat talons surélevés (barre)','barre',['quadri'],['fessiers','adducteurs'],2.5,{req:[['barre','rack']],alt:['squat','goblet-squat'],
+ steps:['Barre sur le haut du dos, les talons posés sur deux petits disques (2,5 à 5 kg).','Pieds largeur des hanches, pointes légèrement vers l’extérieur.','Descends le plus bas possible en avançant les genoux au-dessus des orteils, buste droit.','Remonte en poussant dans tout le pied.'],tips:[]}),
+X('leg-curl-poulie','Leg curl debout à la poulie basse (sangle de cheville)','poulie',['ischios'],[],1.25,{req:[['pb','cheville']],alt:['nordic','leg-curl-elastique'],
+ steps:['Face à la poulie basse, sangle à la cheville, mains sur le rack pour la stabilité.','Recule d’un pas pour que le câble soit tendu, jambe tendue.','Plie le genou en ramenant le talon vers la fesse, cuisse immobile.','Redescends lentement. Toutes les répétitions d’une jambe, puis l’autre.'],tips:[]}),
+X('adducteurs-poulie','Adduction de hanche à la poulie basse (sangle de cheville)','poulie',['adducteurs'],[],1.25,{req:[['pb','cheville']],alt:['sumo-halt','fentes-laterales'],
+ steps:['De profil à la poulie basse, sangle sur la cheville la plus proche de la poulie.','Tiens-toi au rack, éloigne-toi pour que le câble tire ta jambe sur le côté.','Ramène la jambe devant l’autre en serrant l’intérieur de la cuisse.','Reviens lentement jusqu’à l’étirement.'],tips:[]}),
+X('ext-tri-couche','Extension triceps couché haltères','halteres',['triceps'],[],2,{per:'h',req:[['halteres','banc'],['halteres','bancinc']],alt:['ext-tri-poulie','barre-front'],
+ steps:['Allongé sur le banc, un haltère dans chaque main, bras tendus au-dessus des épaules, paumes face à face.','Coudes fixes, légèrement inclinés vers la tête.','Plie les coudes pour descendre les haltères à côté de la tête, jusqu’au grand étirement.','Tends les bras pour remonter.'],tips:[]}),
+X('oiseau-poulie','Oiseau à la poulie (un bras)','poulie',['arriere'],[],1.25,{req:[['pb'],['ph']],alt:['oiseau','face-pull'],
+ steps:['Debout de profil à la poulie, poignée tenue avec la main la plus éloignée, bras tendu devant toi.','Buste légèrement penché vers l’avant.','Écarte le bras vers l’arrière en arc de cercle, jusqu’à la ligne des épaules.','Reviens lentement.'],tips:[]}),
 
+];
 const EXI=Object.fromEntries(EX.map(e=>[e.id,e]));
 const EQN={barre:'Barre',halteres:'Haltères',poulie:'Poulie',machine:'Machine',pdc:'Poids du corps',elastique:'Élastique'};
+
+/* ================= Explications détaillées =================
+ set : installation · feel : où tu dois sentir le travail · err : erreurs fréquentes · br : respiration */
+const DET={
+'squat':{set:['Règle les supports du rack à hauteur du haut de ta poitrine, et les sécurités juste sous ta position la plus basse.','Passe sous la barre : elle repose sur le haut des trapèzes, pas sur la nuque.','Mains un peu plus larges que les épaules, coudes tirés vers le bas pour serrer le haut du dos.','Sors la barre en 2 petits pas en arrière, pieds largeur d’épaules, pointes à 15–30° vers l’extérieur.'],
+ feel:'Avant des cuisses et fessiers. Le bas du dos travaille pour rester droit, mais ne doit jamais faire mal.',
+ err:['Talons qui décollent : écarte un peu plus les pieds ou surélève légèrement les talons.','Genoux qui rentrent vers l’intérieur en remontant : pousse-les dans l’axe des pieds.','Dos qui s’arrondit en bas : descends un peu moins bas et allège la charge.'],
+ br:'Grande inspiration et abdos serrés avant de descendre, bloque pendant la descente, souffle en passant le point dur en remontant.'},
+'bulgare':{set:['Banc à plat derrière toi. Pose le dessus du pied arrière sur le banc.','Avance le pied avant jusqu’à ce qu’en position basse le genou avant soit au-dessus de la cheville ou légèrement devant.','Un haltère dans chaque main, bras le long du corps (ou sans charge au début).'],
+ feel:'Quadriceps et fessier de la jambe avant. La jambe arrière ne sert qu’à l’équilibre.',
+ err:['Pied avant trop près du banc : le genou part très loin devant et le talon décolle.','Pousser avec la jambe arrière.','Descendre vite et rebondir en bas.'],
+ br:'Inspire en descendant, souffle en remontant.'},
+'leg-ext-poulie':{set:['Attache la sangle de cheville à la poulie basse.','Place le banc à environ 1 m devant la poulie, assieds-toi dos à la poulie, au bout du banc.','Le câble passe sous le banc. Commence le genou plié, tiens le banc à deux mains.'],
+ feel:'Uniquement l’avant de la cuisse, surtout près du genou en fin de mouvement.',
+ err:['Lever la cuisse du banc pour aider.','Laisser retomber la charge sans contrôle.'],br:'Souffle en tendant la jambe, inspire en redescendant.'},
+'mollets-barre':{set:['Pose un disque épais (10 à 20 kg) bien à plat devant le rack.','Prends la barre sur le dos comme pour un squat et avance d’un pas.','Seul l’avant des pieds est sur le disque, talons dans le vide.'],
+ feel:'Mollets, surtout en bas quand ils sont étirés.',
+ err:['Faire des petits rebonds rapides : le tendon d’Achille fait le travail à la place du mollet.','Plier les genoux pour se propulser.','Ne pas descendre assez bas.'],
+ br:'Respire normalement. Garde les abdos serrés pour protéger le dos.'},
+'tibialis':{set:['Dos et fesses contre un mur, talons à environ 30 cm du mur.','Jambes tendues, pieds à plat.'],
+ feel:'Muscle sur l’avant du tibia (le tibial antérieur), qui épaissit le bas de la jambe vu de face.',
+ err:['Plier les genoux.','Laisser les pointes retomber d’un coup.'],br:'Respire normalement.'},
+'di-barre':{set:['Banc incliné à 30° au milieu du rack.','Règle les supports pour que la barre soit juste à portée, bras presque tendus. Sécurités du rack au niveau de ta poitrine en position basse.','Serre les omoplates et descends-les dans le banc, pieds bien à plat au sol.'],
+ feel:'Haut des pectoraux, avant des épaules et triceps.',
+ err:['Banc trop incliné (45° et plus) : ce sont surtout les épaules qui travaillent.','Barre qui descend sur le cou : elle touche le haut de la poitrine, sous les clavicules.','Fesses qui décollent du banc.'],
+ br:'Inspire en descendant, souffle en poussant.'},
+'dc-halteres':{set:['Banc à plat. Assieds-toi au bout, haltères posés debout sur les cuisses.','Allonge-toi en ramenant les haltères contre la poitrine avec l’aide des genoux.','Omoplates serrées, pieds à plat au sol.'],
+ feel:'Pectoraux, avec un bon étirement en bas.',
+ err:['Coudes écartés à 90° du corps : mauvais pour les épaules, garde 45°.','Descendre à moitié : l’étirement fait grossir le pec.','Taper les haltères en haut.'],
+ br:'Inspire en descendant, souffle en poussant.'},
+'dips':{set:['Barres parallèles environ à la largeur des épaules.','Monte bras tendus, épaules basses (loin des oreilles).','Penche le buste vers l’avant et croise les pieds derrière toi.'],
+ feel:'Bas des pectoraux et triceps.',
+ err:['Descendre trop bas avec les épaules qui partent vers l’avant : arrête-toi si tu sens l’avant de l’épaule.','Rester buste droit : c’est alors surtout un exercice de triceps.'],
+ br:'Inspire en descendant, souffle en remontant.'},
+'el-poulie':{set:['Poignée sur la poulie basse.','Mets-toi de profil, la poulie à côté de ta jambe gauche, poignée dans la main droite : le câble passe devant toi.','Tiens le rack avec l’autre main, buste très légèrement penché vers la poulie.'],
+ feel:'Côté de l’épaule (deltoïde latéral), le muscle qui élargit la carrure.',
+ err:['Monter le bras plus haut que l’épaule : les trapèzes prennent le relais.','Se balancer pour lancer la charge.','Hausser l’épaule.'],br:'Souffle en montant, inspire en redescendant.'},
+'ext-tri-poulie':{set:['Attache une corde (ou une barre) à la poulie haute.','Tourne le dos à la poulie, corde tenue derrière la tête, un pied devant l’autre, buste légèrement penché vers l’avant.','Coudes pointés vers l’avant, près de la tête.'],
+ feel:'Arrière du bras, avec un grand étirement derrière la tête.',
+ err:['Écarter les coudes.','Bouger les épaules : seuls les avant-bras bougent.'],br:'Souffle en tendant les bras.'},
+'tractions-pro':{set:['Barre de traction du rack, prise un peu plus large que les épaules, paumes vers l’avant.','Pars bras tendus, corps immobile, jambes légèrement devant.'],
+ feel:'Dos sous les aisselles (grands dorsaux) : c’est le muscle qui fait le V.',
+ err:['Demi-répétitions : descends jusqu’aux bras tendus.','Se balancer.','Tirer avec les bras au lieu de penser « coudes vers les hanches ».'],
+ br:'Souffle en montant, inspire en descendant.'},
+'tirage-genou':{set:['Barre longue ou poignée à la poulie haute.','À genoux face à la poulie, assez près pour que le câble descende verticalement.','Tu peux poser un disque lourd sur tes mollets ou bloquer les pieds sous le banc pour ne pas te soulever.'],
+ feel:'Grands dorsaux, sous les aisselles.',
+ err:['Se pencher très en arrière pour tirer.','Tirer la barre derrière la nuque.'],br:'Souffle en tirant, inspire en remontant.'},
+'row-halt':{set:['Une main et le genou du même côté sur le banc, l’autre pied au sol.','Dos plat, parallèle au sol.','L’haltère pend bras tendu sous l’épaule.'],
+ feel:'Dos (grand dorsal et milieu du dos).',
+ err:['Tourner le buste pour lancer l’haltère.','Tirer vers la poitrine : vise la hanche.'],br:'Souffle en tirant.'},
+'pullover-poulie':{set:['Barre droite ou corde à la poulie haute.','Recule de 1 m, penche-toi légèrement vers l’avant, bras presque tendus vers la poulie.'],
+ feel:'Grands dorsaux, sans les biceps.',
+ err:['Plier les coudes : ça devient un tirage.','Bouger le buste.'],br:'Souffle en descendant les mains.'},
+'curl-incline':{set:['Banc incliné à 45–60°.','Assis, dos collé au dossier, bras qui pendent derrière le corps, paumes vers l’avant.'],
+ feel:'Biceps, très étirés en bas.',
+ err:['Avancer les coudes en montant.','Décoller la tête et les épaules du dossier.'],br:'Souffle en montant.'},
+'curl-poulie':{set:['Barre droite (ou poignée) à la poulie basse.','Debout face à la poulie, un pas en arrière, coudes collés au corps.'],
+ feel:'Biceps, avec une tension constante.',
+ err:['Coudes qui avancent.','Pencher le buste en arrière.'],br:'Souffle en montant.'},
+'face-pull':{set:['Corde à la poulie haute.','Prise avec les pouces vers l’arrière, recule jusqu’à bras tendus.'],
+ feel:'Arrière des épaules et haut du dos.',
+ err:['Charge trop lourde : tu te penches en arrière.','Coudes trop bas.'],br:'Souffle en tirant.'},
+'cou-extension':{set:['Allongé sur le ventre sur le banc, la tête dépasse du bout.','Disque léger posé à l’arrière du crâne sur une serviette, tenu à deux mains.'],
+ feel:'Arrière du cou et haut des trapèzes.',
+ err:['Charge trop lourde ou mouvement rapide.','Grande amplitude forcée : reste dans une zone confortable.'],br:'Respire calmement, sans bloquer.'},
+'rdl':{set:['Barre posée sur les supports du rack, à mi-cuisses.','Prends-la, mains juste à l’extérieur des cuisses, recule d’un pas.','Pieds largeur des hanches, genoux légèrement fléchis et qui ne bougent plus.'],
+ feel:'Arrière des cuisses (ischios) qui s’étirent fort, et fessiers.',
+ err:['Dos qui s’arrondit : arrête la descente avant.','Plier les genoux comme un squat.','Barre qui s’éloigne des jambes.'],br:'Inspire avant de descendre, souffle en remontant.'},
+'squat-talons':{set:['Deux petits disques (2,5 à 5 kg) au sol, à plat.','Barre sur le dos, talons posés sur les disques, pieds largeur des hanches.'],
+ feel:'Avant des cuisses, plus qu’au squat classique.',
+ err:['Pencher le buste vers l’avant.','Ne pas descendre assez bas.'],br:'Inspire et bloque en descendant, souffle en remontant.'},
+'nordic':{set:['Pose la barre chargée sur les sécurités du rack réglées au plus bas, ou bloque tes talons sous la barre posée au sol avec des disques lourds.','Mets un tapis ou un coussin sous les genoux.','À genoux, chevilles bloquées sous la barre, corps droit des genoux à la tête.'],
+ feel:'Arrière des cuisses, très intensément.',
+ err:['Plier les hanches (fesses en arrière).','Se laisser tomber : la descente doit être freinée pendant 4 secondes.'],br:'Inspire en descendant, souffle en remontant.'},
+'leg-curl-poulie':{set:['Sangle de cheville à la poulie basse.','Face à la poulie, mains sur le rack, recule jusqu’à ce que le câble soit tendu.'],
+ feel:'Arrière de la cuisse de la jambe qui travaille.',
+ err:['Avancer la cuisse pendant le mouvement.','Cambrer le dos.'],br:'Souffle en pliant la jambe.'},
+'adducteurs-poulie':{set:['Sangle sur la cheville la plus proche de la poulie basse.','De profil, tiens-toi au rack, éloigne-toi jusqu’à sentir l’étirement de l’intérieur de la cuisse.'],
+ feel:'Intérieur de la cuisse.',
+ err:['Tourner le buste.','Aller trop vite.'],br:'Souffle en ramenant la jambe.'},
+'mollets-halt':{set:['Avant d’un pied sur une marche ou un disque épais, talon dans le vide.','Haltère dans la main du même côté, l’autre main sur le rack.'],
+ feel:'Mollet de la jambe qui travaille.',
+ err:['Rebondir en bas.','Plier le genou.'],br:'Respire normalement.'},
+'dm-halteres':{set:['Banc réglé à 80–90°, presque droit.','Assis, dos collé au dossier, haltères à hauteur des oreilles, paumes vers l’avant.'],
+ feel:'Avant et côté des épaules, triceps.',
+ err:['Cambrer le bas du dos.','Descendre à moitié.'],br:'Souffle en poussant.'},
+'dc-barre':{set:['Banc plat au milieu du rack.','Supports à une hauteur où tu prends la barre bras presque tendus, sécurités juste sous ta poitrine.','Yeux sous la barre, omoplates serrées, pieds à plat.'],
+ feel:'Pectoraux, triceps, avant des épaules.',
+ err:['Rebondir la barre sur la poitrine.','Coudes à 90°.','Fesses qui décollent.'],br:'Inspire en descendant, souffle en poussant.'},
+'ecarte-incline':{set:['Banc incliné à 30°.','Haltères au-dessus de la poitrine, paumes face à face, coudes légèrement fléchis.'],
+ feel:'Pectoraux, très étirés en bas.',
+ err:['Plier les coudes de plus en plus : ça devient un développé.','Descendre trop bas en forçant sur les épaules.'],br:'Inspire en ouvrant, souffle en refermant.'},
+'el-halteres':{set:['Debout, haltères légers le long du corps, buste très légèrement penché vers l’avant.'],
+ feel:'Côté des épaules.',
+ err:['Élan avec le corps.','Monter au-dessus des épaules.','Hausser les épaules.'],br:'Souffle en montant.'},
+'ext-tri-couche':{set:['Banc à plat.','Allongé, haltères bras tendus au-dessus des épaules, paumes face à face.'],
+ feel:'Arrière du bras.',
+ err:['Coudes qui s’écartent.','Bras qui bougent depuis l’épaule.'],br:'Souffle en tendant les bras.'},
+'pushdown':{set:['Barre ou corde à la poulie haute.','Face à la poulie, coudes collés au corps.'],
+ feel:'Arrière du bras.',
+ err:['Coudes qui avancent.','Pencher le buste au-dessus de la charge.'],br:'Souffle en poussant.'},
+'mollets-assis-barre':{set:['Assis au bout du banc, l’avant des pieds sur un disque épais.','Serviette pliée sur le bas des cuisses, barre posée dessus, tenue à deux mains.'],
+ feel:'Mollets, surtout la partie profonde (soléaire) qui épaissit le bas de la jambe.',
+ err:['Petits rebonds.','Amplitude trop courte.'],br:'Respire normalement.'},
+'row-barre':{set:['Barre posée sur les supports du rack à mi-cuisses.','Prends-la, recule, genoux fléchis, buste penché à environ 45°, dos plat.'],
+ feel:'Milieu et haut du dos, grands dorsaux.',
+ err:['Se redresser à chaque répétition.','Dos qui s’arrondit.'],br:'Souffle en tirant.'},
+'tractions-sup':{set:['Barre de traction du rack, prise à la largeur des épaules, paumes vers toi.'],
+ feel:'Dos et biceps.',
+ err:['Demi-répétitions.','Balancer les jambes.'],br:'Souffle en montant.'},
+'row-poulie':{set:['Poignée en V ou barre à la poulie basse.','Assis au sol ou sur le banc face à la poulie, pieds calés contre le rack ou un disque, genoux légèrement fléchis.'],
+ feel:'Milieu du dos et grands dorsaux.',
+ err:['Se pencher en arrière à chaque tirage.','Hausser les épaules.'],br:'Souffle en tirant.'},
+'oiseau-poulie':{set:['Poignée sur la poulie (haute ou basse).','De profil, poignée tenue avec la main la plus éloignée de la poulie.'],
+ feel:'Arrière de l’épaule.',
+ err:['Tirer avec le dos en tournant le buste.','Charge trop lourde.'],br:'Souffle en ouvrant le bras.'},
+'shrugs-halt':{set:['Debout, un haltère lourd dans chaque main le long du corps.'],
+ feel:'Trapèzes, entre le cou et les épaules.',
+ err:['Rouler les épaules.','Plier les coudes.'],br:'Respire normalement.'},
+'curl-barre':{set:['Debout, barre prise paumes vers le haut, largeur des épaules.'],
+ feel:'Biceps.',
+ err:['Élan avec les hanches.','Coudes qui avancent.'],br:'Souffle en montant.'},
+'curl-marteau':{set:['Debout, haltères le long du corps, paumes face à face.'],
+ feel:'Biceps et avant-bras (brachial et brachio-radial).',
+ err:['Balancer le corps.','Coudes qui s’écartent.'],br:'Souffle en montant.'}
+};
 
 /* ================= Outils ================= */
 const KEY='maMuscu.v1';
@@ -441,7 +602,7 @@ const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.webp',EXEMO[e.eq],cls);
 const EMO={'tab-accueil':'🏠','tab-programme':'📅','tab-exercices':'📚','tab-nutrition':'🥗','tab-progres':'📈',reglages:'⚙️',modifier:'✏️',son:'🔊',muet:'🔇',
  repos:'🌙',chrono:'⏱️',tours:'🔁',fait:'✅',astuce:'💡',science:'🔬',attention:'⚠️',bravo:'🎉',panier:'🛒',portions:'🍽️',calendrier:'📅',objectifs:'🎯',mesures:'📏',defis:'🏅',
  rappels:'🔔',sauvegarder:'💾',restaurer:'📂',recycler:'♻️',partager:'📤',supprimer:'🗑️',ajouter:'➕',semaine:'🗓️','nut-proteines':'🍗','nut-complements':'💊','nut-eau':'💧','nut-seance':'⏰',
- 'rayon-fl':'🥦','rayon-vp':'🍗','rayon-fr':'🥚','rayon-ep':'🥫','rayon-su':'❄️','rayon-bo':'🥖','rayon-pl':'🧂',cerveau:'🧠',pousse:'🌱','badge-25':'🏆',
+ 'rayon-fl':'🥦','rayon-vp':'🍗','rayon-fr':'🥚','rayon-ep':'🥫','rayon-su':'❄️','rayon-bo':'🥖','rayon-pl':'🧂',cerveau:'🧠',pousse:'🌱','badge-25':'🏆',souffle:'🫁',tempo:'⏱️',equipement:'🏋️',
  haltere:'🏋️',record:'🏆',poids:'⚖️',muscle:'💪',jambes:'🦵',feu:'🔥',echauffement:'🔥',remplacer:'🔄',historique:'📜',courbe:'📈',assiette:'🍽️',calories:'🔥',sommeil:'😴',creatine:'💊',appetit:'🥤',glucides:'🍚'};
 const ic=(n,emo)=>`<img class="ico" src="img/ic/${n}.webp" alt="" data-e="${emo||EMO[n]||''}" onerror="this.replaceWith(this.dataset.e)">`;
 const E=n=>ic(n,EMO[n]);
@@ -464,7 +625,7 @@ function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.t
 if(window.speechSynthesis)try{speechSynthesis.onvoiceschanged=()=>{voiceFr=null;};}catch(e){}
 function say(t){if(!S.settings.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(!voiceFr)voiceFr=pickVoice();if(voiceFr){u.voice=voiceFr;u.lang=voiceFr.lang;}speechSynthesis.speak(u);}catch(e){}}
 function readEx(id){if(!window.speechSynthesis){toast('La voix n’est pas disponible ici');return;}if(READING===id){stopRead();return;}stopRead();READING=id;const e=EXI[id];
- const L=[e.n+'.'].concat(e.steps.map((s,i)=>(i===0?'D’abord : ':i===e.steps.length-1?'Enfin : ':'Ensuite : ')+s)).concat((e.tips||[]).map(t=>'Conseil : '+t));
+ const D=(typeof DET!=='undefined'&&DET[id])||{};const L=[e.n+'.'].concat((D.set||[]).map((s,i)=>(i===0?'Installation : ':'')+s)).concat(e.steps.map((s,i)=>(i===0?'D’abord : ':i===e.steps.length-1?'Enfin : ':'Ensuite : ')+s)).concat(D.feel?['Tu dois sentir : '+D.feel]:[]).concat((D.err||[]).map((x,i)=>(i===0?'Erreurs à éviter : ':'')+x)).concat(D.br?['Respiration : '+D.br]:[]).concat((e.tips||[]).map(t=>'Conseil : '+t));
  try{speechSynthesis.cancel();if(!voiceFr)voiceFr=pickVoice();L.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voiceFr){u.voice=voiceFr;u.lang=voiceFr.lang;}if(i===L.length-1)u.onend=()=>{if(READING===id){READING=null;readBtns();}};speechSynthesis.speak(u);});}catch(err){READING=null;}readBtns();}
 function stopRead(){if(READING){READING=null;try{speechSynthesis.cancel();}catch(e){}readBtns();}}
 function readBtns(){document.querySelectorAll('[data-read]').forEach(b=>{const on=READING===b.dataset.read;b.classList.toggle('on',on);b.innerHTML=on?E('muet')+' Arrêter la lecture':E('son')+' Écouter les explications';});}
@@ -474,37 +635,41 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ================= Programme =================
  Chaque exercice : [id, séries, reps min, reps max, repos (s), RIR visé, charge de départ (kg) ou null] */
+/* [id, séries, reps min, reps max, repos (s), RIR, charge de départ (kg) ou null, tempo « descente-pause en bas-montée » en secondes] */
 const DAYS={
- pushA:{t:'Push A',st:'Pecs, épaules, triceps',ex:[['dc-barre',3,5,8,180,'2-1',50],['di-halteres',3,8,12,120,'2-1',20],['dips',2,6,10,150,'2-1',0],['dm-barre',3,6,10,150,'2-1',10],['el-halteres',4,12,20,60,'1-0',4],['ext-tri-poulie',3,8,12,90,'1-0',10]]},
- pullA:{t:'Pull A',st:'Largeur du dos, biceps, cou',ex:[['tractions-pro',3,6,10,180,'2-1',0],['tirage-neutre',3,8,12,120,'2-1',35],['row-poulie',3,8,12,120,'2-1',20],['pullover-poulie',2,12,15,75,'1-0',10],['curl-barre',3,6,10,120,'2-1',10],['curl-incline',3,10,15,90,'1-0',8],['reverse-curl',2,10,15,75,'1-0',4],['cou-extension',2,12,20,60,'2-1',2.5],['cou-flexion',2,12,20,60,'2-1',2.5]]},
- legsA:{t:'Jambes A',st:'Quadriceps, ischios, mollets',ex:[['squat',4,5,8,180,'2-1',20],['presse',3,8,12,150,'2-1',null],['leg-ext',3,10,15,90,'1-0',null],['leg-curl-assis',3,10,15,90,'1-0',10],['mollets-debout',4,8,15,90,'1-0',26]]},
- pushB:{t:'Push B',st:'Haut des pecs, épaules larges, triceps',ex:[['di-barre',3,6,10,150,'2-1',30],['dc-halteres',3,8,12,120,'2-1',20],['dm-halteres',3,6,10,150,'2-1',10],['el-poulie',4,12,20,60,'1-0',null],['ecarte-incline',2,10,15,90,'1-0',10],['pushdown',3,10,15,75,'1-0',20]]},
- pullB:{t:'Pull B',st:'Épaisseur du dos, trapèzes, biceps, cou',ex:[['row-barre',4,6,10,150,'2-1',34],['tractions-sup',3,6,10,180,'2-1',0],['row-poulie-large',3,10,12,120,'1-0',24],['face-pull',3,12,20,60,'1-0',14],['el-halteres',3,12,20,60,'1-0',4],['shrugs-barre',3,8,12,90,'1-0',32],['curl-marteau',3,8,12,90,'1-0',16],['cou-extension',2,12,20,60,'2-1',2.5],['cou-flexion',2,12,20,60,'2-1',2.5]]},
- legsB:{t:'Jambes B',st:'Ischios, fessiers, adducteurs, mollets',ex:[['rdl',4,6,10,180,'2-1',24],['bulgare',3,8,12,120,'2-1',0],['leg-curl-allonge',3,10,15,90,'1-0',10],['adducteurs',2,10,15,90,'1-0',null],['mollets-debout',3,8,15,90,'1-0',26],['mollets-assis',3,12,20,60,'1-0',null]]}
+ legsA:{t:'Jambes A',st:'Quadriceps, mollets, tibias',ex:[['squat',4,6,10,180,'2-1',20,'3-0-1'],['bulgare',3,8,12,120,'2-1',0,'2-1-1'],['leg-ext-poulie',3,12,20,75,'1-0',null,'2-0-1'],['mollets-barre',4,8,12,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,60,'1-0',0,'1-0-1']]},
+ pushA:{t:'Push A',st:'Haut des pecs, épaules, triceps',ex:[['di-barre',4,6,10,180,'2-1',30,'3-0-1'],['dc-halteres',3,8,12,120,'2-1',20,'3-1-1'],['dips',3,8,12,120,'2-1',0,'2-1-1'],['el-poulie',4,12,20,60,'1-0',null,'2-0-1'],['ext-tri-poulie',3,10,15,90,'1-0',null,'2-1-1']]},
+ pullA:{t:'Pull A',st:'Largeur du dos (le V), biceps, cou',ex:[['tractions-pro',4,6,10,180,'2-1',0,'2-0-1'],['tirage-genou',3,10,12,120,'2-1',null,'2-1-1'],['row-halt',3,8,12,120,'2-1',null,'2-1-1'],['pullover-poulie',3,12,15,75,'1-0',null,'2-1-1'],['curl-incline',3,8,12,90,'1-0',8,'3-0-1'],['curl-poulie',2,12,15,75,'1-0',null,'2-0-1'],['face-pull',3,15,20,60,'1-0',null,'2-0-1'],['cou-extension',2,15,20,60,'2-1',2.5,'2-1-1']]},
+ legsB:{t:'Jambes B',st:'Ischios, quadriceps, adducteurs, mollets',ex:[['rdl',4,6,10,180,'2-1',24,'3-1-1'],['squat-talons',3,8,12,150,'2-1',null,'3-0-1'],['nordic',3,4,8,120,'2-1',0,'4-0-1'],['leg-ext-poulie',2,12,20,60,'1-0',null,'2-0-1'],['leg-curl-poulie',3,12,15,60,'1-0',null,'2-0-1'],['adducteurs-poulie',2,12,15,60,'1-0',null,'2-0-1'],['mollets-halt',4,10,15,75,'1-0',null,'2-2-1'],['tibialis',2,15,25,60,'1-0',0,'1-0-1']]},
+ pushB:{t:'Push B',st:'Épaules larges, pecs, triceps, mollets',ex:[['dm-halteres',4,6,10,150,'2-1',10,'2-0-1'],['dc-barre',3,6,10,180,'2-1',50,'3-0-1'],['ecarte-incline',3,10,15,90,'1-0',10,'3-1-1'],['el-halteres',4,12,20,60,'1-0',4,'2-0-1'],['ext-tri-couche',3,10,12,90,'1-0',null,'3-0-1'],['pushdown',2,12,15,60,'1-0',null,'2-0-1'],['mollets-assis-barre',3,12,20,60,'1-0',null,'2-2-1']]},
+ pullB:{t:'Pull B',st:'Épaisseur du dos, épaules, trapèzes, bras, cou',ex:[['row-barre',4,6,10,150,'2-1',34,'2-1-1'],['tractions-sup',3,6,10,180,'2-1',0,'2-0-1'],['row-poulie',3,10,12,90,'1-0',null,'2-1-1'],['el-poulie',3,12,20,60,'1-0',null,'2-0-1'],['oiseau-poulie',3,12,20,60,'1-0',null,'2-0-1'],['shrugs-halt',3,10,15,75,'1-0',null,'2-0-1'],['curl-barre',3,8,12,90,'1-0',10,'3-0-1'],['curl-marteau',2,10,12,75,'1-0',16,'2-0-1'],['cou-extension',2,15,20,60,'2-1',2.5,'2-1-1']]}
 };
-const ORDER=['pushA','pullA','legsA','pushB','pullB','legsB'];
+const ORDER=['legsA','pushA','pullA','legsB','pushB','pullB'];
 /* Les 6 séances se suivent du lundi au dimanche, en sautant le jour de repos.
  Repos le jeudi (par défaut) : lun Push A, mar Pull A, mer Jambes A, ven Push B, sam Pull B, dim Jambes B. */
 function weekPlan(){const r=S.profile?S.profile.rest:4;const plan={};let i=0;[1,2,3,4,5,6,0].forEach(wd=>{plan[wd]=wd===r?null:ORDER[i++];});return plan;}
 function dayOf(k){return weekPlan()[parseKey(k).getDay()];}
 function plannedOn(k){return dayOf(k);}
+/* Tempo lisible */
+function tempoTxt(t){const [d,p,m]=String(t||'2-0-1').split('-').map(Number);return `descente ${d} s${p?`, pause ${p} s en bas`:''}, montée ${m} s`;}
 /* ---------- Matériel ---------- */
 const EQUIP=[
  ['Poids libres et bancs',[['barre','Barre olympique et disques'],['ez','Barre EZ (barre ondulée)'],['halteres','Haltères'],['kettlebell','Kettlebell'],['disques','Disques en accès libre (pour le cou)'],['rack','Rack à squat ou cage'],['banc-dc','Banc de développé couché avec supports'],['banc-di','Banc de développé incliné avec supports'],['banc','Banc plat'],['bancinc','Banc inclinable'],['pupitre','Pupitre à curl'],['ceinture','Ceinture de lest']]],
- ['Poulies',[['poulie','Poulie réglable (vis-à-vis ou double poulie)'],['tirage','Poste de tirage vertical'],['row','Poste de rowing à la poulie basse']]],
+ ['Poulies',[['ph','Poulie haute (point d’attache en hauteur)'],['pb','Poulie basse (point d’attache au sol)'],['cheville','Sangle de cheville pour la poulie'],['poulie','Poulie réglable en hauteur (vis-à-vis)'],['tirage','Poste de tirage vertical'],['row','Poste de rowing à la poulie basse']]],
  ['Machines haut du corps',[['smith','Smith machine (barre guidée)'],['chestpress','Machine développé pectoraux'],['pecdeck','Pec deck (butterfly)'],['shoulderpress','Machine développé épaules'],['latmach','Machine élévations latérales'],['rowmach','Machine rowing appui poitrine'],['machdips','Machine à dips'],['assist','Machine tractions et dips assistés']]],
  ['Machines jambes',[['presse','Presse à cuisses'],['hack','Hack squat'],['legext','Leg extension'],['lcassis','Leg curl assis'],['lcallonge','Leg curl allongé'],['adduct','Machine adducteurs'],['molletsdebout','Machine mollets debout'],['molletsassis','Machine mollets assis']]],
  ['Poids du corps et accessoires',[['traction','Barre de traction'],['dips','Barres parallèles (dips)'],['elastique','Élastiques de musculation'],['harnais','Harnais pour le cou']]]];
 const EQ_ALL=EQUIP.flatMap(g=>g[1].map(x=>x[0]));
-const EQ_PRESETS=[['Salle complète',EQ_ALL],['Haltères et banc à la maison',['halteres','banc','bancinc','elastique','disques']],['Aucun matériel',[]]];
-const myEq=()=>(S.profile&&S.profile.eq)||EQ_ALL;
+const EQ_PRESETS=[['Mon matériel actuel',['barre','rack','traction','banc','bancinc','halteres','disques','dips','ph','pb','cheville']],['Salle complète',EQ_ALL],['Haltères et banc à la maison',['halteres','banc','bancinc','elastique','disques']],['Aucun matériel',[]]];
+const LOUIS_EQ=['barre','rack','traction','banc','bancinc','halteres','disques','dips','ph','pb','cheville'];
+const myEq=()=>(S.profile&&S.profile.eq)||LOUIS_EQ;
 const avail=id=>{const e=EXI[id];if(!e)return false;const q=myEq();return (e.req||[[]]).some(g=>g.every(x=>q.includes(x)));};
 /* Cherche le meilleur exercice disponible : l’exercice prévu, puis ses alternatives, puis les alternatives des alternatives */
 function resolveEx(base,used){const seen=new Set([base]),Q=[base],ok=[];while(Q.length){const id=Q.shift();if(avail(id))ok.push(id);(EXI[id].alt||[]).forEach(a=>{if(!seen.has(a)&&EXI[a]){seen.add(a);Q.push(a);}});}
  return ok.find(id=>!used||!used.has(id))||ok[0]||null;}
 /* Exercice réellement utilisé (remplacement choisi, ou adaptation au matériel) */
 function exFor(day,i,used){const sw=(S.swap||{})[day+':'+i];if(sw&&avail(sw))return sw;return resolveEx(DAYS[day].ex[i][0],used);}
-function itemOf(day,i,used){const a=DAYS[day].ex[i];const id=exFor(day,i,used);if(!id)return null;return {id,base:a[0],sets:a[1],min:a[2],max:a[3],rest:a[4],rir:a[5],w0:a[6],day,i};}
+function itemOf(day,i,used){const a=DAYS[day].ex[i];const id=exFor(day,i,used);if(!id)return null;return {id,base:a[0],sets:a[1],min:a[2],max:a[3],rest:a[4],rir:a[5],w0:a[6],tempo:a[7]||'2-0-1',day,i};}
 function dayItems(day){const used=new Set();return DAYS[day].ex.map((_,i)=>{const it=itemOf(day,i,used);if(it)used.add(it.id);return it;}).filter(Boolean);}
 function adaptations(){const L=[];ORDER.forEach(d=>{const used=new Set();DAYS[d].ex.forEach((a,i)=>{const sw=(S.swap||{})[d+':'+i];const it=itemOf(d,i,used);if(it)used.add(it.id);
  if(!it)L.push({d,base:a[0],id:null});else if(it.id!==a[0]&&!(sw&&sw===it.id))L.push({d,base:a[0],id:it.id});});});return L;}
@@ -586,16 +751,15 @@ function openWeigh(){const k=todayKey();openSheet(`<div class="grab"></div><h2>$
  el('bwOk').onclick=()=>{const v=num(el('bwIn').value);if(!(v>30&&v<250)){toast('Entre ton poids en kilos');return;}S.bw[k]=v;save();closeSheet();render();toast('Poids enregistré');};setTimeout(()=>el('bwIn').focus(),200);}
 /* ---------- Programme ---------- */
 const CHANGES=[
- ['Jambes : plus de travail pour les quadriceps','Ta 1ʳᵉ séance jambes avait 2 exercices pour l’avant de la cuisse. J’ai ajouté la presse et le leg extension : environ 13 séries par semaine pour les quadriceps au lieu de 6. Le leg extension fait travailler le droit fémoral, que le squat sollicite peu.'],
- ['Jambes : adducteurs ajoutés','Ils font une bonne partie du volume de la cuisse vue de face. 2 séries le dimanche.'],
- ['Reverse nordic et front squat retirés','Le reverse nordic est dur pour les genoux en débutant, et le front squat faisait doublon avec le squat et le soulevé de terre roumain le même jour. La presse et les fentes bulgares font le même travail plus sûrement.'],
- ['Leg curl assis le mercredi','Assis, les ischios travaillent étirés et grossissent davantage qu’allongé (Maeo, 2021). Je garde l’allongé le dimanche pour varier.'],
- ['Cou : vraie charge au lieu de l’isométrique','Pour épaissir le cou, il faut le faire travailler sur toute son amplitude avec une charge qui progresse (Conley, 1997). Flexion et extension avec un disque, 2 fois par semaine.'],
- ['Plus de curl marteau le vendredi','Le vendredi est une séance de poussée : y faire travailler les biceps gênait leur récupération pour le samedi. Le curl marteau reste le samedi.'],
- ['Trapèzes : 3 séries de shrugs au lieu de 2','Pour un haut du corps plus massif.'],
- ['Élévations latérales : 11 séries par semaine','C’est le muscle qui élargit les épaules. Ta charge de départ était de 2 kg le lundi et 4 kg ailleurs : je mets 4 kg partout.'],
- ['Extension des poignets retirée','Le reverse curl du mardi et le curl marteau travaillent déjà les avant-bras.'],
- ['Élévations latérales à la poulie le vendredi','La poulie garde la tension en bas du mouvement, là où l’haltère n’en a presque plus.']];
+ ['Les jambes en priorité','Jambes A le lundi et Jambes B le vendredi, en début de semaine et après le repos, quand tu es le plus frais. Environ 15 séries par semaine pour les quadriceps et 10 pour les ischios.'],
+ ['Quadriceps avec ton matériel','Squat, fentes bulgares, squat talons surélevés et leg extension à la poulie basse avec la sangle de cheville. Le leg extension fait travailler le droit fémoral, que le squat sollicite peu.'],
+ ['Ischios sans machine','Soulevé de terre roumain, nordic curl (les chevilles bloquées sous la barre du rack) et leg curl debout à la poulie. Le nordic est l’un des meilleurs exercices pour faire grossir les ischios.'],
+ ['Mollets 3 fois par semaine','Lundi, vendredi et samedi : debout, sur une jambe et assis, avec une pause de 2 secondes en bas, mollets étirés. Les mollets répondent bien à la fréquence et à l’étirement.'],
+ ['Tes chevilles','L’os de la cheville ne grossit pas. Ce qui épaissit le bas de la jambe, ce sont les mollets (dont le soléaire, travaillé assis) et le tibial antérieur sur l’avant du tibia : c’est pour ça qu’il y a des relevés de pointes 2 fois par semaine.'],
+ ['Le V du dos','Tractions, tirage à genoux à la poulie haute, pull-over à la poulie et rowing : environ 25 séries pour le dos, surtout pour les grands dorsaux qui élargissent la silhouette.'],
+ ['Épaules larges','11 séries directes d’élévations latérales (poulie basse et haltères) et 6 pour l’arrière des épaules, plus les développés. C’est la largeur des épaules qui donne l’effet massif.'],
+ ['Pecs et bras','Haut des pecs en premier exercice le mardi. Triceps travaillés bras au-dessus de la tête et étirés, biceps en curl incliné : les positions étirées font plus grossir.'],
+ ['Tempo','Chaque exercice a un tempo : descente contrôlée en 2 à 4 secondes, pause en bas sur certains exercices, montée en 1 seconde. Ça garde la tension sur le muscle et protège les articulations.']];
 const SCI=[
  ['Volume','10 à 20 séries difficiles par muscle et par semaine donnent le plus de croissance musculaire.','Schoenfeld, Ogborn et Krieger, 2017 · Pelland et al., 2024'],
  ['Fréquence','Faire travailler chaque muscle 2 fois par semaine fait mieux qu’une seule.','Schoenfeld, Ogborn et Krieger, 2016'],
@@ -604,6 +768,8 @@ const SCI=[
  ['Fourchettes de répétitions','De 5 à 30 répétitions, le muscle grossit autant si les séries sont proches de l’échec.','Schoenfeld et al., 2017'],
  ['Muscle étiré','Les exercices qui étirent le muscle sous charge le font grossir davantage : extension triceps au-dessus de la tête, leg curl assis, curl incliné.','Maeo et al., 2021 et 2023'],
  ['Mollets','La pause en bas, mollets étirés, donne plus de croissance.','Kassiano et al., 2023'],
+ ['Tempo','Des répétitions de 0,5 à 8 secondes font grossir pareil ; une descente contrôlée de 2 à 4 secondes est le meilleur compromis entre tension et charge.','Schoenfeld, Ogborn et Krieger, 2015'],
+ ['Nordic curl','Le nordic curl fait grossir les ischios et allonge leurs fibres.','Bourne et al., 2017 ; Presland et al., 2018'],
  ['Cou','12 semaines d’extensions de la nuque chargées augmentent nettement le volume des muscles du cou.','Conley et al., 1997'],
  ['Double progression','On monte la charge seulement quand toutes les séries atteignent le haut de la fourchette : c’est la surcharge progressive, le moteur de la prise de muscle.','Principe de surcharge progressive (ACSM, 2009)']];
 function renderPlan(){const plan=weekPlan(),k=todayKey();let html=`<div class="top"><div><h1>Programme</h1><div class="sub">6 séances par semaine · repos le ${JOURS[S.profile.rest]}</div></div></div>`;
@@ -612,16 +778,16 @@ function renderPlan(){const plan=weekPlan(),k=todayKey();let html=`<div class="t
  if(AD.length)html+=`<details class="card fold" open><summary>${E('remplacer')} <b>Adapté à ton matériel (${AD.length})</b></summary>${AD.map(a=>`<div class="chg"><b>${esc(DAYS[a.d].t)}</b><p>${a.id?esc(EXI[a.base].n)+' → <b>'+esc(EXI[a.id].n)+'</b>':esc(EXI[a.base].n)+' : retiré, aucun exercice possible avec ton matériel'}</p></div>`).join('')}<button class="btn small ghost" data-a="equip" style="margin-top:10px">Modifier mon matériel</button></details>`;
  const V=plannedVolume();
  html+=`<div class="sec-t">Séries par muscle et par semaine</div><div class="card">${volBars(V,true)}<div class="hint" style="margin-top:8px">Zone verte : 10 à 20 séries, ce qui fait le plus grossir. Les muscles secondaires comptent pour une demi-série.</div></div>`;
- html+=`<details class="card fold"><summary>${E('modifier')} <b>Ce que j’ai changé dans ton programme</b></summary>${CHANGES.map(c=>`<div class="chg"><b>${esc(c[0])}</b><p>${esc(c[1])}</p></div>`).join('')}</details>`;
+ html+=`<details class="card fold"><summary>${E('modifier')} <b>Pourquoi ce programme</b></summary>${CHANGES.map(c=>`<div class="chg"><b>${esc(c[0])}</b><p>${esc(c[1])}</p></div>`).join('')}</details>`;
  html+=`<details class="card fold"><summary>${E('science')} <b>Pourquoi ça marche</b></summary>${SCI.map(c=>`<div class="chg"><b>${esc(c[0])}</b><p>${esc(c[1])}</p><small>${esc(c[2])}</small></div>`).join('')}</details>`;
- html+=`<details class="card fold"><summary>${E('astuce')} <b>Comment lire le programme</b></summary><div class="chg"><b>3 × 6–10</b><p>3 séries de 6 à 10 répétitions.</p></div><div class="chg"><b>RIR 2 à 1</b><p>« Répétitions en réserve » : arrête la série quand tu aurais encore pu en faire 1 ou 2. RIR 0 = tu ne pouvais plus en faire une seule.</p></div><div class="chg"><b>La charge monte toute seule</b><p>Quand toutes tes séries atteignent le haut de la fourchette, l’appli t’indique la nouvelle charge à la séance suivante.</p></div><div class="chg"><b>Semaine allégée</b><p>Si tu stagnes sur plusieurs exercices pendant 2 semaines, ou toutes les 8 à 10 semaines, fais une semaine avec 2 séries au lieu de 3 ou 4, à la même charge. Tu repartiras plus fort.</p></div></details>`;
+ html+=`<details class="card fold"><summary>${E('astuce')} <b>Comment lire le programme</b></summary><div class="chg"><b>3 × 6–10</b><p>3 séries de 6 à 10 répétitions.</p></div><div class="chg"><b>RIR 2 à 1</b><p>« Répétitions en réserve » : arrête la série quand tu aurais encore pu en faire 1 ou 2. RIR 0 = tu ne pouvais plus en faire une seule.</p></div><div class="chg"><b>Tempo 3-1-1</b><p>Descente en 3 secondes, pause de 1 seconde en bas, montée en 1 seconde. Le 0 au milieu veut dire pas de pause.</p></div><div class="chg"><b>La charge monte toute seule</b><p>Quand toutes tes séries atteignent le haut de la fourchette, l’appli t’indique la nouvelle charge à la séance suivante.</p></div><div class="chg"><b>Semaine allégée</b><p>Si tu stagnes sur plusieurs exercices pendant 2 semaines, ou toutes les 8 à 10 semaines, fais une semaine avec 2 séries au lieu de 3 ou 4, à la même charge. Tu repartiras plus fort.</p></div></details>`;
  el('v-plan').innerHTML=html;}
 function volBars(V,planned){const max=24;return Object.keys(MU).map(m=>{const v=Math.round(V[m]*2)/2;const p=Math.min(100,v/max*100);const z=v>=10&&v<=20?'ok':v>20?'hi':'lo';
  return `<div class="vb"><span>${MU[m]}</span><div class="vbar"><i class="zone"></i><b class="${z}" style="width:${p}%"></b></div><em>${String(v).replace('.',',')}</em></div>`;}).join('');}
 function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><h2>${esc(DAYS[d].t)}</h2><p class="hint" style="margin-bottom:10px">${esc(DAYS[d].st)} · environ ${fmtDur(estDur(d))}</p>
- <div class="card">${its.map(it=>{const e=EXI[it.id],sg=suggest(it);return `<button class="exrow" data-ex="${it.id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets} × ${it.min}–${it.max} · repos ${fmtRest(it.rest)} · RIR ${it.rir.replace('-',' à ')}${sg.w!=null&&sg.w!==''&&!(e.bw&&!sg.w)?' · '+wLabel(e,sg.w):''}</span>${it.id!==it.base?`<span class="hint">Remplace : ${esc(EXI[it.base].n)}</span>`:''}</div><span class="go">›</span></button>`;}).join('')}</div>
+ <div class="card">${its.map(it=>{const e=EXI[it.id],sg=suggest(it);return `<button class="exrow" data-ex="${it.id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets} × ${it.min}–${it.max} · repos ${fmtRest(it.rest)} · RIR ${it.rir.replace('-',' à ')} · tempo ${it.tempo}${sg.w!=null&&sg.w!==''&&!(e.bw&&!sg.w)?' · '+wLabel(e,sg.w):''}</span>${it.id!==it.base?`<span class="hint">Remplace : ${esc(EXI[it.base].n)}</span>`:''}</div><span class="go">›</span></button>`;}).join('')}</div>
  <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button>`);
- document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex])+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">Retour à la séance</button>`));}
+ document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">Retour à la séance</button>`));}
 
 /* ================= Carnet de séance ================= */
 let restTimer=null;
@@ -643,7 +809,7 @@ function drawWorkout(){const C=S.cur,ov=el('lg');if(!C||!ov)return;
 function exCard(it,i){const e=EXI[it.id],last=lastOf(it.id),sg=it.sg||suggest(it);const unit=e.band?'élastique n°':e.bw?'lest kg':e.per==='h'?'kg/haltère':'kg';
  const doneN=it.sets.filter(s=>s.done).length;const wu=i===0?warmupFor(it,num(sg.w)):null;
  return `<div class="card exc ${doneN===it.sets.length?'alldone':''}" id="exc${i}">
- <div class="exh">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets.length} × ${it.min}–${it.max} · RIR ${it.rir.replace('-',' à ')} · repos ${fmtRest(it.rest)}</span></div>
+ <div class="exh">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets.length} × ${it.min}–${it.max} · RIR ${it.rir.replace('-',' à ')} · repos ${fmtRest(it.rest)}</span><span class="tempo">Tempo ${it.tempo||'2-0-1'} : ${tempoTxt(it.tempo)}</span></div>
  <button class="iconbtn" data-l="menu" data-i="${i}" aria-label="Options">⋯</button></div>
  ${last?`<div class="last">${E('historique')} Dernière fois (${fmtShort(last.date)}) : ${last.sets.map(s=>fmtKg(s.w)+'×'+s.r).join(' · ')}</div>`:''}
  <div class="sug ${sg.up?'up':sg.down?'down':''}">${E('objectifs')} ${sg.w!=null&&sg.w!==''?`<b>${wLabel(e,sg.w)}</b> × ${sg.reps}`:`<b>${sg.reps} reps</b>`}<small>${esc(sg.why)}</small></div>
@@ -671,7 +837,7 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b)return;const a=
   if(lastEx)setTimeout(()=>{toast('Dernière série faite : appuie sur Terminer');},300);}
  else if(a==='addset'){const it=C.items[i];const l=it.sets[it.sets.length-1];it.sets.push({w:l?l.w:'',r:'',done:false});save();redrawCard(i);}
  else if(a==='delset'){const it=C.items[i];if(it.sets.length>1&&!it.sets[it.sets.length-1].done){it.sets.pop();save();redrawCard(i);}else toast('La dernière série est déjà validée');}
- else if(a==='how'){openSheet(howHTML(EXI[C.items[i].id]));el('sheetBg').style.zIndex=80;}
+ else if(a==='how'){openSheet(howHTML(EXI[C.items[i].id],C.items[i]));el('sheetBg').style.zIndex=80;}
  else if(a==='menu'){const it=C.items[i],e=EXI[it.id];openSheet(`<div class="grab"></div><h2>${esc(e.n)}</h2><button class="btn ghost" onclick="closeSheet();openSheet(howHTML(EXI['${it.id}']));el('sheetBg').style.zIndex=80">${E('astuce')} Comment faire</button>
   <div class="sec-t">Machine prise ou indisponible ? Remplace par :</div><div class="card">${swapList(it).map(x=>`<button class="exrow" data-sw="${x}">${exImg(EXI[x],'th')}<div class="tx"><b>${esc(EXI[x].n)}</b><span>${EQN[EXI[x].eq]}${x===it.base?' · exercice prévu':''}</span></div></button>`).join('')}</div>
   <label class="chkrow"><input type="checkbox" id="swKeep" checked> Garder ce remplacement pour les prochaines séances</label>`);el('sheetBg').style.zIndex=80;
@@ -693,7 +859,14 @@ function lgTick(){const C=S.cur;if(!C)return;const ck=el('lgClock');if(ck)ck.tex
  if(left<=3.05&&left>0){const k=Math.ceil(left);if(C.restBeep!==k){C.restBeep=k;beep(740,.1);}}
  if(left<=0&&C.restBeep!=='end'){C.restBeep='end';ding();say('C’est reparti.');}
  if(left<=-4){C.restEnd=0;save();drawRest();}}
-function howHTML(e){return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2><div class="zones"><span class="pill">${EQN[e.eq]}</span>${e.m.map(m=>`<span class="pill acc">${MU[m]}</span>`).join('')}${e.s.map(m=>`<span class="pill gray">${MU[m]}</span>`).join('')}</div>${readBtn(e.id)}<ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div style="height:10px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
+function howHTML(e,it){const D=DET[e.id]||{};return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2><div class="zones"><span class="pill">${EQN[e.eq]}</span>${e.m.map(m=>`<span class="pill acc">${MU[m]}</span>`).join('')}${e.s.map(m=>`<span class="pill gray">${MU[m]}</span>`).join('')}</div>${readBtn(e.id)}
+ ${it?`<div class="howmeta"><div><small>Séries × reps</small><b>${it.sets} × ${it.min}–${it.max}</b></div><div><small>Repos</small><b>${fmtRest(it.rest)}</b></div><div><small>RIR</small><b>${it.rir.replace('-',' à ')}</b></div></div><div class="tip">${E('tempo')} <span><b>Tempo :</b> ${tempoTxt(it.tempo)}.</span></div>`:''}
+ ${D.set?`<div class="sec-t">Installation</div><ul class="nlist">${D.set.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <div class="sec-t">Le mouvement</div><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ ${D.feel?`<div class="tip ok">${E('muscle')} <span><b>Où tu dois sentir :</b> ${esc(D.feel)}</span></div>`:''}
+ ${D.err?`<div class="sec-t">Erreurs à éviter</div><ul class="nlist err">${D.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${D.br?`<div class="tip vio">${E('souffle')} <span><b>Respiration :</b> ${esc(D.br)}</span></div>`:''}
+ ${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div style="height:10px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
 /* ---------- Fin de séance ---------- */
 function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);
  if(!done){openSheet(`<div class="grab"></div><h2>Aucune série validée</h2><p class="lead">Valide tes séries avec ✓ au fur et à mesure.</p><button class="btn" onclick="closeSheet()">OK</button>`);el('sheetBg').style.zIndex=80;return;}
@@ -788,11 +961,35 @@ const NUT=[
 function nutTargets(){const P=S.profile,w=lastBw()||P.weight;if(!w||!P.height||!P.age)return null;
  const bmr=10*w+6.25*P.height-5*P.age+5,maint=Math.round(bmr*1.55/10)*10,kcal=maint+(S.kcalAdj||300);
  const pr=Math.round(w*2),fat=Math.round(w*1),carb=Math.round((kcal-pr*4-fat*9)/4);return {w,maint,kcal,pr,fat,carb};}
+/* ---------- Plan repas : une journée type qui atteint tes objectifs ----------
+ Valeurs pour 100 g (table Ciqual, Anses) : [kcal, protéines]. Les féculents (s:1) s’ajustent pour coller à ton objectif de calories. */
+const FOOD={avoine:[370,13.5],lait:[46,3.3],banane:[90,1.1],cacahuete:[600,25],riz:[350,8],poulet:[110,23.5],legumes:[30,1.5],huile:[900,0],pomme:[53,0.3],skyr:[60,10],amandes:[600,21],pates:[355,12.5],boeuf:[125,21],sauce:[40,1.4],parmesan:[400,33],fromageblanc:[76,7.6],miel:[320,0.3],noix:[650,15]};
+const MEALS=[
+ {id:'pdj',t:'Petit-déjeuner',h:'Au réveil',ic:'nut-seance',it:[['avoine',90,'g','flocons d’avoine',1],['lait',300,'ml','lait demi-écrémé'],['banane',120,'g','banane (1 moyenne)'],['cacahuete',30,'g','beurre de cacahuète (2 c. à soupe)']]},
+ {id:'dej',t:'Déjeuner',h:'Midi',ic:'assiette',it:[['riz',125,'g','riz basmati (poids cru)',1],['poulet',180,'g','blanc de poulet (poids cru)'],['legumes',200,'g','légumes au choix'],['huile',10,'g','huile d’olive (1 c. à soupe)'],['pomme',150,'g','pomme ou autre fruit']]},
+ {id:'col',t:'Collation',h:'1 à 2 h avant la séance',ic:'calories',it:[['skyr',250,'g','skyr nature'],['banane',120,'g','banane'],['amandes',25,'g','amandes (une poignée)']]},
+ {id:'din',t:'Dîner',h:'Après la séance',ic:'nut-proteines',it:[['pates',130,'g','pâtes (poids cru)',1],['boeuf',150,'g','bœuf haché 5 %'],['sauce',150,'g','sauce tomate'],['parmesan',15,'g','parmesan']]},
+ {id:'cou',t:'Avant de dormir',h:'Le soir',ic:'sommeil',it:[['fromageblanc',250,'g','fromage blanc'],['miel',15,'g','miel'],['noix',15,'g','cerneaux de noix']]}];
+function mealPlan(target){const all=MEALS.flatMap(m=>m.it);const kc=i=>FOOD[i[0]][0]*i[1]/100;const base=all.reduce((a,i)=>a+kc(i),0);
+ const sc=all.filter(i=>i[4]),scK=sc.reduce((a,i)=>a+kc(i),0);const f=Math.max(0.4,1+(target-base)/scK);
+ return MEALS.map(m=>{const it=m.it.map(i=>{const q=i[4]?Math.round(i[1]*f/5)*5:i[1];return {n:i[3],q,u:i[2],k:FOOD[i[0]][0]*q/100,p:FOOD[i[0]][1]*q/100};});return Object.assign({},m,{items:it,k:it.reduce((a,x)=>a+x.k,0),p:it.reduce((a,x)=>a+x.p,0)});});}
+const SWAPS=[['Féculents','125 g de riz cru = 125 g de pâtes crues = 125 g de semoule ou quinoa = 550 g de pommes de terre = 170 g de pain'],
+ ['Viandes et poissons','180 g de poulet = 180 g de dinde = 160 g de bœuf 5 % = 180 g de saumon (plus gras, plus de calories) = 2 boîtes de thon = 6 œufs'],
+ ['Laitages','250 g de skyr = 350 g de fromage blanc = 2 yaourts grecs = 30 g de protéine en poudre + 300 ml de lait'],
+ ['Fruits','1 banane = 1 pomme = 2 kiwis = 1 grosse poignée de raisin = 30 g de fruits secs']];
+function planCard(T){const P=mealPlan(T.kcal);const tk=P.reduce((a,m)=>a+m.k,0),tp=P.reduce((a,m)=>a+m.p,0);
+ return `<div class="sec-t">Ta journée type</div><div class="card"><p class="hint" style="margin:0 0 4px">${Math.round(tk/10)*10} kcal et ${Math.round(tp)} g de protéines, réglés sur ton objectif. Les quantités de féculents s’ajustent toutes seules si tu changes ton objectif de calories.</p>
+ ${P.map(m=>`<details class="meal"><summary><span class="ne">${E(m.ic)}</span><div class="tx"><b>${m.t}</b><span>${m.h} · ${Math.round(m.k/10)*10} kcal · ${Math.round(m.p)} g de protéines</span></div></summary>
+ ${m.items.map(x=>`<div class="mi2"><span>${esc(x.n)}</span><b>${x.q} ${x.u}</b></div>`).join('')}</details>`).join('')}
+ <details class="meal"><summary><span class="ne">${E('remplacer')}</span><div class="tx"><b>Équivalences pour varier</b><span>Remplace un aliment par un autre sans rien recalculer</span></div></summary>${SWAPS.map(s=>`<div class="chg"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('')}</details>
+ <div class="hint" style="margin-top:10px">Les jours de repos, mange pareil : les muscles se construisent surtout ces jours-là. Ajoute 3 à 5 g de créatine par jour, et bois 2,5 à 3 litres d’eau.</div></div>`;}
+
 let NUT_OPEN=new Set();
 function renderNut(){const T=nutTargets();let html=`<div class="top"><div><h1>Nutrition</h1><div class="sub">Prise de masse propre, basée sur les études</div></div></div>`;
- html+=`<div class="card"><b>${E('objectifs')} Tes objectifs par jour</b>${T?`<div class="tgts"><div class="big"><b>${T.kcal}</b><small>kcal</small></div><div><b>${T.pr} g</b><small>protéines</small></div><div><b>${T.carb} g</b><small>glucides</small></div><div><b>${T.fat} g</b><small>lipides</small></div></div>
+ html+=`<div class="card"><b>${E('objectifs')} Tes objectifs par jour</b>${T?`<div class="tgts"><div class="big"><b>${T.kcal}</b><small>kcal</small></div><div><b>${T.pr} g</b><small>protéines min.</small></div><div><b>${T.carb} g</b><small>glucides</small></div><div><b>${T.fat} g</b><small>lipides</small></div></div>
  <div class="hint">Calcul pour ${fmtKg(T.w)} kg : tu dépenses environ ${T.maint} kcal par jour avec 6 séances par semaine, plus ${S.kcalAdj||300} kcal pour construire du muscle. ${(()=>{const tr=bwTrend();return tr?bwAdvice(tr):'Après 2 semaines de pesées, l’appli te dira s’il faut ajuster.';})()}</div>
  <div class="row" style="margin-top:10px"><button class="btn small ghost" data-a="kcal" data-v="-150">− 150 kcal</button><button class="btn small ghost" data-a="kcal" data-v="150">+ 150 kcal</button></div>`:`<p class="hint">Indique ta taille et ton âge dans les réglages pour calculer tes besoins.</p>`}</div>`;
+ if(T)html+=planCard(T);
  html+=recCard();
  html+=`<div class="sec-t">Les règles qui comptent</div>`+NUT.map(n=>`<details class="card nut" data-nut="${n.id}"${NUT_OPEN.has(n.id)?' open':''}><summary><span class="ne">${E(n.ic)}</span><b>${esc(n.t)}</b></summary>
  <div class="sec-t">Pourquoi</div><p class="nl">${esc(n.why)}</p><div class="sec-t">Ce que tu fais</div><ul class="nlist">${n.todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -823,7 +1020,7 @@ function recCard(){const n=S.cart.length;return `<div class="sec-t">Recettes</di
 const PLU={'boîte':'boîtes','petite boîte':'petites boîtes'};
 const fmtQ=(q,u)=>{const v=Math.round(q*10)/10;return String(v).replace('.',',')+(u?' '+(v>1&&PLU[u]?PLU[u]:u):'');};
 function openRec(id){const r=RECI[id],inC=S.cart.includes(id);
- openSheet(`<div class="grab"></div>${recImg(r,'exhero')}<h2>${esc(r.t)}</h2><div class="zones"><span class="pill">${E('chrono')} ${r.min} min</span><span class="pill acc">${E('calories')} environ ${r.k} kcal</span><span class="pill ok">${E('nut-proteines')} ${r.p} g de protéines</span></div>
+ openSheet(`<div class="grab"></div>${recImg(r,'exhero')}<h2>${esc(r.t)}</h2><div class="zones"><span class="pill">${E('portions')} 1 grosse portion</span><span class="pill">${E('chrono')} ${r.min} min</span><span class="pill acc">${E('calories')} environ ${r.k} kcal</span><span class="pill ok">${E('nut-proteines')} ${r.p} g de protéines</span></div>
  <div class="sec-t">Ingrédients</div><div class="card"><ul class="nlist">${r.ing.map(i=>`<li>${fmtQ(i.q,i.u)} ${esc(i.n)}</li>`).join('')}<li>Sel, poivre</li></ul></div>
  <div class="sec-t">Préparation</div><ol class="steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
  <button class="btn ${inC?'ghost':''}" id="recCart" style="margin-top:14px">${inC?'✓ Dans ma liste · retirer':E('panier')+' Ajouter à ma liste de courses'}</button><div class="hint" style="margin-top:10px">${E('science')} Valeurs estimées avec la table Ciqual (Anses).</div>`);
@@ -867,7 +1064,7 @@ function openEquip(first){const cur=new Set((S.profile&&S.profile.eq)||[]);const
  document.body.appendChild(ob);draw();document.body.style.overflow='hidden';}
 function openSettings(){const st=S.settings;openSheet(`<div class="grab"></div><h2>${E('reglages')} Réglages</h2>
  <div class="card"><button class="exrow" data-x="profile"><span class="sico">${E('modifier')}</span><div class="tx"><b>Mon profil</b><span>Poids, taille, âge, jour de repos, heure</span></div><span class="go">›</span></button>
- <button class="exrow" data-x="equip"><span class="sico">${E('haltere')}</span><div class="tx"><b>Mon matériel</b><span>${myEq().length} élément${myEq().length>1?'s':''} · le programme s’adapte</span></div><span class="go">›</span></button>
+ <button class="exrow" data-x="equip"><span class="sico">${E('equipement')}</span><div class="tx"><b>Mon matériel</b><span>${myEq().length} élément${myEq().length>1?'s':''} · le programme s’adapte</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="remind"><span class="sico">${E('rappels')}</span><div class="tx"><b>Rappels de séance</b><span>${S.remind?'Activés · '+esc(remindLabel()):'Pas encore activés'}</span></div><span class="go">›</span></button></div>
  <div class="card"><div class="switch"><span><b>Sons</b><div class="hint">Bips de fin de repos</div></span><button class="tog ${st.sound?'on':''}" data-s="sound"></button></div><div class="switch"><span><b>Voix</b><div class="hint">« C’est reparti » à la fin du repos</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div></div>
  <div class="card"><button class="exrow" data-x="export"><span class="sico">${E('sauvegarder')}</span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder (changement de téléphone)</span></div></button>
@@ -911,6 +1108,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  else if(a==='kcal'){S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}});
 /* ---------- Démarrage ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Profil de Louis déjà rempli : pas de questionnaire */
+if(!S.mig2){if(!S.profile)S.profile={prenom:'Louis',hour:'18:30',rest:4,start:todayKey()};Object.assign(S.profile,{weight:75,height:185,age:23,eq:LOUIS_EQ.slice()});S.swap={};if(!Object.keys(S.bw).length)S.bw[todayKey()]=75;S.mig2=1;save();}
 if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cours : touche la carte pour la reprendre'),600);}else startOnboarding();
 
 </script>

@@ -10,12 +10,12 @@ DTSTAMP:20261128T120000Z
 DTSTART:20261130T183000
 DURATION:PT75M
 RRULE:FREQ=WEEKLY
-SUMMARY:Muscu : Push A
-DESCRIPTION:Pecs\, épaules\, triceps. Ouvre Ma muscu pour ta séance.
+SUMMARY:Muscu : Jambes A
+DESCRIPTION:Quadriceps\, mollets\, tibias. Ouvre Ma muscu pour ta séance.
 URL:https://louisraoult55-lgtm.github.io/memory-online/muscu/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Séance Push A : c’est l’heure !
+DESCRIPTION:Séance Jambes A : c’est l’heure !
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
@@ -25,12 +25,12 @@ DTSTAMP:20261128T120000Z
 DTSTART:20261201T183000
 DURATION:PT75M
 RRULE:FREQ=WEEKLY
-SUMMARY:Muscu : Pull A
-DESCRIPTION:Largeur du dos\, biceps\, cou. Ouvre Ma muscu pour ta séance.
+SUMMARY:Muscu : Push A
+DESCRIPTION:Haut des pecs\, épaules\, triceps. Ouvre Ma muscu pour ta séance.
 URL:https://louisraoult55-lgtm.github.io/memory-online/muscu/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Séance Pull A : c’est l’heure !
+DESCRIPTION:Séance Push A : c’est l’heure !
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
@@ -40,12 +40,12 @@ DTSTAMP:20261128T120000Z
 DTSTART:20261202T183000
 DURATION:PT75M
 RRULE:FREQ=WEEKLY
-SUMMARY:Muscu : Jambes A
-DESCRIPTION:Quadriceps\, ischios\, mollets. Ouvre Ma muscu pour ta séance.
+SUMMARY:Muscu : Pull A
+DESCRIPTION:Largeur du dos (le V)\, biceps\, cou. Ouvre Ma muscu pour ta séance.
 URL:https://louisraoult55-lgtm.github.io/memory-online/muscu/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Séance Jambes A : c’est l’heure !
+DESCRIPTION:Séance Pull A : c’est l’heure !
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
@@ -55,12 +55,12 @@ DTSTAMP:20261128T120000Z
 DTSTART:20261204T183000
 DURATION:PT75M
 RRULE:FREQ=WEEKLY
-SUMMARY:Muscu : Push B
-DESCRIPTION:Haut des pecs\, épaules larges\, triceps. Ouvre Ma muscu pour ta séance.
+SUMMARY:Muscu : Jambes B
+DESCRIPTION:Ischios\, quadriceps\, adducteurs\, mollets. Ouvre Ma muscu pour ta séance.
 URL:https://louisraoult55-lgtm.github.io/memory-online/muscu/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Séance Push B : c’est l’heure !
+DESCRIPTION:Séance Jambes B : c’est l’heure !
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
@@ -70,12 +70,12 @@ DTSTAMP:20261128T120000Z
 DTSTART:20261205T183000
 DURATION:PT75M
 RRULE:FREQ=WEEKLY
-SUMMARY:Muscu : Pull B
-DESCRIPTION:Épaisseur du dos\, trapèzes\, biceps\, cou. Ouvre Ma muscu pour ta séance.
+SUMMARY:Muscu : Push B
+DESCRIPTION:Épaules larges\, pecs\, triceps\, mollets. Ouvre Ma muscu pour ta séance.
 URL:https://louisraoult55-lgtm.github.io/memory-online/muscu/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Séance Pull B : c’est l’heure !
+DESCRIPTION:Séance Push B : c’est l’heure !
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
@@ -85,12 +85,12 @@ DTSTAMP:20261128T120000Z
 DTSTART:20261206T183000
 DURATION:PT75M
 RRULE:FREQ=WEEKLY
-SUMMARY:Muscu : Jambes B
-DESCRIPTION:Ischios\, fessiers\, adducteurs\, mollets. Ouvre Ma muscu pour ta séance.
+SUMMARY:Muscu : Pull B
+DESCRIPTION:Épaisseur du dos\, épaules\, trapèzes\, bras\, cou. Ouvre Ma muscu pour ta séance.
 URL:https://louisraoult55-lgtm.github.io/memory-online/muscu/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Séance Jambes B : c’est l’heure !
+DESCRIPTION:Séance Pull B : c’est l’heure !
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
