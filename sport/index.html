@@ -268,6 +268,36 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .card.remind .tx{flex:1;display:flex;flex-direction:column}.card.remind small{color:var(--mute);font-size:13.5px;margin-top:2px}
 .card.remind .go{color:#c9bfb8;font-size:22px}
 
+/* Mesures, photos, cycle, défis */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.mgrid>div{background:#faf5f1;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.mgrid small{color:var(--mute);font-size:12.5px}.mgrid b{font-size:18px}
+.dl{font-size:12.5px;font-weight:700;color:var(--mute)}.dl.dn{color:#1f9d6b}.dl.up{color:#d9485f}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow>span:first-child{display:flex;flex-direction:column}.mrow small{color:var(--mute);font-size:12.5px}
+.mi{display:flex;align-items:center;gap:6px}.mi input{width:92px;font-size:17px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);text-align:right}.mi i{font-style:normal;color:var(--mute);width:22px}
+.mtab{border-collapse:collapse;width:100%;font-size:14px}.mtab th,.mtab td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}.mtab th{font-size:12px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pgrid button{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;padding:0;border:0;background:#eee}
+.pgrid img{width:100%;height:100%;object-fit:cover}.pgrid small{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;padding:2px 7px;border-radius:9px}
+.pbig{width:100%;border-radius:18px;display:block}
+.pcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcmp img{width:100%;border-radius:14px;display:block;margin-top:6px;aspect-ratio:3/4;object-fit:cover}
+.psel{width:100%;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.card.cyc{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#fff,#fff0f5);border:1.5px solid #ffd0e0}
+.card.cyc .ri{width:44px;height:44px;border-radius:14px;background:#ffe4ee;display:grid;place-items:center;font-size:22px;flex:none}
+.chal{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.chal:last-of-type{border-bottom:0}
+.chal .ce{width:38px;height:38px;border-radius:12px;background:var(--acc-soft);display:grid;place-items:center;font-size:19px;flex:none}
+.chal small{color:var(--mute);font-size:13px;white-space:nowrap}
+.chal .bar{height:8px;border-radius:5px;background:#f1e8e2;margin:7px 0 5px;overflow:hidden}.chal .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8f6b,#ff6a4d);border-radius:5px}
+.chal.done .bar i{background:#2bb673}
+
+.pic.rec:not(.noimg){background:#fdf4ee}
+.exrow .pic.rec img{object-fit:cover}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.chk:last-child{border-bottom:0}
+.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.chk span{flex:1;font-size:15.5px}.chk small{color:var(--mute);font-size:14px;white-space:nowrap}
+.chk.on span{text-decoration:line-through;color:var(--mute)}
+
 </style>
 </head>
 <body>
@@ -771,6 +801,7 @@ function applyFeedback(id,fb,slot){
 
 /* ================= Messages de Mira, la coach ================= */
 const MSG={
+ regles:['Pendant tes règles, la séance douce est parfaite : elle aide même à avoir moins mal. Écoute ton corps, {p} 🌸','Jour de règles ? On y va en douceur aujourd’hui, et c’est tout aussi utile.'],
  matin:['Bonjour {p} ! Aujourd’hui, on bouge un peu ?','Bien dormi {p} ? Une petite séance pour bien démarrer la journée ?','Nouvelle journée, nouvelle petite victoire à aller chercher.'],
  aprem:['Hey {p} ! C’est le bon moment pour ta séance.','Un petit effort maintenant, une grosse fierté après !','Quelques minutes pour toi, ça compte.'],
  soir:['Bonsoir {p} ! Une séance avant de te poser ?','Ce soir on bouge un peu, et après repos bien mérité.','Pas besoin d’être parfaite, juste de commencer.'],
@@ -800,9 +831,13 @@ function renderHome(){
   const cls=(dn?'done':pk?(d<k?'miss':'plan'):'')+(d===k?' tdy':'');
   wk+=`<div class="wd ${cls}">${JC[parseKey(d).getDay()]}<span class="dot">${dn?'✓':pk==='past'?'–':pk?(pk==='C'?'💃':'💪'):(S.walks[d]?'🚶‍♀️':'·')}</span></div>`;}
  const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(isPlanned(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
- let bub=done?msg('fait'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
+ const pd=periodDay(k),np=nextPeriod(),soon=np&&!pd&&diffDays(k,np.d)>=0&&diffDays(k,np.d)<=2;
+ if(checkChallenges())setTimeout(()=>{confetti();toast('🏅 Tous tes défis du mois sont réussis !');},500);
+ let bub=done?msg('fait'):pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?'☀️':'🌙'}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">⚙️</button></div>
  <div class="cannelle">${canImg(done?'bravo':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
+ if(pd&&!done)html+=`<div class="card cyc"><span class="ri">🌸</span><div style="flex:1"><b>Jour ${pd} de tes règles</b><div class="hint">${kind?'Mira te propose la séance douce aujourd’hui. Si tu te sens bien, ta séance normale reste possible.':'Une marche douce ou la séance douce peuvent soulager les douleurs.'}</div><div class="row" style="margin-top:10px"><button class="btn small" data-a="preview" data-k="doux">🌸 Séance douce</button><button class="btn ghost small" data-a="cycle">Mes règles</button></div></div></div>`;
+ else if(soon)html+=`<div class="card cyc"><span class="ri">🌸</span><div style="flex:1"><b>Tes règles arrivent bientôt</b><div class="hint">Estimation : vers le ${fmtLong(np.d)}. Quand elles commencent, note-le pour que Mira adapte tes séances.</div><button class="btn ghost small" data-a="cycle" style="margin-top:10px">Mes règles ont commencé</button></div></div>`;
  if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
   html+=`<div class="today"><div class="k">${cu?'Rattrapage · séance de '+JOURS[parseKey(cu.day).getDay()]:'Séance du jour'}</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
   <div class="meta"><span>⏱️ ${fmtMin(sessionSeconds(sess))}</span><span>🔁 ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>🏋️ ${n} exercices</span></div>
@@ -817,7 +852,7 @@ function renderHome(){
   <button class="act" data-a="preview" data-k="doux"><span class="ai">🌸</span><b>Séance douce</b><small>Règles, fatigue ou douleurs : 12 min tout en douceur</small></button>
   <button class="act" data-a="preview" data-k="express"><span class="ai">⚡</span><b>Express 10 min</b><small>Peu de temps ? Le minimum qui compte</small></button>
   <button class="act" data-a="walk"><span class="ai">🚶‍♀️</span><b>J’ai marché</b><small>${S.walks[k]?S.walks[k]+' min notées aujourd’hui':'Note tes minutes de marche'}</small></button>
-  <button class="act" data-a="why"><span class="ai">🔬</span><b>Pourquoi ça marche</b><small>Ce que dit la science sur ton programme</small></button></div>`;
+  <button class="act" data-a="cycle"><span class="ai">🩸</span><b>Mes règles</b><small>${pd?'Jour '+pd+' · séances adaptées':np?'Prochaines vers le '+parseKey(np.d).getDate()+' '+MOIS[parseKey(np.d).getMonth()]:'Note-les : Mira adapte tes séances'}</small></button></div>`;
  el('v-home').innerHTML=html;
 }
 
@@ -1190,13 +1225,14 @@ function renderNut(){
   ${n.foods.length?`<div class="sec-t">Idées concrètes</div><ul class="nlist food">${n.foods.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   <div class="src">🔬 ${esc(n.src)}</div></details>`;
  if(mine.length)html+=`<div class="sec-t">Pour tes objectifs</div>${mine.map(card).join('')}`;
+ html+=recCard();
  html+=`<div class="sec-t">Les bases</div>${base.map(card).join('')}`;
  if(other.length)html+=`<div class="sec-t">Pour aller plus loin</div>${other.map(card).join('')}`;
  el('v-nut').innerHTML=html;
  el('v-nut').querySelectorAll('details.nut').forEach(d=>d.addEventListener('toggle',()=>{d.open?NUT_OPEN.add(d.dataset.nut):NUT_OPEN.delete(d.dataset.nut);}));
 }
 function protCalc(){const w=S.profile.weight;
- return `<div class="calc"><b>Ta quantité de protéines</b><div class="row" style="margin-top:8px;align-items:center"><input type="number" inputmode="decimal" id="nutW" placeholder="Ton poids en kg" value="${w||''}" style="font-size:16px;padding:11px 12px"><button class="btn small" data-a="nutCalc" style="flex:0 0 auto">Calculer</button></div>
+ return `<div class="calc"><b>Ta quantité de protéines</b><div class="row" style="margin-top:8px;align-items:center"><input type="text" inputmode="decimal" autocomplete="off" id="nutW" placeholder="Ton poids en kg" value="${w||''}" style="font-size:16px;padding:11px 12px"><button class="btn small" data-a="nutCalc" style="flex:0 0 auto">Calculer</button></div>
  ${w?`<div class="calc-r">Vise environ <b>${Math.round(w*1.2)} à ${Math.round(w*1.6)} g</b> de protéines par jour, soit à peu près <b>${Math.round(w*1.4/3.5)} g</b> à chacun de tes 3 repas et une collation.</div><div class="hint">Calcul : 1,2 à 1,6 g par kilo de poids et par jour. Au-delà de 1,6 g, les études ne trouvent plus de bénéfice pour les muscles. Ton poids reste uniquement sur ton téléphone.</div>`:'<div class="hint" style="margin-top:6px">Facultatif. Ton poids reste uniquement sur ton téléphone.</div>'}</div>`;}
 
 /* ================= Rappels (calendrier de l’iPhone) ================= */
@@ -1228,6 +1264,167 @@ function openRemind(){const P=S.profile,st=remindState(),key=remindKey(P);
 }
 if(typeof module!=='undefined')module.exports={icsFor,remindDays};
 
+/* ================= Mesures et photos de progrès ================= */
+const MEAS=[['taille','Tour de taille','au niveau du nombril'],['hanches','Tour de hanches','au plus large des fesses'],['cuisse','Tour de cuisse','au plus large, jambe droite'],['bras','Tour de bras','au milieu, bras droit détendu'],['poids','Poids (facultatif)','le matin, à jeun']];
+function measCard(){
+ const M=S.meas||[];const last=M[M.length-1],first=M[0];
+ let h=`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b>📏 Mes mesures</b>${last?`<span class="hint">le ${parseKey(last.d).getDate()} ${MOIS[parseKey(last.d).getMonth()]}</span>`:''}</div>`;
+ if(!last)h+=`<p class="hint" style="margin:6px 0 10px">Quand on prend du muscle, la balance bouge peu : les centimètres montrent mieux tes progrès. Mesure-toi toutes les 4 semaines.</p>`;
+ else{h+=`<div class="mgrid">${MEAS.filter(m=>last[m[0]]!=null).map(([k,t])=>{const v=last[k],f=first[k];const d=(f!=null&&M.length>1)?Math.round((v-f)*10)/10:null;return `<div><small>${t.replace(' (facultatif)','')}</small><b>${String(v).replace('.',',')} ${k==='poids'?'kg':'cm'}</b>${d!=null&&d!==0?`<span class="dl ${d<0?'dn':'up'}">${d>0?'+':''}${String(d).replace('.',',')} ${k==='poids'?'kg':'cm'}</span>`:d===0?'<span class="dl">=</span>':''}</div>`;}).join('')}</div>`;
+  if(M.length>1)h+=`<div class="hint" style="margin:2px 0 10px">Écart depuis ta première mesure, le ${parseKey(first.d).getDate()} ${MOIS[parseKey(first.d).getMonth()]}.</div>`;}
+ const due=!last||diffDays(last.d,todayKey())>=28;
+ h+=`<button class="btn ${due?'':'ghost'} small" data-a="measAdd">${due?'Prendre mes mesures':'Ajouter des mesures'}</button></div>`;
+ return h;}
+function openMeas(){const last=(S.meas||[]).slice(-1)[0]||{};
+ openSheet(`<div class="grab"></div><h2>📏 Mes mesures</h2><p class="hint" style="margin-bottom:12px">Avec un mètre ruban souple, le matin, toujours dans les mêmes conditions. Le ruban touche la peau sans serrer. Ces chiffres restent uniquement sur ton téléphone.</p>
+ ${MEAS.map(([k,t,d])=>`<label class="mrow"><span><b>${t}</b><small>${d}</small></span><span class="mi"><input type="text" inputmode="decimal" autocomplete="off" id="m_${k}" placeholder="${last[k]!=null?String(last[k]).replace('.',','):'—'}"><i>${k==='poids'?'kg':'cm'}</i></span></label>`).join('')}
+ <button class="btn" id="measOk" style="margin-top:14px">Enregistrer</button>
+ ${(S.meas||[]).length?`<button class="btn ghost small" id="measHist" style="margin-top:8px;width:100%">Voir l’historique</button>`:''}`);
+ el('measOk').onclick=()=>{const o={d:todayKey()};let n=0;MEAS.forEach(([k])=>{const v=parseFloat((el('m_'+k).value||'').replace(',','.'));if(v>0&&v<400){o[k]=Math.round(v*10)/10;n++;}});
+  if(!n){toast('Entre au moins une mesure');return;}const prev=(S.meas||[]).find(m=>m.d===o.d)||{};S.meas=(S.meas||[]).filter(m=>m.d!==o.d);S.meas.push(Object.assign({},prev,o));S.meas.sort((a,b)=>a.d<b.d?-1:1);save();closeSheet();renderProg();toast('Mesures enregistrées ✓');};
+ const hb=el('measHist');if(hb)hb.onclick=()=>{openSheet(`<div class="grab"></div><h2>Historique des mesures</h2><div class="card" style="overflow-x:auto"><table class="mtab"><tr><th>Date</th>${MEAS.map(m=>`<th>${m[1].split(' (')[0].replace('Tour de ','')}</th>`).join('')}</tr>${S.meas.slice().reverse().map(m=>`<tr><td>${parseKey(m.d).getDate()}/${parseKey(m.d).getMonth()+1}</td>${MEAS.map(([k])=>`<td>${m[k]!=null?String(m[k]).replace('.',','):'–'}</td>`).join('')}</tr>`).join('')}</table></div><button class="btn ghost small" id="measDel" style="width:100%;color:#d9485f">Effacer la dernière mesure</button>`);
+  el('measDel').onclick=()=>{S.meas.pop();save();closeSheet();renderProg();toast('Mesure effacée');};};
+}
+/* Photos : stockées dans IndexedDB (plus de place que localStorage), jamais envoyées */
+const PDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((ok,ko)=>{const r=indexedDB.open('maCoachPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'d'});r.onsuccess=()=>{this.db=r.result;ok(r.result);};r.onerror=()=>ko(r.error);});},
+ async all(){const db=await this.open();return new Promise(ok=>{const q=db.transaction('p').objectStore('p').getAll();q.onsuccess=()=>ok(q.result.sort((a,b)=>a.d<b.d?-1:1));q.onerror=()=>ok([]);});},
+ async put(o){const db=await this.open();return new Promise((ok,ko)=>{const t=db.transaction('p','readwrite');t.objectStore('p').put(o);t.oncomplete=ok;t.onerror=()=>ko(t.error);});},
+ async del(d){const db=await this.open();return new Promise(ok=>{const t=db.transaction('p','readwrite');t.objectStore('p').delete(d);t.oncomplete=ok;});}};
+let PHOTOS=null;
+async function loadPhotos(){try{PHOTOS=await PDB.all();}catch(e){PHOTOS=[];}const b=el('photoBox');if(b)b.innerHTML=photoInner();}
+function photoCard(){if(PHOTOS===null)loadPhotos();return `<div class="card"><b>📸 Photos de progrès</b><div id="photoBox">${PHOTOS?photoInner():'<div class="hint">Chargement…</div>'}</div><input type="file" id="photoIn" accept="image/*" style="display:none"></div>`;}
+function photoInner(){const P=PHOTOS||[];const last=P[P.length-1];const due=!last||diffDays(last.d,todayKey())>=28;
+ let h=P.length?`<div class="pgrid">${P.slice(-6).map(p=>`<button data-a="photoView" data-d="${p.d}"><img src="${p.img}" alt=""><small>${parseKey(p.d).getDate()}/${parseKey(p.d).getMonth()+1}</small></button>`).join('')}</div>`:`<p class="hint" style="margin:6px 0 10px">Une photo par mois, même endroit, même lumière, même tenue. Au bout de 2 ou 3 mois, la comparaison est souvent la meilleure motivation. Tes photos restent uniquement sur ton téléphone.</p>`;
+ h+=`<div class="row" style="margin-top:10px"><button class="btn ${due?'':'ghost'} small" data-a="photoAdd">${due?'Prendre ma photo du mois':'Ajouter une photo'}</button>${P.length>1?'<button class="btn ghost small" data-a="photoCmp">Avant / après</button>':''}</div>`;return h;}
+function photoAdd(){const i=el('photoIn');i.value='';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  try{await PDB.put({d:todayKey(),img:c.toDataURL('image/jpeg',.8)});toast('Photo enregistrée ✓');}catch(e){toast('⚠️ Impossible d’enregistrer la photo');}loadPhotos();};im.src=r.result;};r.readAsDataURL(f);};i.click();}
+function photoView(d){const p=(PHOTOS||[]).find(x=>x.d===d);if(!p)return;openSheet(`<div class="grab"></div><h2>${cap(fmtLong(d))}</h2><img src="${p.img}" class="pbig" alt=""><button class="btn ghost small" id="phDel" style="width:100%;margin-top:12px;color:#d9485f">Supprimer cette photo</button>`);
+ el('phDel').onclick=async()=>{await PDB.del(d);closeSheet();loadPhotos();toast('Photo supprimée');};}
+function photoCmp(){const P=PHOTOS||[];if(P.length<2)return;let a=P[0].d,b=P[P.length-1].d;
+ const draw=()=>{const A=P.find(x=>x.d===a),B=P.find(x=>x.d===b);const sel=(id,v)=>`<select id="${id}" class="psel">${P.map(p=>`<option value="${p.d}"${p.d===v?' selected':''}>${parseKey(p.d).getDate()} ${MOIS[parseKey(p.d).getMonth()]} ${parseKey(p.d).getFullYear()}</option>`).join('')}</select>`;
+  openSheet(`<div class="grab"></div><h2>Avant / après</h2><div class="hint" style="margin-bottom:10px">${diffDays(a,b)>0?Math.round(diffDays(a,b)/7)+' semaines d’écart':'Choisis deux dates'}</div><div class="pcmp"><div>${sel('pa',a)}<img src="${A.img}" alt=""></div><div>${sel('pb',b)}<img src="${B.img}" alt=""></div></div>`);
+  el('pa').onchange=e=>{a=e.target.value;draw();};el('pb').onchange=e=>{b=e.target.value;draw();};};draw();}
+
+/* ================= Cycle ================= */
+const PER_LEN=5;
+function cyc(){S.cycle=S.cycle||{starts:[],ends:{}};return S.cycle;}
+function periodDay(k){const C=cyc();for(let i=C.starts.length-1;i>=0;i--){const s=C.starts[i];if(s>k)continue;const end=C.ends[s]||addDays(s,PER_LEN-1);return k<=end?diffDays(s,k)+1:0;}return 0;}
+function cycleAvg(){const s=cyc().starts;const g=[];for(let i=1;i<s.length;i++){const d=diffDays(s[i-1],s[i]);if(d>=18&&d<=60)g.push(d);}if(!g.length)return null;const L=g.slice(-6);return {avg:Math.round(L.reduce((a,b)=>a+b,0)/L.length),spread:Math.max(...L)-Math.min(...L),n:L.length};}
+function nextPeriod(){const c=cycleAvg(),s=cyc().starts;if(!c||!s.length)return null;let n=addDays(s[s.length-1],c.avg);while(n<todayKey())n=addDays(n,c.avg);return {d:n,irr:c.spread>7};}
+function openCycle(){const k=todayKey(),pd=periodDay(k),C=cyc(),np=nextPeriod();
+ const last=C.starts[C.starts.length-1];
+ openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px">🌸</div><h2 style="text-align:center">Mes règles</h2>
+ ${pd?`<p class="lead" style="text-align:center">Jour ${pd} de tes règles.</p>`:''}
+ <div class="card"><p class="nl" style="margin:0 0 10px">Pendant les règles, Mira te propose la <b>séance douce</b> : bouger en douceur peut réduire les douleurs de règles (revue Cochrane, 2019). Si tu te sens bien, tu peux faire ta séance normale : ce n’est pas dangereux.</p>
+ ${pd?`<button class="btn" id="cyEnd">Mes règles sont finies</button>`:`<button class="btn" id="cyStart">Mes règles ont commencé aujourd’hui</button>
+ <div class="row" style="margin-top:10px;align-items:center"><input type="date" id="cyDate" max="${k}" value="${addDays(k,-1)}" style="font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);flex:1"><button class="btn ghost small" id="cyStartD" style="flex:0 0 auto">Commencées ce jour-là</button></div>`}</div>
+ ${np?`<div class="card"><b>📅 Prochaines règles</b><div class="nl" style="margin-top:6px">Vers le <b>${fmtLong(np.d)}</b>${np.irr?' (estimation, tes cycles varient beaucoup)':' (estimation)'}.</div><div class="hint">Cycle moyen : ${cycleAvg().avg} jours, calculé sur ${cycleAvg().n} cycle${cycleAvg().n>1?'s':''}.</div></div>`:`<div class="hint" style="margin:4px 2px 10px">Après deux débuts de règles notés, Mira estime la date des prochaines.</div>`}
+ ${C.starts.length?`<div class="sec-t">Derniers débuts notés</div><div class="card">${C.starts.slice(-4).reverse().map(s=>`<div class="exrow" style="padding:8px 0"><div class="tx"><b>${cap(fmtLong(s))}</b><span>${C.ends[s]?'durée : '+(diffDays(s,C.ends[s])+1)+' jours':''}</span></div><button class="iconbtn" data-cydel="${s}" aria-label="Effacer" style="width:34px;height:34px;box-shadow:none;background:#f6f0eb">✕</button></div>`).join('')}</div>`:''}`);
+ const add=d=>{if(!d)return;if(C.starts.some(s=>Math.abs(diffDays(s,d))<10)){toast('Un début est déjà noté autour de cette date');return;}C.starts.push(d);C.starts.sort();save();closeSheet();render();toast('C’est noté 🌸');};
+ const s1=el('cyStart');if(s1)s1.onclick=()=>add(k);const s2=el('cyStartD');if(s2)s2.onclick=()=>add(el('cyDate').value);
+ const e1=el('cyEnd');if(e1)e1.onclick=()=>{const st=C.starts.filter(s=>s<=k).pop();if(st){C.ends[st]=k;save();}closeSheet();render();toast('C’est noté ✓');};
+ document.querySelectorAll('[data-cydel]').forEach(b=>b.onclick=()=>{const s=b.dataset.cydel;C.starts=C.starts.filter(x=>x!==s);delete C.ends[s];save();openCycle();});
+}
+
+/* ================= Défis du mois ================= */
+function monthKey(k){return (k||todayKey()).slice(0,7);}
+function challenges(mk){mk=mk||monthKey();const P=S.profile;const [y,m]=mk.split('-').map(Number);const nd=new Date(y,m,0).getDate();const first=mk+'-01',lastD=mk+'-'+pad(nd);
+ const from=S.startDate&&S.startDate>first?S.startDate:first;const frac=Math.max(0.25,(diffDays(from,lastD)+1)/nd);
+ const inM=d=>d>=first&&d<=lastD;
+ const sess=S.sessions.filter(s=>s.done&&inM(s.date)).length;
+ const walk=Object.entries(S.walks).filter(([d])=>inM(d)).reduce((a,[,v])=>a+(+v||0),0);
+ const days=new Set([...S.sessions.filter(s=>s.done&&inM(s.date)).map(s=>s.date),...Object.keys(S.walks).filter(inM)]).size;
+ const gS=Math.max(2,Math.round(P.days.length*4.3*frac*0.85)),gW=Math.max(60,Math.round(300*frac/30)*30),gD=Math.max(4,Math.round(15*frac));
+ return [{id:'s',e:'💪',t:`${gS} séances`,d:'Toutes les séances comptent : normales, douces, express ou rattrapage.',v:sess,g:gS,u:''},
+  {id:'w',e:'🚶‍♀️',t:`${gW} minutes de marche`,d:'Note tes marches avec « J’ai marché ». La marche compte dans tes 150 minutes par semaine.',v:walk,g:gW,u:' min'},
+  {id:'d',e:'📅',t:`Bouger ${gD} jours`,d:'Un jour compte dès qu’il y a une séance ou une marche.',v:days,g:gD,u:' j'}];}
+function chalCard(){const mk=monthKey(),C=challenges(mk);const ok=C.filter(c=>c.v>=c.g).length;
+ return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b>🏅 Défis de ${MOIS[+mk.slice(5)-1]}</b><span class="pill ${ok===3?'ok':''}">${ok}/3</span></div>
+ ${C.map(c=>{const p=Math.min(1,c.v/c.g);return `<div class="chal ${p>=1?'done':''}"><span class="ce">${p>=1?'✅':c.e}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><b>${c.t}</b><small>${Math.min(c.v,c.g)}${c.u} / ${c.g}${c.u}</small></div><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div><div class="hint">${c.d}</div></div></div>`;}).join('')}
+ ${ok===3?'<div class="hint" style="text-align:center;margin-top:6px">🎉 Tous les défis du mois sont réussis, bravo !</div>':''}</div>`;}
+function checkChallenges(){const mk=monthKey();S.chal=S.chal||{};if(S.chal[mk])return false;if(challenges(mk).every(c=>c.v>=c.g)){S.chal[mk]=todayKey();save();return true;}return false;}
+function chalWon(){return Object.keys(S.chal||{}).length;}
+
+/* ================= Recettes halal riches en protéines + liste de courses =================
+ Quantités pour 2 portions. Protéines par portion : estimation à partir des tables nutritionnelles (Ciqual). */
+const RAY={fl:'🥦 Fruits et légumes',vp:'🍗 Viande et poisson',fr:'🥚 Frais',ep:'🥫 Épicerie',su:'❄️ Surgelés',bo:'🥖 Boulangerie',pl:'🧂 Placard (à vérifier)'};
+const I=(q,u,n,r)=>({q,u,n,r});
+const REC=[
+{id:'overnight',e:'🥣',t:'Overnight oats au skyr',m:'Petit-déjeuner',min:5,p:22,
+ ing:[I(80,'g','flocons d’avoine','ep'),I(300,'g','skyr nature','fr'),I(150,'ml','lait','fr'),I(150,'g','fruits rouges surgelés','su'),I(2,'c. à café','miel','pl')],
+ st:['Dans deux bocaux, mélange les flocons, le skyr et le lait.','Ajoute les fruits rouges par-dessus.','Ferme et mets au frigo toute la nuit.','Le matin, ajoute le miel. Se garde 2 jours au frais.']},
+{id:'omelette',e:'🍳',t:'Omelette épinards et feta',m:'Petit-déjeuner ou dîner',min:10,p:23,
+ ing:[I(5,'','œufs','fr'),I(100,'g','épinards frais','fl'),I(60,'g','feta','fr'),I(2,'tranches','pain complet','bo'),I(1,'c. à soupe','huile d’olive','pl')],
+ st:['Fais revenir les épinards 2 minutes dans l’huile.','Bats les œufs, verse-les sur les épinards.','Émiette la feta dessus, laisse cuire à feu doux.','Plie l’omelette en deux et sers avec le pain grillé.']},
+{id:'shakshuka',e:'🍅',t:'Shakshuka aux pois chiches',m:'Déjeuner ou dîner',min:25,p:25,
+ ing:[I(4,'','œufs','fr'),I(400,'g','tomates concassées en boîte','ep'),I(1,'boîte','pois chiches (400 g)','ep'),I(1,'','poivron rouge','fl'),I(1,'','oignon','fl'),I(1,'c. à café','cumin','pl'),I(1,'c. à café','paprika','pl'),I(2,'tranches','pain complet','bo')],
+ st:['Fais revenir l’oignon et le poivron émincés 5 minutes.','Ajoute les tomates, les pois chiches égouttés, le cumin et le paprika. Laisse mijoter 10 minutes.','Creuse 4 petits trous et casse un œuf dans chacun.','Couvre et cuis 6 à 8 minutes, jusqu’à ce que le blanc soit pris. Sers avec le pain.']},
+{id:'curry',e:'🍛',t:'Poulet curry coco et riz',m:'Déjeuner ou dîner',min:30,p:40,
+ ing:[I(300,'g','blanc de poulet halal','vp'),I(200,'ml','lait de coco léger','ep'),I(150,'g','riz basmati','ep'),I(100,'g','épinards frais','fl'),I(1,'','oignon','fl'),I(2,'c. à café','curry en poudre','pl')],
+ st:['Lance la cuisson du riz.','Fais dorer l’oignon puis le poulet coupé en dés.','Ajoute le curry, puis le lait de coco. Laisse mijoter 10 minutes.','Ajoute les épinards 2 minutes avant la fin. Sers avec le riz.']},
+{id:'dahl',e:'🥘',t:'Dahl de lentilles corail au gingembre',m:'Déjeuner ou dîner · végétarien',min:30,p:24,
+ ing:[I(160,'g','lentilles corail','ep'),I(400,'g','tomates concassées en boîte','ep'),I(200,'ml','lait de coco léger','ep'),I(120,'g','riz basmati','ep'),I(1,'','oignon','fl'),I(1,'morceau','gingembre frais (3 cm)','fl'),I(1,'c. à café','curcuma','pl')],
+ st:['Fais revenir l’oignon et le gingembre râpé.','Ajoute les lentilles rincées, les tomates, le lait de coco, le curcuma et 300 ml d’eau.','Laisse cuire 20 minutes en remuant, jusqu’à ce que les lentilles fondent.','Sers avec le riz. Le gingembre est un allié pendant les règles.']},
+{id:'saumon',e:'🐟',t:'Saumon au four, patate douce et haricots verts',m:'Dîner · riche en oméga-3',min:30,p:30,
+ ing:[I(2,'pavés','saumon (250 g)','vp'),I(400,'g','patates douces','fl'),I(300,'g','haricots verts surgelés','su'),I(1,'','citron','fl'),I(1,'c. à soupe','huile d’olive','pl')],
+ st:['Préchauffe le four à 200 °C.','Coupe les patates douces en cubes, arrose d’huile et enfourne 15 minutes.','Ajoute le saumon sur la plaque avec un filet de citron, et cuis encore 12 minutes.','Pendant ce temps, cuis les haricots verts à l’eau ou à la vapeur.']},
+{id:'salade',e:'🥗',t:'Salade lentilles, thon et œufs',m:'Déjeuner · sans cuisson ou presque',min:15,p:35,
+ ing:[I(1,'boîte','lentilles cuites (400 g)','ep'),I(1,'boîte','thon au naturel (140 g)','ep'),I(2,'','œufs','fr'),I(2,'','tomates','fl'),I(1,'','concombre','fl'),I(2,'c. à soupe','huile d’olive','pl'),I(1,'c. à café','moutarde','pl')],
+ st:['Cuis les œufs 9 minutes dans l’eau bouillante, puis passe-les à l’eau froide.','Rince et égoutte les lentilles.','Coupe les tomates et le concombre, émiette le thon.','Mélange tout avec l’huile et la moutarde, ajoute les œufs coupés. Se garde 1 jour au frais.']},
+{id:'wrap',e:'🌯',t:'Wraps poulet et sauce yaourt',m:'Déjeuner · facile à emporter',min:15,p:37,
+ ing:[I(250,'g','blanc de poulet halal','vp'),I(2,'','grandes tortillas complètes','bo'),I(150,'g','yaourt grec','fr'),I(2,'','tomates','fl'),I(1,'','concombre','fl'),I(1,'','salade (sachet)','fl'),I(1,'c. à café','paprika','pl')],
+ st:['Coupe le poulet en lamelles et fais-le dorer avec le paprika.','Mélange le yaourt avec un peu de concombre râpé et une pincée de sel.','Garnis les tortillas : salade, tomate, poulet, sauce.','Roule bien serré et coupe en deux.']},
+{id:'chili',e:'🌶️',t:'Chili con carne au bœuf halal',m:'Dîner · se prépare à l’avance',min:35,p:45,
+ ing:[I(300,'g','bœuf haché 5 % halal','vp'),I(1,'boîte','haricots rouges (400 g)','ep'),I(400,'g','tomates concassées en boîte','ep'),I(120,'g','riz basmati','ep'),I(1,'','oignon','fl'),I(1,'','poivron rouge','fl'),I(1,'c. à café','cumin','pl')],
+ st:['Fais revenir l’oignon et le poivron.','Ajoute le bœuf et fais-le dorer en l’émiettant.','Ajoute les tomates, les haricots égouttés et le cumin. Laisse mijoter 20 minutes.','Sers avec le riz. Encore meilleur le lendemain.']},
+{id:'pates',e:'🍝',t:'Pâtes complètes au thon et à la tomate',m:'Dîner · 15 minutes',min:15,p:30,
+ ing:[I(160,'g','pâtes complètes','ep'),I(1,'boîte','thon au naturel (140 g)','ep'),I(400,'g','tomates concassées en boîte','ep'),I(1,'gousse','ail','fl'),I(1,'c. à café','origan','pl'),I(1,'c. à soupe','huile d’olive','pl')],
+ st:['Fais cuire les pâtes.','Fais revenir l’ail haché dans l’huile, ajoute les tomates et l’origan. Laisse réduire 8 minutes.','Ajoute le thon émietté hors du feu.','Mélange avec les pâtes égouttées.']},
+{id:'kefta',e:'🧆',t:'Kefta sauce tomate et boulgour',m:'Dîner',min:30,p:41,
+ ing:[I(300,'g','bœuf haché 5 % halal','vp'),I(120,'g','boulgour','ep'),I(400,'g','tomates concassées en boîte','ep'),I(1,'','oignon','fl'),I(1,'bouquet','persil','fl'),I(1,'c. à café','cumin','pl')],
+ st:['Mélange le bœuf avec la moitié de l’oignon râpé, le persil haché et le cumin. Forme de petites boulettes.','Fais-les dorer à la poêle, puis ajoute les tomates et le reste de l’oignon. Laisse mijoter 15 minutes.','Pendant ce temps, cuis le boulgour (2 fois son volume d’eau, 10 minutes).','Sers les kefta et la sauce sur le boulgour.']},
+{id:'sardines',e:'🥪',t:'Tartines de rillettes de sardines',m:'Déjeuner ou collation · riche en oméga-3',min:10,p:34,
+ ing:[I(2,'boîtes','sardines à l’huile d’olive','ep'),I(100,'g','fromage frais nature','fr'),I(4,'tranches','pain complet','bo'),I(1,'','citron','fl'),I(1,'','concombre','fl')],
+ st:['Égoutte les sardines et retire l’arête centrale si tu veux.','Écrase-les à la fourchette avec le fromage frais et un filet de citron.','Tartine sur le pain grillé.','Ajoute des rondelles de concombre.']},
+{id:'plaque',e:'🍗',t:'Poulet rôti et légumes sur plaque',m:'Dîner · un seul plat à laver',min:45,p:45,
+ ing:[I(4,'','hauts de cuisse de poulet halal sans peau','vp'),I(500,'g','pommes de terre','fl'),I(2,'','carottes','fl'),I(1,'','courgette','fl'),I(1,'c. à café','paprika','pl'),I(1,'c. à soupe','huile d’olive','pl')],
+ st:['Préchauffe le four à 210 °C.','Coupe les légumes en morceaux, mets-les sur la plaque avec le poulet.','Arrose d’huile, ajoute le paprika, du sel, mélange.','Enfourne 35 à 40 minutes, en retournant à mi-cuisson.']},
+{id:'bowl',e:'🍌',t:'Bol fromage blanc, banane et cacahuète',m:'Collation ou petit-déjeuner',min:3,p:22,
+ ing:[I(400,'g','fromage blanc','fr'),I(2,'','bananes','fl'),I(2,'c. à soupe','beurre de cacahuète','ep'),I(40,'g','flocons d’avoine','ep')],
+ st:['Verse le fromage blanc dans deux bols.','Ajoute la banane en rondelles et les flocons.','Termine par le beurre de cacahuète.']},
+{id:'harira',e:'🍲',t:'Harira légère',m:'Dîner · idéal en hiver',min:45,p:43,
+ ing:[I(200,'g','bœuf halal en dés','vp'),I(80,'g','lentilles vertes','ep'),I(1,'boîte','pois chiches (400 g)','ep'),I(400,'g','tomates concassées en boîte','ep'),I(40,'g','vermicelles','ep'),I(1,'','oignon','fl'),I(1,'bouquet','coriandre','fl'),I(1,'c. à café','curcuma','pl')],
+ st:['Fais revenir l’oignon et la viande avec le curcuma.','Ajoute les lentilles rincées, les tomates et 1 litre d’eau. Laisse cuire 30 minutes.','Ajoute les pois chiches égouttés et les vermicelles, cuis encore 8 minutes.','Ajoute la coriandre hachée au moment de servir.']}
+];
+const RECI=Object.fromEntries(REC.map(r=>[r.id,r]));
+const recImg=(r,cls)=>imgTag('img/rec/'+r.id+'.webp',r.e,(cls||'')+' rec');
+function recCard(){const n=(S.cart||[]).length;
+ return `<div class="sec-t">Recettes</div><div class="card"><p class="hint" style="margin:0 0 6px">15 recettes halal, simples et riches en protéines. Quantités pour 2 portions.</p>
+ ${REC.map(r=>`<button class="exrow" data-a="rec" data-id="${r.id}">${recImg(r)}<div class="tx"><b>${esc(r.t)}</b><span>${esc(r.m)} · ${r.min} min · ${r.p} g de protéines${(S.cart||[]).includes(r.id)?' · 🛒':''}</span></div><span class="go">›</span></button>`).join('')}
+ <button class="btn ${n?'':'ghost'}" data-a="cart" style="margin-top:12px">🛒 Ma liste de courses${n?' ('+n+' recette'+(n>1?'s':'')+')':''}</button></div>`;}
+const PLU={'boîte':'boîtes','gousse':'gousses','morceau':'morceaux','bouquet':'bouquets'};
+const fmtQ=(q,u)=>{const v=Math.round(q*10)/10;return String(v).replace('.',',')+(u?' '+(v>1&&PLU[u]?PLU[u]:u):'');};
+function openRec(id){const r=RECI[id],inC=(S.cart||[]).includes(id);
+ openSheet(`<div class="grab"></div>${recImg(r,'exhero')}<h2>${esc(r.t)}</h2>
+ <div class="zones" style="margin:6px 0 12px"><span class="pill">⏱️ ${r.min} min</span><span class="pill">🍽️ 2 portions</span><span class="pill ok">💪 ${r.p} g de protéines par portion</span></div>
+ <div class="sec-t">Ingrédients</div><div class="card"><ul class="nlist">${r.ing.map(i=>`<li>${i.u||i.q!==1?fmtQ(i.q,i.u)+' ':'1 '}${esc(i.n)}</li>`).join('')}<li>Sel, poivre</li></ul></div>
+ <div class="sec-t">Préparation</div><ol class="steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ <button class="btn ${inC?'ghost':''}" id="recCart" style="margin-top:14px">${inC?'✓ Dans ma liste · retirer':'🛒 Ajouter à ma liste de courses'}</button>
+ <div class="hint" style="margin-top:10px">🔬 Protéines estimées avec la table Ciqual (Anses). Choisis une viande halal certifiée.</div>`);
+ el('recCart').onclick=()=>{S.cart=S.cart||[];if(inC)S.cart=S.cart.filter(x=>x!==id);else S.cart.push(id);save();toast(inC?'Retirée de la liste':'Ajoutée à ta liste 🛒');openRec(id);if(tab==='nut')renderNut();};}
+function cartItems(){const m={};(S.cart||[]).forEach(id=>{const r=RECI[id];if(!r)return;r.ing.forEach(i=>{const k=i.n+'|'+i.u;if(!m[k])m[k]=Object.assign({},i,{q:0});m[k].q+=i.q;});});return Object.values(m);}
+function openCart(){const items=cartItems(),chk=S.cartChk||{};
+ if(!items.length){openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px">🛒</div><h2 style="text-align:center">Ta liste est vide</h2><p class="lead" style="text-align:center">Ouvre une recette et appuie sur « Ajouter à ma liste de courses ». Les ingrédients s’additionnent tout seuls.</p>`);return;}
+ let h=`<div class="grab"></div><h2>🛒 Ma liste de courses</h2><div class="hint" style="margin-bottom:10px">Pour : ${(S.cart||[]).map(id=>esc(RECI[id].t)).join(', ')}.</div>`;
+ Object.keys(RAY).forEach(rk=>{const L=items.filter(i=>i.r===rk);if(!L.length)return;h+=`<div class="sec-t">${RAY[rk]}</div><div class="card">${L.map(i=>{const k=i.n+'|'+i.u;return `<label class="chk ${chk[k]?'on':''}"><input type="checkbox" data-k="${esc(k)}" ${chk[k]?'checked':''}><span>${esc(i.n)}</span><small>${i.u||i.q!==1?fmtQ(i.q,i.u):'1'}</small></label>`;}).join('')}</div>`;});
+ h+=`<div class="row"><button class="btn ghost small" id="cartShare">Envoyer la liste</button><button class="btn ghost small" id="cartClear" style="color:#d9485f">Vider la liste</button></div>`;
+ openSheet(h);
+ document.querySelectorAll('.chk input').forEach(c=>c.onchange=()=>{S.cartChk=S.cartChk||{};S.cartChk[c.dataset.k]=c.checked;c.parentNode.classList.toggle('on',c.checked);save();});
+ el('cartClear').onclick=()=>{S.cart=[];S.cartChk={};save();closeSheet();if(tab==='nut')renderNut();toast('Liste vidée');};
+ el('cartShare').onclick=async()=>{const txt='🛒 Liste de courses\n'+Object.keys(RAY).map(rk=>{const L=items.filter(i=>i.r===rk);return L.length?'\n'+RAY[rk]+'\n'+L.map(i=>'- '+i.n+' : '+(i.u||i.q!==1?fmtQ(i.q,i.u):'1')).join('\n'):'';}).join('\n');
+  try{if(navigator.share){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(txt);toast('Liste copiée ✓');}catch(e){toast('Impossible de partager ici');}};}
+
 /* ================= Progrès ================= */
 let calMonth=null;
 function renderProg(){
@@ -1236,9 +1433,11 @@ function renderProg(){
  let html=`<div class="top"><div><h1>Mes progrès</h1><div class="sub">${done.length} séance${done.length>1?'s':''} depuis le début</div></div></div>
  <div class="stats3"><div><b>${done.length}</b><small>séances</small></div><div><b>${fmtMin(totalSec)}</b><small>de sport</small></div><div><b>${streak}</b><small>semaine${streak>1?'s':''} d’affilée*</small></div></div>
  <p class="hint" style="margin:-6px 2px 12px">* semaines avec au moins 2 séances</p>`;
+ html+=chalCard();
  // minutes par semaine
  let bars='';for(let i=7;i>=0;i--){const ws=addDays(weekStart(k),-7*i);const m=weekMinutes(ws);const d=parseKey(ws);bars+=`<div class="b ${m>=150?'goal':''}"><span style="font-weight:700;color:var(--ink)">${m||''}</span><i style="height:${Math.min(100,m/150*100)}%"></i>${d.getDate()}/${d.getMonth()+1}</div>`;}
  html+=`<div class="card"><b>Minutes actives par semaine</b><div class="hint">Objectif santé : 150 minutes (séances + marche). En vert : objectif atteint.</div><div class="bars">${bars}</div></div>`;
+ html+=`<div class="sec-t">Mon corps</div>`+measCard()+photoCard();
  // calendrier
  const cm=calMonth||k.slice(0,7);const [y,mo]=cm.split('-').map(Number);const first=new Date(y,mo-1,1);const nd=new Date(y,mo,0).getDate();const off=(first.getDay()+6)%7;
  let cal=['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');for(let i=0;i<off;i++)cal+='<div></div>';
@@ -1249,7 +1448,7 @@ function renderProg(){
  if(used.length){html+=`<div class="sec-t">Tes exercices</div><div class="card">${used.map(id=>{const e=EXI[id],p=S.prog[id];const start=e.u==='reps'?e.r[0]:e.s[0];const up=p.t-start;return `<button class="exrow" data-a="ex" data-id="${id}">${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${targetTxt(e,p.t)} ${up>0?`<span class="pill ok">+${up}${e.u==='reps'?'':' s'}</span>`:''} ${lvlDots(e.lvl)}</span></div><span class="go">›</span></button>`;}).join('')}</div>`;}
  // badges
  const nb=done.length,minutes=Math.round(totalSec/60),walkDays=Object.keys(S.walks).length,lvl3=Object.keys(S.chosen).some(s=>EXI[S.chosen[s]]&&EXI[S.chosen[s]].lvl>=3);
- const B=[['🌱','Première séance','Le plus dur, c’est de commencer.',nb>=1],['🔥','5 séances','Le corps commence à s’adapter.',nb>=5],['💪','10 séances','Tu passes à la phase Progression.',nb>=10],['🏆','25 séances','Une vraie sportive.',nb>=25],['⏱️','5 heures de sport','Au total depuis le début.',minutes>=300],['🚶‍♀️','10 marches','La marche compte aussi.',walkDays>=10],['📈','Niveau 3 débloqué','Un exercice plus difficile débloqué.',lvl3],['📅','4 semaines d’affilée','Avec au moins 2 séances chaque semaine.',streak>=4],['🧠','66 jours','Durée moyenne pour qu’une habitude devienne automatique.',S.startDate&&diffDays(S.startDate,k)>=66&&nb>=16]];
+ const B=[['🌱','Première séance','Le plus dur, c’est de commencer.',nb>=1],['🔥','5 séances','Le corps commence à s’adapter.',nb>=5],['💪','10 séances','Tu passes à la phase Progression.',nb>=10],['🏆','25 séances','Une vraie sportive.',nb>=25],['⏱️','5 heures de sport','Au total depuis le début.',minutes>=300],['🚶‍♀️','10 marches','La marche compte aussi.',walkDays>=10],['🏅','Défis du mois','Réussir les 3 défis d’un mois.',chalWon()>=1],['📈','Niveau 3 débloqué','Un exercice plus difficile débloqué.',lvl3],['📅','4 semaines d’affilée','Avec au moins 2 séances chaque semaine.',streak>=4],['🧠','66 jours','Durée moyenne pour qu’une habitude devienne automatique.',S.startDate&&diffDays(S.startDate,k)>=66&&nb>=16]];
  html+=`<div class="sec-t">Récompenses</div><div class="card">${B.map(([e,t,d,ok])=>`<div class="badge ${ok?'':'lock'}"><span class="be">${e}</span><div><b>${t}</b><div class="hint">${d}</div></div></div>`).join('')}</div>`;
  const last=done.slice(-6).reverse();
  if(last.length)html+=`<div class="sec-t">Dernières séances</div><div class="card">${last.map(s=>`<div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${(KIND[s.kind]||KIND.A).e}</span></span><div class="tx"><b>${esc((KIND[s.kind]||KIND.A).t)}</b><span>${cap(fmtLong(s.date))} · ${fmtMin(s.secs||0)}${s.mood?' · '+['😫','😕','🙂','😊','🤩'][s.mood-1]:''}</span></div></div>`).join('')}</div>`;
@@ -1332,6 +1531,13 @@ document.addEventListener('click',e=>{
  else if(a==='settings')openSettings();
  else if(a==='editProfile')startOnboarding(true);
  else if(a==='remind')openRemind();
+ else if(a==='measAdd')openMeas();
+ else if(a==='rec')openRec(b.dataset.id);
+ else if(a==='cart')openCart();
+ else if(a==='photoAdd')photoAdd();
+ else if(a==='photoView')photoView(b.dataset.d);
+ else if(a==='photoCmp')photoCmp();
+ else if(a==='cycle')openCycle();
  else if(a==='editGoals')startOnboarding(true,'goals');
  else if(a==='nutCalc'){const v=parseFloat((el('nutW').value||'').replace(',','.'));if(!(v>30&&v<250)){toast('Indique ton poids en kilos');return;}S.profile.weight=Math.round(v*10)/10;save();renderNut();setTimeout(()=>{const d=document.querySelector('details.nut[open] .calc');if(d)d.scrollIntoView({block:'center'});},50);}
  else if(a==='libz'){libZone=b.dataset.z;renderLib();}
