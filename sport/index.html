@@ -589,7 +589,7 @@ let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add
 function imgTag(src,emo,cls){return `<span class="pic ${cls||''}"><img src="${src}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="pic-emo">${emo||'✨'}</span></span>`;}
 const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.png',e.emo,cls);
 const COACH={coucou:'👋',sport:'💪',bravo:'🎉',repos:'🌙',fier:'🏅',plan:'🎯'};
-const canImg=(k,cls)=>`<span class="pic noimg can ${cls||''}"><span class="pic-emo">${COACH[k]||'✨'}</span></span>`;
+const canImg=(k,cls)=>imgTag('img/mira.png',COACH[k]||'✨',(cls||'')+' can');
 
 /* ================= Disponibilité des exercices ================= */
 function hasEq(e){const P=S.profile||{eq:[]};return e.eq.every(q=>SOFT_EQ.includes(q)||P.eq.includes(q));}
@@ -729,7 +729,7 @@ function applyFeedback(id,fb,slot){
  return msg;
 }
 
-/* ================= Messages du coach ================= */
+/* ================= Messages de Mira, la coach ================= */
 const MSG={
  matin:['Bonjour {p} ! Aujourd’hui, on bouge un peu ?','Bien dormi {p} ? Une petite séance pour bien démarrer la journée ?','Nouvelle journée, nouvelle petite victoire à aller chercher.'],
  aprem:['Hey {p} ! C’est le bon moment pour ta séance.','Un petit effort maintenant, une grosse fierté après !','Quelques minutes pour toi, ça compte.'],
@@ -761,7 +761,7 @@ function renderHome(){
  const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(planFor(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
  let bub=done?msg('fait'):missed&&!done?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?'☀️':'🌙'}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">⚙️</button></div>
- <div class="cannelle">${canImg(done?'bravo':kind?'sport':'repos')}<div class="bubble">${bub}</div></div>`;
+ <div class="cannelle">${canImg(done?'bravo':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
  if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
   html+=`<div class="today"><div class="k">Séance du jour</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
   <div class="meta"><span>⏱️ ${fmtMin(sessionSeconds(sess))}</span><span>🔁 ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>🏋️ ${n} exercices</span></div>
@@ -988,7 +988,7 @@ function finishSession(complete,partial){
    const msgs=[];rec.fb={};
    s.querySelectorAll('.fbrow').forEach(r=>{const v=(r.querySelector('.chip.on')||{}).dataset;const fb=v?v.v:'ok';rec.fb[r.dataset.id]=fb;const m=applyFeedback(r.dataset.id,fb,r.dataset.slot);if(m)msgs.push(m);});
    if(!S.startDate)S.startDate=todayKey();S.sessions.push(rec);save();closeSheet();render();
-   if(msgs.length)setTimeout(()=>openSheet(`<div class="grab"></div><div class="cannelle">${canImg('fier')}<div class="bubble">J’ai adapté ta prochaine séance !</div></div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div><button class="btn" onclick="closeSheet()">Super</button>`),250);
+   if(msgs.length)setTimeout(()=>openSheet(`<div class="grab"></div><div class="cannelle">${canImg('fier')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>J’ai adapté ta prochaine séance !</div></div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div><button class="btn" onclick="closeSheet()">Super</button>`),250);
    else toast('Séance enregistrée ✓');
   };
  });
@@ -1010,8 +1010,8 @@ function startOnboarding(edit){
 const OB_STEPS=['hello','name','eq','goals','avoid','days','dur','ready'];
 function obDraw(){
  const ov=el('ob'),id=OB_STEPS[OB.i],d=OB.d;let body='',foot='',canNext=true;
- if(id==='hello'){body=`<div style="text-align:center;margin-top:4vh">${canImg('coucou','').replace('class="pic','style="width:170px;height:170px;border-radius:50%;margin:0 auto 18px;box-shadow:var(--sh)" class="pic')}<h2>Bienvenue !</h2><p class="lead">Ta coach sportive à la maison, pensé pour bien débuter, tout doucement. Quelques questions, et ton programme sera prêt, rien que pour toi.</p></div>`;foot=`<button class="btn" data-o="next">C’est parti</button>`;}
- else if(id==='name'){body=`<h2>Comment je t’appelle ?</h2><p class="lead">Pour personnaliser ton programme et tes messages.</p><input type="text" id="obName" value="${esc(d.prenom)}" autocomplete="given-name">`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+ if(id==='hello'){body=`<div style="text-align:center;margin-top:4vh">${canImg('coucou','').replace('class="pic','style="width:170px;height:170px;border-radius:50%;margin:0 auto 18px;box-shadow:var(--sh)" class="pic')}<h2>Bienvenue ! Moi c’est Mira</h2><p class="lead">Je suis ta coach sportive. On va faire du sport à la maison, ensemble et tout doucement. Je te pose quelques questions, et ton programme sera prêt, rien que pour toi.</p></div>`;foot=`<button class="btn" data-o="next">C’est parti</button>`;}
+ else if(id==='name'){body=`<h2>Comment je t’appelle ?</h2><p class="lead">Pour que je puisse te parler comme il faut.</p><input type="text" id="obName" value="${esc(d.prenom)}" autocomplete="given-name">`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='eq'){body=`<h2>Quel matériel as-tu ?</h2><p class="lead">Coche tout ce que tu as. Une chaise et une table suffisent pour commencer.</p>${Object.entries(EQ).map(([k,v])=>`<button class="opt ${d.eq.includes(k)?'on':''}" data-o="eq" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b><small>${v.d}</small></span><span class="ck"></span></button>`).join('')}
   ${d.eq.includes('halteres')?`<div class="card" style="margin-top:6px"><b>Poids de chaque haltère</b><div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3,4,5].map(k=>`<button class="chip ${d.kg===k?'on':''}" data-o="kg" data-v="${k}">${String(k).replace('.',',')} kg</button>`).join('')}</div></div>`:''}`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='goals'){canNext=d.goals.length>0;body=`<h2>Qu’est-ce que tu aimerais ?</h2><p class="lead">Choisis jusqu’à 3 objectifs. Le programme s’adapte à ce que tu choisis.</p>${Object.entries(GOALS).map(([k,v])=>`<button class="opt ${d.goals.includes(k)?'on':''}" data-o="goal" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b></span><span class="ck"></span></button>`).join('')}
