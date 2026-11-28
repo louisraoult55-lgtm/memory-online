@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ma coach">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Ma coach sportive</title>
 <style>
 :root{--bg:#fff7f1;--card:#fff;--ink:#1f1a2e;--mute:#7a7088;--line:#f0e6df;--acc:#ff6a4d;--acc2:#ff8f6b;--acc-soft:#ffe9e2;--vio:#7c5cff;--vio-soft:#efeaff;--ok:#1fae7a;--ok-soft:#e1f6ee;--warn:#f0a020;--r:22px;--sh:0 10px 30px -12px rgba(90,40,30,.22)}
@@ -254,6 +254,14 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .calc{background:var(--ok-soft);border-radius:16px;padding:12px;margin:10px 0}
 .calc-r{margin-top:10px;font-size:15.5px}
 .tabs button{padding:4px 6px}
+
+/* Images des exercices */
+.pic:not(.noimg){background:#fdf4ee}
+.pic.can:not(.noimg){background:#ff7d5c}
+.pic.can img{object-fit:cover;object-position:50% 20%}
+.exrow .pic img,.pl-next .pic img{object-fit:cover}
+.pl-pic:not(.noimg){background:#fdf4ee}
+.pl-pic.wide{aspect-ratio:3/2;width:min(92vw,440px)}
 
 </style>
 </head>
@@ -601,9 +609,10 @@ let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add
 
 /* ================= Images (générées à part) ================= */
 function imgTag(src,emo,cls){return `<span class="pic ${cls||''}"><img src="${src}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="pic-emo">${emo||'✨'}</span></span>`;}
-const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.png',e.emo,cls);
+const WIDE=new Set(["assis-debout", "developpe-elastique", "developpe-epaules-debout", "developpe-epaules", "fente-arriere-halteres", "fente-arriere", "fente-statique-appui", "fente-statique", "pompe-genoux", "pont-fessier-elastique", "souleve-roumain", "squat-appui", "squat-elastique", "squat-goblet", "squat-pause", "squat-sumo", "squat", "step-up-halteres", "step-up"]);
+const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.webp',e.emo,(cls||'')+(WIDE.has(e.id)?' wide':''));
 const COACH={coucou:'👋',sport:'💪',bravo:'🎉',repos:'🌙',fier:'🏅',plan:'🎯'};
-const canImg=(k,cls)=>imgTag('img/mira.png',COACH[k]||'✨',(cls||'')+' can');
+const canImg=(k,cls)=>imgTag('img/mira.webp',COACH[k]||'✨',(cls||'')+' can');
 
 /* ================= Disponibilité des exercices ================= */
 function hasEq(e){const P=S.profile||{eq:[]};return e.eq.every(q=>SOFT_EQ.includes(q)||P.eq.includes(q));}
