@@ -688,6 +688,8 @@ function plannedOn(k){return dayOf(k);}
 function weekProj(k){k=k||todayKey();const ws=weekStart(k),plan=weekPlan(),days={};
  const logs=S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)&&!(l.date>k));
  const doneSet=new Set(logs.map(l=>l.day));let pending=ORDER.filter(d=>!doneSet.has(d));
+ /* semaine de départ : les séances prévues avant ton premier jour ne comptent pas comme ratées */
+ const st=S.profile&&S.profile.start;if(st&&st>ws){const before=new Set();for(let o=0;o<7;o++){const d=addDays(ws,o);if(d>=st)break;const pd=plan[parseKey(d).getDay()];if(pd)before.add(pd);}pending=pending.filter(d=>!before.has(d));}
  if(S.cur&&S.cur.date===k&&pending.includes(S.cur.day))pending=[S.cur.day].concat(pending.filter(d=>d!==S.cur.day));
  let restAhead=false;const pend=pending.slice();
  for(let o=0;o<7;o++){const d=addDays(ws,o),wd=parseKey(d).getDay(),tr=plan[wd]!=null;const dn=logs.filter(l=>l.date===d).map(l=>l.day);
@@ -857,7 +859,8 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
  <div class="bwline"><div><b>${bw?fmtKg(bw)+' kg':'–'}</b><small>${tr?`${tr.d>0?'+':''}${fmtKg(Math.round(tr.d*100)/100)} kg par semaine`:'Pèse-toi 3 à 4 matins par semaine'}</small></div><button class="btn small ${S.bw[k]?'ghost':''}" data-a="weigh">${S.bw[k]?'Modifier':'Me peser'}</button></div>${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
- if(!S.remind)html+=`<button class="card remind" data-a="remind"><span class="ri">${E('rappels')}</span><span class="tx"><b>Active tes rappels</b><small>Une notification à l’heure de chaque séance</small></span><span class="go">›</span></button>`;
+ if(S.remind&&S.remind!==remindKey())html+=`<button class="card remind" data-a="remind"><span class="ri">${E('rappels')}</span><span class="tx"><b>Mets à jour tes rappels</b><small>Ton jour de repos a changé : tes rappels sont encore sur l’ancien</small></span><span class="go">›</span></button>`;
+ else if(!S.remind)html+=`<button class="card remind" data-a="remind"><span class="ri">${E('rappels')}</span><span class="tx"><b>Active tes rappels</b><small>Une notification à l’heure de chaque séance</small></span><span class="go">›</span></button>`;
  el('v-home').innerHTML=html;}
 function nextHint(k){const W=weekProj(k);for(let o=1;o<=7;o++){const d=addDays(k,o);const pd=d<=addDays(weekStart(k),6)?(W.days[d]&&W.days[d].plan):dayOf(d);if(pd)return `<div class="hint" style="margin-top:8px">Prochaine séance : <b>${esc(DAYS[pd].t)}</b>, ${o===1?'demain':JOURS[parseKey(d).getDay()]}.</div>`;}return '';}
 /* ---------- Poids de corps ---------- */
