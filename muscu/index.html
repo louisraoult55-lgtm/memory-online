@@ -240,6 +240,9 @@ details.meal .tx{flex:1;display:flex;flex-direction:column}details.meal .tx span
 .rirq span{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px}.rirq div{display:flex;gap:6px}
 .rirq button{flex:1;padding:11px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:900;font-size:16px}
 .rirq small{display:block;color:var(--mute);font-size:11.5px;margin-top:6px}
+#demoBar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;background:#3a2414;border-bottom:1px solid rgba(255,106,61,.5);font-size:12.5px;font-weight:700;color:#ffd7a8}
+#demoBar span{flex:1}#demoBar button{background:var(--acc);color:#fff;border-radius:9px;padding:6px 12px;font-weight:800;font-size:13px}
+body.demo{padding-top:calc(48px + env(safe-area-inset-top))}
 
 </style>
 </head>
@@ -608,7 +611,8 @@ const DET={
 };
 
 /* ================= Outils ================= */
-const KEY='maMuscu.v1';
+const KEY_REAL='maMuscu.v1',KEY_DEMO='maMuscu.demo',DEMO_ON=(()=>{try{return localStorage.getItem('maMuscu.demoOn')==='1'&&!!localStorage.getItem(KEY_DEMO);}catch(e){return false;}})();
+const KEY=DEMO_ON?KEY_DEMO:KEY_REAL;
 const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const JC=['D','L','M','M','J','V','S'];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -1243,13 +1247,14 @@ function openSettings(){const st=S.settings;openSheet(`<div class="grab"></div><
  <div class="card"><button class="exrow" data-x="plates"><span class="sico">${E('poids')}</span><div class="tx"><b>Ma barre et mes disques</b><span>Barre ${fmtKg(plates().bar)} kg · poignée ${fmtKg(plates().handle)} kg · charges proposées faisables</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="deload"><span class="sico">${E('repos')}</span><div class="tx"><b>Semaine allégée</b><span>${deloadOn()?'En cours jusqu’au '+fmtShort(S.deload.until)+' · touche pour arrêter':'Moitié des séries pendant 7 jours'}</span></div><span class="go">›</span></button></div>
  <div class="card"><div class="switch"><span><b>Sons</b><div class="hint">Bip 10 s avant la fin, 3 bips, puis signal de reprise</div></span><button class="tog ${st.sound?'on':''}" data-s="sound"></button></div><div class="switch"><span><b>Voix</b><div class="hint">« C’est reparti » à la fin du repos</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div></div>
- <div class="card"><button class="exrow" data-x="export"><span class="sico">${E('sauvegarder')}</span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder (changement de téléphone)</span></div></button>
+ <div class="card"><button class="exrow" data-x="demo"><span class="sico">${E('semaine')}</span><div class="tx"><b>${DEMO_ON?'Quitter la semaine d’exemple':'Voir une semaine d’exemple'}</b><span>${DEMO_ON?'Retour à tes vraies données':'Une semaine remplie pour voir l’appli en action, sans toucher à tes données'}</span></div><span class="go">›</span></button></div>
+ ${DEMO_ON?'':`<div class="card"><button class="exrow" data-x="export"><span class="sico">${E('sauvegarder')}</span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder (changement de téléphone)</span></div></button>
  <button class="exrow" data-x="import"><span class="sico">${E('restaurer')}</span><div class="tx"><b>Restaurer une sauvegarde</b><span>Remplace les données actuelles</span></div></button>
  ${Object.keys(S.swap||{}).length?`<button class="exrow" data-x="unswap"><span class="sico">${E('recycler')}</span><div class="tx"><b>Remettre les exercices d’origine</b><span>${Object.keys(S.swap).length} remplacement${Object.keys(S.swap).length>1?'s':''} en cours</span></div></button>`:''}
- <button class="exrow" data-x="reset"><span class="sico">${E('supprimer')}</span><div class="tx"><b style="color:#ff8a7a">Tout effacer</b><span>Profil, séances, poids, mesures</span></div></button></div><input type="file" id="impIn" accept="application/json,.json" style="display:none">`);
+ <button class="exrow" data-x="reset"><span class="sico">${E('supprimer')}</span><div class="tx"><b style="color:#ff8a7a">Tout effacer</b><span>Profil, séances, poids, mesures</span></div></button></div>`}<input type="file" id="impIn" accept="application/json,.json" style="display:none">`);
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;S.settings[k]=!S.settings[k];save();b.classList.toggle('on',S.settings[k]);if(k==='voice'&&S.settings.voice)say('C’est reparti.');});
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
-  if(x==='profile'){closeSheet();startOnboarding(true);}else if(x==='plates'){openPlates();}else if(x==='deload'){if(deloadOn()){S.deload=null;toast('Retour au programme normal');}else{S.deload={from:todayKey(),until:addDays(todayKey(),6)};toast('Semaine allégée activée pour 7 jours');}save();closeSheet();render();}else if(x==='equip'){closeSheet();openEquip(false);}else if(x==='remind'){openRemind();}
+  if(x==='demo'){DEMO_ON?exitDemo():enterDemo();}else if(x==='profile'){closeSheet();startOnboarding(true);}else if(x==='plates'){openPlates();}else if(x==='deload'){if(deloadOn()){S.deload=null;toast('Retour au programme normal');}else{S.deload={from:todayKey(),until:addDays(todayKey(),6)};toast('Semaine allégée activée pour 7 jours');}save();closeSheet();render();}else if(x==='equip'){closeSheet();openEquip(false);}else if(x==='remind'){openRemind();}
   else if(x==='export')saveFile(new Blob([JSON.stringify(S)],{type:'application/json'}),'ma-muscu-'+todayKey()+'.json');
   else if(x==='import'){const i=el('impIn');i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||!Array.isArray(o.logs))throw 0;S=Object.assign(emptyState(),o);save();closeSheet();render();toast('Données restaurées');}catch(e){toast('Fichier non reconnu');}});};i.click();}
   else if(x==='unswap'){S.swap={};save();closeSheet();render();toast('Exercices d’origine remis');}
@@ -1282,6 +1287,24 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
  else if(a==='kcal'){S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}});
+/* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
+function genDemo(){const real=S;const st=emptyState();st.profile=JSON.parse(JSON.stringify(real.profile));st.settings=JSON.parse(JSON.stringify(real.settings));st.swap=JSON.parse(JSON.stringify(real.swap||{}));
+ st.mig2=1;st.mig3=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
+ const k=todayKey(),ws=weekStart(k),start=addDays(ws,-7);st.profile.start=start;
+ const W0={squat:60,'di-barre':45,rdl:70,'dc-barre':60,'row-barre':50,'dm-halteres':16,'dc-halteres':22,'curl-incline':10,'curl-barre':25,'curl-marteau':14,'ecarte-incline':10,'el-halteres':7,'cou-extension':5,bulgare:12,
+  'leg-ext-poulie':15,'leg-curl-poulie':12,'mollets-barre':60,'el-poulie':6,'ext-tri-poulie':15,'tirage-genou':35,'row-halt':24,'pullover-poulie':15,'curl-poulie':12,'face-pull':15,'squat-talons':50,'adducteurs-poulie':12,'mollets-halt':20,'ext-tri-couche':10,'pushdown':17,'row-poulie':30,'oiseau-poulie':5,'shrugs-halt':26};
+ S=st;st.remind=remindKey();let n=0;
+ try{for(let d=start;d<k;d=addDays(d,1)){const pd=dayOf(d);if(!pd)continue;
+  const ex=dayItems(pd).map((it,ii)=>{const e=EXI[it.id],g=suggest(it);let w=g.first?(W0[it.id]!=null?W0[it.id]:(e.bw?0:10)):g.w;if(w==null)w=10;
+   const reps=Array.from({length:it.sets},(_,j)=>g.tg&&!g.first?g.tg[j]:Math.max(it.min,Math.min(it.max,it.max-(n+ii)%3+(((n+ii)%3===0)?0:0)-(j>1?1:0))));
+   return {id:it.id,min:it.min,max:it.max,sets:reps.map((r,j)=>({w,r,done:true,rir:j===0?2:1}))};});
+  st.logs.push({date:d,day:pd,dur:3000+(n%4)*240,ex});n++;}
+  [-7,-5,-3,-1].forEach((o,i)=>{const d=addDays(ws,o);st.bw[d]=Math.round(((real.profile.weight||75)+i*0.15)*10)/10;});
+  for(let o=0;o<7;o++){const d=addDays(ws,o);if(d<k&&o%2===0)st.bw[d]=Math.round(((real.profile.weight||75)+0.6+o*0.05)*10)/10;}}
+ finally{S=real;}return st;}
+function enterDemo(){try{localStorage.setItem(KEY_DEMO,JSON.stringify(genDemo()));localStorage.setItem('maMuscu.demoOn','1');location.reload();}catch(e){toast('Impossible de créer l’exemple');}}
+function exitDemo(){try{localStorage.removeItem('maMuscu.demoOn');localStorage.removeItem(KEY_DEMO);}catch(e){}location.reload();}
+if(DEMO_ON){document.body.classList.add('demo');const d=document.createElement('div');d.id='demoBar';d.innerHTML=`<span>Exemple · tes vraies données sont à l’abri</span><button onclick="exitDemo()">Quitter</button>`;document.body.appendChild(d);}
 /* ---------- Démarrage ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* Profil de Louis déjà rempli : pas de questionnaire */
