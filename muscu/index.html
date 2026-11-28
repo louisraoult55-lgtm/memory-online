@@ -243,6 +243,19 @@ details.meal .tx{flex:1;display:flex;flex-direction:column}details.meal .tx span
 #demoBar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;background:#3a2414;border-bottom:1px solid rgba(255,106,61,.5);font-size:12.5px;font-weight:700;color:#ffd7a8}
 #demoBar span{flex:1}#demoBar button{background:var(--acc);color:#fff;border-radius:9px;padding:6px 12px;font-weight:800;font-size:13px}
 body.demo{padding-top:calc(48px + env(safe-area-inset-top))}
+.chwrap{position:relative;touch-action:pan-y}
+.chart{width:100%;height:auto;aspect-ratio:340/170;display:block;margin-top:8px}.ct{fill:#7d8491;font-size:10px;font-weight:600}
+.cg{stroke:#262b35;stroke-width:1}.cgoal{fill:none;stroke:#6c7381;stroke-width:1.5;stroke-dasharray:4 4}
+.cpt{fill:var(--acc)}.clast{fill:var(--acc);stroke:#0e1014;stroke-width:2}.cbest{fill:var(--ok);stroke:#0e1014;stroke-width:1.5}
+.ctl{stroke:#c9ced8;stroke-width:1;stroke-dasharray:2 3}.ctr{fill:#2a2f3a;stroke:#3a404c}.ctt{fill:#fff;font-size:10.5px;font-weight:800}
+.chleg{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin:4px 0 10px}.chleg span{display:flex;align-items:center;gap:5px}
+.chleg .ldot{width:8px;height:8px;border-radius:50%;background:var(--acc)}.chleg .ldot.best{background:var(--ok)}.chleg .dash{width:14px;border-top:2px dashed #6c7381}
+.trend{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.spark{width:64px;height:24px}
+.fold2{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}.fold2 summary{cursor:pointer;font-weight:800;font-size:14px;padding:6px 2px;color:var(--acc2)}
+.grp{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 2px 2px}
+.prrow.more{display:none}.all .prrow.more{display:flex}.prrow i{font-style:normal;color:var(--mute);font-size:11px}
+.wkh summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.wkh summary::-webkit-details-marker{display:none}
+.wkh summary span{color:var(--mute);font-size:13px}.wkh[open] summary{margin-bottom:6px}
 
 </style>
 </head>
@@ -1066,34 +1079,67 @@ function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.se
 
 /* ================= Progrès ================= */
 const MEAS=[['bras','Tour de bras','contracté, au plus gros, bras droit'],['poitrine','Tour de poitrine','sous les aisselles, poitrine relâchée'],['epaules','Tour d’épaules','au plus large des épaules'],['cou','Tour de cou','sous la pomme d’Adam'],['cuisse','Tour de cuisse','au plus large, jambe droite'],['mollet','Tour de mollet','au plus gros'],['taille','Tour de taille','au niveau du nombril']];
+/* Courbe : axes lisibles, zone remplie, valeur au toucher. opt.unit, opt.goal (pente visée par point), opt.empty */
+let _chId=0;
 function lineChart(pts,opt){opt=opt||{};if(pts.length<2)return `<div class="hint" style="padding:10px 0">${opt.empty||'Il faut au moins 2 points pour tracer la courbe.'}</div>`;
- const W=320,H=130,P=26;const ys=pts.map(p=>p.y),mn=Math.min(...ys),mx=Math.max(...ys),rg=(mx-mn)||1;
- const X=i=>P+(W-P-8)*i/(pts.length-1),Y=v=>H-18-(H-34)*(v-mn)/rg;
- const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.y).toFixed(1)).join(' ');
- return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3" fill="var(--acc)"/>`).join('')}
- <text x="2" y="${Y(mx)+4}" class="ct">${fmtKg(Math.round(mx*10)/10)}</text><text x="2" y="${Y(mn)+4}" class="ct">${fmtKg(Math.round(mn*10)/10)}</text>
- <text x="${P}" y="${H-3}" class="ct">${fmtShort(pts[0].x)}</text><text x="${W-8}" y="${H-3}" class="ct" text-anchor="end">${fmtShort(pts[pts.length-1].x)}</text></svg>`;}
+ const W=340,H=170,L=34,R=12,T=14,B=24;const id='ch'+(++_chId);const u=opt.unit||'kg';
+ let ys=pts.map(p=>p.y);let goal=null;if(opt.goal){goal=pts.map(p=>pts[0].y*(1+opt.goal*diffDays(pts[0].x,p.x)/7));ys=ys.concat(goal);}
+ let mn=Math.min(...ys),mx=Math.max(...ys);const pad=(mx-mn)*0.15||Math.max(1,mx*0.02);mn-=pad;mx+=pad;
+ const X=i=>L+(W-L-R)*i/(pts.length-1),Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+ const ticks=[0,1,2,3].map(i=>mn+(mx-mn)*i/3);
+ const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.y).toFixed(1)).join(' ');
+ const area=line+` L${X(pts.length-1).toFixed(1)} ${H-B} L${X(0).toFixed(1)} ${H-B} Z`;
+ const bi=ys.slice(0,pts.length).indexOf(Math.max(...pts.map(p=>p.y)));const li=pts.length-1;
+ const mid=Math.floor(li/2);const xl=[0,li].concat(li>=4?[mid]:[]);
+ const fmt=v=>fmtKg(Math.round(v*10)/10);
+ return `<div class="chwrap" id="${id}" data-pts='${JSON.stringify(pts.map(p=>[p.x,Math.round(p.y*10)/10]))}' data-u="${u}" data-l="${L}" data-r="${R}" data-w="${W}"><svg class="chart" viewBox="0 0 ${W} ${H}">
+ <defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+ ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="cg"/><text x="${L-5}" y="${(Y(t)+3.5).toFixed(1)}" class="ct" text-anchor="end">${fmt(t)}</text>`).join('')}
+ ${goal?`<path d="${goal.map((g,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(g).toFixed(1)).join(' ')}" class="cgoal"/>`:''}
+ <path d="${area}" fill="url(#g${id})"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+ ${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${i===li?4.5:2.6}" class="${i===bi&&!opt.noBest?'cbest':i===li?'clast':'cpt'}"/>`).join('')}
+ ${xl.map(i=>`<text x="${X(i).toFixed(1)}" y="${H-6}" class="ct" text-anchor="${i===0?'start':i===li?'end':'middle'}">${fmtShort(pts[i].x)}</text>`).join('')}
+ <g class="ctip" style="display:none"><line class="ctl" y1="${T}" y2="${H-B}"/><rect rx="6" height="20" class="ctr"/><text class="ctt" text-anchor="middle"></text></g></svg>
+ <div class="chleg"><span><i class="ldot"></i>${opt.label||'Valeur'}</span>${!opt.noBest?`<span><i class="ldot best"></i>Record</span>`:''}${goal?`<span><i class="dash"></i>${opt.goalLabel||'Objectif'}</span>`:''}</div></div>`;}
+/* Toucher la courbe : affiche la valeur du point le plus proche */
+document.addEventListener('pointerdown',ev=>{const w=ev.target.closest&&ev.target.closest('.chwrap');if(!w)return;const svg=w.querySelector('svg'),r=svg.getBoundingClientRect();const P=JSON.parse(w.dataset.pts),W=+w.dataset.w,L=+w.dataset.l,R=+w.dataset.r;
+ const x=(ev.clientX-r.left)/r.width*W;const i=Math.max(0,Math.min(P.length-1,Math.round((x-L)/((W-L-R)/(P.length-1)))));const c=svg.querySelectorAll('circle')[i];if(!c)return;
+ const cx=+c.getAttribute('cx'),cy=+c.getAttribute('cy');const g=svg.querySelector('.ctip');g.style.display='';g.querySelector('.ctl').setAttribute('x1',cx);g.querySelector('.ctl').setAttribute('x2',cx);
+ const txt=fmtShort(P[i][0])+' · '+fmtKg(P[i][1])+' '+w.dataset.u;const tw=txt.length*5.6+14;const tx=Math.max(L+tw/2,Math.min(W-R-tw/2,cx));const ty=Math.max(12,cy-26);
+ const rc=g.querySelector('.ctr');rc.setAttribute('x',tx-tw/2);rc.setAttribute('y',ty-14);rc.setAttribute('width',tw);const t=g.querySelector('.ctt');t.setAttribute('x',tx);t.setAttribute('y',ty);t.textContent=txt;});
+/* Mini-courbe pour les listes */
+function spark(vals){if(vals.length<2)return '';const W=64,H=24;const mn=Math.min(...vals),mx=Math.max(...vals),rg=(mx-mn)||1;
+ const d=vals.map((v,i)=>(i?'L':'M')+(2+(W-4)*i/(vals.length-1)).toFixed(1)+' '+(H-3-(H-6)*(v-mn)/rg).toFixed(1)).join(' ');
+ const up=vals[vals.length-1]>=vals[0];return `<svg class="spark" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${up?'var(--ok)':'#ff8a7a'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+/* Poids du corps : on compte ton poids + le lest pour suivre ta force */
+const loadOf=(e,w)=>e.bw?((S.profile&&S.profile.weight)||75)+(+w||0):(+w||0);
+const sessE=(h,e)=>Math.max(...h.sets.map(s=>e1rm(loadOf(e,s.w),s.r)));
+function exRow(id){const H=histOf(id),e=EXI[id];const b=bestOf(id);const v=H.map(h=>sessE(h,e));const pc=v[0]?Math.round((v[v.length-1]/v[0]-1)*100):0;
+ return `<button class="exrow" data-a="exstat" data-id="${id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>Record : ${wLabel(e,b.w)} × ${b.r} · ${H.length} séance${H.length>1?'s':''}</span></div>${H.length>1&&!e.band?`<span class="trend">${spark(v.slice(-10))}<span class="pc ${pc>0?'up':pc<0?'dn':''}">${pc>0?'+':''}${pc} %</span></span>`:''}</button>`;}
 function renderProg(){const k=todayKey();let html=`<div class="top"><div><h1>Progrès</h1><div class="sub">${S.logs.length} séance${S.logs.length>1?'s':''} enregistrée${S.logs.length>1?'s':''}</div></div></div>`;
  // Poids : moyennes par semaine
  const wk={};Object.entries(S.bw).forEach(([d,w])=>{const s=weekStart(d);(wk[s]=wk[s]||[]).push(w);});const wpts=Object.keys(wk).sort().map(s=>({x:s,y:wk[s].reduce((a,b)=>a+b,0)/wk[s].length}));
  const tr=bwTrend();
- html+=`<div class="card"><div class="row-b"><b>${E('poids')} Poids (moyenne par semaine)</b><button class="btn small ghost" data-a="weigh">Me peser</button></div>${lineChart(wpts,{empty:'Pèse-toi quelques matins par semaine : la courbe apparaîtra après 2 semaines.'})}${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
+ html+=`<div class="card"><div class="row-b"><b>${E('poids')} Poids (moyenne par semaine)</b><button class="btn small ghost" data-a="weigh">Me peser</button></div>${lineChart(wpts,{empty:'Pèse-toi quelques matins par semaine : la courbe apparaîtra après 2 semaines.',label:'Moyenne de la semaine',goal:0.0035,goalLabel:'Rythme visé (+0,35 %/sem.)',noBest:true})}${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
  // Volume sur 7 jours
  html+=`<div class="sec-t">Séries faites sur les 7 derniers jours</div><div class="card">${volBars(weekVolume())}<div class="hint" style="margin-top:8px">Vert : 10 à 20 séries, la zone efficace. Orange : plus de 20, voulu sur tes priorités (dos, bras) : encore un peu de gain, mais plus de fatigue. Gris : moins de 10, muscles travaillés en complément. Les muscles secondaires comptent pour une demi-série.</div></div>`;
- // Force
- const ids=[...new Set(ORDER.flatMap(d=>dayItems(d).map(it=>it.id)))].filter(id=>histOf(id).length);
- html+=`<div class="sec-t">${E('courbe')} Force par exercice</div><div class="card">${ids.length?ids.map(id=>{const H=histOf(id),e=EXI[id];const b=bestOf(id);const f=H[0],l=H[H.length-1];const fv=Math.max(...f.sets.map(s=>e1rm(s.w,s.r))),lv=Math.max(...l.sets.map(s=>e1rm(s.w,s.r)));const pc=fv?Math.round((lv/fv-1)*100):0;
-  return `<button class="exrow" data-a="exstat" data-id="${id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>Record : ${wLabel(e,b.w)} × ${b.r} · ${H.length} séance${H.length>1?'s':''}</span></div>${H.length>1?`<span class="pc ${pc>0?'up':pc<0?'dn':''}">${pc>0?'+':''}${pc} %</span>`:''}</button>`;}).join(''):'<div class="hint">Tes courbes de force apparaîtront après ta première séance.</div>'}</div>`;
+ // Force : les exercices principaux, puis le reste regroupé par séance
+ const done=id=>histOf(id).length>0;const main=[...new Set(ORDER.flatMap(d=>dayItems(d).slice(0,2).map(it=>it.id)))].filter(done);
+ const groups=ORDER.map(d=>[d,dayItems(d).slice(2).map(it=>it.id).filter(id=>done(id)&&!main.includes(id))]).filter(g=>g[1].length);
+ const seen=new Set(main);const nRest=groups.reduce((a,g)=>a+g[1].filter(id=>!seen.has(id)&&seen.add(id)).length,0);
+ html+=`<div class="sec-t">${E('courbe')} Force sur tes exercices principaux</div><div class="card">${main.length?main.map(exRow).join(''):'<div class="hint">Tes courbes de force apparaîtront après ta première séance.</div>'}
+ ${nRest?`<details class="fold2"><summary>Tous les autres exercices (${nRest})</summary>${(()=>{const sh=new Set(main);return groups.map(([d,ids])=>{const L=ids.filter(id=>!sh.has(id)&&sh.add(id));return L.length?`<div class="grp">${esc(DAYS[d].t)}</div>`+L.map(exRow).join(''):'';}).join('');})()}</details>`:''}
+ <div class="hint" style="margin-top:6px">Le % compare ta force estimée de la 1re séance à la dernière.</div></div>`;
  // Mensurations
  const M=S.meas,last=M[M.length-1],first=M[0];
  html+=`<div class="sec-t">${E('mesures')} Mensurations</div><div class="card">${last?`<div class="mgrid">${MEAS.filter(m=>last[m[0]]!=null).map(([k2,t])=>{const d=first&&first[k2]!=null&&M.length>1?Math.round((last[k2]-first[k2])*10)/10:null;return `<div><small>${t.replace('Tour de ','').replace('Tour d’','')}</small><b>${fmtKg(last[k2])} cm</b>${d?`<span class="dl ${d>0?'up':'dn'}">${d>0?'+':''}${fmtKg(d)}</span>`:''}</div>`;}).join('')}</div>`:'<p class="hint" style="margin-bottom:10px">Bras, poitrine, épaules, cou, cuisses : les centimètres montrent ta prise de masse mieux que la balance. Mesure-toi toutes les 4 semaines.</p>'}
  <button class="btn small ${!last||diffDays(last.d,k)>=28?'':'ghost'}" data-a="meas">${E('ajouter')} Prendre mes mensurations</button></div>`;
  // Historique
- html+=`<div class="sec-t">${E('historique')} Dernières séances</div><div class="card">${S.logs.length?S.logs.slice(-12).reverse().map((l,i)=>`<button class="exrow" data-a="log" data-n="${S.logs.length-1-i}"><span class="dbadge">${JC[parseKey(l.date).getDay()]}</span><div class="tx"><b>${esc(DAYS[l.day].t)} · ${fmtShort(l.date)}</b><span>${l.ex.reduce((a,x)=>a+x.sets.length,0)} séries · ${fmtDur(l.dur)}</span></div><span class="go">›</span></button>`).join(''):'<div class="hint">Aucune séance pour l’instant.</div>'}</div>`;
+ html+=`<div class="sec-t">${E('historique')} Dernières séances</div><div class="card">${S.logs.length?S.logs.slice(-5).reverse().map((l,i)=>`<button class="exrow" data-a="log" data-n="${S.logs.length-1-i}"><span class="dbadge">${JC[parseKey(l.date).getDay()]}</span><div class="tx"><b>${esc(DAYS[l.day].t)} · ${fmtShort(l.date)}</b><span>${l.ex.reduce((a,x)=>a+x.sets.length,0)} séries · ${fmtDur(l.dur)}</span></div><span class="go">›</span></button>`).join(''):'<div class="hint">Aucune séance pour l’instant.</div>'}${S.logs.length>5?`<button class="btn small ghost" data-a="hist" style="margin-top:8px;width:100%">Tout l’historique (${S.logs.length} séances)</button>`:''}</div>`;
  el('v-prog').innerHTML=html;}
-function openExStat(id){const e=EXI[id],H=histOf(id);const pts=H.map(h=>({x:h.date,y:Math.max(...h.sets.map(s=>e1rm(s.w,s.r)))}));
- openSheet(`<div class="grab"></div><h2>${esc(e.n)}</h2><p class="hint">Force estimée (charge que tu pourrais soulever 1 fois), calculée à partir de tes séries.</p><div class="card">${lineChart(pts)}</div>
- <div class="card">${H.slice().reverse().map(h=>`<div class="prrow"><b>${fmtShort(h.date)}</b><span>${h.sets.map(s=>fmtKg(s.w)+'×'+s.r).join(' · ')}</span></div>`).join('')}</div><button class="btn ghost" onclick="openSheet(howHTML(EXI['${id}']))">Comment faire</button>`);}
+function openExStat(id){const e=EXI[id],H=histOf(id);const pts=H.map(h=>({x:h.date,y:sessE(h,e)}));
+ openSheet(`<div class="grab"></div><h2>${esc(e.n)}</h2><p class="hint">Force estimée (charge que tu pourrais soulever 1 fois), calculée à partir de tes séries${e.bw?', poids du corps compris':''}.</p><div class="card">${lineChart(pts,{label:'Force estimée'})}</div>
+ <div class="sec-t">Tes séances</div><div class="card">${H.slice().reverse().map((h,i)=>`<div class="prrow ${i>=8?'more':''}"><b>${fmtShort(h.date)}</b><span>${h.sets.map(s=>fmtKg(s.w)+'×'+s.r+(s.rir!=null?' <i>R'+s.rir+'</i>':'')).join(' · ')}</span></div>`).join('')}${H.length>8?`<button class="lnk" onclick="this.parentNode.classList.add('all');this.remove()">Voir les ${H.length-8} plus anciennes</button>`:''}</div><button class="btn ghost" onclick="openSheet(howHTML(EXI['${id}']))">Comment faire</button>`);}
 function openLog(n){const l=S.logs[n];openSheet(`<div class="grab"></div><h2>${esc(DAYS[l.day].t)}</h2><p class="hint">${cap(fmtLong(l.date))} · ${fmtDur(l.dur)}</p><div class="card">${l.ex.map(x=>`<div class="prrow"><b>${esc(EXI[x.id].n)}</b><span>${x.sets.map(s=>fmtKg(s.w)+'×'+s.r).join(' · ')}</span></div>`).join('')}</div><button class="btn ghost" id="logDel" style="color:#ff8a7a">${E('supprimer')} Supprimer cette séance</button>`);
  el('logDel').onclick=()=>{if(el('logDel').dataset.c){S.logs.splice(n,1);save();closeSheet();render();toast('Séance supprimée');}else{el('logDel').dataset.c=1;el('logDel').textContent='Appuie encore pour confirmer';}};}
 function openMeas(){const last=S.meas[S.meas.length-1]||{};openSheet(`<div class="grab"></div><h2>${E('mesures')} Mensurations</h2><p class="hint" style="margin-bottom:10px">Mètre ruban souple, le matin, avant l’entraînement, toujours au même endroit.</p>
@@ -1101,6 +1147,13 @@ function openMeas(){const last=S.meas[S.meas.length-1]||{};openSheet(`<div class
  <button class="btn" id="mOk" style="margin-top:14px">Enregistrer</button>`);
  el('mOk').onclick=()=>{const o={d:todayKey()};let n=0;MEAS.forEach(([k])=>{const v=num(el('m_'+k).value);if(v>5&&v<250){o[k]=v;n++;}});if(!n){toast('Entre au moins une mesure');return;}
   const prev=S.meas.find(m=>m.d===o.d)||{};S.meas=S.meas.filter(m=>m.d!==o.d);S.meas.push(Object.assign({},prev,o));S.meas.sort((a,b)=>a.d<b.d?-1:1);save();closeSheet();render();toast('Mensurations enregistrées');};}
+
+/* Historique complet, regroupé par semaine (seule la semaine la plus récente est ouverte) */
+function openHist(){const W={};S.logs.forEach((l,n)=>{const w=weekStart(l.date);(W[w]=W[w]||[]).push(n);});const ks=Object.keys(W).sort().reverse();
+ openSheet(`<div class="grab"></div><h2>${E('historique')} Historique</h2><p class="hint" style="margin-bottom:8px">${S.logs.length} séances · ${ks.length} semaine${ks.length>1?'s':''}</p>
+ ${ks.map((w,i)=>{const L=W[w].slice().reverse();const sets=L.reduce((a,n)=>a+S.logs[n].ex.reduce((b,x)=>b+x.sets.length,0),0);
+  return `<details class="card wkh" ${i===0?'open':''}><summary><b>Semaine du ${fmtShort(w)}</b><span>${L.length} séance${L.length>1?'s':''} · ${sets} séries</span></summary>${L.map(n=>{const l=S.logs[n];return `<button class="exrow" data-hl="${n}"><span class="dbadge">${JC[parseKey(l.date).getDay()]}</span><div class="tx"><b>${esc(DAYS[l.day].t)} · ${fmtShort(l.date)}</b><span>${l.ex.reduce((a,x)=>a+x.sets.length,0)} séries · ${fmtDur(l.dur)}${l.dl?' · allégée':''}</span></div><span class="go">›</span></button>`;}).join('')}</details>`;}).join('')}`);
+ document.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>openLog(+b.dataset.hl));}
 
 /* ================= Nutrition (prise de masse) ================= */
 const NUT=[
@@ -1284,7 +1337,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  const b=e.target.closest('[data-a]');if(!b||b.closest('#lg'))return;const a=b.dataset.a;
  if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};save();render();}else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
  else if(a==='weigh')openWeigh();else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
- else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='meas')openMeas();
+ else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='hist')openHist();else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
  else if(a==='kcal'){S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}});
 /* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
