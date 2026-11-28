@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#fff7f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sport Cannelle">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Bouge avec Cannelle</title>
+<style>
+:root{--bg:#fff7f1;--card:#fff;--ink:#1f1a2e;--mute:#7a7088;--line:#f0e6df;--acc:#ff6a4d;--acc2:#ff8f6b;--acc-soft:#ffe9e2;--vio:#7c5cff;--vio-soft:#efeaff;--ok:#1fae7a;--ok-soft:#e1f6ee;--warn:#f0a020;--r:22px;--sh:0 10px 30px -12px rgba(90,40,30,.22)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4}
+body{padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom));min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+.view{display:none;padding:18px 16px 24px;max-width:560px;margin:0 auto;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 14px}
+.top h1{font-size:30px;font-weight:800}
+.top .sub{color:var(--mute);font-size:14px;margin-top:2px}
+.iconbtn{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:var(--sh);display:grid;place-items:center;font-size:19px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.hint{color:var(--mute);font-size:13.5px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;font-size:16.5px;box-shadow:0 10px 22px -10px rgba(255,106,77,.8);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--acc-soft);color:var(--acc);box-shadow:none}
+.btn.vio{background:linear-gradient(135deg,#7c5cff,#a48bff);box-shadow:0 10px 22px -10px rgba(124,92,255,.8)}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:12px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-weight:700;font-size:12.5px}
+.pill.vio{background:var(--vio-soft);color:var(--vio)}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.gray{background:#f3eeea;color:var(--mute)}
+
+/* Images */
+.pic{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#ffe3d8,#f6e7ff)}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.pic .pic-emo{display:none;font-size:34px}
+.pic.noimg .pic-emo{display:block}
+.pic.can{background:radial-gradient(circle at 50% 40%,#ffe8cf,#ffd7c0)}
+
+/* Cannelle */
+.cannelle{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}
+.cannelle .pic{width:74px;height:74px;border-radius:50%;flex:none;box-shadow:var(--sh)}
+.bubble{position:relative;background:#fff;border-radius:20px 20px 20px 6px;padding:12px 14px;box-shadow:var(--sh);font-size:15px;flex:1}
+.bubble b{color:var(--acc)}
+
+/* Séance du jour */
+.today{position:relative;overflow:hidden;background:linear-gradient(150deg,#ff6a4d 0%,#ff8f6b 55%,#ffb38a 100%);color:#fff;border-radius:28px;padding:20px;box-shadow:0 18px 40px -18px rgba(255,90,60,.9);margin-bottom:14px}
+.today:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14)}
+.today .k{font-size:13px;font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.06em}
+.today h2{font-size:24px;margin:6px 0 4px}
+.today .meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.today .meta span{background:rgba(255,255,255,.22);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.today .btn{background:#fff;color:var(--acc);box-shadow:0 10px 22px -12px rgba(0,0,0,.35)}
+.today.rest{background:linear-gradient(150deg,#7c5cff,#a48bff 60%,#c9b8ff)}
+.today.rest .btn{color:var(--vio)}
+.today.done{background:linear-gradient(150deg,#1fae7a,#4fd1a0)}
+.today.done .btn{color:var(--ok)}
+
+/* Semaine */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute);font-weight:600}
+.wd .dot{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#f6f0eb;font-size:15px;color:var(--mute)}
+.wd.plan .dot{background:var(--acc-soft);color:var(--acc)}
+.wd.done .dot{background:var(--ok);color:#fff}
+.wd.miss .dot{background:#f3eeea;color:#c9bfb8}
+.wd.tdy .dot{outline:2.5px solid var(--acc);outline-offset:2px}
+
+/* Anneau */
+.ring{position:relative;width:86px;height:86px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:18px;line-height:1.05}
+.ring .rv small{display:block;font-size:10.5px;color:var(--mute);font-weight:600}
+
+/* Grille d'actions */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.act{background:#fff;border-radius:20px;padding:14px;text-align:left;box-shadow:var(--sh);display:flex;flex-direction:column;gap:3px;min-height:104px}
+.act .ai{font-size:26px;margin-bottom:auto}
+.act b{font-size:15.5px}.act small{color:var(--mute);font-size:12.5px;line-height:1.3}
+
+/* Liste d'exercices */
+.exrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.exrow:last-child{border-bottom:0}
+.exrow .pic{width:58px;height:58px;border-radius:16px;flex:none}
+.exrow .pic .pic-emo{font-size:26px}
+.exrow .tx{flex:1;min-width:0}
+.exrow .tx b{display:block;font-size:15.5px}
+.exrow .tx span{color:var(--mute);font-size:13px}
+.exrow .go{color:#c9bfb8;font-size:20px}
+.sec-t{font-size:12.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;margin:6px 2px 6px}
+
+/* Puces */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* Barre d'onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#b3a9b8;padding:4px 10px;border-radius:12px}
+.tabs button i{font-style:normal;font-size:22px;filter:grayscale(1);opacity:.6;transition:.2s}
+.tabs button.on{color:var(--acc)}
+.tabs button.on i{filter:none;opacity:1;transform:translateY(-1px)}
+
+/* Feuille (bas d'écran) */
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(30,20,40,.45);display:flex;align-items:flex-end;animation:bgin .25s}
+@keyframes bgin{from{background:rgba(30,20,40,0)}}
+.sheet{width:100%;max-height:92vh;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:40px;height:5px;border-radius:3px;background:#e2d6cf;margin:0 auto 12px}
+.sheet h2{font-size:22px;margin-bottom:6px}
+
+/* Fiche exercice */
+.exhero{border-radius:24px;aspect-ratio:16/10;width:100%;margin-bottom:12px}
+.exhero .pic-emo{font-size:70px}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{position:relative;padding:8px 0 8px 40px;font-size:15px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-weight:800;display:grid;place-items:center;font-size:14px}
+.tip{display:flex;gap:8px;background:#fff7e6;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:8px}
+.zones{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+
+/* Questionnaire */
+.ob{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow:auto}
+.ob-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.ob-bar{flex:1;height:7px;border-radius:4px;background:#f1e5de;overflow:hidden}
+.ob-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width .4s}
+.ob h2{font-size:27px;line-height:1.15;margin:8px 0 8px}
+.ob p.lead{color:var(--mute);margin:0 0 18px}
+.ob-body{flex:1;animation:fade .35s}
+.ob-foot{padding-top:12px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid transparent;border-radius:18px;padding:13px 14px;margin-bottom:10px;box-shadow:var(--sh);transition:.15s}
+.opt .oe{font-size:26px;width:36px;text-align:center}
+.opt .ot{flex:1}.opt .ot b{display:block}.opt .ot small{color:var(--mute)}
+.opt .ck{width:26px;height:26px;border-radius:50%;border:2px solid #e3d8d1;display:grid;place-items:center;color:#fff;font-size:15px}
+.opt.on{border-color:var(--acc)}.opt.on .ck{background:var(--acc);border-color:var(--acc)}
+.opt.on .ck:after{content:"✓"}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.days button{aspect-ratio:1;border-radius:14px;background:#fff;font-weight:800;box-shadow:var(--sh);font-size:15px}
+.days button.on{background:var(--acc);color:#fff}
+.bigchoices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bigchoices button{background:#fff;border-radius:20px;padding:18px 6px;box-shadow:var(--sh);border:2px solid transparent}
+.bigchoices button b{display:block;font-size:28px}.bigchoices button small{color:var(--mute)}
+.bigchoices button.on{border-color:var(--acc);color:var(--acc)}
+input[type=text],input[type=number],input[type=time]{width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+input:focus{border-color:var(--acc)}
+.note-sci{background:var(--vio-soft);color:#4b3aa8;border-radius:16px;padding:12px 14px;font-size:14px;margin-top:10px}
+
+/* ===== Lecteur de séance ===== */
+.pl{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 0%,#3b2466 0%,#1b1230 60%,#120c22 100%);color:#fff;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:hidden;user-select:none;-webkit-user-select:none}
+.pl-top{display:flex;align-items:center;gap:10px}
+.pl-top button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:17px;color:#fff}
+.pl-prog{flex:1;display:flex;gap:3px}
+.pl-prog i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.pl-prog i.d{background:#ff8f6b}
+.pl-prog i.c:after{content:"";position:absolute;inset:0;width:50%;background:#ff8f6b;border-radius:3px}
+.pl-phase{text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffb38a;margin:14px 0 6px}
+.pl-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;animation:fade .3s}
+.pl-pic{width:min(78vw,330px);aspect-ratio:1;border-radius:30px;background:linear-gradient(145deg,#fff1ea,#efe6ff);box-shadow:0 20px 50px -20px rgba(0,0,0,.6);margin-bottom:16px;flex:none;max-height:38vh}
+.pl-pic .pic-emo{font-size:86px}
+.pl h2{font-size:27px;line-height:1.12;margin-bottom:6px}
+.pl .tgt{font-size:42px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,#ffb38a,#ff6a4d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pl .cue{color:#d8cfee;font-size:15px;max-width:340px;margin-top:6px;min-height:42px}
+.pl-ring{position:relative;width:200px;height:200px;margin:4px auto 8px}
+.pl-ring svg{transform:rotate(-90deg)}
+.pl-ring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;font-weight:900;font-variant-numeric:tabular-nums}
+.pl-ring .t small{display:block;font-size:13px;font-weight:700;color:#d8cfee;letter-spacing:.06em;text-transform:uppercase;margin-top:-6px}
+.pl-foot{display:flex;flex-direction:column;gap:10px;padding-top:12px}
+.pl-foot .btn{padding:18px;font-size:18px;border-radius:20px}
+.pl-mini{display:flex;gap:10px}
+.pl-mini button{flex:1;padding:12px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:14.5px}
+.pl-next{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:20px;padding:10px;text-align:left;width:100%;max-width:380px;margin-top:6px}
+.pl-next .pic{width:62px;height:62px;border-radius:16px;flex:none}
+.pl-next .pic .pic-emo{font-size:28px}
+.pl-next small{color:#ffb38a;font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.pl-next b{display:block;font-size:16px}
+.pl-next span{color:#d8cfee;font-size:13px}
+.pl-can{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:18px;padding:10px 12px;max-width:380px;text-align:left;font-size:14.5px;color:#f1eaff;margin-top:12px}
+.pl-can .pic{width:44px;height:44px;border-radius:50%;flex:none}
+.pl-can .pic .pic-emo{font-size:22px}
+.pl-howto{margin-top:8px;color:#ffb38a;font-weight:700;font-size:14.5px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08)}
+.pl.rest{background:radial-gradient(120% 80% at 50% 0%,#14524a 0%,#0f2b2a 60%,#0b1d1d 100%)}
+.pl.rest .pl-phase{color:#7ef0c4}
+.pl.rest .pl-ring circle.fg{stroke:#4fe3a8}
+.pause-ov{position:absolute;inset:0;z-index:5;background:rgba(10,6,20,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:30px}
+.pause-ov h2{text-align:center;font-size:30px;margin-bottom:10px}
+.get-ready{font-size:120px;font-weight:900;animation:pop .9s ease infinite}
+@keyframes pop{0%{transform:scale(.6);opacity:0}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+
+/* Fin de séance */
+.fin{text-align:center}
+.fin .can-big{width:150px;height:150px;border-radius:50%;margin:10px auto 6px;box-shadow:var(--sh)}
+.fin .can-big .pic-emo{font-size:70px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats3 div{background:#fff;border-radius:18px;padding:12px 6px;box-shadow:var(--sh)}
+.stats3 b{display:block;font-size:22px}.stats3 small{color:var(--mute);font-size:12px}
+.fbrow{padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+.fbrow b{font-size:15px}
+.fbrow .chips{margin-top:8px}
+.fbrow .chips{gap:6px}.fbrow .chip{padding:6px 9px;font-size:13px}
+.fbrow .chip.on[data-v=facile]{background:var(--ok);border-color:var(--ok)}
+.fbrow .chip.on[data-v=dur]{background:var(--warn);border-color:var(--warn)}
+.fbrow .chip.on[data-v=douleur]{background:#d9485f;border-color:#d9485f}
+.moods{display:flex;justify-content:space-between;gap:6px}
+.moods button{flex:1;font-size:30px;padding:10px 0;border-radius:16px;background:#fff;box-shadow:var(--sh);border:2px solid transparent}
+.moods button.on{border-color:var(--acc);transform:translateY(-2px)}
+canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+
+/* Progrès */
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);height:100%;justify-content:flex-end}
+.bars .b i{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--acc2),var(--acc));min-height:3px}
+.bars .b.goal i{background:linear-gradient(180deg,#4fd1a0,var(--ok))}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:12.5px}
+.cal .h{color:var(--mute);font-weight:700;font-size:11px}
+.cal .d{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;background:#f8f2ee;color:var(--mute);font-weight:600}
+.cal .d.s{background:var(--acc);color:#fff}
+.cal .d.w{background:var(--vio-soft);color:var(--vio)}
+.cal .d.t{outline:2px solid var(--acc)}
+.badge{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.badge:last-child{border-bottom:0}
+.badge .be{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--acc-soft)}
+.badge.lock .be{filter:grayscale(1);opacity:.4}
+.badge.lock{color:var(--mute)}
+.lvl{display:inline-flex;gap:3px;vertical-align:middle}
+.lvl i{width:7px;height:7px;border-radius:50%;background:#ecdfd8}
+.lvl i.f{background:var(--acc)}
+.why h3{font-size:17px;margin:14px 0 4px}
+.why p{margin:0 0 6px;font-size:15px}
+.why .src{font-size:12.5px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1f1a2e;color:#fff;padding:12px 18px;border-radius:14px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.switch:last-child{border-bottom:0}
+.tog{width:52px;height:31px;border-radius:16px;background:#e5dbd5;position:relative;transition:.2s;flex:none}
+.tog:after{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:.2s}
+.tog.on{background:var(--ok)}.tog.on:after{left:24px}
+.seg{display:flex;background:#f3ebe6;border-radius:12px;padding:3px}
+.seg button{flex:1;padding:8px 6px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+</style>
+</head>
+<body>
+<main>
+<section class="view" id="v-home"></section>
+<section class="view" id="v-plan"></section>
+<section class="view" id="v-lib"></section>
+<section class="view" id="v-prog"></section>
+</main>
+<nav class="tabs">
+<button data-tab="home" class="on"><i>🏠</i>Accueil</button>
+<button data-tab="plan"><i>📅</i>Programme</button>
+<button data-tab="lib"><i>📚</i>Exercices</button>
+<button data-tab="prog"><i>📈</i>Progrès</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= Bibliothèque d'exercices =================
+ eq : matériel nécessaire (tous requis)   z : zones travaillées
+ pat : famille de mouvement (pour remplacer un exercice par un autre)
+ cat : force | gainage | cardio | echauffement | etirement
+ lvl : 1 (très facile) → 5 (difficile)    u : 'reps' ou 'sec'
+ r : répétitions [départ, maximum]        s : secondes [départ, maximum]
+ side : à faire de chaque côté            avoid : zones sensibles à éviter
+ easier / harder : variante plus facile / plus difficile                  */
+const EX = [
+/* ---------- JAMBES : SQUAT ---------- */
+{id:'assis-debout',n:'Assis-debout sur chaise',eq:['chaise'],z:['jambes','fessiers'],pat:'squat',cat:'force',lvl:1,u:'reps',r:[6,15],emo:'🪑',harder:'squat-appui',
+ steps:['Assieds-toi au bord d’une chaise stable, pieds à plat, écartés de la largeur des hanches.','Penche légèrement le buste en avant, bras tendus devant toi.','Pousse dans tes talons pour te lever complètement, serre les fesses en haut.','Redescends lentement (3 secondes) jusqu’à toucher la chaise, sans te laisser tomber.'],
+ tips:['Les genoux restent dans l’axe des pieds, ils ne rentrent pas vers l’intérieur.','Si c’est trop dur, aide-toi un peu des mains sur les cuisses.'],breath:'Souffle en te levant, inspire en descendant.'},
+{id:'squat-appui',n:'Squat avec appui',eq:['chaise'],z:['jambes','fessiers'],pat:'squat',cat:'force',lvl:2,u:'reps',r:[8,15],emo:'🪑',easier:'assis-debout',harder:'squat',
+ steps:['Debout face au dossier d’une chaise, mains posées dessus.','Pieds un peu plus larges que les hanches, pointes légèrement ouvertes.','Recule les fesses comme pour t’asseoir et descends aussi bas que c’est confortable.','Pousse dans les talons pour remonter. Les mains servent juste d’équilibre.'],
+ tips:['Garde le dos droit et la poitrine ouverte.','Le poids reste sur les talons et le milieu du pied.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'squat',n:'Squat',eq:[],z:['jambes','fessiers'],pat:'squat',cat:'force',lvl:3,u:'reps',r:[8,15],emo:'🦵',easier:'squat-appui',harder:'squat-goblet',
+ steps:['Debout, pieds un peu plus larges que les hanches, pointes légèrement ouvertes.','Tends les bras devant toi pour l’équilibre.','Recule les fesses et plie les genoux en gardant la poitrine haute.','Descends jusqu’à ce que les cuisses soient presque parallèles au sol (ou moins bas au début), puis remonte.'],
+ tips:['Les genoux suivent la direction des orteils.','Les talons ne décollent jamais du sol.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'squat-goblet',n:'Squat avec haltère (goblet)',eq:['halteres'],z:['jambes','fessiers','abdos'],pat:'squat',cat:'force',lvl:4,u:'reps',r:[8,15],emo:'🏋️',easier:'squat',harder:'squat-pause',
+ steps:['Tiens un haltère verticalement contre ta poitrine, à deux mains.','Pieds un peu plus larges que les hanches.','Descends en reculant les fesses, coudes entre les genoux.','Remonte en poussant dans les talons, dos bien droit.'],
+ tips:['L’haltère reste collé à la poitrine.','Ne creuse pas le bas du dos.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'squat-pause',n:'Squat lent avec pause',eq:['halteres'],z:['jambes','fessiers'],pat:'squat',cat:'force',lvl:5,u:'reps',r:[6,12],emo:'🏋️',easier:'squat-goblet',
+ steps:['Comme le squat avec haltère contre la poitrine.','Descends lentement en 3 secondes.','Reste 2 secondes en bas, immobile.','Remonte de façon contrôlée.'],
+ tips:['Plus c’est lent, plus le muscle travaille, même avec un poids léger.'],breath:'Respire normalement pendant la pause, sans bloquer.'},
+{id:'squat-sumo',n:'Squat sumo avec haltère',eq:['halteres'],z:['fessiers','jambes'],pat:'squat',cat:'force',lvl:3,u:'reps',r:[10,15],emo:'🏋️',easier:'squat-appui',harder:'squat-pause',
+ steps:['Pieds très écartés, pointes tournées vers l’extérieur.','Tiens un haltère à deux mains, bras tendus devant toi.','Descends en ouvrant les genoux vers l’extérieur.','Remonte en serrant les fesses.'],
+ tips:['Les genoux restent dans l’axe des pointes de pied.','Garde le buste droit.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'squat-elastique',n:'Squat avec élastique',eq:['elastique'],z:['jambes','fessiers'],pat:'squat',cat:'force',lvl:4,u:'reps',r:[10,15],emo:'🦵',easier:'squat',
+ steps:['Place le milieu de l’élastique sous tes pieds, écartés de la largeur des hanches.','Tiens les extrémités à hauteur des épaules, coudes pliés.','Descends en squat en gardant l’élastique tendu.','Remonte en poussant dans les talons.'],
+ tips:['L’élastique est plus dur en haut du mouvement : remonte bien jusqu’au bout.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'chaise-mur',n:'Chaise contre le mur',eq:[],z:['jambes'],pat:'squat',cat:'gainage',lvl:2,u:'sec',s:[15,45],emo:'🧱',
+ steps:['Dos collé au mur, avance les pieds d’environ un pas.','Glisse le long du mur jusqu’à avoir les genoux pliés (pas plus bas qu’à angle droit).','Reste immobile, bras le long du corps.'],
+ tips:['Au début, ne descends pas trop bas : un demi-squat suffit.','Les genoux restent au-dessus des chevilles.'],breath:'Respire calmement, ne bloque pas ta respiration.'},
+
+/* ---------- FENTES ---------- */
+{id:'fente-statique-appui',n:'Fente sur place avec appui',eq:['chaise'],z:['jambes','fessiers'],pat:'fente',cat:'force',lvl:2,u:'reps',r:[6,12],side:true,emo:'🚶‍♀️',harder:'fente-statique',avoid:['genoux'],
+ steps:['Debout à côté d’une chaise, une main posée dessus.','Fais un grand pas en arrière avec une jambe, talon arrière décollé.','Descends le genou arrière vers le sol en gardant le buste droit.','Remonte en poussant dans le pied avant. Fais toutes les répétitions, puis change de côté.'],
+ tips:['Le genou avant reste au-dessus de la cheville.','Ne descends que jusqu’où c’est confortable.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'fente-statique',n:'Fente sur place',eq:[],z:['jambes','fessiers'],pat:'fente',cat:'force',lvl:3,u:'reps',r:[8,12],side:true,emo:'🚶‍♀️',easier:'fente-statique-appui',harder:'fente-arriere',avoid:['genoux'],
+ steps:['Pieds écartés d’un grand pas, un devant, un derrière.','Mains sur les hanches, buste droit.','Descends le genou arrière vers le sol.','Remonte en poussant dans le pied avant.'],
+ tips:['Le poids est surtout sur la jambe avant.','Le genou avant ne part pas vers l’intérieur.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'fente-arriere',n:'Fente arrière',eq:[],z:['fessiers','jambes'],pat:'fente',cat:'force',lvl:4,u:'reps',r:[8,12],side:true,emo:'🚶‍♀️',easier:'fente-statique',harder:'fente-arriere-halteres',avoid:['genoux'],
+ steps:['Debout, pieds joints.','Recule une jambe d’un grand pas et descends le genou arrière vers le sol.','Pousse dans le pied avant pour revenir pieds joints.','Enchaîne du même côté, puis change.'],
+ tips:['Penche très légèrement le buste en avant pour faire travailler les fesses.'],breath:'Inspire en reculant, souffle en revenant.'},
+{id:'fente-arriere-halteres',n:'Fente arrière avec haltères',eq:['halteres'],z:['fessiers','jambes'],pat:'fente',cat:'force',lvl:5,u:'reps',r:[8,12],side:true,emo:'🏋️',easier:'fente-arriere',avoid:['genoux'],
+ steps:['Un haltère dans chaque main, bras le long du corps.','Recule une jambe et descends le genou arrière vers le sol.','Pousse dans le pied avant pour revenir.','Fais toutes les répétitions d’un côté, puis change.'],
+ tips:['Garde les épaules basses et le dos droit.'],breath:'Inspire en reculant, souffle en revenant.'},
+{id:'step-up',n:'Montée sur marche',eq:['marche'],z:['fessiers','jambes'],pat:'fente',cat:'force',lvl:2,u:'reps',r:[8,15],side:true,emo:'🪜',harder:'step-up-halteres',
+ steps:['Face à une marche d’escalier stable (tiens la rampe si besoin).','Pose tout le pied droit sur la marche.','Pousse dans ce pied pour monter, sans t’aider de la jambe d’en bas.','Redescends lentement. Toutes les répétitions, puis l’autre jambe.'],
+ tips:['C’est la jambe du haut qui travaille, l’autre ne pousse pas.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'step-up-halteres',n:'Montée sur marche avec haltères',eq:['marche','halteres'],z:['fessiers','jambes'],pat:'fente',cat:'force',lvl:4,u:'reps',r:[8,12],side:true,emo:'🪜',easier:'step-up',
+ steps:['Un haltère dans chaque main, face à une marche.','Pose tout le pied sur la marche et monte en poussant dans ce pied.','Redescends lentement.','Toutes les répétitions, puis change de jambe.'],
+ tips:['Monte doucement, sans élan.'],breath:'Souffle en montant, inspire en descendant.'},
+
+/* ---------- FESSIERS / ARRIÈRE DES CUISSES ---------- */
+{id:'pont-fessier',n:'Pont fessier',eq:['tapis'],z:['fessiers'],pat:'pont',cat:'force',lvl:1,u:'reps',r:[10,20],emo:'🍑',harder:'pont-fessier-haltere',
+ steps:['Allongée sur le dos, genoux pliés, pieds à plat écartés de la largeur des hanches.','Bras le long du corps.','Pousse dans tes talons et serre les fesses pour monter le bassin, jusqu’à former une ligne genoux-hanches-épaules.','Tiens 1 seconde en haut, puis redescends lentement.'],
+ tips:['Ne creuse pas le bas du dos : c’est les fesses qui montent le bassin.','Si tu sens l’arrière des cuisses, rapproche un peu les pieds des fesses.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'pont-fessier-haltere',n:'Pont fessier avec haltère',eq:['tapis','halteres'],z:['fessiers'],pat:'pont',cat:'force',lvl:2,u:'reps',r:[12,20],emo:'🍑',easier:'pont-fessier',harder:'hip-thrust',
+ steps:['Allongée sur le dos, genoux pliés.','Pose un haltère sur ton bassin (sur l’os, pas sur le ventre) et tiens-le à deux mains.','Monte le bassin en serrant les fesses.','Tiens 2 secondes en haut, redescends lentement.'],
+ tips:['Mets une serviette pliée sous l’haltère si ça fait mal.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'pont-fessier-elastique',n:'Pont fessier avec mini-bande',eq:['tapis','miniband'],z:['fessiers'],pat:'pont',cat:'force',lvl:2,u:'reps',r:[12,20],emo:'🍑',easier:'pont-fessier',harder:'hip-thrust',
+ steps:['Mini-bande autour des cuisses, juste au-dessus des genoux.','Allongée sur le dos, genoux pliés.','Écarte légèrement les genoux contre l’élastique et garde-les écartés.','Monte le bassin, tiens 2 secondes, redescends.'],
+ tips:['Les genoux ne doivent pas se rapprocher pendant le mouvement.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'hip-thrust',n:'Hip thrust sur canapé',eq:['canape'],z:['fessiers'],pat:'pont',cat:'force',lvl:3,u:'reps',r:[10,20],emo:'🛋️',easier:'pont-fessier',harder:'hip-thrust-haltere',
+ steps:['Assise par terre, le haut du dos (sous les omoplates) contre le bord d’un canapé stable.','Genoux pliés, pieds à plat.','Monte le bassin jusqu’à avoir le buste parallèle au sol, menton rentré.','Serre fort les fesses en haut, puis redescends.'],
+ tips:['En haut, les tibias sont à la verticale.','Regarde devant toi, pas le plafond.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'hip-thrust-haltere',n:'Hip thrust avec haltère',eq:['canape','halteres'],z:['fessiers'],pat:'pont',cat:'force',lvl:4,u:'reps',r:[10,20],emo:'🛋️',easier:'hip-thrust',harder:'pont-une-jambe',
+ steps:['Même position que le hip thrust, un haltère posé sur le bassin.','Tiens l’haltère à deux mains.','Monte le bassin, serre les fesses 2 secondes.','Redescends lentement.'],
+ tips:['Une serviette sous l’haltère rend l’exercice plus confortable.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'pont-une-jambe',n:'Pont fessier sur une jambe',eq:['tapis'],z:['fessiers'],pat:'pont',cat:'force',lvl:5,u:'reps',r:[8,15],side:true,emo:'🍑',easier:'pont-fessier-haltere',
+ steps:['Allongée sur le dos, un pied à plat, l’autre jambe tendue vers le plafond ou genou ramené vers toi.','Pousse dans le talon au sol pour monter le bassin.','Garde le bassin bien horizontal.','Redescends lentement. Toutes les répétitions, puis l’autre côté.'],
+ tips:['Le bassin ne doit pas pencher d’un côté.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'charniere',n:'Charnière de hanche',eq:[],z:['fessiers','dos'],pat:'charniere',cat:'force',lvl:1,u:'reps',r:[10,15],emo:'🙇‍♀️',harder:'souleve-roumain',
+ steps:['Debout, pieds écartés de la largeur des hanches, genoux légèrement fléchis.','Mains sur les hanches.','Penche le buste en avant en reculant les fesses, dos bien plat, comme pour fermer une porte avec les fesses.','Remonte en serrant les fesses.'],
+ tips:['C’est la hanche qui plie, pas le dos qui s’arrondit.','Arrête de descendre quand tu sens l’arrière des cuisses s’étirer.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'souleve-roumain',n:'Soulevé de terre roumain',eq:['halteres'],z:['fessiers','jambes','dos'],pat:'charniere',cat:'force',lvl:3,u:'reps',r:[10,15],emo:'🏋️',easier:'charniere',harder:'souleve-roumain-unijambe',avoid:['dos'],
+ steps:['Debout, un haltère dans chaque main devant les cuisses, genoux légèrement fléchis.','Recule les fesses et fais glisser les haltères le long des jambes.','Descends jusqu’au milieu des tibias, dos toujours plat.','Remonte en poussant les hanches vers l’avant et en serrant les fesses.'],
+ tips:['Les haltères restent très près des jambes.','Le dos ne s’arrondit jamais.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'souleve-roumain-unijambe',n:'Soulevé roumain sur une jambe avec appui',eq:['halteres','chaise'],z:['fessiers','jambes'],pat:'charniere',cat:'force',lvl:5,u:'reps',r:[8,12],side:true,emo:'🏋️',easier:'souleve-roumain',avoid:['dos'],
+ steps:['Une main sur le dossier d’une chaise, un haltère dans l’autre main.','Pose le poids sur la jambe du côté de la chaise.','Penche le buste en avant en levant l’autre jambe tendue derrière toi.','Remonte en serrant la fesse de la jambe d’appui.'],
+ tips:['Le bassin reste face au sol, il ne s’ouvre pas sur le côté.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'good-morning-elastique',n:'Bonjour japonais avec élastique',eq:['elastique'],z:['fessiers','dos','jambes'],pat:'charniere',cat:'force',lvl:3,u:'reps',r:[12,20],emo:'🙇‍♀️',easier:'charniere',avoid:['dos'],
+ steps:['Élastique sous les pieds, l’autre bout passé derrière la nuque sur les épaules (ou tenu aux épaules).','Genoux légèrement fléchis.','Penche le buste en avant, dos plat, en reculant les fesses.','Remonte en serrant les fesses.'],
+ tips:['Commence avec un élastique peu tendu.'],breath:'Inspire en descendant, souffle en remontant.'},
+{id:'abduction-couchee',n:'Écart de jambe couchée sur le côté',eq:['tapis'],z:['fessiers'],pat:'abduction',cat:'force',lvl:1,u:'reps',r:[10,20],side:true,emo:'🦩',harder:'abduction-elastique',
+ steps:['Allongée sur le côté, jambes tendues l’une sur l’autre, tête posée sur ton bras.','Lève la jambe du dessus, pointe de pied légèrement vers le bas.','Monte jusqu’à environ 45°, sans pencher le bassin en arrière.','Redescends lentement. Toutes les répétitions, puis l’autre côté.'],
+ tips:['Tu dois sentir le côté de la fesse, pas le devant de la cuisse.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'abduction-elastique',n:'Écart de jambe couchée avec mini-bande',eq:['tapis','miniband'],z:['fessiers'],pat:'abduction',cat:'force',lvl:2,u:'reps',r:[10,20],side:true,emo:'🦩',easier:'abduction-couchee',harder:'marche-laterale',
+ steps:['Mini-bande autour des chevilles ou au-dessus des genoux.','Allongée sur le côté, jambes tendues.','Lève la jambe du dessus contre la résistance.','Redescends lentement.'],
+ tips:['Plus la bande est basse (chevilles), plus c’est difficile.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'coquillage',n:'Coquillage',eq:['tapis'],z:['fessiers'],pat:'abduction',cat:'force',lvl:1,u:'reps',r:[12,20],side:true,emo:'🐚',harder:'coquillage-elastique',
+ steps:['Allongée sur le côté, genoux pliés, pieds l’un sur l’autre.','Garde les pieds collés et ouvre le genou du dessus comme une coquille.','Ne laisse pas le bassin basculer en arrière.','Referme lentement.'],
+ tips:['Petite amplitude, mais bien contrôlée.'],breath:'Souffle en ouvrant, inspire en fermant.'},
+{id:'coquillage-elastique',n:'Coquillage avec mini-bande',eq:['tapis','miniband'],z:['fessiers'],pat:'abduction',cat:'force',lvl:2,u:'reps',r:[12,20],side:true,emo:'🐚',easier:'coquillage',harder:'marche-laterale',
+ steps:['Mini-bande au-dessus des genoux.','Allongée sur le côté, genoux pliés, pieds collés.','Ouvre le genou du dessus contre l’élastique.','Tiens 1 seconde, puis referme lentement.'],
+ tips:['Le bassin reste immobile.'],breath:'Souffle en ouvrant, inspire en fermant.'},
+{id:'marche-laterale',n:'Pas chassés avec mini-bande',eq:['miniband'],z:['fessiers','jambes'],pat:'abduction',cat:'force',lvl:3,u:'reps',r:[10,20],emo:'🦀',easier:'coquillage-elastique',
+ steps:['Mini-bande au-dessus des genoux ou aux chevilles.','Position de demi-squat, pieds écartés de la largeur des hanches.','Fais un pas de côté, puis ramène l’autre pied sans que les pieds se touchent.','Fais toutes les répétitions vers la droite, puis vers la gauche.'],
+ tips:['Reste à la même hauteur pendant toute la série.','Les genoux poussent vers l’extérieur.'],breath:'Respire régulièrement.'},
+{id:'kickback',n:'Coup de pied arrière à quatre pattes',eq:['tapis'],z:['fessiers'],pat:'extension-hanche',cat:'force',lvl:1,u:'reps',r:[10,20],side:true,emo:'🐴',harder:'kickback-elastique',avoid:['poignets'],
+ steps:['À quatre pattes, mains sous les épaules, genoux sous les hanches.','Garde le genou plié à angle droit et monte le pied vers le plafond.','Monte jusqu’à ce que la cuisse soit dans le prolongement du dos.','Redescends sans poser le genou. Toutes les répétitions, puis l’autre côté.'],
+ tips:['Le dos ne se creuse pas : rentre légèrement le ventre.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'kickback-elastique',n:'Coup de pied arrière avec mini-bande',eq:['tapis','miniband'],z:['fessiers'],pat:'extension-hanche',cat:'force',lvl:2,u:'reps',r:[10,20],side:true,emo:'🐴',easier:'kickback',avoid:['poignets'],
+ steps:['Mini-bande autour des cuisses, au-dessus des genoux.','À quatre pattes.','Pousse un pied vers le plafond contre l’élastique, genou plié.','Redescends lentement.'],
+ tips:['Mouvement lent, sans élan.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'curl-ischios-ballon',n:'Flexion des jambes sur ballon',eq:['tapis','ballon'],z:['jambes','fessiers'],pat:'pont',cat:'force',lvl:4,u:'reps',r:[8,15],emo:'⚽',easier:'pont-fessier',
+ steps:['Allongée sur le dos, talons posés sur le ballon, jambes tendues.','Monte le bassin.','Plie les genoux pour rouler le ballon vers tes fesses.','Tends les jambes lentement, puis redescends le bassin.'],
+ tips:['Commence sans garder le bassin en l’air entre les répétitions si c’est trop dur.'],breath:'Souffle en ramenant, inspire en tendant.'},
+{id:'mollets',n:'Montées sur la pointe des pieds',eq:[],z:['jambes'],pat:'mollets',cat:'force',lvl:1,u:'reps',r:[12,25],emo:'🩰',
+ steps:['Debout, une main contre un mur pour l’équilibre.','Monte sur la pointe des pieds le plus haut possible.','Tiens 1 seconde en haut.','Redescends lentement.'],
+ tips:['Fais-le au bord d’une marche pour plus d’amplitude.'],breath:'Respire régulièrement.'},
+
+/* ---------- POITRINE / ÉPAULES / TRICEPS ---------- */
+{id:'pompe-mur',n:'Pompes contre le mur',eq:[],z:['poitrine','bras','epaules'],pat:'pousse',cat:'force',lvl:1,u:'reps',r:[8,15],emo:'🧱',harder:'pompe-inclinee',avoid:['poignets'],
+ steps:['Debout face au mur, à un grand pas de distance.','Mains sur le mur à hauteur des épaules, un peu plus écartées que les épaules.','Plie les coudes pour approcher la poitrine du mur, corps bien droit.','Pousse pour revenir.'],
+ tips:['Les coudes partent en diagonale, pas complètement sur les côtés.','Plus tes pieds sont loin du mur, plus c’est dur.'],breath:'Inspire en descendant, souffle en poussant.'},
+{id:'pompe-inclinee',n:'Pompes sur une table',eq:['table'],z:['poitrine','bras','epaules'],pat:'pousse',cat:'force',lvl:2,u:'reps',r:[6,15],emo:'🍽️',easier:'pompe-mur',harder:'pompe-genoux',avoid:['poignets'],
+ steps:['Mains sur le bord d’une table ou d’un plan de travail stable.','Recule les pieds pour avoir le corps en planche inclinée.','Descends la poitrine vers le bord.','Pousse pour remonter, corps gainé.'],
+ tips:['Les fesses ne remontent pas et le ventre ne s’affaisse pas.'],breath:'Inspire en descendant, souffle en poussant.'},
+{id:'pompe-genoux',n:'Pompes sur les genoux',eq:['tapis'],z:['poitrine','bras','epaules','abdos'],pat:'pousse',cat:'force',lvl:3,u:'reps',r:[5,15],emo:'💪',easier:'pompe-inclinee',harder:'pompe',avoid:['poignets'],
+ steps:['À genoux sur le tapis, mains au sol un peu plus larges que les épaules.','Avance les mains pour avoir une ligne droite genoux-hanches-épaules.','Descends la poitrine vers le sol.','Pousse pour remonter.'],
+ tips:['Ne garde pas les fesses en l’air.'],breath:'Inspire en descendant, souffle en poussant.'},
+{id:'pompe',n:'Pompes',eq:['tapis'],z:['poitrine','bras','epaules','abdos'],pat:'pousse',cat:'force',lvl:5,u:'reps',r:[3,12],emo:'💪',easier:'pompe-genoux',avoid:['poignets'],
+ steps:['En planche sur les mains et les pointes de pieds.','Corps droit de la tête aux talons.','Descends la poitrine vers le sol.','Pousse pour remonter.'],
+ tips:['Fais une partie des répétitions sur les genoux si besoin.'],breath:'Inspire en descendant, souffle en poussant.'},
+{id:'developpe-sol',n:'Développé couché au sol',eq:['tapis','halteres'],z:['poitrine','bras'],pat:'pousse',cat:'force',lvl:2,u:'reps',r:[10,20],emo:'🏋️',easier:'pompe-mur',harder:'developpe-sol-lent',
+ steps:['Allongée sur le dos, genoux pliés, un haltère dans chaque main.','Coudes posés au sol, à 45° du corps, haltères au-dessus de la poitrine.','Pousse les haltères vers le plafond.','Redescends lentement jusqu’à ce que les coudes touchent le sol.'],
+ tips:['Ne claque pas les coudes au sol.'],breath:'Souffle en poussant, inspire en descendant.'},
+{id:'developpe-sol-lent',n:'Développé au sol lent',eq:['tapis','halteres'],z:['poitrine','bras'],pat:'pousse',cat:'force',lvl:3,u:'reps',r:[10,15],emo:'🏋️',easier:'developpe-sol',
+ steps:['Même position que le développé au sol.','Pousse les haltères en 1 seconde.','Redescends en 4 secondes.','Pause 1 seconde coudes au sol.'],
+ tips:['La descente lente rend un poids léger beaucoup plus efficace.'],breath:'Souffle en poussant, inspire en descendant.'},
+{id:'ecarte-sol',n:'Écarté au sol',eq:['tapis','halteres'],z:['poitrine'],pat:'isolation-poitrine',cat:'force',lvl:2,u:'reps',r:[10,20],emo:'🦋',
+ steps:['Allongée sur le dos, haltères au-dessus de la poitrine, paumes face à face.','Coudes légèrement fléchis.','Ouvre les bras sur les côtés jusqu’à toucher le sol avec les coudes.','Referme les bras comme pour faire un câlin à un arbre.'],
+ tips:['Garde toujours la même petite flexion des coudes.'],breath:'Inspire en ouvrant, souffle en fermant.'},
+{id:'developpe-epaules',n:'Développé épaules assise',eq:['halteres','chaise'],z:['epaules','bras'],pat:'pousse-haut',cat:'force',lvl:2,u:'reps',r:[8,15],emo:'🙆‍♀️',harder:'developpe-epaules-debout',avoid:['epaules'],
+ steps:['Assise sur une chaise, dos droit, un haltère dans chaque main à hauteur des épaules.','Paumes vers l’avant ou face à face.','Pousse les haltères vers le plafond sans cambrer.','Redescends lentement à hauteur des oreilles.'],
+ tips:['Serre légèrement le ventre pour ne pas creuser le dos.'],breath:'Souffle en poussant, inspire en descendant.'},
+{id:'developpe-epaules-debout',n:'Développé épaules debout',eq:['halteres'],z:['epaules','bras','abdos'],pat:'pousse-haut',cat:'force',lvl:3,u:'reps',r:[8,15],emo:'🙆‍♀️',easier:'developpe-epaules',avoid:['epaules'],
+ steps:['Debout, pieds écartés de la largeur des hanches, un haltère dans chaque main aux épaules.','Serre les fesses et le ventre.','Pousse les haltères au-dessus de la tête.','Redescends lentement.'],
+ tips:['Le dos ne se cambre pas.'],breath:'Souffle en poussant, inspire en descendant.'},
+{id:'developpe-elastique',n:'Développé épaules avec élastique',eq:['elastique'],z:['epaules','bras'],pat:'pousse-haut',cat:'force',lvl:2,u:'reps',r:[10,20],emo:'🙆‍♀️',avoid:['epaules'],
+ steps:['Debout sur le milieu de l’élastique, pieds écartés.','Tiens les extrémités à hauteur des épaules.','Pousse vers le plafond.','Redescends lentement.'],
+ tips:['Plus tes pieds sont écartés sur l’élastique, plus c’est dur.'],breath:'Souffle en poussant, inspire en descendant.'},
+{id:'elevations-laterales',n:'Élévations latérales',eq:['halteres'],z:['epaules'],pat:'isolation-epaules',cat:'force',lvl:2,u:'reps',r:[10,20],emo:'🕊️',avoid:['epaules'],
+ steps:['Debout, un haltère dans chaque main le long du corps, coudes légèrement fléchis.','Lève les bras sur les côtés jusqu’à hauteur des épaules.','Les pouces restent légèrement vers le bas ou à l’horizontale.','Redescends lentement.'],
+ tips:['Ne hausse pas les épaules vers les oreilles.','Pas d’élan avec le dos.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'elevations-laterales-elastique',n:'Élévations latérales avec élastique',eq:['elastique'],z:['epaules'],pat:'isolation-epaules',cat:'force',lvl:2,u:'reps',r:[10,20],emo:'🕊️',avoid:['epaules'],
+ steps:['Debout sur le milieu de l’élastique.','Tiens une extrémité dans chaque main.','Lève les bras sur les côtés jusqu’à hauteur des épaules.','Redescends lentement.'],
+ tips:['Épaules basses pendant tout le mouvement.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'triceps-nuque',n:'Extension des triceps derrière la tête',eq:['halteres'],z:['bras'],pat:'triceps',cat:'force',lvl:2,u:'reps',r:[10,20],emo:'💪',harder:'dips-chaise',avoid:['epaules'],
+ steps:['Assise ou debout, tiens un haltère à deux mains au-dessus de la tête.','Plie les coudes pour descendre l’haltère derrière la tête.','Les coudes restent pointés vers le plafond, près de la tête.','Tends les bras pour remonter.'],
+ tips:['Ne cambre pas le dos.'],breath:'Inspire en descendant, souffle en tendant.'},
+{id:'kickback-triceps',n:'Triceps penchée',eq:['halteres','chaise'],z:['bras'],pat:'triceps',cat:'force',lvl:2,u:'reps',r:[10,20],side:true,emo:'💪',
+ steps:['Une main et un genou sur une chaise, dos plat.','L’autre main tient un haltère, coude collé au corps et plié.','Tends le bras vers l’arrière.','Reviens lentement. Toutes les répétitions, puis l’autre bras.'],
+ tips:['Seul l’avant-bras bouge, le coude reste fixe.'],breath:'Souffle en tendant, inspire en pliant.'},
+{id:'dips-chaise',n:'Dips sur chaise',eq:['chaise'],z:['bras','epaules'],pat:'triceps',cat:'force',lvl:3,u:'reps',r:[6,15],emo:'🪑',easier:'triceps-nuque',avoid:['epaules','poignets'],
+ steps:['Assise au bord d’une chaise stable (contre un mur), mains à côté des fesses.','Avance les fesses devant la chaise, genoux pliés, pieds à plat.','Plie les coudes vers l’arrière pour descendre un peu.','Pousse pour remonter.'],
+ tips:['Ne descends pas trop bas : arrête quand les coudes sont à angle droit.','Garde les fesses près de la chaise.'],breath:'Inspire en descendant, souffle en poussant.'},
+
+/* ---------- DOS / BICEPS / POSTURE ---------- */
+{id:'rowing-appui',n:'Tirage un bras avec appui',eq:['halteres','chaise'],z:['dos','bras'],pat:'tirage',cat:'force',lvl:1,u:'reps',r:[10,20],side:true,emo:'🚣‍♀️',harder:'rowing-penche',
+ steps:['Une main et un genou sur une chaise, dos plat, l’autre pied au sol.','L’autre main tient un haltère, bras tendu vers le sol.','Tire l’haltère vers la hanche en serrant l’omoplate.','Redescends lentement. Toutes les répétitions, puis l’autre côté.'],
+ tips:['Le coude glisse le long du corps.','Ne tourne pas le buste.'],breath:'Souffle en tirant, inspire en descendant.'},
+{id:'rowing-penche',n:'Tirage penchée deux bras',eq:['halteres'],z:['dos','bras'],pat:'tirage',cat:'force',lvl:3,u:'reps',r:[10,15],emo:'🚣‍♀️',easier:'rowing-appui',avoid:['dos'],
+ steps:['Debout, un haltère dans chaque main, genoux fléchis.','Penche le buste en avant, dos plat.','Tire les haltères vers les hanches en serrant les omoplates.','Redescends lentement.'],
+ tips:['Le dos reste plat pendant toute la série.'],breath:'Souffle en tirant, inspire en descendant.'},
+{id:'rowing-elastique',n:'Tirage assise avec élastique',eq:['elastique','tapis'],z:['dos','bras'],pat:'tirage',cat:'force',lvl:1,u:'reps',r:[12,20],emo:'🚣‍♀️',harder:'rowing-penche',
+ steps:['Assise sur le tapis, jambes tendues, élastique passé sous les pieds.','Tiens une extrémité dans chaque main, dos droit.','Tire les mains vers le ventre, coudes le long du corps.','Serre les omoplates 1 seconde, puis relâche lentement.'],
+ tips:['Le buste ne part pas en arrière.'],breath:'Souffle en tirant, inspire en relâchant.'},
+{id:'ecarte-elastique',n:'Ouverture de l’élastique',eq:['elastique'],z:['dos','epaules'],pat:'posture',cat:'force',lvl:1,u:'reps',r:[12,20],emo:'🎀',
+ steps:['Debout, bras tendus devant toi à hauteur des épaules, élastique tenu à deux mains.','Écarte les bras sur les côtés en étirant l’élastique.','Serre les omoplates quand l’élastique touche presque ta poitrine.','Reviens lentement.'],
+ tips:['Excellent pour la posture si tu es souvent penchée sur ton téléphone.'],breath:'Souffle en ouvrant, inspire en revenant.'},
+{id:'oiseau',n:'Oiseau penchée',eq:['halteres'],z:['dos','epaules'],pat:'posture',cat:'force',lvl:2,u:'reps',r:[10,20],emo:'🐦',avoid:['dos'],
+ steps:['Assise au bord d’une chaise, buste penché sur les cuisses, ou debout penchée dos plat.','Un haltère dans chaque main, bras pendants, coudes légèrement fléchis.','Ouvre les bras sur les côtés comme des ailes.','Redescends lentement.'],
+ tips:['Pense à serrer les omoplates.'],breath:'Souffle en ouvrant, inspire en descendant.'},
+{id:'y-couche',n:'Y allongée sur le ventre',eq:['tapis'],z:['dos','epaules'],pat:'posture',cat:'force',lvl:1,u:'reps',r:[8,15],emo:'🌟',
+ steps:['Allongée sur le ventre, front posé sur une serviette.','Bras tendus devant toi en forme de Y, pouces vers le plafond.','Décolle les bras du sol en serrant les omoplates.','Tiens 2 secondes, puis redescends.'],
+ tips:['La tête reste dans l’alignement, ne la relève pas.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'superman',n:'Superman',eq:['tapis'],z:['dos','fessiers'],pat:'posture',cat:'force',lvl:2,u:'reps',r:[8,15],emo:'🦸‍♀️',avoid:['dos'],
+ steps:['Allongée sur le ventre, bras tendus devant toi.','Décolle en même temps les bras et les jambes de quelques centimètres.','Tiens 2 secondes.','Redescends doucement.'],
+ tips:['Pas besoin de monter haut : quelques centimètres suffisent.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'curl',n:'Curl biceps',eq:['halteres'],z:['bras'],pat:'biceps',cat:'force',lvl:1,u:'reps',r:[10,20],emo:'💪',harder:'curl-lent',
+ steps:['Debout, un haltère dans chaque main, paumes vers l’avant.','Coudes collés au corps.','Plie les coudes pour monter les haltères vers les épaules.','Redescends lentement jusqu’en bas.'],
+ tips:['Ne balance pas le buste.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'curl-marteau',n:'Curl marteau',eq:['halteres'],z:['bras'],pat:'biceps',cat:'force',lvl:1,u:'reps',r:[10,20],emo:'🔨',harder:'curl-lent',
+ steps:['Debout, haltères dans les mains, paumes face à face.','Coudes collés au corps.','Monte les haltères vers les épaules en gardant les paumes face à face.','Redescends lentement.'],
+ tips:['Mouvement contrôlé, sans élan.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'curl-lent',n:'Curl biceps lent',eq:['halteres'],z:['bras'],pat:'biceps',cat:'force',lvl:3,u:'reps',r:[8,15],emo:'💪',easier:'curl',
+ steps:['Comme le curl biceps.','Monte en 2 secondes.','Tiens 1 seconde en haut.','Redescends en 4 secondes.'],
+ tips:['Avec 2 kg, la lenteur remplace un poids plus lourd.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'curl-elastique',n:'Curl avec élastique',eq:['elastique'],z:['bras'],pat:'biceps',cat:'force',lvl:1,u:'reps',r:[12,20],emo:'💪',
+ steps:['Debout sur le milieu de l’élastique.','Tiens les extrémités, paumes vers l’avant, coudes collés au corps.','Plie les coudes pour monter les mains vers les épaules.','Redescends lentement.'],
+ tips:['Raccourcis l’élastique si c’est trop facile.'],breath:'Souffle en montant, inspire en descendant.'},
+
+/* ---------- VENTRE / GAINAGE ---------- */
+{id:'bascule-bassin',n:'Bascule du bassin',eq:['tapis'],z:['abdos'],pat:'ventre',cat:'gainage',lvl:1,u:'reps',r:[10,15],emo:'🌊',harder:'dead-bug-bras',
+ steps:['Allongée sur le dos, genoux pliés, pieds à plat.','Plaque doucement le bas du dos contre le sol en rentrant le nombril.','Tiens 3 secondes.','Relâche.'],
+ tips:['C’est la base pour apprendre à contrôler son ventre.'],breath:'Souffle en plaquant le dos, inspire en relâchant.'},
+{id:'dead-bug-bras',n:'Insecte mort (bras)',eq:['tapis'],z:['abdos'],pat:'ventre',cat:'gainage',lvl:1,u:'reps',r:[8,16],emo:'🐞',easier:'bascule-bassin',harder:'dead-bug',
+ steps:['Allongée sur le dos, genoux pliés à 90° au-dessus des hanches, bras tendus vers le plafond.','Plaque le bas du dos au sol.','Descends lentement un bras vers l’arrière, au-dessus de la tête.','Reviens, puis l’autre bras. Compte chaque bras.'],
+ tips:['Le bas du dos reste collé au sol.'],breath:'Souffle en descendant le bras.'},
+{id:'dead-bug',n:'Insecte mort',eq:['tapis'],z:['abdos'],pat:'ventre',cat:'gainage',lvl:3,u:'reps',r:[6,16],emo:'🐞',easier:'dead-bug-bras',
+ steps:['Allongée sur le dos, genoux à 90° au-dessus des hanches, bras vers le plafond.','Plaque le bas du dos au sol.','Descends en même temps le bras droit derrière la tête et tends la jambe gauche près du sol.','Reviens et change de côté. Compte chaque côté.'],
+ tips:['Si ton dos se décolle, tends moins la jambe.'],breath:'Souffle en tendant, inspire en revenant.'},
+{id:'bird-dog',n:'Chien d’arrêt',eq:['tapis'],z:['abdos','dos','fessiers'],pat:'ventre',cat:'gainage',lvl:2,u:'reps',r:[6,12],side:true,emo:'🐕',avoid:['poignets'],
+ steps:['À quatre pattes, mains sous les épaules, genoux sous les hanches.','Tends le bras droit devant toi et la jambe gauche derrière toi.','Tiens 2 secondes sans bouger le bassin.','Reviens et change de côté.'],
+ tips:['Imagine un verre d’eau posé sur ton dos.'],breath:'Souffle en tendant, inspire en revenant.'},
+{id:'gainage-genoux',n:'Planche sur les genoux',eq:['tapis'],z:['abdos','epaules'],pat:'planche',cat:'gainage',lvl:1,u:'sec',s:[15,45],emo:'🧘‍♀️',harder:'gainage',
+ steps:['Sur les avant-bras et les genoux, coudes sous les épaules.','Avance les genoux pour former une ligne droite genoux-hanches-épaules.','Serre le ventre et les fesses.','Tiens sans bouger.'],
+ tips:['Ne laisse pas le ventre s’affaisser.'],breath:'Respire lentement, ne bloque jamais ta respiration.'},
+{id:'gainage',n:'Planche',eq:['tapis'],z:['abdos','epaules'],pat:'planche',cat:'gainage',lvl:3,u:'sec',s:[15,60],emo:'🧘‍♀️',easier:'gainage-genoux',harder:'gainage-epaules',
+ steps:['Sur les avant-bras et les pointes de pieds.','Corps droit de la tête aux talons.','Serre le ventre et les fesses.','Tiens sans bouger.'],
+ tips:['Mieux vaut 20 secondes parfaites que 60 secondes le dos creusé.'],breath:'Respire lentement, ne bloque jamais ta respiration.'},
+{id:'gainage-epaules',n:'Planche avec touches d’épaules',eq:['tapis'],z:['abdos','epaules'],pat:'planche',cat:'gainage',lvl:5,u:'reps',r:[8,20],emo:'🧘‍♀️',easier:'gainage',avoid:['poignets'],
+ steps:['En planche sur les mains, pieds écartés.','Touche l’épaule gauche avec la main droite.','Repose la main et change.','Le bassin ne doit pas tourner.'],
+ tips:['Écarte plus les pieds pour plus de stabilité.'],breath:'Respire régulièrement.'},
+{id:'gainage-lateral-genoux',n:'Planche de côté sur les genoux',eq:['tapis'],z:['abdos'],pat:'planche-cote',cat:'gainage',lvl:2,u:'sec',s:[10,40],side:true,emo:'📐',harder:'gainage-lateral',
+ steps:['Allongée sur le côté, appuyée sur l’avant-bras, coude sous l’épaule.','Genoux pliés derrière toi.','Monte le bassin pour former une ligne droite genoux-hanches-épaules.','Tiens, puis change de côté.'],
+ tips:['Le bassin ne retombe pas.'],breath:'Respire lentement.'},
+{id:'gainage-lateral',n:'Planche de côté',eq:['tapis'],z:['abdos'],pat:'planche-cote',cat:'gainage',lvl:4,u:'sec',s:[10,45],side:true,emo:'📐',easier:'gainage-lateral-genoux',
+ steps:['Allongée sur le côté, sur l’avant-bras, jambes tendues pieds l’un sur l’autre.','Monte le bassin.','Corps droit de la tête aux pieds.','Tiens, puis change de côté.'],
+ tips:['Pose le pied du dessus devant l’autre pour plus d’équilibre.'],breath:'Respire lentement.'},
+{id:'crunch',n:'Relevé de buste',eq:['tapis'],z:['abdos'],pat:'flexion-tronc',cat:'force',lvl:1,u:'reps',r:[10,20],emo:'🌙',harder:'crunch-ballon',
+ steps:['Allongée sur le dos, genoux pliés, mains sur les cuisses ou croisées sur la poitrine.','Enroule le haut du dos pour décoller les omoplates.','Fais glisser les mains vers les genoux.','Redescends lentement.'],
+ tips:['Ne tire pas sur la nuque.','C’est un petit mouvement, pas un relevé complet.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'crunch-ballon',n:'Relevé de buste sur ballon',eq:['ballon'],z:['abdos'],pat:'flexion-tronc',cat:'force',lvl:3,u:'reps',r:[10,20],emo:'⚽',easier:'crunch',
+ steps:['Assise sur le ballon, avance les pieds jusqu’à avoir le bas du dos sur le ballon.','Mains croisées sur la poitrine.','Laisse-toi aller légèrement en arrière, puis enroule le buste vers l’avant.','Reviens lentement.'],
+ tips:['Pieds bien écartés pour l’équilibre.'],breath:'Souffle en montant, inspire en descendant.'},
+{id:'talons-alternes',n:'Touches de talons alternées',eq:['tapis'],z:['abdos'],pat:'ventre',cat:'gainage',lvl:2,u:'reps',r:[8,20],emo:'👣',easier:'bascule-bassin',harder:'dead-bug',
+ steps:['Allongée sur le dos, genoux pliés à 90° au-dessus des hanches.','Bas du dos plaqué au sol.','Descends lentement un pied pour toucher le sol du talon.','Remonte et change de jambe.'],
+ tips:['Le dos ne se décolle pas.'],breath:'Souffle en descendant le pied.'},
+{id:'rotation-assise',n:'Rotation du buste avec haltère',eq:['halteres','tapis'],z:['abdos'],pat:'rotation',cat:'force',lvl:3,u:'reps',r:[10,20],emo:'🌀',avoid:['dos'],
+ steps:['Assise, genoux pliés, talons au sol, buste légèrement penché en arrière.','Tiens un haltère à deux mains devant toi.','Tourne lentement le buste d’un côté, puis de l’autre.','Compte chaque côté.'],
+ tips:['Garde le dos droit, ne t’arrondis pas.'],breath:'Souffle en tournant.'},
+
+/* ---------- CARDIO DOUX (sans saut) ---------- */
+{id:'marche-place',n:'Marche rapide sur place',eq:[],z:['cardio'],pat:'cardio',cat:'cardio',lvl:1,u:'sec',s:[30,60],emo:'🚶‍♀️',
+ steps:['Marche sur place d’un bon pas.','Balance les bras.','Lève un peu les genoux.'],tips:['Tu dois pouvoir parler, mais pas chanter.'],breath:'Respire librement.'},
+{id:'step-touch',n:'Pas chassés sur place',eq:[],z:['cardio'],pat:'cardio',cat:'cardio',lvl:1,u:'sec',s:[30,60],emo:'💃',
+ steps:['Fais un pas sur le côté et ramène l’autre pied.','Repars de l’autre côté.','Ajoute les bras : ouvre-les et ferme-les au rythme.'],tips:['Mets ta musique préférée !'],breath:'Respire librement.'},
+{id:'genoux-marches',n:'Montées de genoux marchées',eq:[],z:['cardio','abdos'],pat:'cardio',cat:'cardio',lvl:1,u:'sec',s:[30,45],emo:'🦵',
+ steps:['Debout, lève un genou à hauteur de hanche.','Repose et lève l’autre.','Va à ton rythme, sans sauter.'],tips:['Garde le dos droit.'],breath:'Respire librement.'},
+{id:'talons-fesses',n:'Talons-fesses marchés',eq:[],z:['cardio','jambes'],pat:'cardio',cat:'cardio',lvl:1,u:'sec',s:[30,45],emo:'🏃‍♀️',
+ steps:['Debout, ramène un talon vers tes fesses.','Repose et change de jambe.','Balance les bras.'],tips:['Sans sauter, ça reste doux pour les genoux.'],breath:'Respire librement.'},
+{id:'jumping-doux',n:'Jumping jack sans saut',eq:[],z:['cardio','epaules'],pat:'cardio',cat:'cardio',lvl:2,u:'sec',s:[30,45],emo:'⭐',
+ steps:['Debout, fais un pas sur le côté en levant les bras au-dessus de la tête.','Reviens au centre en baissant les bras.','Change de côté.'],tips:['Accélère si tu te sens bien.'],breath:'Respire librement.'},
+{id:'boxe',n:'Boxe dans le vide',eq:[],z:['cardio','bras','epaules'],pat:'cardio',cat:'cardio',lvl:1,u:'sec',s:[30,60],emo:'🥊',
+ steps:['Pieds écartés, genoux souples, poings devant le visage.','Lance des coups de poing devant toi, en alternant.','Tourne légèrement le buste à chaque coup.'],tips:['Ne tends pas complètement le bras d’un coup sec.'],breath:'Souffle à chaque coup.'},
+{id:'patineur-doux',n:'Patineur sans saut',eq:[],z:['cardio','fessiers'],pat:'cardio',cat:'cardio',lvl:2,u:'sec',s:[30,45],emo:'⛸️',
+ steps:['Fais un pas en diagonale vers l’arrière avec une jambe.','Plie la jambe d’appui et penche-toi un peu en avant.','Reviens et change de côté, comme une patineuse.'],tips:['Reste bas pour faire travailler les fesses.'],breath:'Respire librement.'},
+{id:'squat-bras',n:'Squat et bras en l’air',eq:[],z:['cardio','jambes'],pat:'cardio',cat:'cardio',lvl:2,u:'sec',s:[30,45],emo:'🙌',
+ steps:['Fais un demi-squat.','En remontant, lève les bras au-dessus de la tête.','Enchaîne à ton rythme.'],tips:['Descends seulement à moitié pour rester en cardio.'],breath:'Souffle en remontant.'},
+{id:'montee-escalier',n:'Montée d’escalier',eq:['marche'],z:['cardio','jambes','fessiers'],pat:'cardio',cat:'cardio',lvl:2,u:'sec',s:[30,60],emo:'🪜',
+ steps:['Monte et descends une marche en alternant les pieds.','Tiens la rampe si besoin.','Garde un rythme régulier.'],tips:['Pose tout le pied sur la marche.'],breath:'Respire librement.'},
+
+/* ---------- ÉCHAUFFEMENT ---------- */
+{id:'cercles-bras',n:'Cercles de bras',eq:[],z:['echauffement'],pat:'echauffement',cat:'echauffement',lvl:1,u:'sec',s:[30,30],emo:'🔄',
+ steps:['Bras tendus sur les côtés.','Fais des petits cercles, puis des cercles de plus en plus grands.','Change de sens à la moitié.'],tips:['Épaules détendues.'],breath:'Respire calmement.'},
+{id:'cercles-hanches',n:'Cercles de hanches',eq:[],z:['echauffement'],pat:'echauffement',cat:'echauffement',lvl:1,u:'sec',s:[30,30],emo:'🌀',
+ steps:['Mains sur les hanches, pieds écartés.','Dessine de grands cercles avec ton bassin.','Change de sens à la moitié.'],tips:['Mouvement lent et ample.'],breath:'Respire calmement.'},
+{id:'chat-vache',n:'Dos rond, dos creux',eq:['tapis'],z:['echauffement','dos'],pat:'echauffement',cat:'echauffement',lvl:1,u:'sec',s:[30,40],emo:'🐈',avoid:['poignets'],
+ steps:['À quatre pattes.','Arrondis le dos vers le plafond en rentrant le menton.','Puis creuse doucement le dos en regardant devant toi.','Alterne lentement.'],tips:['Bouge au rythme de ta respiration.'],breath:'Souffle en arrondissant, inspire en creusant.'},
+{id:'balancier-jambes',n:'Balancier de jambe',eq:[],z:['echauffement'],pat:'echauffement',cat:'echauffement',lvl:1,u:'sec',s:[30,30],emo:'🦶',
+ steps:['Debout, une main contre un mur.','Balance une jambe d’avant en arrière, de façon détendue.','Change de jambe à la moitié du temps.'],tips:['L’amplitude augmente petit à petit.'],breath:'Respire calmement.'},
+{id:'squat-echauffement',n:'Demi-squats lents',eq:[],z:['echauffement','jambes'],pat:'echauffement',cat:'echauffement',lvl:1,u:'sec',s:[30,30],emo:'🦵',
+ steps:['Pieds écartés de la largeur des hanches.','Descends à moitié comme pour t’asseoir, puis remonte.','Mouvement lent et facile.'],tips:['C’est juste pour réveiller les jambes.'],breath:'Respire calmement.'},
+{id:'rotation-buste',n:'Rotations du buste',eq:[],z:['echauffement'],pat:'echauffement',cat:'echauffement',lvl:1,u:'sec',s:[30,30],emo:'🌪️',
+ steps:['Debout, pieds écartés, bras pliés devant la poitrine.','Tourne doucement le buste d’un côté puis de l’autre.','Laisse les bras suivre le mouvement.'],tips:['Les hanches restent face à l’avant.'],breath:'Respire calmement.'},
+
+/* ---------- RETOUR AU CALME / ÉTIREMENTS ---------- */
+{id:'posture-enfant',n:'Posture de l’enfant',eq:['tapis'],z:['etirement','dos'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[30,45],emo:'🧸',
+ steps:['À genoux, assieds-toi sur tes talons.','Penche le buste vers l’avant, bras tendus devant toi, front au sol.','Relâche tout le dos.'],tips:['Écarte les genoux si c’est plus confortable.'],breath:'Respire profondément par le ventre.'},
+{id:'etirement-fessier',n:'Étirement des fesses allongée',eq:['tapis'],z:['etirement','fessiers'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[30,40],side:true,emo:'4️⃣',
+ steps:['Allongée sur le dos, genoux pliés.','Pose la cheville droite sur le genou gauche.','Attrape l’arrière de la cuisse gauche et ramène-la doucement vers toi.','Tiens, puis change de côté.'],tips:['Tu dois sentir un étirement doux dans la fesse, jamais une douleur.'],breath:'Respire lentement.'},
+{id:'etirement-ischios',n:'Étirement de l’arrière des cuisses',eq:['tapis'],z:['etirement','jambes'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[30,40],side:true,emo:'🦵',
+ steps:['Allongée sur le dos, une jambe pliée, pied au sol.','Lève l’autre jambe tendue, mains derrière la cuisse (ou élastique autour du pied).','Rapproche-la doucement de toi.','Tiens, puis change de côté.'],tips:['Le genou peut rester un peu plié.'],breath:'Respire lentement.'},
+{id:'etirement-quadriceps',n:'Étirement de l’avant des cuisses',eq:['tapis'],z:['etirement','jambes'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[30,40],side:true,emo:'🦵',
+ steps:['Allongée sur le côté.','Plie la jambe du dessus et attrape ta cheville.','Ramène doucement le talon vers la fesse, genoux l’un contre l’autre.','Tiens, puis change de côté.'],tips:['Pousse légèrement le bassin vers l’avant.'],breath:'Respire lentement.'},
+{id:'etirement-poitrine',n:'Étirement de la poitrine au mur',eq:[],z:['etirement','poitrine'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[30,40],side:true,emo:'🚪',
+ steps:['De côté contre un mur ou un cadre de porte.','Pose l’avant-bras contre le mur, coude à hauteur d’épaule.','Tourne doucement le buste vers l’extérieur.','Tiens, puis change de côté.'],tips:['Étirement doux, sans forcer l’épaule.'],breath:'Respire lentement.'},
+{id:'etirement-psoas',n:'Étirement de l’avant de la hanche',eq:['tapis'],z:['etirement','jambes'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[30,40],side:true,emo:'🧎‍♀️',
+ steps:['Un genou au sol (sur le tapis), l’autre pied devant toi.','Serre la fesse de la jambe arrière.','Avance doucement le bassin vers l’avant.','Tiens, puis change de côté.'],tips:['Garde le buste droit.'],breath:'Respire lentement.'},
+{id:'torsion-allongee',n:'Torsion allongée',eq:['tapis'],z:['etirement','dos'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[30,40],side:true,emo:'🌀',
+ steps:['Allongée sur le dos, bras en croix.','Ramène les genoux pliés vers toi, puis laisse-les tomber d’un côté.','Tourne la tête de l’autre côté.','Tiens, puis change de côté.'],tips:['Les épaules restent au sol.'],breath:'Respire profondément.'},
+{id:'respiration',n:'Respiration lente',eq:[],z:['etirement'],pat:'etirement',cat:'etirement',lvl:1,u:'sec',s:[60,60],emo:'🫧',
+ steps:['Allongée ou assise confortablement.','Inspire par le nez en 4 secondes en gonflant le ventre.','Souffle par la bouche en 6 secondes.','Continue jusqu’à la fin.'],tips:['Souffler plus longtemps qu’on inspire aide à se détendre.'],breath:'4 secondes pour inspirer, 6 secondes pour souffler.'}
+];
+const EXI = Object.fromEntries(EX.map(e=>[e.id,e]));
+
+/* ================= Données et outils ================= */
+const KEY='cannelleSport.v1';
+const SOFT_EQ=['chaise','table'];           // présents dans toutes les maisons
+const EQ={halteres:{t:'Haltères',e:'🏋️',d:'Deux petits poids'},elastique:{t:'Élastique long',e:'〰️',d:'Une bande à tirer, avec ou sans poignées'},miniband:{t:'Mini-bande',e:'⭕',d:'Un petit élastique en boucle pour les jambes'},tapis:{t:'Tapis',e:'🧘‍♀️',d:'Ou une grande serviette'},ballon:{t:'Ballon de gym',e:'⚽',d:'Le gros ballon pour s’asseoir'},marche:{t:'Une marche',e:'🪜',d:'Un escalier ou une marche stable'},canape:{t:'Canapé stable',e:'🛋️',d:'Pour s’appuyer le haut du dos'}};
+const GOALS={tonifier:{t:'Tonifier tout le corps',e:'✨'},fessiers:{t:'Fessiers et jambes',e:'🍑'},ventre:{t:'Ventre et taille',e:'🌙'},bras:{t:'Bras et épaules',e:'💪'},dos:{t:'Dos et posture',e:'🧍‍♀️'},poids:{t:'Perdre du poids',e:'⚖️'},energie:{t:'Plus d’énergie, meilleur moral',e:'🔋'},regles:{t:'Moins mal pendant les règles',e:'🌸'},souplesse:{t:'Être plus souple',e:'🤸‍♀️'}};
+const AVOID={genoux:'Genoux',dos:'Bas du dos',poignets:'Poignets',epaules:'Épaules'};
+const ZONES={fessiers:'Fessiers',jambes:'Jambes',bras:'Bras',epaules:'Épaules',poitrine:'Poitrine',dos:'Dos',abdos:'Ventre',cardio:'Cardio',echauffement:'Échauffement',etirement:'Étirement'};
+const CAT={force:'Renforcement',gainage:'Gainage',cardio:'Cardio doux',echauffement:'Échauffement',etirement:'Retour au calme'};
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const JC=['D','L','M','M','J','V','S'];
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const FB={facile:{t:'Facile',e:'😌'},ok:{t:'Parfait',e:'🙂'},dur:{t:'Trop dur',e:'😣'},douleur:{t:'Douleur',e:'⚠️'}};
+
+const el=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayKey=()=>keyOf(new Date());
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d);};
+const diffDays=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
+const weekStart=k=>{const d=parseKey(k);const w=(d.getDay()+6)%7;return addDays(k,-w);};
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const fmtLong=k=>{const d=parseKey(k);return JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()];};
+const fmtMin=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+pad(m%60);};
+const fmtClock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60);};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+function emptyState(){return {v:1,profile:null,prog:{},chosen:{},excluded:[],sessions:[],walks:{},settings:{sound:true,voice:true,restEx:30,restRound:75},startDate:null};}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);return Object.assign(emptyState(),s,{settings:Object.assign(emptyState().settings,s.settings||{})});}}catch(e){}return emptyState();}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast('⚠️ Impossible d’enregistrer sur cet appareil');return false;}}
+let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ================= Images (générées à part) ================= */
+function imgTag(src,emo,cls){return `<span class="pic ${cls||''}"><img src="${src}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="pic-emo">${emo||'🐶'}</span></span>`;}
+const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.png',e.emo,cls);
+const CAN={coucou:'👋',sport:'🏋️',bravo:'🎉',repos:'😴',attend:'🥺',fier:'😎',dodo:'💤',calin:'🤗'};
+const canImg=(k,cls)=>imgTag('img/cannelle/'+k+'.png','🐶',cls+' can');
+
+/* ================= Disponibilité des exercices ================= */
+function hasEq(e){const P=S.profile||{eq:[]};return e.eq.every(q=>SOFT_EQ.includes(q)||P.eq.includes(q));}
+function okEx(e){const P=S.profile||{avoid:[]};return hasEq(e)&&!(e.avoid||[]).some(a=>P.avoid.includes(a))&&!S.excluded.includes(e.id);}
+function target(e){const p=S.prog[e.id];return p&&p.t!=null?p.t:(e.u==='reps'?e.r[0]:e.s[0]);}
+function targetTxt(e,t){t=t==null?target(e):t;return e.u==='reps'?`${t} ${e.side?'de chaque côté':'répétitions'}`:`${t} s${e.side?' de chaque côté':''}`;}
+function exSeconds(e,t){t=t==null?target(e):t;const one=e.u==='reps'?t*3.6:t;return one*(e.side?2:1)+(e.side&&e.u==='sec'?5:0);}
+
+/* ================= Construction des séances =================
+ Principes (voir l’onglet « Pourquoi ça marche ») :
+ - 2 à 3 séances de renforcement par semaine, corps entier, jours non consécutifs
+ - débutante : 1 tour les 2 premières semaines, puis 2, puis 3 (selon le temps choisi)
+ - 8 à 20 répétitions, arrêtées 2-3 répétitions avant de ne plus pouvoir
+ - circuit en alternant les muscles : chaque muscle se repose plusieurs minutes
+ - progression quand c’est « facile », retour en arrière si « trop dur » ou douleur      */
+const SLOTS={
+ 'A-jambes':{pat:['squat'],start:['assis-debout','squat-appui','squat']},
+ 'A-pousse':{pat:['pousse'],start:['pompe-mur','pompe-inclinee','developpe-sol']},
+ 'A-tirage':{pat:['tirage','posture'],start:['rowing-appui','rowing-elastique','y-couche']},
+ 'A-fessiers':{pat:['pont'],start:['pont-fessier','hip-thrust']},
+ 'A-ventre':{pat:['ventre'],start:['bascule-bassin','dead-bug-bras','talons-alternes']},
+ 'B-charniere':{pat:['charniere','pont'],start:['charniere','pont-fessier']},
+ 'B-fente':{pat:['fente','abduction'],start:['step-up','fente-statique-appui','coquillage']},
+ 'B-epaules':{pat:['pousse-haut','pousse'],start:['developpe-epaules','developpe-elastique','pompe-mur']},
+ 'B-posture':{pat:['posture','tirage'],start:['y-couche','ecarte-elastique','rowing-elastique']},
+ 'B-gainage':{pat:['planche'],start:['gainage-genoux']},
+ 'X-abduction':{pat:['abduction'],start:['coquillage','abduction-couchee']},
+ 'X-extension':{pat:['extension-hanche','abduction'],start:['kickback','abduction-couchee']},
+ 'X-mollets':{pat:['mollets'],start:['mollets']},
+ 'X-biceps':{pat:['biceps'],start:['curl','curl-elastique']},
+ 'X-triceps':{pat:['triceps'],start:['triceps-nuque','kickback-triceps','dips-chaise']},
+ 'X-epaules':{pat:['isolation-epaules'],start:['elevations-laterales','elevations-laterales-elastique']},
+ 'X-cote':{pat:['planche-cote'],start:['gainage-lateral-genoux']},
+ 'X-flexion':{pat:['flexion-tronc','ventre'],start:['crunch','talons-alternes']},
+ 'X-dos':{pat:['posture'],start:['ecarte-elastique','oiseau','superman']},
+ 'X-tirage':{pat:['tirage'],start:['rowing-appui','rowing-elastique']},
+ 'X-poitrine':{pat:['isolation-poitrine'],start:['ecarte-sol']}
+};
+const GOAL_SLOTS={
+ fessiers:{A:['X-abduction','X-mollets'],B:['X-extension','X-abduction']},
+ bras:{A:['X-biceps','X-epaules'],B:['X-triceps','X-biceps']},
+ ventre:{A:['X-cote','X-flexion'],B:['X-flexion','X-cote']},
+ dos:{A:['X-dos'],B:['X-tirage']},
+ tonifier:{A:['X-abduction'],B:['X-biceps']}
+};
+function slotEx(slot){
+ const def=SLOTS[slot];const cur=S.chosen[slot]&&EXI[S.chosen[slot]];
+ if(cur&&okEx(cur)&&def.pat.includes(cur.pat))return cur;
+ for(const id of def.start){const e=EXI[id];if(e&&okEx(e))return e;}
+ const list=EX.filter(e=>def.pat.includes(e.pat)&&okEx(e)&&(e.cat==='force'||e.cat==='gainage')).sort((a,b)=>a.lvl-b.lvl);
+ return list[0]||null;
+}
+function phaseRounds(){const n=S.sessions.filter(s=>s.kind==='A'||s.kind==='B'||s.kind==='C').length;return n<4?1:n<10?2:3;}
+function phaseName(){const r=phaseRounds();return r===1?'Découverte':r===2?'Construction':'Progression';}
+function maxRounds(dur){return dur<=10?1:dur<=20?2:3;}
+function circuitSize(dur){return dur<=10?5:dur<=20?6:7;}
+
+function warmup(dur){const P=S.profile;const L=['cercles-bras','squat-echauffement','cercles-hanches','rotation-buste'];if(P.eq.includes('tapis'))L.splice(2,0,'chat-vache');const n=dur<=10?2:dur<=20?3:4;return L.filter(id=>okEx(EXI[id])).slice(0,n);}
+function cooldown(dur,extra){const P=S.profile;let L=['posture-enfant','etirement-fessier','etirement-ischios','torsion-allongee','etirement-poitrine','etirement-psoas'];if(P.goals.includes('fessiers'))L=['etirement-fessier','etirement-psoas','posture-enfant','etirement-ischios','torsion-allongee'];
+ let n=dur<=10?1:dur<=20?2:3;if(P.goals.includes('souplesse'))n+=2;if(extra)n+=extra;
+ const out=L.filter(id=>okEx(EXI[id])).slice(0,n);if(P.goals.includes('regles')||P.goals.includes('energie'))out.push('respiration');return out;}
+
+function buildStrength(kind,dur){
+ const P=S.profile;const base=kind==='A'?['A-jambes','A-pousse','A-fessiers','A-tirage','A-ventre']:['B-charniere','B-fente','B-epaules','B-posture','B-gainage'];
+ const slots=base.slice();const size=circuitSize(dur);
+ const extras=[];P.goals.forEach(g=>{const gs=GOAL_SLOTS[g];if(gs)gs[kind].forEach(s=>{if(!extras.includes(s))extras.push(s);});});
+ for(const s of extras){if(slots.length>=size)break;if(!slots.includes(s))slots.push(s);}
+ const used=new Set();const items=[];
+ for(const s of slots){const e=slotEx(s);if(e&&!used.has(e.id)){used.add(e.id);items.push({slot:s,id:e.id});}}
+ // si une zone sensible a retiré un exercice, on complète avec un autre
+ const fill=['X-abduction','X-dos','X-cote','X-biceps','X-mollets','X-flexion'];
+ for(const s of fill){if(items.length>=Math.min(size,5))break;const e=slotEx(s);if(e&&!used.has(e.id)){used.add(e.id);items.push({slot:s,id:e.id});}}
+ return items;
+}
+function buildCardio(dur){
+ const P=S.profile;const C=EX.filter(e=>e.cat==='cardio'&&okEx(e));const order=['marche-place','step-touch','genoux-marches','boxe','talons-fesses','jumping-doux','squat-bras','patineur-doux','montee-escalier'];
+ const cardio=order.map(id=>EXI[id]).filter(e=>e&&C.includes(e));
+ const core=['A-ventre','B-gainage','X-cote','X-flexion'].map(slotEx).filter(Boolean);
+ const items=[];const n=circuitSize(dur);let ci=0,ki=0;const wk=Math.floor(S.sessions.length/2);
+ for(let i=0;i<n;i++){if(i%2===0||!core.length){const e=cardio[(ci+wk)%cardio.length];ci++;if(e&&!items.some(x=>x.id===e.id))items.push({slot:'cardio',id:e.id,work:40});}else{const e=core[ki%core.length];ki++;if(e&&!items.some(x=>x.id===e.id))items.push({slot:['A-ventre','B-gainage','X-cote','X-flexion'][(ki-1)%4],id:e.id});}}
+ return items;
+}
+/* Plan de la semaine : les jours choisis reçoivent A, B, puis C (cardio doux + ventre), puis A/B en alternance */
+function planFor(k){
+ const P=S.profile;if(!P)return null;const dow=parseKey(k).getDay();const days=P.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));const idx=days.indexOf(dow);if(idx<0)return null;
+ const wkNum=Math.floor(diffDays(weekStart(S.startDate||k),weekStart(k))/7);
+ const seq=days.length===2?['A','B']:days.length===3?['A','B','C']:['A','B','C',wkNum%2?'B':'A'];
+ let kind=seq[idx]||'A';
+ if(days.length===2&&wkNum%2)kind=kind==='A'?'B':'A';
+ return kind;
+}
+const KIND={A:{t:'Force · Corps entier A',e:'💪',d:'Jambes, poussée, fessiers, dos, ventre'},B:{t:'Force · Corps entier B',e:'🔥',d:'Arrière des cuisses, fentes, épaules, posture, gainage'},C:{t:'Cardio doux & ventre',e:'💃',d:'Bouger sans sauter, et renforcer le ventre'},doux:{t:'Séance douce',e:'🌸',d:'Pour les jours de règles ou de fatigue'},express:{t:'Express 10 min',e:'⚡',d:'Quand tu as peu de temps'}};
+
+function makeSession(kind,dur){
+ const P=S.profile;dur=dur||P.dur;
+ let wu,main,cd,rounds,label=KIND[kind]||KIND.A;
+ if(kind==='doux'){
+  wu=['chat-vache','cercles-hanches','rotation-buste'].filter(id=>okEx(EXI[id]));
+  main=['bascule-bassin','pont-fessier','dead-bug-bras','coquillage'].filter(id=>okEx(EXI[id])).map(id=>({slot:'doux',id,easy:true}));
+  cd=['posture-enfant','etirement-fessier','torsion-allongee','respiration'].filter(id=>okEx(EXI[id]));rounds=1;
+ }else if(kind==='express'){
+  const k2=(S.sessions.filter(s=>s.kind==='A').length<=S.sessions.filter(s=>s.kind==='B').length)?'A':'B';
+  wu=warmup(10);main=buildStrength(k2,10);cd=cooldown(10);rounds=1;
+ }else if(kind==='C'){
+  wu=warmup(dur);main=buildCardio(dur);cd=cooldown(dur);rounds=Math.min(maxRounds(dur),Math.max(1,phaseRounds()));
+ }else{
+  wu=warmup(dur);main=buildStrength(kind,dur);cd=cooldown(dur);rounds=Math.min(maxRounds(dur),phaseRounds());
+ }
+ return {kind,label,dur,rounds,wu,main,cd};
+}
+function sessionSeconds(sess){
+ const st=S.settings;let t=0;
+ sess.wu.forEach(id=>t+=EXI[id].s[0]);
+ for(let r=0;r<sess.rounds;r++){sess.main.forEach((m,i)=>{const e=EXI[m.id];t+=m.work||exSeconds(e,m.easy?(e.u==='reps'?e.r[0]:e.s[0]):null);t+=i<sess.main.length-1?(m.work?20:st.restEx):0;});if(r<sess.rounds-1)t+=st.restRound;}
+ sess.cd.forEach(id=>{const e=EXI[id];t+=e.s[0]*(e.side?2:1)+(e.side?5:0);});
+ return t+20;
+}
+
+/* ================= Progression ================= */
+function stepOf(e){return e.u==='reps'?(e.r[1]-e.r[0]>=8?2:1):5;}
+function applyFeedback(id,fb,slot){
+ const e=EXI[id];if(!e||e.cat==='echauffement'||e.cat==='etirement'||e.cat==='cardio')return null;
+ const p=S.prog[id]||(S.prog[id]={t:target(e),hist:[]});p.hist=(p.hist||[]).concat({d:todayKey(),fb}).slice(-12);
+ const max=e.u==='reps'?e.r[1]:e.s[1],min=e.u==='reps'?e.r[0]:e.s[0],st=stepOf(e);let msg=null;
+ if(fb==='facile'){
+  if(p.t+st<=max){p.t+=st;msg=`${e.n} : on passe à ${targetTxt(e,p.t)}.`;}
+  else if(e.harder&&EXI[e.harder]&&okEx(EXI[e.harder])&&slot){const h=EXI[e.harder];S.chosen[slot]=h.id;S.prog[h.id]=S.prog[h.id]||{t:h.u==='reps'?h.r[0]:h.s[0],hist:[]};msg=`Nouveau niveau débloqué : ${h.n} !`;}
+  else{p.t=max;}
+ }else if(fb==='dur'){
+  if(p.t-st>=min){p.t-=st;msg=`${e.n} : on redescend à ${targetTxt(e,p.t)}.`;}
+  else if(e.easier&&EXI[e.easier]&&okEx(EXI[e.easier])&&slot){S.chosen[slot]=e.easier;msg=`${e.n} remplacé par ${EXI[e.easier].n}, plus doux.`;}
+ }else if(fb==='douleur'){
+  const pains=p.hist.filter(h=>h.fb==='douleur').length;
+  if(slot&&e.easier&&EXI[e.easier]&&okEx(EXI[e.easier])){S.chosen[slot]=e.easier;msg=`${e.n} remplacé par ${EXI[e.easier].n}.`;}
+  if(pains>=2&&!S.excluded.includes(id)){S.excluded.push(id);if(slot&&S.chosen[slot]===id)delete S.chosen[slot];msg=`${e.n} est retiré de ton programme.`;}
+ }
+ return msg;
+}
+
+/* ================= Messages de Cannelle ================= */
+const MSG={
+ matin:['Coucou {p} ! Bien dormi ? Moi j’ai fait 14 heures de sieste.','Bonjour {p} ! Aujourd’hui, on bouge un peu ensemble ?','Debout {p} ! Je t’attends avec mon bandeau de sport.'],
+ aprem:['Hey {p} ! Petite séance avant que je fasse ma sieste ?','{p}, j’ai mis mes baskets. Enfin… mes pattes.','Un petit effort maintenant, une grosse fierté après !'],
+ soir:['Bonsoir {p} ! Une séance douce avant de se poser ?','Ce soir on se bouge un peu, et après câlin sous la couverture.','Pas besoin d’être parfaite, juste de commencer.'],
+ repos:['Aujourd’hui c’est repos : tes muscles se reconstruisent pendant ce temps-là.','Jour de repos ! Une petite marche, c’est encore mieux.','Repos mérité. Moi je repose toute la journée, c’est mon métier.'],
+ fait:['Séance faite ! Je suis tellement fier de toi.','Bravo {p} ! Tu mérites une crêpe (et moi aussi).','C’est fait ! Chaque séance compte, même les petites.'],
+ rate:['Tu as raté une séance ? Ce n’est pas grave du tout. On reprend aujourd’hui ?','Une journée manquée ne change rien. L’important, c’est de revenir.'],
+ go:['Allez, on y va ensemble !','Respire, souris, c’est parti !','Je compte avec toi !'],
+ repos_ex:['Bois une gorgée d’eau.','Secoue un peu tes bras et tes jambes.','Respire profondément par le ventre.','Tu t’en sors super bien.','La lenteur, c’est la force.','Pense à rentrer un peu le ventre au prochain exercice.'],
+ bravo:['Incroyable ! Tu l’as fait !','Waouh, quelle championne !','Je te donne la patte, tu l’as bien mérité !']
+};
+function msg(type){const P=S.profile||{};return rnd(MSG[type]).replace(/\{p\}/g,esc(P.prenom||''));}
+
+/* ================= Navigation ================= */
+let tab='home';
+function show(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();window.scrollTo(0,0);}
+function render(){if(!S.profile)return;({home:renderHome,plan:renderPlan,lib:renderLib,prog:renderProg}[tab]||renderHome)();}
+
+/* ================= Accueil ================= */
+function doneOn(k){return S.sessions.filter(s=>s.date===k&&s.done);}
+function weekMinutes(ws){let t=0;for(let i=0;i<7;i++){const k=addDays(ws,i);doneOn(k).forEach(s=>t+=s.secs||0);t+=(S.walks[k]||0)*60;}return Math.round(t/60);}
+function ringSVG(p,size,stroke,col,bg){const r=(size-stroke)/2,c=2*Math.PI*r;return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${bg||'#f3e8e2'}" stroke-width="${stroke}"/><circle class="fg" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.max(0,Math.min(1,p)))}" style="transition:stroke-dashoffset .6s"/></svg>`;}
+function renderHome(){
+ const P=S.profile,k=todayKey(),h=new Date().getHours(),kind=planFor(k),done=doneOn(k).length>0;
+ const ws=weekStart(k);let planned=0,did=0;
+ let wk='';for(let i=0;i<7;i++){const d=addDays(ws,i),pk=planFor(d),dn=doneOn(d).length>0;if(pk)planned++;if(dn)did++;
+  const cls=(dn?'done':pk?(d<k?'miss':'plan'):'')+(d===k?' tdy':'');
+  wk+=`<div class="wd ${cls}">${JC[parseKey(d).getDay()]}<span class="dot">${dn?'✓':pk?(pk==='C'?'💃':'💪'):(S.walks[d]?'🚶‍♀️':'·')}</span></div>`;}
+ const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(planFor(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
+ let bub=done?msg('fait'):missed&&!done?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
+ let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?'☀️':'🌙'}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">⚙️</button></div>
+ <div class="cannelle">${canImg(done?'bravo':kind?'sport':'repos')}<div class="bubble">${bub}</div></div>`;
+ if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
+  html+=`<div class="today"><div class="k">Séance du jour</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
+  <div class="meta"><span>⏱️ ${fmtMin(sessionSeconds(sess))}</span><span>🔁 ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>🏋️ ${n} exercices</span></div>
+  <button class="btn" data-a="preview" data-k="${kind}">Voir et commencer</button></div>`;}
+ else if(done){const s=doneOn(k)[0];html+=`<div class="today done"><div class="k">Aujourd’hui</div><h2>✓ Séance faite !</h2><div class="hint" style="color:#fff;opacity:.92">${esc(KIND[s.kind]?KIND[s.kind].t:'Séance')} · ${fmtMin(s.secs||0)}</div><div class="meta"></div><button class="btn" data-a="walk">🚶‍♀️ Ajouter une marche</button></div>`;}
+ else{html+=`<div class="today rest"><div class="k">Aujourd’hui</div><h2>🌙 Jour de repos</h2><div class="hint" style="color:#fff;opacity:.92">Tes muscles se renforcent pendant le repos. Une marche de 15 à 30 minutes est idéale aujourd’hui.</div><div class="meta"></div><button class="btn" data-a="walk">🚶‍♀️ J’ai marché</button></div>`;}
+ const mins=weekMinutes(ws),goal=150;
+ html+=`<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="ring">${ringSVG(mins/goal,86,10,'#ff6a4d')}<div class="rv">${mins}<small>/ ${goal} min</small></div></div><div style="flex:1"><b>Cette semaine</b><div class="hint" style="margin-top:2px">${did} séance${did>1?'s':''} sur ${planned} prévue${planned>1?'s':''}</div><div class="hint">${mins} minutes actives sur ${goal} conseillées (séances + marche)</div></div></div><div class="week" style="margin-top:14px">${wk}</div></div>`;
+ html+=`<div class="acts">
+  <button class="act" data-a="preview" data-k="doux"><span class="ai">🌸</span><b>Séance douce</b><small>Règles, fatigue ou douleurs : 12 min tout en douceur</small></button>
+  <button class="act" data-a="preview" data-k="express"><span class="ai">⚡</span><b>Express 10 min</b><small>Peu de temps ? Le minimum qui compte</small></button>
+  <button class="act" data-a="walk"><span class="ai">🚶‍♀️</span><b>J’ai marché</b><small>${S.walks[k]?S.walks[k]+' min notées aujourd’hui':'Note tes minutes de marche'}</small></button>
+  <button class="act" data-a="why"><span class="ai">🔬</span><b>Pourquoi ça marche</b><small>Ce que dit la science sur ton programme</small></button></div>`;
+ el('v-home').innerHTML=html;
+}
+
+/* ================= Programme ================= */
+function renderPlan(){
+ const P=S.profile,k=todayKey(),ws=weekStart(k);
+ let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${phaseName()} · ${P.days.length} séances par semaine · ${P.dur} min</div></div><button class="iconbtn" data-a="editProfile" aria-label="Modifier">✏️</button></div>`;
+ const r=phaseRounds();
+ html+=`<div class="card"><b>Où tu en es</b><div class="hint" style="margin:4px 0 10px">${r===1?'Les 4 premières séances servent à apprendre les mouvements : 1 tour seulement, sans forcer.':r===2?'Ton corps s’habitue : on passe à 2 tours.':'Tu es prête pour 3 tours (si ton temps le permet).'}</div>
+ <div class="row"><div><span class="pill ${r>=1?'':'gray'}">1. Découverte</span></div><div><span class="pill ${r>=2?'':'gray'}">2. Construction</span></div><div><span class="pill ${r>=3?'':'gray'}">3. Progression</span></div></div></div>`;
+ html+=`<div class="sec-t">Cette semaine</div><div class="card">`;
+ for(let i=0;i<7;i++){const d=addDays(ws,i),pk=planFor(d),dn=doneOn(d).length>0;
+  html+=`<div class="exrow" ${pk?`data-a="preview" data-k="${pk}"`:''} style="cursor:${pk?'pointer':'default'}"><span class="pic" style="width:46px;height:46px;border-radius:14px;background:${dn?'#e1f6ee':pk?'#ffe9e2':'#f6f0eb'}"><span class="pic-emo" style="display:block;font-size:22px">${dn?'✅':pk?KIND[pk].e:'🌙'}</span></span><div class="tx"><b>${cap(JOURS[parseKey(d).getDay()])}${d===k?' · aujourd’hui':''}</b><span>${pk?KIND[pk].t:'Repos · marche conseillée'}</span></div>${pk?'<span class="go">›</span>':''}</div>`;}
+ html+=`</div>`;
+ ['A','B'].concat(P.days.length>=3?['C']:[]).forEach(kd=>{const sess=makeSession(kd);
+  html+=`<div class="sec-t">${KIND[kd].e} ${KIND[kd].t}</div><div class="card">`;
+  sess.main.forEach(m=>{const e=EXI[m.id];html+=`<button class="exrow" data-a="ex" data-id="${e.id}" data-slot="${m.slot}">${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${m.work?m.work+' s':targetTxt(e)} · ${lvlDots(e.lvl)}</span></div><span class="go">›</span></button>`;});
+  html+=`<div class="hint" style="margin-top:8px">Touche un exercice pour voir comment le faire ou le remplacer.</div></div>`;});
+ el('v-plan').innerHTML=html;
+}
+function lvlDots(l){let s='<span class="lvl">';for(let i=1;i<=5;i++)s+=`<i class="${i<=l?'f':''}"></i>`;return s+'</span>';}
+
+/* ================= Bibliothèque ================= */
+let libZone='tout',libMine=true;
+function renderLib(){
+ let html=`<div class="top"><div><h1>Exercices</h1><div class="sub">${EX.filter(okEx).length} exercices possibles avec ton matériel</div></div></div>`;
+ const zs=['tout','fessiers','jambes','abdos','bras','epaules','dos','poitrine','cardio','etirement'];
+ html+=`<div class="chips" style="margin-bottom:10px">${zs.map(z=>`<button class="chip ${libZone===z?'on':''}" data-a="libz" data-z="${z}">${z==='tout'?'Tout':ZONES[z]}</button>`).join('')}</div>
+ <div class="seg" style="margin-bottom:12px"><button class="${libMine?'on':''}" data-a="libm" data-v="1">Avec mon matériel</button><button class="${libMine?'':'on'}" data-a="libm" data-v="0">Tous</button></div>`;
+ const L=EX.filter(e=>(libZone==='tout'||e.z.includes(libZone)||(libZone==='etirement'&&e.cat==='echauffement'))&&(!libMine||okEx(e)));
+ const groups={};L.forEach(e=>{(groups[e.cat]=groups[e.cat]||[]).push(e);});
+ Object.keys(CAT).forEach(c=>{if(!groups[c])return;html+=`<div class="sec-t">${CAT[c]}</div><div class="card">`;groups[c].sort((a,b)=>a.lvl-b.lvl).forEach(e=>{html+=`<button class="exrow" data-a="ex" data-id="${e.id}">${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${e.z.filter(z=>ZONES[z]&&z!=='echauffement'&&z!=='etirement').map(z=>ZONES[z]).join(' · ')||CAT[e.cat]} ${lvlDots(e.lvl)}${okEx(e)?'':' · '+(hasEq(e)?'à éviter pour toi':'matériel manquant')}</span></div><span class="go">›</span></button>`;});html+='</div>';});
+ if(!L.length)html+=`<div class="card hint">Aucun exercice ici avec ton matériel.</div>`;
+ el('v-lib').innerHTML=html;
+}
+function openEx(id,slot){
+ const e=EXI[id];const t=target(e);
+ const eqTxt=e.eq.filter(q=>!SOFT_EQ.includes(q)).map(q=>EQ[q]?EQ[q].e+' '+EQ[q].t:q).concat(e.eq.includes('chaise')?['🪑 Chaise']:[]).concat(e.eq.includes('table')?['🍽️ Table ou plan de travail']:[]);
+ let html=`<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2>
+ <div class="zones"><span class="pill">${CAT[e.cat]}</span>${e.z.filter(z=>ZONES[z]&&z!=='echauffement'&&z!=='etirement').map(z=>`<span class="pill vio">${ZONES[z]}</span>`).join('')}<span class="pill gray">Niveau ${e.lvl}/5</span></div>
+ <div class="hint" style="margin-bottom:6px">${eqTxt.length?'Matériel : '+eqTxt.join(', '):'Sans matériel'} · Ton objectif actuel : <b style="color:var(--acc)">${targetTxt(e,t)}</b></div>
+ <div class="sec-t" style="margin-top:12px">Comment faire</div><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ ${(e.tips||[]).map(s=>`<div class="tip">💡 <span>${esc(s)}</span></div>`).join('')}
+ <div class="tip" style="background:var(--vio-soft)">🫁 <span>${esc(e.breath)}</span></div>`;
+ const alt=[];if(e.easier&&EXI[e.easier])alt.push(['Plus facile',EXI[e.easier]]);if(e.harder&&EXI[e.harder])alt.push(['Plus difficile',EXI[e.harder]]);
+ if(alt.length)html+=`<div class="sec-t" style="margin-top:14px">Variantes</div><div class="card" style="margin-bottom:8px">${alt.map(([l,a])=>`<button class="exrow" data-a="ex" data-id="${a.id}" ${slot?`data-slot="${slot}"`:''}>${exImg(a)}<div class="tx"><b>${esc(a.n)}</b><span>${l}${okEx(a)?'':' · pas disponible pour toi'}</span></div><span class="go">›</span></button>`).join('')}</div>`;
+ if(slot&&SLOTS[slot]){const others=EX.filter(x=>SLOTS[slot].pat.includes(x.pat)&&okEx(x)&&x.id!==id&&(x.cat==='force'||x.cat==='gainage'));const cur=slotEx(slot);
+  if(cur&&cur.id!==id&&okEx(e))html+=`<button class="btn" data-a="useEx" data-id="${id}" data-slot="${slot}" style="margin-top:8px">Utiliser cet exercice dans mon programme</button>`;
+  else if(others.length)html+=`<div class="sec-t" style="margin-top:14px">Remplacer par</div><div class="card">${others.map(a=>`<button class="exrow" data-a="ex" data-id="${a.id}" data-slot="${slot}">${exImg(a)}<div class="tx"><b>${esc(a.n)}</b><span>${lvlDots(a.lvl)}</span></div><span class="go">›</span></button>`).join('')}</div>`;}
+ openSheet(html);
+}
+
+/* ================= Feuilles ================= */
+function openSheet(html,mount){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheetBg';bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)closeSheet();});document.body.appendChild(bg);document.body.style.overflow='hidden';if(mount)mount(bg.querySelector('.sheet'));}
+function closeSheet(){const b=el('sheetBg');if(b)b.remove();if(!el('pl')&&!el('ob'))document.body.style.overflow='';}
+function openWalk(){const k=todayKey();openSheet(`<div class="grab"></div><h2>🚶‍♀️ J’ai marché</h2><p class="hint">La marche rapide compte dans tes minutes actives de la semaine. Objectif santé : 150 minutes par semaine au total.</p>
+ <div class="chips" style="margin:12px 0">${[10,15,20,30,45,60].map(m=>`<button class="chip" data-m="${m}">${m} min</button>`).join('')}</div>
+ <input type="number" id="wMin" inputmode="numeric" placeholder="Ou écris le nombre de minutes" value="${S.walks[k]||''}">
+ <div style="height:12px"></div><button class="btn" id="wOk">Enregistrer</button>${S.walks[k]?'<button class="btn ghost" id="wDel" style="margin-top:8px">Effacer la marche du jour</button>':''}`,s=>{
+ s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{s.querySelector('#wMin').value=b.dataset.m;});
+ s.querySelector('#wOk').onclick=()=>{const v=parseInt(s.querySelector('#wMin').value,10);if(!(v>0&&v<600)){toast('Indique un nombre de minutes');return;}S.walks[k]=v;save();closeSheet();render();toast('Marche enregistrée ✓ Cannelle est jaloux, il veut sa promenade aussi.');};
+ const d=s.querySelector('#wDel');if(d)d.onclick=()=>{delete S.walks[k];save();closeSheet();render();};});}
+
+/* ================= Aperçu de séance ================= */
+let prevDur=null;
+function openPreview(kind){
+ const P=S.profile;const dur=kind==='express'||kind==='doux'?null:(prevDur||P.dur);
+ const sess=makeSession(kind,dur||undefined);const secs=sessionSeconds(sess);
+ const row=(e,txt,slot)=>`<button class="exrow" data-a="ex" data-id="${e.id}" ${slot&&SLOTS[slot]?`data-slot="${slot}"`:''}>${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${txt}</span></div><span class="go">›</span></button>`;
+ let html=`<div class="grab"></div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><p class="hint" style="margin:0 0 10px">${KIND[kind].d}</p>
+ <div class="zones"><span class="pill">⏱️ environ ${fmtMin(secs)}</span><span class="pill vio">🔁 ${sess.rounds} tour${sess.rounds>1?'s':''}</span>${kind!=='doux'&&kind!=='express'?`<span class="pill gray">${phaseName()}</span>`:''}</div>`;
+ if(dur)html+=`<div class="seg" style="margin:10px 0 4px">${[10,20,30].map(d=>`<button class="${d===dur?'on':''}" data-a="pdur" data-d="${d}" data-k="${kind}">${d} min</button>`).join('')}</div>`;
+ html+=`<div class="sec-t" style="margin-top:12px">1 · Échauffement</div><div class="card">${sess.wu.map(id=>row(EXI[id],EXI[id].s[0]+' s')).join('')}</div>
+ <div class="sec-t">2 · Circuit${sess.rounds>1?' × '+sess.rounds+' tours':''}</div><div class="card">${sess.main.map(m=>{const e=EXI[m.id];return row(e,m.work?m.work+' s':targetTxt(e,m.easy?(e.u==='reps'?e.r[0]:e.s[0]):null),m.slot);}).join('')}
+ <div class="hint" style="margin-top:8px">Repos ${S.settings.restEx} s entre deux exercices, ${S.settings.restRound} s entre deux tours. Touche un exercice pour le voir ou le remplacer.</div></div>
+ <div class="sec-t">3 · Retour au calme</div><div class="card">${sess.cd.map(id=>{const e=EXI[id];return row(e,e.s[0]+' s'+(e.side?' de chaque côté':''));}).join('')}</div>`;
+ if(S.sessions.filter(s=>s.done).length<2)html+=`<div class="note-sci">💡 <b>Pour ta première séance :</b> va doucement. Arrête chaque série quand il te resterait encore 2 ou 3 répétitions possibles. C’est normal d’avoir un peu de courbatures le lendemain, elles diminuent très vite les séances suivantes.</div><div style="height:10px"></div>`;
+ html+=`<button class="btn" data-a="start" data-k="${kind}" data-d="${dur||''}">▶︎ Commencer</button>`;
+ openSheet(html);
+}
+
+/* ================= Sons, voix, écran allumé ================= */
+let AC=null;
+function audioInit(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+function beep(f,d,v){if(!S.settings.sound||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(v||0.25,AC.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+0.05);}catch(e){}}
+function ding(){beep(880,.15);setTimeout(()=>beep(1320,.25),160);}
+let voiceFr=null;
+function say(t){if(!S.settings.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.02;if(!voiceFr){const vs=speechSynthesis.getVoices();voiceFr=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Marie|Thomas|Google/.test(v.name))||vs.find(v=>/^fr/i.test(v.lang))||null;}if(voiceFr)u.voice=voiceFr;speechSynthesis.speak(u);}catch(e){}}
+let wakeLock=null;
+async function keepAwake(on){try{if(on&&'wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen');}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null;}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PL&&!PL.paused)keepAwake(true);});
+
+/* ================= Lecteur ================= */
+let PL=null,plTimer=null;
+function buildSteps(sess){
+ const st=[],R=sess.rounds;
+ const timed=(id,phase,sec,extra)=>{const e=EXI[id];if(e.side){st.push(Object.assign({t:'ex',id,phase,sec,side:'Côté droit'},extra));st.push({t:'switch',sec:5,id});st.push(Object.assign({t:'ex',id,phase,sec,side:'Côté gauche',second:true},extra));}else st.push(Object.assign({t:'ex',id,phase,sec},extra));};
+ sess.wu.forEach(id=>timed(id,'Échauffement',EXI[id].s[0],{warm:true}));
+ st.push({t:'rest',sec:15,label:'C’est parti pour le circuit',big:true});
+ for(let r=0;r<R;r++){sess.main.forEach((m,i)=>{const e=EXI[m.id];const phase=`Circuit · tour ${r+1}/${R}`;const tg=m.easy?(e.u==='reps'?e.r[0]:e.s[0]):target(e);
+   if(m.work)st.push({t:'ex',id:m.id,phase,sec:m.work,slot:m.slot,main:true,round:r});
+   else if(e.u==='sec')timed(m.id,phase,tg,{slot:m.slot,main:true,round:r});
+   else st.push({t:'ex',id:m.id,phase,reps:tg,slot:m.slot,main:true,round:r});
+   const last=i===sess.main.length-1;
+   if(!last)st.push({t:'rest',sec:m.work?20:S.settings.restEx});
+   else if(r<R-1)st.push({t:'rest',sec:S.settings.restRound,label:`Fin du tour ${r+1} !`,big:true});});}
+ st.push({t:'rest',sec:10,label:'Bravo ! Place au retour au calme',big:true});
+ sess.cd.forEach(id=>timed(id,'Retour au calme',EXI[id].s[0],{calm:true}));
+ return st;
+}
+function startSession(kind,dur){
+ closeSheet();audioInit();if(window.speechSynthesis)try{speechSynthesis.getVoices();}catch(e){}
+ const sess=makeSession(kind,dur||undefined);const steps=buildSteps(sess);
+ PL={sess,steps,i:0,start:Date.now(),paused:false,left:0,endAt:0,readyUntil:0,doneMain:{},kind};
+ const ov=document.createElement('div');ov.id='pl';ov.className='pl';ov.addEventListener('click',plClick);document.body.appendChild(ov);document.body.style.overflow='hidden';
+ keepAwake(true);say(msg('go'));enterStep();
+}
+function curStep(){return PL.steps[PL.i];}
+function nextExStep(from){for(let j=from;j<PL.steps.length;j++)if(PL.steps[j].t==='ex')return PL.steps[j];return null;}
+function enterStep(){
+ const s=curStep();if(!s){finishSession(true);return;}
+ PL.paused=false;
+ if(s.t==='ex'){const e=EXI[s.id];
+  if(s.sec){const ready=s.second?0:3;PL.readyUntil=Date.now()+ready*1000;PL.endAt=PL.readyUntil+s.sec*1000;}else{PL.readyUntil=0;PL.endAt=0;}
+  if(!s.second)say(`${e.n}. ${s.reps?s.reps+(e.side?' de chaque côté':' répétitions'):s.sec+' secondes'+(e.side?' de chaque côté':'')}.`);
+  else say('Autre côté.');
+ }else{PL.endAt=Date.now()+s.sec*1000;const n=nextExStep(PL.i+1);
+  if(s.t==='switch')say('Change de côté.');
+  else if(n&&s.sec>=10)say((s.label?s.label+'. ':'Repos. ')+'Ensuite : '+EXI[n.id].n+'.');}
+ PL.lastBeep=null;draw();clearInterval(plTimer);plTimer=setInterval(tick,200);
+}
+function tick(){
+ if(!PL||PL.paused)return;const s=curStep();if(!s)return;const now=Date.now();
+ if(s.t==='ex'&&s.sec&&now<PL.readyUntil){const r=Math.ceil((PL.readyUntil-now)/1000);if(PL.lastBeep!==('r'+r)){PL.lastBeep='r'+r;beep(660,.12);}updRing();return;}
+ if(PL.endAt){const left=(PL.endAt-now)/1000;
+  if(left<=3.05&&left>0){const b=Math.ceil(left);if(PL.lastBeep!==b){PL.lastBeep=b;beep(740,.12);}}
+  if(left<=0){if(s.t==='ex')ding();else beep(1040,.3);advance();return;}
+  if(s.t==='ex'&&s.sec&&!PL.halfSaid&&s.sec>=30&&left<=s.sec/2&&left>s.sec/2-0.3){PL.halfSaid=true;say('La moitié !');}
+ }
+ updRing();
+}
+function advance(){const s=curStep();if(s&&s.t==='ex'&&s.main)PL.doneMain[s.id]=(PL.doneMain[s.id]||0)+(s.second||!EXI[s.id].side||s.reps?1:0);PL.halfSaid=false;PL.i++;enterStep();}
+function back(){let j=PL.i-1;while(j>0&&PL.steps[j].t!=='ex')j--;PL.i=Math.max(0,j);enterStep();}
+function updRing(){
+ const s=curStep();const ov=el('pl');if(!ov||!s)return;const t=ov.querySelector('.pl-ring .t'),fg=ov.querySelector('.pl-ring circle.fg');if(!t)return;
+ const now=Date.now();let left,total;
+ if(s.t==='ex'&&now<PL.readyUntil){t.innerHTML=`${Math.ceil((PL.readyUntil-now)/1000)}<small>prête ?</small>`;if(fg)fg.style.strokeDashoffset=fg.dataset.c;return;}
+ total=s.sec;left=PL.paused?PL.left:Math.max(0,(PL.endAt-now)/1000);
+ t.innerHTML=`${fmtClock(left)}<small>${s.t==='ex'?'restant':'repos'}</small>`;
+ if(fg){const c=+fg.dataset.c;fg.style.strokeDashoffset=c*(1-left/total);}
+}
+function plRing(){const size=200,stroke=12,r=(size-stroke)/2,c=2*Math.PI*r;return `<div class="pl-ring"><svg width="${size}" height="${size}"><circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${stroke}"/><circle class="fg" data-c="${c}" cx="100" cy="100" r="${r}" fill="none" stroke="#ff8f6b" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="0" style="transition:stroke-dashoffset .25s linear"/></svg><div class="t"></div></div>`;}
+function draw(){
+ const ov=el('pl');if(!ov)return;const s=curStep();const exSteps=PL.steps.filter(x=>x.t==='ex'&&!x.second);const curIdx=(()=>{let n=-1;for(let j=0;j<=PL.i&&j<PL.steps.length;j++)if(PL.steps[j].t==='ex'&&!PL.steps[j].second)n++;return n;})();
+ const prog=`<div class="pl-prog">${exSteps.map((x,j)=>`<i class="${j<curIdx||(j===curIdx&&s.t!=='ex')?'d':j===curIdx?'c':''}"></i>`).join('')}</div>`;
+ let body='',foot='';ov.classList.toggle('rest',s.t!=='ex');
+ if(s.t==='ex'){const e=EXI[s.id];
+  body=`<div class="pl-phase">${esc(s.phase)}${s.side?' · '+s.side:''}</div><div class="pl-body">${exImg(e,'pl-pic')}<h2>${esc(e.n)}</h2>`;
+  if(s.sec)body+=`${plRing()}`;
+  else body+=`<div class="tgt">${s.reps} ${e.side?'<span style="font-size:20px">de chaque côté</span>':'<span style="font-size:20px">répétitions</span>'}</div><div class="cue">${esc(e.steps[Math.min(2,e.steps.length-1)])}</div>`;
+  body+=`<button class="pl-howto" data-p="how">Comment faire ?</button></div>`;
+  foot=s.sec?`<div class="pl-mini"><button data-p="back">⏮ Retour</button><button data-p="pause">⏸ Pause</button><button data-p="skip">Passer ⏭</button></div>`
+   :`<button class="btn" data-p="done">✓ C’est fait</button><div class="pl-mini"><button data-p="back">⏮ Retour</button><button data-p="pause">⏸ Pause</button><button data-p="skip">Passer ⏭</button></div>`;
+ }else{const n=nextExStep(PL.i+1);const ne=n&&EXI[n.id];
+  body=`<div class="pl-phase">${s.t==='switch'?'Change de côté':esc(s.label||'Repos')}</div><div class="pl-body">${plRing()}`;
+  if(ne&&s.t!=='switch')body+=`<div class="pl-next">${exImg(ne)}<div><small>Ensuite</small><b>${esc(ne.n)}</b><span>${n.reps?n.reps+(ne.side?' de chaque côté':' répétitions'):n.sec+' s'+(ne.side?' de chaque côté':'')}</span></div></div>`;
+  if(s.t==='switch')body+=`<div class="cue">Même exercice, de l’autre côté.</div>`;
+  else body+=`<div class="pl-can">${canImg(s.big?'bravo':'repos')}<span>${esc(s.big&&s.label?msg('bravo'):msg('repos_ex'))}</span></div>`;
+  body+=`</div>`;
+  foot=`<div class="pl-mini"><button data-p="plus">+15 s</button><button data-p="pause">⏸ Pause</button><button data-p="skip">Passer ⏭</button></div>`;}
+ ov.innerHTML=`<div class="pl-top"><button data-p="pause" aria-label="Pause">✕</button>${prog}<button data-p="sound" aria-label="Son">${S.settings.sound?'🔊':'🔇'}</button></div>${body}<div class="pl-foot">${foot}</div>`;
+ updRing();
+}
+function pause(on){if(!PL)return;const s=curStep();
+ if(on){if(PL.paused)return;PL.paused=true;const now=Date.now();PL.left=PL.endAt?Math.max(0,(PL.endAt-now)/1000):0;PL.readyLeft=Math.max(0,(PL.readyUntil-now)/1000);
+  const ov=el('pl');const p=document.createElement('div');p.className='pause-ov';p.id='pauseOv';
+  p.innerHTML=`<h2>Pause</h2><button class="btn" data-p="resume">▶︎ Reprendre</button><button class="btn ghost" data-p="how" style="background:rgba(255,255,255,.12);color:#fff">Comment faire cet exercice ?</button><button class="btn ghost" data-p="stop" style="background:rgba(255,255,255,.12);color:#ffb38a">Arrêter la séance</button>`;ov.appendChild(p);
+ }else{if(!PL.paused)return;PL.paused=false;const now=Date.now();if(PL.endAt){PL.readyUntil=now+PL.readyLeft*1000;PL.endAt=(PL.readyLeft>0?PL.readyUntil+(s.sec*1000):now+PL.left*1000);}const p=el('pauseOv');if(p)p.remove();}
+}
+function plClick(e){
+ const b=e.target.closest('[data-p]');if(!b||!PL)return;const a=b.dataset.p;audioInit();
+ if(a==='done'){ding();advance();}
+ else if(a==='skip'){if(PL.paused)pause(false);PL.i++;enterStep();}
+ else if(a==='back'){if(PL.paused)pause(false);back();}
+ else if(a==='pause')pause(true);
+ else if(a==='resume')pause(false);
+ else if(a==='plus'){PL.endAt+=15000;const s=curStep();s.sec+=15;updRing();}
+ else if(a==='sound'){S.settings.sound=!S.settings.sound;S.settings.voice=S.settings.sound;save();if(!S.settings.sound&&window.speechSynthesis)speechSynthesis.cancel();draw();}
+ else if(a==='how'){const s=curStep();const id=s.t==='ex'?s.id:(nextExStep(PL.i)||{}).id;if(id){pause(true);openSheet(howHTML(EXI[id]));const bg=el('sheetBg');bg.style.zIndex=70;}}
+ else if(a==='stop'){const any=Object.keys(PL.doneMain).length>0;finishSession(false,any);}
+}
+function howHTML(e){return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${(e.tips||[]).map(s=>`<div class="tip">💡 <span>${esc(s)}</span></div>`).join('')}<div class="tip" style="background:var(--vio-soft)">🫁 <span>${esc(e.breath)}</span></div><div style="height:12px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
+
+/* ================= Fin de séance ================= */
+function finishSession(complete,partial){
+ clearInterval(plTimer);keepAwake(false);if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
+ const secs=Math.round((Date.now()-PL.start)/1000);const sess=PL.sess;const doneIds=Object.keys(PL.doneMain);
+ const ov=el('pl');if(ov)ov.remove();
+ if(!complete&&!partial){PL=null;document.body.style.overflow='';toast('Séance arrêtée. Pas grave, Cannelle t’attend la prochaine fois.');render();return;}
+ const rec={id:'s'+Date.now(),date:todayKey(),kind:sess.kind,secs,rounds:sess.rounds,items:sess.main.map(m=>({id:m.id,slot:m.slot,n:PL.doneMain[m.id]||0})),done:true,complete:!!complete};
+ PL=null;if(complete){ding();say(msg('bravo'));}
+ const fbList=sess.kind==='doux'?[]:rec.items.filter(x=>x.n>0&&EXI[x.id].cat!=='cardio');
+ let html=`<div class="grab"></div><div class="fin">${canImg('bravo','can-big')}<h2 style="font-size:28px">${complete?'Séance terminée !':'Bien joué quand même !'}</h2><p class="hint" style="margin:4px 0 0">${esc(msg('fait'))}</p>
+ <div class="stats3"><div><b>${fmtMin(secs)}</b><small>de sport</small></div><div><b>${doneIds.length}</b><small>exercices</small></div><div><b>${S.sessions.filter(s=>s.done).length+1}</b><small>séances en tout</small></div></div></div>`;
+ if(fbList.length)html+=`<div class="sec-t">Comment c’était ? (pour adapter la prochaine séance)</div><div class="card">${fbList.map(x=>{const e=EXI[x.id];return `<div class="fbrow" data-id="${x.id}" data-slot="${x.slot}"><b>${esc(e.n)}</b> <span class="hint">· ${targetTxt(e)}</span><div class="chips">${Object.entries(FB).map(([k,v])=>`<button class="chip ${k==='ok'?'on':''}" data-v="${k}">${v.e} ${v.t}</button>`).join('')}</div></div>`;}).join('')}<div class="hint" style="margin-top:10px">« Facile » : tu aurais pu en faire beaucoup plus. « Trop dur » : tu n’as pas réussi ou c’était épuisant. « Douleur » : une douleur qui pique, pas la brûlure normale du muscle.</div></div>`;
+ html+=`<div class="sec-t">Comment tu te sens ?</div><div class="moods">${['😫','😕','🙂','😊','🤩'].map((m,i)=>`<button data-mood="${i+1}">${m}</button>`).join('')}</div><div style="height:16px"></div><button class="btn" id="finOk">Enregistrer</button>`;
+ openSheet(html,s=>{
+  s.querySelectorAll('.fbrow .chip').forEach(c=>c.onclick=()=>{c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');});
+  s.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{s.querySelectorAll('[data-mood]').forEach(x=>x.classList.remove('on'));b.classList.add('on');rec.mood=+b.dataset.mood;});
+  s.querySelector('#finOk').onclick=()=>{
+   const msgs=[];rec.fb={};
+   s.querySelectorAll('.fbrow').forEach(r=>{const v=(r.querySelector('.chip.on')||{}).dataset;const fb=v?v.v:'ok';rec.fb[r.dataset.id]=fb;const m=applyFeedback(r.dataset.id,fb,r.dataset.slot);if(m)msgs.push(m);});
+   if(!S.startDate)S.startDate=todayKey();S.sessions.push(rec);save();closeSheet();render();
+   if(msgs.length)setTimeout(()=>openSheet(`<div class="grab"></div><div class="cannelle">${canImg('fier')}<div class="bubble">J’ai adapté ta prochaine séance !</div></div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div><button class="btn" onclick="closeSheet()">Super</button>`),250);
+   else toast('Séance enregistrée ✓');
+  };
+ });
+ if(complete)confetti();
+}
+function confetti(){const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const x=c.getContext('2d');const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio;
+ const cols=['#ff6a4d','#ffb38a','#7c5cff','#4fd1a0','#ffd166'];const P=Array.from({length:120},()=>({x:W/2,y:H*0.35,vx:(Math.random()-.5)*14*devicePixelRatio,vy:(Math.random()*-14-4)*devicePixelRatio,r:(4+Math.random()*5)*devicePixelRatio,c:rnd(cols),a:Math.random()*6,s:Math.random()*.2+.05}));
+ let f=0;(function loop(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=0.35*devicePixelRatio;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});if(++f<160)requestAnimationFrame(loop);else c.remove();})();}
+
+/* ================= Questionnaire de départ ================= */
+let OB=null;
+function startOnboarding(edit){
+ const P=S.profile||{};
+ OB={i:0,edit:!!edit,d:{prenom:P.prenom||'Kira',eq:(P.eq||['tapis']).slice(),goals:(P.goals||[]).slice(),avoid:(P.avoid||[]).slice(),days:(P.days||[1,3,5]).slice(),dur:P.dur||20,hour:P.hour||'18:30',kg:P.kg||2}};
+ if(edit)OB.i=2;
+ let ov=el('ob');if(!ov){ov=document.createElement('div');ov.id='ob';ov.className='ob';ov.addEventListener('click',obClick);document.body.appendChild(ov);}
+ document.body.style.overflow='hidden';obDraw();
+}
+const OB_STEPS=['hello','name','eq','goals','avoid','days','dur','ready'];
+function obDraw(){
+ const ov=el('ob'),id=OB_STEPS[OB.i],d=OB.d;let body='',foot='',canNext=true;
+ if(id==='hello'){body=`<div style="text-align:center;margin-top:4vh">${canImg('coucou','').replace('class="pic','style="width:170px;height:170px;border-radius:50%;margin:0 auto 18px;box-shadow:var(--sh)" class="pic')}<h2>Salut, moi c’est Cannelle !</h2><p class="lead">Je vais être ton coach. On va faire du sport ensemble, tout doucement, à la maison. Je vais te poser quelques questions pour préparer un programme rien que pour toi.</p></div>`;foot=`<button class="btn" data-o="next">C’est parti</button>`;}
+ else if(id==='name'){body=`<h2>Comment je t’appelle ?</h2><p class="lead">Promis, je ne le dirai à personne (sauf peut-être au chat du voisin).</p><input type="text" id="obName" value="${esc(d.prenom)}" autocomplete="given-name">`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+ else if(id==='eq'){body=`<h2>Quel matériel as-tu ?</h2><p class="lead">Coche tout ce que tu as. Une chaise et une table suffisent pour commencer.</p>${Object.entries(EQ).map(([k,v])=>`<button class="opt ${d.eq.includes(k)?'on':''}" data-o="eq" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b><small>${v.d}</small></span><span class="ck"></span></button>`).join('')}
+  ${d.eq.includes('halteres')?`<div class="card" style="margin-top:6px"><b>Poids de chaque haltère</b><div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3,4,5].map(k=>`<button class="chip ${d.kg===k?'on':''}" data-o="kg" data-v="${k}">${String(k).replace('.',',')} kg</button>`).join('')}</div></div>`:''}`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+ else if(id==='goals'){canNext=d.goals.length>0;body=`<h2>Qu’est-ce que tu aimerais ?</h2><p class="lead">Choisis jusqu’à 3 objectifs. Le programme s’adapte à ce que tu choisis.</p>${Object.entries(GOALS).map(([k,v])=>`<button class="opt ${d.goals.includes(k)?'on':''}" data-o="goal" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b></span><span class="ck"></span></button>`).join('')}
+  ${d.goals.includes('ventre')||d.goals.includes('poids')?`<div class="note-sci">🔬 <b>À savoir :</b> on ne peut pas choisir où le corps perd sa graisse. Des études l’ont vérifié : faire beaucoup d’abdos n’affine pas plus le ventre que le reste. Ce qui fait baisser la graisse, c’est l’ensemble des séances, la marche et l’alimentation. Par contre, renforcer le ventre le rend plus ferme et améliore la posture.</div>`:''}`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>Continuer</button>`;}
+ else if(id==='avoid'){body=`<h2>Une zone fragile ?</h2><p class="lead">Si une zone te fait mal souvent, j’évite les exercices qui la sollicitent.</p>${Object.entries(AVOID).map(([k,v])=>`<button class="opt ${d.avoid.includes(k)?'on':''}" data-o="avoid" data-v="${k}"><span class="oe">${{genoux:'🦵',dos:'🔙',poignets:'✋',epaules:'💪'}[k]}</span><span class="ot"><b>${v}</b></span><span class="ck"></span></button>`).join('')}<button class="opt ${!d.avoid.length?'on':''}" data-o="avoidNone"><span class="oe">👍</span><span class="ot"><b>Aucune</b></span><span class="ck"></span></button>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+ else if(id==='days'){const n=d.days.length;canNext=n>=2&&n<=4;const ord=[1,2,3,4,5,6,0];const consec=ord.some((x,i)=>d.days.includes(x)&&d.days.includes(ord[(i+1)%7]));
+  body=`<h2>Quels jours pour le sport ?</h2><p class="lead">Choisis 2 à 4 jours. 3 jours non consécutifs, c’est l’idéal pour débuter.</p><div class="days">${ord.map(x=>`<button class="${d.days.includes(x)?'on':''}" data-o="day" data-v="${x}">${JC[x]}</button>`).join('')}</div>
+  <p class="hint" style="margin-top:12px;text-align:center">${n} jour${n>1?'s':''} choisi${n>1?'s':''}${n<2?' · il en faut au moins 2':n>4?' · 4 maximum pour bien récupérer':''}</p>
+  ${consec&&canNext?`<div class="note-sci">Deux jours d’affilée, c’est possible : les séances alternent les exercices pour que les muscles récupèrent.</div>`:''}
+  <div class="note-sci">🔬 Les recommandations pour débuter le renforcement musculaire, et celles pour le SOPK, conseillent au moins 2 séances par semaine, sur des jours non consécutifs.</div>`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>Continuer</button>`;}
+ else if(id==='dur'){body=`<h2>Combien de temps par séance ?</h2><p class="lead">Tu pourras changer à chaque séance. Commencer court, c’est plus facile à tenir.</p><div class="bigchoices">${[10,20,30].map(m=>`<button class="${d.dur===m?'on':''}" data-o="dur" data-v="${m}"><b>${m}</b><small>minutes</small></button>`).join('')}</div>
+  <div style="margin-top:22px"><b>À quelle heure tu préfères faire ta séance ?</b><p class="hint" style="margin:4px 0 8px">Pour que Cannelle te le rappelle. Faire son sport toujours au même moment aide à en faire une habitude.</p><input type="time" id="obHour" value="${esc(d.hour)}"></div>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+ else if(id==='ready'){const days=d.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>JOURS[x]).join(', ');
+  body=`<div style="text-align:center">${canImg('fier','').replace('class="pic','style="width:130px;height:130px;border-radius:50%;margin:0 auto 14px;box-shadow:var(--sh)" class="pic')}</div><h2>Ton programme est prêt, ${esc(d.prenom)} !</h2>
+  <div class="card"><div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">📅</span></span><div class="tx"><b>${d.days.length} séances par semaine</b><span>${cap(days)}</span></div></div>
+  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">⏱️</span></span><div class="tx"><b>${d.dur} minutes</b><span>Échauffement, circuit, retour au calme</span></div></div>
+  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🌱</span></span><div class="tx"><b>On commence tout doux</b><span>4 séances de découverte, puis ça augmente petit à petit selon ce que tu ressens</span></div></div>
+  <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🎯</span></span><div class="tx"><b>${d.goals.map(g=>GOALS[g].t).join(', ')}</b><span>Exercices choisis pour tes objectifs</span></div></div></div>
+  <div class="note-sci">À la fin de chaque séance, tu me dis si c’était facile ou trop dur, et j’adapte la suivante. Il faut environ 2 mois pour qu’une habitude devienne automatique, et rater une séance de temps en temps ne change rien.</div>`;
+  foot=`<button class="btn" data-o="finish">${OB.edit?'Enregistrer':'Découvrir mon programme'}</button>`;}
+ const pct=Math.round(OB.i/(OB_STEPS.length-1)*100);
+ ov.innerHTML=`<div class="ob-top">${OB.i>0&&!(OB.edit&&OB.i===2)?'<button class="iconbtn" data-o="back" aria-label="Retour">‹</button>':OB.edit?'<button class="iconbtn" data-o="close" aria-label="Fermer">✕</button>':''}<div class="ob-bar"><i style="width:${pct}%"></i></div></div><div class="ob-body">${body}</div><div class="ob-foot">${foot}</div>`;
+}
+function obClick(e){
+ const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o,v=b.dataset.v,d=OB.d;
+ const n=el('obName');if(n)d.prenom=n.value.trim()||d.prenom;const h=el('obHour');if(h&&h.value)d.hour=h.value;
+ const tog=(arr,x)=>{const i=arr.indexOf(x);if(i>=0)arr.splice(i,1);else arr.push(x);};
+ if(a==='next'){if(b.disabled)return;OB.i++;obDraw();el('ob').scrollTo(0,0);}
+ else if(a==='back'){OB.i--;obDraw();}
+ else if(a==='close'){el('ob').remove();OB=null;document.body.style.overflow='';}
+ else if(a==='eq'){tog(d.eq,v);obDraw();}
+ else if(a==='kg'){d.kg=+v;obDraw();}
+ else if(a==='goal'){if(!d.goals.includes(v)&&d.goals.length>=3){toast('3 objectifs maximum');return;}tog(d.goals,v);obDraw();}
+ else if(a==='avoid'){tog(d.avoid,v);obDraw();}
+ else if(a==='avoidNone'){d.avoid=[];obDraw();}
+ else if(a==='day'){const x=+v;if(!d.days.includes(x)&&d.days.length>=4){toast('4 jours maximum');return;}tog(d.days,x);obDraw();}
+ else if(a==='dur'){d.dur=+v;obDraw();}
+ else if(a==='finish'){const wasNew=!S.profile;S.profile=Object.assign({},S.profile||{},d);if(!S.startDate)S.startDate=todayKey();save();el('ob').remove();OB=null;document.body.style.overflow='';
+  document.querySelector('.tabs').style.display='';show('home');toast(wasNew?'Bienvenue '+d.prenom+' ! 🐶':'Programme mis à jour ✓');}
+}
+
+/* ================= Progrès ================= */
+let calMonth=null;
+function renderProg(){
+ const k=todayKey();const done=S.sessions.filter(s=>s.done);const totalSec=done.reduce((a,s)=>a+(s.secs||0),0);
+ let streak=0;{let ws=weekStart(k);const cur=weekMinutes(ws);if(cur>=1)ws=ws;for(let i=cur>0?0:1;i<52;i++){const w=addDays(weekStart(k),-7*i);const n=S.sessions.filter(s=>s.done&&weekStart(s.date)===w).length;if(n>=2)streak++;else break;}}
+ let html=`<div class="top"><div><h1>Mes progrès</h1><div class="sub">${done.length} séance${done.length>1?'s':''} depuis le début</div></div></div>
+ <div class="stats3"><div><b>${done.length}</b><small>séances</small></div><div><b>${fmtMin(totalSec)}</b><small>de sport</small></div><div><b>${streak}</b><small>semaine${streak>1?'s':''} d’affilée*</small></div></div>
+ <p class="hint" style="margin:-6px 2px 12px">* semaines avec au moins 2 séances</p>`;
+ // minutes par semaine
+ let bars='';for(let i=7;i>=0;i--){const ws=addDays(weekStart(k),-7*i);const m=weekMinutes(ws);const d=parseKey(ws);bars+=`<div class="b ${m>=150?'goal':''}"><span style="font-weight:700;color:var(--ink)">${m||''}</span><i style="height:${Math.min(100,m/150*100)}%"></i>${d.getDate()}/${d.getMonth()+1}</div>`;}
+ html+=`<div class="card"><b>Minutes actives par semaine</b><div class="hint">Objectif santé : 150 minutes (séances + marche). En vert : objectif atteint.</div><div class="bars">${bars}</div></div>`;
+ // calendrier
+ const cm=calMonth||k.slice(0,7);const [y,mo]=cm.split('-').map(Number);const first=new Date(y,mo-1,1);const nd=new Date(y,mo,0).getDate();const off=(first.getDay()+6)%7;
+ let cal=['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');for(let i=0;i<off;i++)cal+='<div></div>';
+ for(let d=1;d<=nd;d++){const dk=y+'-'+pad(mo)+'-'+pad(d);const sd=doneOn(dk).length,w=S.walks[dk];cal+=`<div class="d ${sd?'s':w?'w':''} ${dk===k?'t':''}">${sd?'💪':w?'🚶‍♀️':d}</div>`;}
+ html+=`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><button class="iconbtn" data-a="calp" style="width:34px;height:34px;box-shadow:none;background:#f6f0eb">‹</button><b>${cap(MOIS[mo-1])} ${y}</b><button class="iconbtn" data-a="caln" style="width:34px;height:34px;box-shadow:none;background:#f6f0eb">›</button></div><div class="cal">${cal}</div></div>`;
+ // niveaux
+ const used=Object.keys(S.prog).filter(id=>EXI[id]&&S.prog[id].hist&&S.prog[id].hist.length);
+ if(used.length){html+=`<div class="sec-t">Tes exercices</div><div class="card">${used.map(id=>{const e=EXI[id],p=S.prog[id];const start=e.u==='reps'?e.r[0]:e.s[0];const up=p.t-start;return `<button class="exrow" data-a="ex" data-id="${id}">${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${targetTxt(e,p.t)} ${up>0?`<span class="pill ok">+${up}${e.u==='reps'?'':' s'}</span>`:''} ${lvlDots(e.lvl)}</span></div><span class="go">›</span></button>`;}).join('')}</div>`;}
+ // badges
+ const nb=done.length,minutes=Math.round(totalSec/60),walkDays=Object.keys(S.walks).length,lvl3=Object.keys(S.chosen).some(s=>EXI[S.chosen[s]]&&EXI[S.chosen[s]].lvl>=3);
+ const B=[['🌱','Première séance','Le plus dur, c’est de commencer.',nb>=1],['🔥','5 séances','Le corps commence à s’adapter.',nb>=5],['💪','10 séances','Tu passes à la phase Progression.',nb>=10],['🏆','25 séances','Une vraie sportive.',nb>=25],['⏱️','5 heures de sport','Au total depuis le début.',minutes>=300],['🚶‍♀️','10 marches','Cannelle approuve les promenades.',walkDays>=10],['📈','Niveau 3 débloqué','Un exercice plus difficile débloqué.',lvl3],['📅','4 semaines d’affilée','Avec au moins 2 séances chaque semaine.',streak>=4],['🧠','66 jours','Durée moyenne pour qu’une habitude devienne automatique.',S.startDate&&diffDays(S.startDate,k)>=66&&nb>=16]];
+ html+=`<div class="sec-t">Récompenses</div><div class="card">${B.map(([e,t,d,ok])=>`<div class="badge ${ok?'':'lock'}"><span class="be">${e}</span><div><b>${t}</b><div class="hint">${d}</div></div></div>`).join('')}</div>`;
+ const last=done.slice(-6).reverse();
+ if(last.length)html+=`<div class="sec-t">Dernières séances</div><div class="card">${last.map(s=>`<div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${(KIND[s.kind]||KIND.A).e}</span></span><div class="tx"><b>${esc((KIND[s.kind]||KIND.A).t)}</b><span>${cap(fmtLong(s.date))} · ${fmtMin(s.secs||0)}${s.mood?' · '+['😫','😕','🙂','😊','🤩'][s.mood-1]:''}</span></div></div>`).join('')}</div>`;
+ el('v-prog').innerHTML=html;
+}
+
+/* ================= Réglages ================= */
+function openSettings(){
+ const st=S.settings,P=S.profile;
+ openSheet(`<div class="grab"></div><h2>⚙️ Réglages</h2>
+ <div class="card"><div class="switch"><span><b>Bips</b><div class="hint">Compte à rebours et fin d’exercice</div></span><button class="tog ${st.sound?'on':''}" data-s="sound"></button></div>
+ <div class="switch"><span><b>Voix</b><div class="hint">Annonce le nom des exercices</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div></div>
+ <div class="card"><b>Repos entre deux exercices</b><div class="seg" style="margin:8px 0 14px">${[20,30,45,60].map(v=>`<button class="${st.restEx===v?'on':''}" data-r="restEx" data-v="${v}">${v} s</button>`).join('')}</div>
+ <b>Repos entre deux tours</b><div class="seg" style="margin-top:8px">${[60,75,90,120].map(v=>`<button class="${st.restRound===v?'on':''}" data-r="restRound" data-v="${v}">${v} s</button>`).join('')}</div>
+ <div class="hint" style="margin-top:10px">Les exercices s’enchaînent en changeant de muscle, donc chaque muscle se repose déjà plusieurs minutes entre deux séries.</div></div>
+ <div class="card"><button class="exrow" data-x="profile"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">✏️</span></span><div class="tx"><b>Modifier mon programme</b><span>Matériel, objectifs, jours, durée</span></div><span class="go">›</span></button>
+ <button class="exrow" data-x="why"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🔬</span></span><div class="tx"><b>Pourquoi ça marche</b><span>Les études derrière le programme</span></div><span class="go">›</span></button>
+ <button class="exrow" data-x="export"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">💾</span></span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder en lieu sûr</span></div><span class="go">›</span></button>
+ <button class="exrow" data-x="import"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">📂</span></span><div class="tx"><b>Restaurer une sauvegarde</b><span>Remplace les données actuelles</span></div><span class="go">›</span></button>
+ ${S.excluded.length?`<button class="exrow" data-x="unex"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">♻️</span></span><div class="tx"><b>Remettre les exercices retirés</b><span>${S.excluded.length} retiré${S.excluded.length>1?'s':''} pour douleur</span></div><span class="go">›</span></button>`:''}</div>
+ <button class="btn ghost" data-x="reset" style="color:#d9485f;background:#fde8ec">Tout effacer</button><input type="file" id="impF" accept=".json,application/json" style="display:none">`,s=>{
+  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st[b.dataset.s]=!st[b.dataset.s];b.classList.toggle('on',st[b.dataset.s]);save();if(b.dataset.s==='sound'&&st.sound){audioInit();ding();}if(b.dataset.s==='voice'&&st.voice)say('Coucou, c’est Cannelle !');});
+  s.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{st[b.dataset.r]=+b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
+  s.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
+   if(x==='profile'){closeSheet();startOnboarding(true);}
+   else if(x==='why'){closeSheet();openWhy();}
+   else if(x==='export')exportData();
+   else if(x==='import')s.querySelector('#impF').click();
+   else if(x==='unex'){S.excluded=[];save();closeSheet();render();toast('Exercices remis ✓');}
+   else if(x==='reset'){if(confirmBox('Effacer toutes les séances et le programme ?')){localStorage.removeItem(KEY);location.reload();}}});
+  s.querySelector('#impF').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!d.profile)throw 0;S=Object.assign(emptyState(),d);save();closeSheet();show('home');toast('Sauvegarde restaurée ✓');}catch(e){toast('Ce fichier n’est pas une sauvegarde valide');}};r.readAsText(f);};
+ });
+}
+function confirmBox(m){try{return window.confirm(m);}catch(e){return true;}}
+let _dl=null;try{if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(d=>{_dl=d;}).catch(()=>{});}catch(e){}
+async function saveFile(blob,name){
+ if(_dl){try{await _dl.save({filename:name,data:blob});toast('Fichier enregistré ✓');return;}catch(e){if(e&&e.code==='declined')return;}}
+ const file=new File([blob],name,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('Fichier enregistré ✓');
+}
+function exportData(){saveFile(new Blob([JSON.stringify(S)],{type:'application/json'}),'sport-cannelle-'+todayKey()+'.json');}
+
+/* ================= Pourquoi ça marche ================= */
+function openWhy(){
+ const W=[
+ ['💪 2 à 3 séances, corps entier','Pour une débutante, les grandes recommandations sur le renforcement musculaire conseillent 2 à 3 séances par semaine qui font travailler tout le corps. Les recommandations internationales sur le SOPK conseillent aussi du renforcement au moins 2 jours non consécutifs par semaine.','American College of Sports Medicine (2009, mise à jour 2026) · Recommandations internationales SOPK (2023)'],
+ ['🌱 Commencer avec 1 seule série','Au début, une seule série par exercice suffit à progresser. Les doses minimales (peu de séries, séances courtes) améliorent déjà la force chez les personnes qui ne font pas de sport. On ajoute des tours ensuite.','Revue « Minimal dose » (Sports Medicine, 2024)'],
+ ['🏋️ Des poids légers, ça marche','Avec des charges légères comme des haltères de 2 kg, les muscles se développent presque autant qu’avec des charges lourdes, à condition de faire assez de répétitions et de finir la série proche de la fatigue. C’est pour ça que tes répétitions augmentent, et que certains exercices sont faits lentement.','Méta-analyse Schoenfeld et al. (2017)'],
+ ['〰️ L’élastique vaut les haltères','Les études qui comparent l’entraînement avec élastique et avec des poids ou des machines trouvent des gains de force similaires.','Méta-analyse Lopes et al. (2019)'],
+ ['🛑 Pas besoin d’aller jusqu’à l’épuisement','S’arrêter quand il reste 2 ou 3 répétitions possibles donne quasiment les mêmes résultats qu’aller jusqu’au bout, avec moins de fatigue. D’où le bouton « Facile / Parfait / Trop dur » à la fin.','Méta-analyse Refalo et al. (2023)'],
+ ['⏱️ Les temps de repos','Se reposer un peu plus d’une minute entre deux séries d’un même muscle aide un peu plus le muscle, mais au-delà d’1 min 30 ça ne change plus grand-chose. En circuit, chaque muscle se repose pendant que tu en fais travailler un autre.','Méta-analyse Singer et al. (2024)'],
+ ['🎯 Le « ciblage » des graisses n’existe pas','Faire travailler une zone ne fait pas fondre la graisse de cette zone en particulier. On peut en revanche renforcer et raffermir les muscles d’une zone (fessiers, bras…).','Méta-analyse Ramírez-Campillo et al. (2022)'],
+ ['🍑 Fessiers : plusieurs exercices se valent','Le hip thrust et le squat développent les fessiers de façon similaire. Le programme mélange ponts, squats, fentes et écarts de jambes.','Plotkin et al. (2023)'],
+ ['👩 Les femmes progressent autant que les hommes','En proportion, les femmes gagnent autant de muscle que les hommes avec le même entraînement, et même un peu plus de force du haut du corps.','Méta-analyse Roberts et al. (2020)'],
+ ['🧬 SOPK','Le sport régulier améliore la condition physique, le tour de taille et la sensibilité à l’insuline chez les femmes avec un SOPK. Les recommandations visent 150 minutes d’activité modérée par semaine au total : c’est l’anneau de l’accueil.','Recommandations internationales SOPK (2023) · Position d’Exercise & Sports Science Australia (2024)'],
+ ['🌸 Règles douloureuses','Faire du sport régulièrement, même doux, réduit nettement l’intensité des douleurs de règles selon une revue Cochrane. Tu peux t’entraîner pendant tes règles : l’effet du cycle sur la performance est très faible.','Revue Cochrane Armour et al. (2019) · McNulty et al. (2020)'],
+ ['😊 Moral','Le renforcement musculaire, la marche et le yoga diminuent les symptômes de dépression, et le renforcement semble particulièrement efficace chez les femmes.','Méta-analyse Noetel et al., BMJ (2024)'],
+ ['🧘‍♀️ Échauffement et étirements','L’échauffement se fait en bougeant, pas en s’étirant longtemps : les étirements longs avant l’effort ne préviennent pas les blessures. Les étirements de fin servent à se détendre et à gagner en souplesse.','Revues systématiques Small et al. (2008) · Behm et al.'],
+ ['🧠 L’habitude','Il faut en moyenne 66 jours pour qu’un geste devienne automatique (entre 18 et 254 selon les gens). Rater une fois n’empêche pas l’habitude de se former. Faire sa séance au même moment de la journée aide beaucoup.','Lally et al. (2010)'],
+ ['👫 À deux, c’est plus facile','S’entraîner avec un partenaire, même à distance, aide à tenir plus longtemps l’effort.','Études sur l’effet Köhler (Feltz et al.)']];
+ openSheet(`<div class="grab"></div><h2>🔬 Pourquoi ça marche</h2><p class="hint">Chaque règle du programme vient d’études scientifiques. Voici l’essentiel, en simple.</p><div class="why">${W.map(([t,p,s])=>`<h3>${t}</h3><p>${p}</p><div class="src">${s}</div>`).join('')}</div><div style="height:14px"></div><button class="btn" onclick="closeSheet()">Fermer</button>`);
+}
+
+/* ================= Clics ================= */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('.tabs button');if(t){show(t.dataset.tab);return;}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='preview'){prevDur=null;openPreview(b.dataset.k);}
+ else if(a==='pdur'){prevDur=+b.dataset.d;openPreview(b.dataset.k);}
+ else if(a==='start')startSession(b.dataset.k,b.dataset.d?+b.dataset.d:null);
+ else if(a==='ex')openEx(b.dataset.id,b.dataset.slot);
+ else if(a==='useEx'){S.chosen[b.dataset.slot]=b.dataset.id;save();closeSheet();render();toast('Exercice remplacé ✓');}
+ else if(a==='walk')openWalk();
+ else if(a==='why')openWhy();
+ else if(a==='settings')openSettings();
+ else if(a==='editProfile')startOnboarding(true);
+ else if(a==='libz'){libZone=b.dataset.z;renderLib();}
+ else if(a==='libm'){libMine=b.dataset.v==='1';renderLib();}
+ else if(a==='calp'||a==='caln'){const cm=calMonth||todayKey().slice(0,7);const [y,m]=cm.split('-').map(Number);const d=new Date(y,m-1+(a==='caln'?1:-1),1);calMonth=d.getFullYear()+'-'+pad(d.getMonth()+1);renderProg();}
+});
+
+/* ================= Démarrage ================= */
+function init(){
+ if(!S.profile){document.querySelector('.tabs').style.display='none';startOnboarding(false);}
+ else show('home');
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+init();
+
+</script>
+</body>
+</html>

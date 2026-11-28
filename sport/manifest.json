@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Bouge avec Cannelle",
+  "short_name": "Sport Cannelle",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7f1",
+  "theme_color": "#fff7f1",
+  "lang": "fr",
+  "icons": [{ "src": "icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}
