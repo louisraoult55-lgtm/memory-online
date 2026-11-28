@@ -306,6 +306,21 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 .badge .lockic{font-size:18px;opacity:.75;margin-left:auto}
 .badge.lock .be img.ico{filter:grayscale(1);opacity:.5}
 
+/* Image entière dans « Comment faire » */
+.exhero{aspect-ratio:4/3}.exhero.wide{aspect-ratio:3/2}
+.exhero img,.pl-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.readbtn{width:100%;margin:2px 0 12px}.readbtn.on{background:var(--acc);color:#fff}
+.readbtn img.ico{width:22px;height:22px}
+.cntbox{margin-top:6px;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cnt{display:flex;align-items:baseline;gap:8px;color:#fff}.cnt b{font-size:46px;font-weight:900;line-height:1}.cnt span{color:#d8cfee;font-size:15px}
+.btn.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04);box-shadow:0 0 0 8px rgba(255,106,77,.25)}}
+
+.pl-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.pl-acts .pl-howto{margin-top:0}
+.pl-acts img.ico{width:20px;height:20px}
+.cntbox .cnt{justify-content:center}
+@media (max-height:720px){.pl-pic{max-height:30vh}.pl h2{font-size:23px}.pl .tgt{font-size:34px}.pl .cue{min-height:0;font-size:14px}.pl-ring{width:170px;height:170px}.pl-ring svg{width:170px;height:170px}}
+
 </style>
 </head>
 <body>
@@ -921,7 +936,7 @@ function openEx(id,slot){
  let html=`<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2>
  <div class="zones"><span class="pill">${CAT[e.cat]}</span>${e.z.filter(z=>ZONES[z]&&z!=='echauffement'&&z!=='etirement').map(z=>`<span class="pill vio">${ZONES[z]}</span>`).join('')}<span class="pill gray">Niveau ${e.lvl}/5</span></div>
  <div class="hint" style="margin-bottom:6px">${eqTxt.length?'Matériel : '+eqTxt.join(', '):'Sans matériel'} · Ton objectif actuel : <b style="color:var(--acc)">${targetTxt(e,t)}</b></div>
- <div class="sec-t" style="margin-top:12px">Comment faire</div><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ <div class="sec-t" style="margin-top:12px">Comment faire</div>${readBtn(e.id)}<ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
  ${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}
  <div class="tip" style="background:var(--vio-soft)">${E('souffle')} <span>${esc(e.breath)}</span></div>`;
  const alt=[];if(e.easier&&EXI[e.easier])alt.push(['Plus facile',EXI[e.easier]]);if(e.harder&&EXI[e.harder])alt.push(['Plus difficile',EXI[e.harder]]);
@@ -934,7 +949,7 @@ function openEx(id,slot){
 
 /* ================= Feuilles ================= */
 function openSheet(html,mount){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheetBg';bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)closeSheet();});document.body.appendChild(bg);document.body.style.overflow='hidden';if(mount)mount(bg.querySelector('.sheet'));}
-function closeSheet(){const b=el('sheetBg');if(b)b.remove();if(!el('pl')&&!el('ob'))document.body.style.overflow='';}
+function closeSheet(){if(typeof stopRead==='function')stopRead();const b=el('sheetBg');if(b)b.remove();if(!el('pl')&&!el('ob'))document.body.style.overflow='';}
 function openWalk(){const k=todayKey();openSheet(`<div class="grab"></div><h2>${E('marche')} J’ai marché</h2><p class="hint">La marche rapide compte dans tes minutes actives de la semaine. Objectif santé : 150 minutes par semaine au total.</p>
  <div class="chips" style="margin:12px 0">${[10,15,20,30,45,60].map(m=>`<button class="chip" data-m="${m}">${m} min</button>`).join('')}</div>
  <input type="number" id="wMin" inputmode="numeric" placeholder="Ou écris le nombre de minutes" value="${S.walks[k]||''}">
@@ -974,6 +989,16 @@ function frVoices(){try{return speechSynthesis.getVoices().filter(v=>/^fr/i.test
 function pickVoice(){const vs=frVoices();if(!vs.length)return null;const w=S.settings.voiceName&&vs.find(v=>v.name===S.settings.voiceName);return w||vs[0];}
 if(window.speechSynthesis)try{speechSynthesis.onvoiceschanged=()=>{voiceFr=null;};speechSynthesis.getVoices();}catch(e){}
 function say(t,force){if((!S.settings.voice&&!force)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(!voiceFr)voiceFr=pickVoice();if(voiceFr){u.voice=voiceFr;u.lang=voiceFr.lang;}const fem=voiceFr&&FEM.test(voiceFr.name)&&!MASC.test(voiceFr.name);u.pitch=fem?1.05:1.18;u.rate=0.98;speechSynthesis.speak(u);}catch(e){}}
+/* Lecture à voix haute des explications, phrase par phrase (plus fiable sur iPhone) */
+let READING=null;
+function exSpeech(e){const L=[e.n+'.'];e.steps.forEach((s,i)=>L.push((i===0?'D’abord : ':i===e.steps.length-1?'Enfin : ':'Ensuite : ')+s));(e.tips||[]).forEach(t=>L.push('Conseil : '+t));if(e.breath)L.push('Respiration : '+e.breath);return L;}
+function readEx(id,btn){if(!window.speechSynthesis){toast('La voix n’est pas disponible ici');return;}
+ if(READING===id){stopRead();return;}stopRead();READING=id;try{speechSynthesis.cancel();if(!voiceFr)voiceFr=pickVoice();
+  const parts=exSpeech(EXI[id]);parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voiceFr){u.voice=voiceFr;u.lang=voiceFr.lang;}u.rate=0.95;u.pitch=voiceFr&&FEM.test(voiceFr.name)&&!MASC.test(voiceFr.name)?1.05:1.18;if(i===parts.length-1)u.onend=()=>{if(READING===id){READING=null;readBtns();}};speechSynthesis.speak(u);});}catch(e){READING=null;}
+ readBtns();}
+function stopRead(){if(READING){READING=null;try{speechSynthesis.cancel();}catch(e){}readBtns();}}
+function readBtns(){document.querySelectorAll('[data-read]').forEach(b=>{const on=READING===b.dataset.read;b.classList.toggle('on',on);b.innerHTML=(on?E('muet')+' Arrêter la lecture':E('son')+' Écouter les explications');});}
+const readBtn=id=>`<button class="btn ghost small readbtn" data-read="${id}" onclick="readEx('${id}')">${E('son')} Écouter les explications</button>`;
 let wakeLock=null;
 async function keepAwake(on){try{if(on&&'wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen');}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null;}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PL&&!PL.paused)keepAwake(true);});
@@ -1015,10 +1040,26 @@ function enterStep(){
  }else{PL.endAt=Date.now()+s.sec*1000;const n=nextExStep(PL.i+1);
   if(s.t==='switch')say('Change de côté.');
   else if(n&&s.sec>=10)say((s.label?s.label+'. ':'Repos. ')+'Ensuite : '+EXI[n.id].n+'.');}
+ PL.cnt=null;if(s.t==='ex'&&s.reps&&S.settings.count)startCount();
  PL.lastBeep=null;draw();clearInterval(plTimer);plTimer=setInterval(tick,200);
+ if(s.t==='ex'&&!s.second){S.seen=S.seen||Object.keys(S.prog).filter(k=>S.prog[k].hist&&S.prog[k].hist.length);if(!S.seen.includes(s.id)){S.seen.push(s.id);save();setTimeout(()=>{if(!PL||curStep()!==s)return;pause(true);const p=el('pauseOv');if(p)p.style.display='none';openSheet(howHTML(EXI[s.id],true));const bg=el('sheetBg');bg.style.zIndex=70;bg.addEventListener('click',ev=>{if(ev.target===bg&&PL&&PL.paused)pause(false);});if(S.settings.voice)setTimeout(()=>readEx(s.id),350);},450);}}
 }
+/* Mira compte les répétitions (environ 3,5 s par répétition, le rythme lent conseillé aux débutantes) */
+const REP_S=3.5;
+function startCount(){const s=curStep();if(!s||!s.reps)return;const e=EXI[s.id];PL.cnt={n:0,total:s.reps*(e.side?2:1),side:!!e.side,per:s.reps,next:Date.now()+2600};}
+function countTick(now){const c=PL.cnt;if(!c||now<c.next)return;c.n++;c.next=now+REP_S*1000;
+ if(c.side&&c.n===c.per+1){c.n--;c.switched=true;c.side=false;c.base=c.per;c.next=now+3500;say('Change de côté.');drawCount();return;}
+ const shown=c.n-(c.base||0);const last=c.n>=c.total;
+ if(S.settings.voice)say(last?shown+'. Dernière ! Bravo.':String(shown));else beep(last?1040:700,.1);
+ drawCount();if(last){PL.cnt=null;const bx=el('pl')&&el('pl').querySelector('.cntbox');if(bx){bx.dataset.done='1';bx.innerHTML=`<div class="cnt"><b>${shown}</b><span>/ ${shown} · bravo !</span></div>`;}const cb=el('cntBtn');if(cb){cb.dataset.p='count';cb.innerHTML=E('son')+' Recompter';}setTimeout(()=>{if(PL&&curStep()&&curStep().reps){const b=el('pl')&&el('pl').querySelector('[data-p=done]');if(b)b.classList.add('pulse');}},600);}}
+function drawCount(){const ov=el('pl');if(!ov)return;const b=ov.querySelector('.cntbox'),btn=el('cntBtn');const c=PL.cnt;const s=curStep();if(!b||!s||!s.reps)return;const e=EXI[s.id];
+ if(btn){btn.dataset.p=c?'countStop':'count';btn.innerHTML=c?'Arrêter de compter':E('son')+' Mira compte';}
+ if(!c){if(!b.dataset.done)b.textContent=e.steps[Math.min(2,e.steps.length-1)];return;}
+ const shown=c.n-(c.base||0);b.dataset.done='';
+ b.innerHTML=`<div class="cnt"><b>${shown}</b><span>/ ${s.reps}${e.side?(c.base!=null?' · 2ᵉ côté':' · 1ᵉʳ côté'):''}</span></div>`;}
 function tick(){
  if(!PL||PL.paused)return;const s=curStep();if(!s)return;const now=Date.now();
+ if(PL.cnt){countTick(now);return;}
  if(s.t==='ex'&&s.sec&&now<PL.readyUntil){const r=Math.ceil((PL.readyUntil-now)/1000);if(PL.lastBeep!==('r'+r)){PL.lastBeep='r'+r;beep(660,.12);}updRing();return;}
  if(PL.endAt){const left=(PL.endAt-now)/1000;
   if(left<=3.05&&left>0){const b=Math.ceil(left);if(PL.lastBeep!==b){PL.lastBeep=b;beep(740,.12);}}
@@ -1037,16 +1078,16 @@ function updRing(){
  t.innerHTML=`${fmtClock(left)}<small>${s.t==='ex'?'restant':'repos'}</small>`;
  if(fg){const c=+fg.dataset.c;fg.style.strokeDashoffset=c*(1-left/total);}
 }
-function plRing(){const size=200,stroke=12,r=(size-stroke)/2,c=2*Math.PI*r;return `<div class="pl-ring"><svg width="${size}" height="${size}"><circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${stroke}"/><circle class="fg" data-c="${c}" cx="100" cy="100" r="${r}" fill="none" stroke="#ff8f6b" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="0" style="transition:stroke-dashoffset .25s linear"/></svg><div class="t"></div></div>`;}
+function plRing(){const size=200,stroke=12,r=(size-stroke)/2,c=2*Math.PI*r;return `<div class="pl-ring"><svg width="${size}" height="${size}" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${stroke}"/><circle class="fg" data-c="${c}" cx="100" cy="100" r="${r}" fill="none" stroke="#ff8f6b" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="0" style="transition:stroke-dashoffset .25s linear"/></svg><div class="t"></div></div>`;}
 function draw(){
  const ov=el('pl');if(!ov)return;const s=curStep();const exSteps=PL.steps.filter(x=>x.t==='ex'&&!x.second);const curIdx=(()=>{let n=-1;for(let j=0;j<=PL.i&&j<PL.steps.length;j++)if(PL.steps[j].t==='ex'&&!PL.steps[j].second)n++;return n;})();
  const prog=`<div class="pl-prog">${exSteps.map((x,j)=>`<i class="${j<curIdx||(j===curIdx&&s.t!=='ex')?'d':j===curIdx?'c':''}"></i>`).join('')}</div>`;
  let body='',foot='';ov.classList.toggle('rest',s.t!=='ex');
  if(s.t==='ex'){const e=EXI[s.id];
-  body=`<div class="pl-phase">${esc(s.phase)}${s.side?' · '+s.side:''}</div><div class="pl-body">${exImg(e,'pl-pic')}<h2>${esc(e.n)}</h2>`;
+  body=`<div class="pl-phase">${esc(s.phase)}${s.side?' · '+s.side:''} · ${curIdx+1}/${exSteps.length}</div><div class="pl-body">${exImg(e,'pl-pic')}<h2>${esc(e.n)}</h2>`;
   if(s.sec)body+=`${plRing()}`;
-  else body+=`<div class="tgt">${s.reps} ${e.side?'<span style="font-size:20px">de chaque côté</span>':'<span style="font-size:20px">répétitions</span>'}</div><div class="cue">${esc(e.steps[Math.min(2,e.steps.length-1)])}</div>`;
-  body+=`<button class="pl-howto" data-p="how">Comment faire ?</button></div>`;
+  else body+=`<div class="tgt">${s.reps} ${e.side?'<span style="font-size:20px">de chaque côté</span>':'<span style="font-size:20px">répétitions</span>'}</div><div class="cue cntbox">${esc(e.steps[Math.min(2,e.steps.length-1)])}</div>`;
+  body+=`<div class="pl-acts">${s.reps?'<button class="pl-howto" data-p="count" id="cntBtn"></button>':''}<button class="pl-howto" data-p="how">Comment faire ?</button></div></div>`;
   foot=s.sec?`<div class="pl-mini"><button data-p="back">Retour</button><button data-p="pause">Pause</button><button data-p="skip">Passer</button></div>`
    :`<button class="btn" data-p="done">✓ C’est fait</button><div class="pl-mini"><button data-p="back">Retour</button><button data-p="pause">Pause</button><button data-p="skip">Passer</button></div>`;
  }else{const n=nextExStep(PL.i+1);const ne=n&&EXI[n.id];
@@ -1057,13 +1098,13 @@ function draw(){
   body+=`</div>`;
   foot=`<div class="pl-mini"><button data-p="plus">+15 s</button><button data-p="pause">Pause</button><button data-p="skip">Passer</button></div>`;}
  ov.innerHTML=`<div class="pl-top"><button data-p="pause" aria-label="Pause">✕</button>${prog}<button data-p="sound" aria-label="Son">${S.settings.sound?E('son'):E('muet')}</button></div>${body}<div class="pl-foot">${foot}</div>`;
- updRing();
+ updRing();if(s.t==='ex'&&s.reps)drawCount();
 }
 function pause(on){if(!PL)return;const s=curStep();
  if(on){if(PL.paused)return;PL.paused=true;const now=Date.now();PL.left=PL.endAt?Math.max(0,(PL.endAt-now)/1000):0;PL.readyLeft=Math.max(0,(PL.readyUntil-now)/1000);
   const ov=el('pl');const p=document.createElement('div');p.className='pause-ov';p.id='pauseOv';
   p.innerHTML=`<h2>Pause</h2><button class="btn" data-p="resume">▶︎ Reprendre</button><button class="btn ghost" data-p="how" style="background:rgba(255,255,255,.12);color:#fff">Comment faire cet exercice ?</button><button class="btn ghost" data-p="stop" style="background:rgba(255,255,255,.12);color:#ffb38a">Arrêter la séance</button>`;ov.appendChild(p);
- }else{if(!PL.paused)return;PL.paused=false;const now=Date.now();if(PL.endAt){PL.readyUntil=now+PL.readyLeft*1000;PL.endAt=(PL.readyLeft>0?PL.readyUntil+(s.sec*1000):now+PL.left*1000);}const p=el('pauseOv');if(p)p.remove();}
+ }else{if(!PL.paused)return;PL.paused=false;const now=Date.now();if(PL.cnt)PL.cnt.next=now+1500;if(PL.endAt){PL.readyUntil=now+PL.readyLeft*1000;PL.endAt=(PL.readyLeft>0?PL.readyUntil+(s.sec*1000):now+PL.left*1000);}const p=el('pauseOv');if(p)p.remove();}
 }
 function plClick(e){
  const b=e.target.closest('[data-p]');if(!b||!PL)return;const a=b.dataset.p;audioInit();
@@ -1072,12 +1113,14 @@ function plClick(e){
  else if(a==='back'){if(PL.paused)pause(false);back();}
  else if(a==='pause')pause(true);
  else if(a==='resume')pause(false);
+ else if(a==='count'){S.settings.count=true;save();startCount();PL.cnt.next=Date.now()+1200;drawCount();}
+ else if(a==='countStop'){S.settings.count=false;save();PL.cnt=null;drawCount();}
  else if(a==='plus'){PL.endAt+=15000;const s=curStep();s.sec+=15;updRing();}
  else if(a==='sound'){S.settings.sound=!S.settings.sound;S.settings.voice=S.settings.sound;save();if(!S.settings.sound&&window.speechSynthesis)speechSynthesis.cancel();draw();}
  else if(a==='how'){const s=curStep();const id=s.t==='ex'?s.id:(nextExStep(PL.i)||{}).id;if(id){pause(true);openSheet(howHTML(EXI[id]));const bg=el('sheetBg');bg.style.zIndex=70;}}
  else if(a==='stop'){const any=Object.keys(PL.doneMain).length>0;finishSession(false,any);}
 }
-function howHTML(e){return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div class="tip" style="background:var(--vio-soft)">${E('souffle')} <span>${esc(e.breath)}</span></div><div style="height:12px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
+function howHTML(e,auto){return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2>${auto?'<div class="hint" style="margin:-2px 0 8px">Nouvel exercice : regarde comment le faire avant de commencer.</div>':''}${readBtn(e.id)}<ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div class="tip" style="background:var(--vio-soft)">${E('souffle')} <span>${esc(e.breath)}</span></div><div style="height:12px"></div><button class="btn" onclick="closeSheet();${auto?'if(PL&&PL.paused)pause(false);':''}">${auto?'C’est parti !':'J’ai compris'}</button>`;}
 
 /* ================= Fin de séance ================= */
 function finishSession(complete,partial){
