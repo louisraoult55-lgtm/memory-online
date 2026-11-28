@@ -673,13 +673,25 @@ function buildCardio(dur){
  return items;
 }
 /* Plan de la semaine : les jours choisis reçoivent A, B, puis C (cardio doux + ventre), puis A/B en alternance */
+/* Plan : les jours choisis enchaînent A → B → C (cardio doux + ventre) dans l’ordre.
+ Une séance ratée n’est jamais perdue : la suivante reprend là où on s’est arrêté. */
+const STR=['A','B','C'];
+function isPlanned(k){const P=S.profile;return !!P&&P.days.includes(parseKey(k).getDay())&&(!S.startDate||k>=S.startDate);}
+function cycle(){return S.profile.days.length===2?['A','B']:['A','B','C'];}
+function strengthOn(k){return S.sessions.filter(s=>s.date===k&&s.done&&STR.includes(s.kind));}
+function nextKind(off){const cy=cycle();const done=S.sessions.filter(s=>s.done&&STR.includes(s.kind));let i=0;if(done.length){const p=cy.indexOf(done[done.length-1].kind);i=p<0?0:(p+1)%cy.length;}return cy[(i+(off||0))%cy.length];}
 function planFor(k){
- const P=S.profile;if(!P)return null;const dow=parseKey(k).getDay();const days=P.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));const idx=days.indexOf(dow);if(idx<0)return null;
- const wkNum=Math.floor(diffDays(weekStart(S.startDate||k),weekStart(k))/7);
- const seq=days.length===2?['A','B']:days.length===3?['A','B','C']:['A','B','C',wkNum%2?'B':'A'];
- let kind=seq[idx]||'A';
- if(days.length===2&&wkNum%2)kind=kind==='A'?'B':'A';
- return kind;
+ if(!isPlanned(k))return null;const t=todayKey();
+ if(k<t){const d=strengthOn(k)[0];return d?d.kind:'past';}
+ if(k===t&&strengthOn(t).length)return strengthOn(t)[0].kind;
+ let off=0;for(let d=t;d<k;d=addDays(d,1))if(isPlanned(d)&&!strengthOn(d).length)off++;
+ return nextKind(off);
+}
+/* Rattrapage : un jour sans séance prévue, si la séance d’hier ou d’avant-hier a été ratée */
+function catchup(){
+ const t=todayKey();if(isPlanned(t)||doneOn(t).length)return null;
+ for(let i=1;i<=2;i++){const d=addDays(t,-i);if(S.startDate&&d<S.startDate)break;if(doneOn(d).length)return null;if(isPlanned(d))return {kind:nextKind(0),day:d};}
+ return null;
 }
 const KIND={A:{t:'Force · Corps entier A',e:'💪',d:'Jambes, poussée, fessiers, dos, ventre'},B:{t:'Force · Corps entier B',e:'🔥',d:'Arrière des cuisses, fentes, épaules, posture, gainage'},C:{t:'Cardio doux & ventre',e:'💃',d:'Bouger sans sauter, et renforcer le ventre'},doux:{t:'Séance douce',e:'🌸',d:'Pour les jours de règles ou de fatigue'},express:{t:'Express 10 min',e:'⚡',d:'Quand tu as peu de temps'}};
 
@@ -736,7 +748,8 @@ const MSG={
  soir:['Bonsoir {p} ! Une séance avant de te poser ?','Ce soir on bouge un peu, et après repos bien mérité.','Pas besoin d’être parfaite, juste de commencer.'],
  repos:['Aujourd’hui c’est repos : tes muscles se reconstruisent pendant ce temps-là.','Jour de repos ! Une petite marche, c’est encore mieux.','Repos mérité. Profite, et à demain pour bouger.'],
  fait:['Séance faite ! Tu peux être fière de toi.','Bravo {p} ! Une séance de plus dans ta poche.','C’est fait ! Chaque séance compte, même les petites.'],
- rate:['Tu as raté une séance ? Ce n’est pas grave du tout. On reprend aujourd’hui ?','Une journée manquée ne change rien. L’important, c’est de revenir.'],
+ rate:['Tu as raté une séance ? Ce n’est pas grave du tout. La prochaine reprend exactement là où tu t’es arrêtée.','Une journée manquée ne change rien. L’important, c’est de revenir.'],
+ rattrape:['Ta dernière séance a sauté ? Pas grave : tu peux la rattraper aujourd’hui.','On rattrape la séance manquée aujourd’hui ? Rien n’est perdu.'],
  go:['Allez, on y va ensemble !','Respire, souris, c’est parti !','Je compte avec toi !'],
  repos_ex:['Bois une gorgée d’eau.','Secoue un peu tes bras et tes jambes.','Respire profondément par le ventre.','Tu t’en sors super bien.','La lenteur, c’est la force.','Pense à rentrer un peu le ventre au prochain exercice.'],
  bravo:['Incroyable ! Tu l’as fait !','Waouh, quelle championne !','Tu as tout donné, bravo !']
@@ -753,17 +766,17 @@ function doneOn(k){return S.sessions.filter(s=>s.date===k&&s.done);}
 function weekMinutes(ws){let t=0;for(let i=0;i<7;i++){const k=addDays(ws,i);doneOn(k).forEach(s=>t+=s.secs||0);t+=(S.walks[k]||0)*60;}return Math.round(t/60);}
 function ringSVG(p,size,stroke,col,bg){const r=(size-stroke)/2,c=2*Math.PI*r;return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${bg||'#f3e8e2'}" stroke-width="${stroke}"/><circle class="fg" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.max(0,Math.min(1,p)))}" style="transition:stroke-dashoffset .6s"/></svg>`;}
 function renderHome(){
- const P=S.profile,k=todayKey(),h=new Date().getHours(),kind=planFor(k),done=doneOn(k).length>0;
+ const P=S.profile,k=todayKey(),h=new Date().getHours(),done=doneOn(k).length>0,cu=done?null:catchup(),kind=planFor(k)||(cu&&cu.kind);
  const ws=weekStart(k);let planned=0,did=0;
  let wk='';for(let i=0;i<7;i++){const d=addDays(ws,i),pk=planFor(d),dn=doneOn(d).length>0;if(pk)planned++;if(dn)did++;
   const cls=(dn?'done':pk?(d<k?'miss':'plan'):'')+(d===k?' tdy':'');
-  wk+=`<div class="wd ${cls}">${JC[parseKey(d).getDay()]}<span class="dot">${dn?'✓':pk?(pk==='C'?'💃':'💪'):(S.walks[d]?'🚶‍♀️':'·')}</span></div>`;}
- const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(planFor(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
- let bub=done?msg('fait'):missed&&!done?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
+  wk+=`<div class="wd ${cls}">${JC[parseKey(d).getDay()]}<span class="dot">${dn?'✓':pk==='past'?'–':pk?(pk==='C'?'💃':'💪'):(S.walks[d]?'🚶‍♀️':'·')}</span></div>`;}
+ const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(isPlanned(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
+ let bub=done?msg('fait'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?'☀️':'🌙'}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">⚙️</button></div>
  <div class="cannelle">${canImg(done?'bravo':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
  if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
-  html+=`<div class="today"><div class="k">Séance du jour</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
+  html+=`<div class="today"><div class="k">${cu?'Rattrapage · séance de '+JOURS[parseKey(cu.day).getDay()]:'Séance du jour'}</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
   <div class="meta"><span>⏱️ ${fmtMin(sessionSeconds(sess))}</span><span>🔁 ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>🏋️ ${n} exercices</span></div>
   <button class="btn" data-a="preview" data-k="${kind}">Voir et commencer</button></div>`;}
  else if(done){const s=doneOn(k)[0];html+=`<div class="today done"><div class="k">Aujourd’hui</div><h2>✓ Séance faite !</h2><div class="hint" style="color:#fff;opacity:.92">${esc(KIND[s.kind]?KIND[s.kind].t:'Séance')} · ${fmtMin(s.secs||0)}</div><div class="meta"></div><button class="btn" data-a="walk">🚶‍♀️ Ajouter une marche</button></div>`;}
@@ -787,7 +800,8 @@ function renderPlan(){
  <div class="row"><div><span class="pill ${r>=1?'':'gray'}">1. Découverte</span></div><div><span class="pill ${r>=2?'':'gray'}">2. Construction</span></div><div><span class="pill ${r>=3?'':'gray'}">3. Progression</span></div></div></div>`;
  html+=`<div class="sec-t">Cette semaine</div><div class="card">`;
  for(let i=0;i<7;i++){const d=addDays(ws,i),pk=planFor(d),dn=doneOn(d).length>0;
-  html+=`<div class="exrow" ${pk?`data-a="preview" data-k="${pk}"`:''} style="cursor:${pk?'pointer':'default'}"><span class="pic" style="width:46px;height:46px;border-radius:14px;background:${dn?'#e1f6ee':pk?'#ffe9e2':'#f6f0eb'}"><span class="pic-emo" style="display:block;font-size:22px">${dn?'✅':pk?KIND[pk].e:'🌙'}</span></span><div class="tx"><b>${cap(JOURS[parseKey(d).getDay()])}${d===k?' · aujourd’hui':''}</b><span>${pk?KIND[pk].t:'Repos · marche conseillée'}</span></div>${pk?'<span class="go">›</span>':''}</div>`;}
+  let pk2=pk;const cu2=d===k&&!pk&&catchup();if(cu2)pk2=cu2.kind;const past=pk==='past',ok=pk2&&!past&&!dn;
+  html+=`<div class="exrow" ${ok?`data-a="preview" data-k="${pk2}"`:''} style="cursor:${ok?'pointer':'default'}"><span class="pic" style="width:46px;height:46px;border-radius:14px;background:${dn?'#e1f6ee':past?'#f3eeea':pk2?'#ffe9e2':'#f6f0eb'}"><span class="pic-emo" style="display:block;font-size:22px">${dn?'✅':past?'⏭️':pk2?KIND[pk2].e:'🌙'}</span></span><div class="tx"><b>${cap(JOURS[parseKey(d).getDay()])}${d===k?' · aujourd’hui':''}</b><span>${dn?(KIND[(doneOn(d)[0]||{}).kind]||KIND.A).t+' · faite':past?'Séance manquée · elle sera faite à la prochaine séance':cu2?'Rattrapage possible : '+KIND[pk2].t:pk?KIND[pk].t:'Repos · marche conseillée'}</span></div>${ok?'<span class="go">›</span>':''}</div>`;}
  html+=`</div>`;
  ['A','B'].concat(P.days.length>=3?['C']:[]).forEach(kd=>{const sess=makeSession(kd);
   html+=`<div class="sec-t">${KIND[kd].e} ${KIND[kd].t}</div><div class="card">`;
