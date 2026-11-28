@@ -234,6 +234,7 @@ details.meal .tx{flex:1;display:flex;flex-direction:column}details.meal .tx span
 .dlcard .sub{margin:6px 0 10px}
 .lg.typing .restbar{transform:translateY(110%)}
 .wd.miss i{color:#ff8a7a}
+.skipbtn{margin-top:8px;width:100%}
 
 </style>
 </head>
@@ -691,7 +692,7 @@ function weekProj(k){k=k||todayKey();const ws=weekStart(k),plan=weekPlan(),days=
  let restAhead=false;const pend=pending.slice();
  for(let o=0;o<7;o++){const d=addDays(ws,o),wd=parseKey(d).getDay(),tr=plan[wd]!=null;const dn=logs.filter(l=>l.date===d).map(l=>l.day);
   if(d<k)days[d]={done:dn,miss:tr&&!dn.length&&(!S.profile.start||d>=S.profile.start)};
-  else if(d===k){days[d]=dn.length?{done:dn}:{plan:tr&&pending.length?pending.shift():null,rest:!tr};}
+  else if(d===k){days[d]=dn.length?{done:dn}:(S.skip||{})[k]?{skip:true,rest:!tr}:{plan:tr&&pending.length?pending.shift():null,rest:!tr};}
   else{if(!tr)restAhead=true;days[d]={plan:tr&&pending.length?pending.shift():null,rest:!tr};}}
  return {days,left:pending,restAhead,pend};}
 /* Tempo lisible */
@@ -830,7 +831,7 @@ function lastBw(){const k=Object.keys(S.bw).sort();return k.length?S.bw[k[k.leng
 function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),done=doneOn(k),W=weekProj(k),T=W.days[k];
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)}</h1><div class="sub">${cap(fmtLong(k))}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div>`;
  // jour de repos avec une séance en retard : on propose de la rattraper (sinon elle sauterait)
- const catchUp=T.rest&&!done.length&&W.left.length?W.pend[0]:null;
+ const catchUp=T.rest&&!T.skip&&!done.length&&W.left.length?W.pend[0]:null;
  const sd=T.plan||catchUp;const fresh=S.profile.start&&S.profile.start>weekStart(k);const shifted=!fresh&&T.plan&&dayOf(k)&&ORDER.indexOf(T.plan)<ORDER.indexOf(dayOf(k));
  if(S.cur)html+=`<button class="card live" data-a="resume"><span class="dot"></span><div class="tx"><b>${esc(DAYS[S.cur.day].t)} en cours</b><small>${S.cur.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)} séries validées · touche pour reprendre</small></div><span class="go">›</span></button>`;
  if(done.length){const l=done[done.length-1];const sets=l.ex.reduce((a,x)=>a+x.sets.length,0);
@@ -841,15 +842,17 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
   <div class="mini">${its.map(it=>{const sg=suggest(it),e=EXI[it.id];return `<div><span>${esc(e.n)}</span><b>${it.sets}×${it.min}–${it.max}${sg.w!=null&&sg.w!==''&&!(e.bw&&!sg.w)?' · '+(e.band?'él. n°'+fmtKg(sg.w):fmtKg(sg.w)+' kg'):''}${sg.up?' ↑':''}</b></div>`;}).join('')}</div>
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
+  ${S.cur?'':`<button class="btn ghost small skipbtn" data-a="skip">${catchUp?'Je me repose aujourd’hui':'Pas possible aujourd’hui'}</button>`}
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
+ else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest"><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
  else html+=`<div class="card today rest"><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
  // semaine allégée / stagnation
  if(deloadOn())html+=`<div class="card dlcard"><div class="row-b"><b>${E('repos')} Semaine allégée</b><span class="hint">jusqu’au ${fmtShort(S.deload.until)}</span></div><p class="sub">Moitié des séries, même charge, 3–4 reps en réserve. Tes charges normales reviennent toutes seules après.</p><button class="btn small ghost" data-a="dloff">Arrêter la semaine allégée</button></div>`;
  else{const pl=plateaus();if(pl.length>=3&&S.logs.length>=12)html+=`<div class="card dlcard"><b>${E('attention')} Tu recules ou stagnes sur ${pl.length} exercices</b><p class="sub">${pl.slice(0,4).map(id=>esc(EXI[id].n)).join(', ')}${pl.length>4?'…':''}. Vérifie d’abord ton sommeil (7 à 9 h) et que ton poids monte. Si c’est bon, fais une semaine allégée.</p><button class="btn small" data-a="dlon">Faire une semaine allégée</button></div>`;}
  // semaine
  const ws=weekStart(k);
- html+=`<div class="card"><div class="row-b"><b>${E('semaine')} Cette semaine</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):x.miss?'✗':'–';
-  return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss?'off':''}"><small>${JC[wd]}</small><i>${lab}</i></div>`;}).join('')}</div></div>`;
+ html+=`<div class="card"><div class="row-b"><b>${E('semaine')} Cette semaine</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
+  return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small><i>${lab}</i></div>`;}).join('')}</div></div>`;
  // poids de corps
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
@@ -1258,7 +1261,7 @@ function openRemind(){const key=remindKey(),changed=S.remind&&S.remind!==key;
 /* ---------- Clics ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){show(t.dataset.tab);return;}
  const b=e.target.closest('[data-a]');if(!b||b.closest('#lg'))return;const a=b.dataset.a;
- if(a==='settings')openSettings();else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
+ if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};save();render();}else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
  else if(a==='weigh')openWeigh();else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
  else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
