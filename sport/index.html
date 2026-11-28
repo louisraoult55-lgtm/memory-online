@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Sport Cannelle">
+<meta name="apple-mobile-web-app-title" content="Mon sport">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>Bouge avec Cannelle</title>
+<title>Mon coach sport</title>
 <style>
 :root{--bg:#fff7f1;--card:#fff;--ink:#1f1a2e;--mute:#7a7088;--line:#f0e6df;--acc:#ff6a4d;--acc2:#ff8f6b;--acc-soft:#ffe9e2;--vio:#7c5cff;--vio-soft:#efeaff;--ok:#1fae7a;--ok-soft:#e1f6ee;--warn:#f0a020;--r:22px;--sh:0 10px 30px -12px rgba(90,40,30,.22)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -42,7 +42,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em}
 .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .pic .pic-emo{display:none;font-size:34px}
 .pic.noimg .pic-emo{display:block}
-.pic.can{background:radial-gradient(circle at 50% 40%,#ffe8cf,#ffd7c0)}
+.pic.can{background:linear-gradient(140deg,#ff8f6b,#ff6a4d)}.pic.can .pic-emo{filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
 
 /* Cannelle */
 .cannelle{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}
@@ -201,7 +201,7 @@ input:focus{border-color:var(--acc)}
 .fbrow{padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
 .fbrow b{font-size:15px}
 .fbrow .chips{margin-top:8px}
-.fbrow .chips{gap:6px}.fbrow .chip{padding:6px 9px;font-size:13px}
+.fbrow .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.fbrow .chip{padding:7px 2px;font-size:12px;text-align:center;white-space:nowrap}
 .fbrow .chip.on[data-v=facile]{background:var(--ok);border-color:var(--ok)}
 .fbrow .chip.on[data-v=dur]{background:var(--warn);border-color:var(--warn)}
 .fbrow .chip.on[data-v=douleur]{background:#d9485f;border-color:#d9485f}
@@ -552,7 +552,7 @@ const EX = [
 const EXI = Object.fromEntries(EX.map(e=>[e.id,e]));
 
 /* ================= Données et outils ================= */
-const KEY='cannelleSport.v1';
+const KEY='monSport.v1';
 const SOFT_EQ=['chaise','table'];           // présents dans toutes les maisons
 const EQ={halteres:{t:'Haltères',e:'🏋️',d:'Deux petits poids'},elastique:{t:'Élastique long',e:'〰️',d:'Une bande à tirer, avec ou sans poignées'},miniband:{t:'Mini-bande',e:'⭕',d:'Un petit élastique en boucle pour les jambes'},tapis:{t:'Tapis',e:'🧘‍♀️',d:'Ou une grande serviette'},ballon:{t:'Ballon de gym',e:'⚽',d:'Le gros ballon pour s’asseoir'},marche:{t:'Une marche',e:'🪜',d:'Un escalier ou une marche stable'},canape:{t:'Canapé stable',e:'🛋️',d:'Pour s’appuyer le haut du dos'}};
 const GOALS={tonifier:{t:'Tonifier tout le corps',e:'✨'},fessiers:{t:'Fessiers et jambes',e:'🍑'},ventre:{t:'Ventre et taille',e:'🌙'},bras:{t:'Bras et épaules',e:'💪'},dos:{t:'Dos et posture',e:'🧍‍♀️'},poids:{t:'Perdre du poids',e:'⚖️'},energie:{t:'Plus d’énergie, meilleur moral',e:'🔋'},regles:{t:'Moins mal pendant les règles',e:'🌸'},souplesse:{t:'Être plus souple',e:'🤸‍♀️'}};
@@ -586,10 +586,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}cat
 let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
 
 /* ================= Images (générées à part) ================= */
-function imgTag(src,emo,cls){return `<span class="pic ${cls||''}"><img src="${src}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="pic-emo">${emo||'🐶'}</span></span>`;}
+function imgTag(src,emo,cls){return `<span class="pic ${cls||''}"><img src="${src}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="pic-emo">${emo||'✨'}</span></span>`;}
 const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.png',e.emo,cls);
-const CAN={coucou:'👋',sport:'🏋️',bravo:'🎉',repos:'😴',attend:'🥺',fier:'😎',dodo:'💤',calin:'🤗'};
-const canImg=(k,cls)=>imgTag('img/cannelle/'+k+'.png','🐶',cls+' can');
+const COACH={coucou:'👋',sport:'💪',bravo:'🎉',repos:'🌙',fier:'🏅',plan:'🎯'};
+const canImg=(k,cls)=>`<span class="pic noimg can ${cls||''}"><span class="pic-emo">${COACH[k]||'✨'}</span></span>`;
 
 /* ================= Disponibilité des exercices ================= */
 function hasEq(e){const P=S.profile||{eq:[]};return e.eq.every(q=>SOFT_EQ.includes(q)||P.eq.includes(q));}
@@ -729,17 +729,17 @@ function applyFeedback(id,fb,slot){
  return msg;
 }
 
-/* ================= Messages de Cannelle ================= */
+/* ================= Messages du coach ================= */
 const MSG={
- matin:['Coucou {p} ! Bien dormi ? Moi j’ai fait 14 heures de sieste.','Bonjour {p} ! Aujourd’hui, on bouge un peu ensemble ?','Debout {p} ! Je t’attends avec mon bandeau de sport.'],
- aprem:['Hey {p} ! Petite séance avant que je fasse ma sieste ?','{p}, j’ai mis mes baskets. Enfin… mes pattes.','Un petit effort maintenant, une grosse fierté après !'],
- soir:['Bonsoir {p} ! Une séance douce avant de se poser ?','Ce soir on se bouge un peu, et après câlin sous la couverture.','Pas besoin d’être parfaite, juste de commencer.'],
- repos:['Aujourd’hui c’est repos : tes muscles se reconstruisent pendant ce temps-là.','Jour de repos ! Une petite marche, c’est encore mieux.','Repos mérité. Moi je repose toute la journée, c’est mon métier.'],
- fait:['Séance faite ! Je suis tellement fier de toi.','Bravo {p} ! Tu mérites une crêpe (et moi aussi).','C’est fait ! Chaque séance compte, même les petites.'],
+ matin:['Bonjour {p} ! Aujourd’hui, on bouge un peu ?','Bien dormi {p} ? Une petite séance pour bien démarrer la journée ?','Nouvelle journée, nouvelle petite victoire à aller chercher.'],
+ aprem:['Hey {p} ! C’est le bon moment pour ta séance.','Un petit effort maintenant, une grosse fierté après !','Quelques minutes pour toi, ça compte.'],
+ soir:['Bonsoir {p} ! Une séance avant de te poser ?','Ce soir on bouge un peu, et après repos bien mérité.','Pas besoin d’être parfaite, juste de commencer.'],
+ repos:['Aujourd’hui c’est repos : tes muscles se reconstruisent pendant ce temps-là.','Jour de repos ! Une petite marche, c’est encore mieux.','Repos mérité. Profite, et à demain pour bouger.'],
+ fait:['Séance faite ! Tu peux être fière de toi.','Bravo {p} ! Une séance de plus dans ta poche.','C’est fait ! Chaque séance compte, même les petites.'],
  rate:['Tu as raté une séance ? Ce n’est pas grave du tout. On reprend aujourd’hui ?','Une journée manquée ne change rien. L’important, c’est de revenir.'],
  go:['Allez, on y va ensemble !','Respire, souris, c’est parti !','Je compte avec toi !'],
  repos_ex:['Bois une gorgée d’eau.','Secoue un peu tes bras et tes jambes.','Respire profondément par le ventre.','Tu t’en sors super bien.','La lenteur, c’est la force.','Pense à rentrer un peu le ventre au prochain exercice.'],
- bravo:['Incroyable ! Tu l’as fait !','Waouh, quelle championne !','Je te donne la patte, tu l’as bien mérité !']
+ bravo:['Incroyable ! Tu l’as fait !','Waouh, quelle championne !','Tu as tout donné, bravo !']
 };
 function msg(type){const P=S.profile||{};return rnd(MSG[type]).replace(/\{p\}/g,esc(P.prenom||''));}
 
@@ -835,7 +835,7 @@ function openWalk(){const k=todayKey();openSheet(`<div class="grab"></div><h2>�
  <input type="number" id="wMin" inputmode="numeric" placeholder="Ou écris le nombre de minutes" value="${S.walks[k]||''}">
  <div style="height:12px"></div><button class="btn" id="wOk">Enregistrer</button>${S.walks[k]?'<button class="btn ghost" id="wDel" style="margin-top:8px">Effacer la marche du jour</button>':''}`,s=>{
  s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{s.querySelector('#wMin').value=b.dataset.m;});
- s.querySelector('#wOk').onclick=()=>{const v=parseInt(s.querySelector('#wMin').value,10);if(!(v>0&&v<600)){toast('Indique un nombre de minutes');return;}S.walks[k]=v;save();closeSheet();render();toast('Marche enregistrée ✓ Cannelle est jaloux, il veut sa promenade aussi.');};
+ s.querySelector('#wOk').onclick=()=>{const v=parseInt(s.querySelector('#wMin').value,10);if(!(v>0&&v<600)){toast('Indique un nombre de minutes');return;}S.walks[k]=v;save();closeSheet();render();toast('Marche enregistrée ✓');};
  const d=s.querySelector('#wDel');if(d)d.onclick=()=>{delete S.walks[k];save();closeSheet();render();};});}
 
 /* ================= Aperçu de séance ================= */
@@ -973,7 +973,7 @@ function finishSession(complete,partial){
  clearInterval(plTimer);keepAwake(false);if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
  const secs=Math.round((Date.now()-PL.start)/1000);const sess=PL.sess;const doneIds=Object.keys(PL.doneMain);
  const ov=el('pl');if(ov)ov.remove();
- if(!complete&&!partial){PL=null;document.body.style.overflow='';toast('Séance arrêtée. Pas grave, Cannelle t’attend la prochaine fois.');render();return;}
+ if(!complete&&!partial){PL=null;document.body.style.overflow='';toast('Séance arrêtée. Pas grave, on se retrouve la prochaine fois.');render();return;}
  const rec={id:'s'+Date.now(),date:todayKey(),kind:sess.kind,secs,rounds:sess.rounds,items:sess.main.map(m=>({id:m.id,slot:m.slot,n:PL.doneMain[m.id]||0})),done:true,complete:!!complete};
  PL=null;if(complete){ding();say(msg('bravo'));}
  const fbList=sess.kind==='doux'?[]:rec.items.filter(x=>x.n>0&&EXI[x.id].cat!=='cardio');
@@ -1010,8 +1010,8 @@ function startOnboarding(edit){
 const OB_STEPS=['hello','name','eq','goals','avoid','days','dur','ready'];
 function obDraw(){
  const ov=el('ob'),id=OB_STEPS[OB.i],d=OB.d;let body='',foot='',canNext=true;
- if(id==='hello'){body=`<div style="text-align:center;margin-top:4vh">${canImg('coucou','').replace('class="pic','style="width:170px;height:170px;border-radius:50%;margin:0 auto 18px;box-shadow:var(--sh)" class="pic')}<h2>Salut, moi c’est Cannelle !</h2><p class="lead">Je vais être ton coach. On va faire du sport ensemble, tout doucement, à la maison. Je vais te poser quelques questions pour préparer un programme rien que pour toi.</p></div>`;foot=`<button class="btn" data-o="next">C’est parti</button>`;}
- else if(id==='name'){body=`<h2>Comment je t’appelle ?</h2><p class="lead">Promis, je ne le dirai à personne (sauf peut-être au chat du voisin).</p><input type="text" id="obName" value="${esc(d.prenom)}" autocomplete="given-name">`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+ if(id==='hello'){body=`<div style="text-align:center;margin-top:4vh">${canImg('coucou','').replace('class="pic','style="width:170px;height:170px;border-radius:50%;margin:0 auto 18px;box-shadow:var(--sh)" class="pic')}<h2>Bienvenue !</h2><p class="lead">Ton coach de sport à la maison, pensé pour bien débuter, tout doucement. Quelques questions, et ton programme sera prêt, rien que pour toi.</p></div>`;foot=`<button class="btn" data-o="next">C’est parti</button>`;}
+ else if(id==='name'){body=`<h2>Comment je t’appelle ?</h2><p class="lead">Pour personnaliser ton programme et tes messages.</p><input type="text" id="obName" value="${esc(d.prenom)}" autocomplete="given-name">`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='eq'){body=`<h2>Quel matériel as-tu ?</h2><p class="lead">Coche tout ce que tu as. Une chaise et une table suffisent pour commencer.</p>${Object.entries(EQ).map(([k,v])=>`<button class="opt ${d.eq.includes(k)?'on':''}" data-o="eq" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b><small>${v.d}</small></span><span class="ck"></span></button>`).join('')}
   ${d.eq.includes('halteres')?`<div class="card" style="margin-top:6px"><b>Poids de chaque haltère</b><div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3,4,5].map(k=>`<button class="chip ${d.kg===k?'on':''}" data-o="kg" data-v="${k}">${String(k).replace('.',',')} kg</button>`).join('')}</div></div>`:''}`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='goals'){canNext=d.goals.length>0;body=`<h2>Qu’est-ce que tu aimerais ?</h2><p class="lead">Choisis jusqu’à 3 objectifs. Le programme s’adapte à ce que tu choisis.</p>${Object.entries(GOALS).map(([k,v])=>`<button class="opt ${d.goals.includes(k)?'on':''}" data-o="goal" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b></span><span class="ck"></span></button>`).join('')}
@@ -1023,9 +1023,9 @@ function obDraw(){
   ${consec&&canNext?`<div class="note-sci">Deux jours d’affilée, c’est possible : les séances alternent les exercices pour que les muscles récupèrent.</div>`:''}
   <div class="note-sci">🔬 Les recommandations pour débuter le renforcement musculaire, et celles pour le SOPK, conseillent au moins 2 séances par semaine, sur des jours non consécutifs.</div>`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>Continuer</button>`;}
  else if(id==='dur'){body=`<h2>Combien de temps par séance ?</h2><p class="lead">Tu pourras changer à chaque séance. Commencer court, c’est plus facile à tenir.</p><div class="bigchoices">${[10,20,30].map(m=>`<button class="${d.dur===m?'on':''}" data-o="dur" data-v="${m}"><b>${m}</b><small>minutes</small></button>`).join('')}</div>
-  <div style="margin-top:22px"><b>À quelle heure tu préfères faire ta séance ?</b><p class="hint" style="margin:4px 0 8px">Pour que Cannelle te le rappelle. Faire son sport toujours au même moment aide à en faire une habitude.</p><input type="time" id="obHour" value="${esc(d.hour)}"></div>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
+  <div style="margin-top:22px"><b>À quelle heure tu préfères faire ta séance ?</b><p class="hint" style="margin:4px 0 8px">Pour te le rappeler. Faire son sport toujours au même moment aide à en faire une habitude.</p><input type="time" id="obHour" value="${esc(d.hour)}"></div>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='ready'){const days=d.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>JOURS[x]).join(', ');
-  body=`<div style="text-align:center">${canImg('fier','').replace('class="pic','style="width:130px;height:130px;border-radius:50%;margin:0 auto 14px;box-shadow:var(--sh)" class="pic')}</div><h2>Ton programme est prêt, ${esc(d.prenom)} !</h2>
+  body=`<div style="text-align:center">${canImg('plan','').replace('class="pic','style="width:130px;height:130px;border-radius:50%;margin:0 auto 14px;box-shadow:var(--sh)" class="pic')}</div><h2>Ton programme est prêt, ${esc(d.prenom)} !</h2>
   <div class="card"><div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">📅</span></span><div class="tx"><b>${d.days.length} séances par semaine</b><span>${cap(days)}</span></div></div>
   <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">⏱️</span></span><div class="tx"><b>${d.dur} minutes</b><span>Échauffement, circuit, retour au calme</span></div></div>
   <div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">🌱</span></span><div class="tx"><b>On commence tout doux</b><span>4 séances de découverte, puis ça augmente petit à petit selon ce que tu ressens</span></div></div>
@@ -1050,7 +1050,7 @@ function obClick(e){
  else if(a==='day'){const x=+v;if(!d.days.includes(x)&&d.days.length>=4){toast('4 jours maximum');return;}tog(d.days,x);obDraw();}
  else if(a==='dur'){d.dur=+v;obDraw();}
  else if(a==='finish'){const wasNew=!S.profile;S.profile=Object.assign({},S.profile||{},d);if(!S.startDate)S.startDate=todayKey();save();el('ob').remove();OB=null;document.body.style.overflow='';
-  document.querySelector('.tabs').style.display='';show('home');toast(wasNew?'Bienvenue '+d.prenom+' ! 🐶':'Programme mis à jour ✓');}
+  document.querySelector('.tabs').style.display='';show('home');toast(wasNew?'Bienvenue '+d.prenom+' ! ✨':'Programme mis à jour ✓');}
 }
 
 /* ================= Progrès ================= */
@@ -1074,7 +1074,7 @@ function renderProg(){
  if(used.length){html+=`<div class="sec-t">Tes exercices</div><div class="card">${used.map(id=>{const e=EXI[id],p=S.prog[id];const start=e.u==='reps'?e.r[0]:e.s[0];const up=p.t-start;return `<button class="exrow" data-a="ex" data-id="${id}">${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${targetTxt(e,p.t)} ${up>0?`<span class="pill ok">+${up}${e.u==='reps'?'':' s'}</span>`:''} ${lvlDots(e.lvl)}</span></div><span class="go">›</span></button>`;}).join('')}</div>`;}
  // badges
  const nb=done.length,minutes=Math.round(totalSec/60),walkDays=Object.keys(S.walks).length,lvl3=Object.keys(S.chosen).some(s=>EXI[S.chosen[s]]&&EXI[S.chosen[s]].lvl>=3);
- const B=[['🌱','Première séance','Le plus dur, c’est de commencer.',nb>=1],['🔥','5 séances','Le corps commence à s’adapter.',nb>=5],['💪','10 séances','Tu passes à la phase Progression.',nb>=10],['🏆','25 séances','Une vraie sportive.',nb>=25],['⏱️','5 heures de sport','Au total depuis le début.',minutes>=300],['🚶‍♀️','10 marches','Cannelle approuve les promenades.',walkDays>=10],['📈','Niveau 3 débloqué','Un exercice plus difficile débloqué.',lvl3],['📅','4 semaines d’affilée','Avec au moins 2 séances chaque semaine.',streak>=4],['🧠','66 jours','Durée moyenne pour qu’une habitude devienne automatique.',S.startDate&&diffDays(S.startDate,k)>=66&&nb>=16]];
+ const B=[['🌱','Première séance','Le plus dur, c’est de commencer.',nb>=1],['🔥','5 séances','Le corps commence à s’adapter.',nb>=5],['💪','10 séances','Tu passes à la phase Progression.',nb>=10],['🏆','25 séances','Une vraie sportive.',nb>=25],['⏱️','5 heures de sport','Au total depuis le début.',minutes>=300],['🚶‍♀️','10 marches','La marche compte aussi.',walkDays>=10],['📈','Niveau 3 débloqué','Un exercice plus difficile débloqué.',lvl3],['📅','4 semaines d’affilée','Avec au moins 2 séances chaque semaine.',streak>=4],['🧠','66 jours','Durée moyenne pour qu’une habitude devienne automatique.',S.startDate&&diffDays(S.startDate,k)>=66&&nb>=16]];
  html+=`<div class="sec-t">Récompenses</div><div class="card">${B.map(([e,t,d,ok])=>`<div class="badge ${ok?'':'lock'}"><span class="be">${e}</span><div><b>${t}</b><div class="hint">${d}</div></div></div>`).join('')}</div>`;
  const last=done.slice(-6).reverse();
  if(last.length)html+=`<div class="sec-t">Dernières séances</div><div class="card">${last.map(s=>`<div class="exrow"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${(KIND[s.kind]||KIND.A).e}</span></span><div class="tx"><b>${esc((KIND[s.kind]||KIND.A).t)}</b><span>${cap(fmtLong(s.date))} · ${fmtMin(s.secs||0)}${s.mood?' · '+['😫','😕','🙂','😊','🤩'][s.mood-1]:''}</span></div></div>`).join('')}</div>`;
@@ -1096,7 +1096,7 @@ function openSettings(){
  <button class="exrow" data-x="import"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">📂</span></span><div class="tx"><b>Restaurer une sauvegarde</b><span>Remplace les données actuelles</span></div><span class="go">›</span></button>
  ${S.excluded.length?`<button class="exrow" data-x="unex"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">♻️</span></span><div class="tx"><b>Remettre les exercices retirés</b><span>${S.excluded.length} retiré${S.excluded.length>1?'s':''} pour douleur</span></div><span class="go">›</span></button>`:''}</div>
  <button class="btn ghost" data-x="reset" style="color:#d9485f;background:#fde8ec">Tout effacer</button><input type="file" id="impF" accept=".json,application/json" style="display:none">`,s=>{
-  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st[b.dataset.s]=!st[b.dataset.s];b.classList.toggle('on',st[b.dataset.s]);save();if(b.dataset.s==='sound'&&st.sound){audioInit();ding();}if(b.dataset.s==='voice'&&st.voice)say('Coucou, c’est Cannelle !');});
+  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st[b.dataset.s]=!st[b.dataset.s];b.classList.toggle('on',st[b.dataset.s]);save();if(b.dataset.s==='sound'&&st.sound){audioInit();ding();}if(b.dataset.s==='voice'&&st.voice)say('Bonjour, la voix est activée.');});
   s.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{st[b.dataset.r]=+b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
   s.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
    if(x==='profile'){closeSheet();startOnboarding(true);}
@@ -1116,7 +1116,7 @@ async function saveFile(blob,name){
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('Fichier enregistré ✓');
 }
-function exportData(){saveFile(new Blob([JSON.stringify(S)],{type:'application/json'}),'sport-cannelle-'+todayKey()+'.json');}
+function exportData(){saveFile(new Blob([JSON.stringify(S)],{type:'application/json'}),'mon-sport-'+todayKey()+'.json');}
 
 /* ================= Pourquoi ça marche ================= */
 function openWhy(){
