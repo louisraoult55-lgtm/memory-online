@@ -774,36 +774,37 @@ function adaptations(){const L=[];ORDER.forEach(d=>{const used=new Set();DAYS[d]
 function histOf(id){const H=[];S.logs.forEach(l=>l.ex.forEach(x=>{if(x.id===id){const d=x.sets.filter(s=>s.done&&s.r>0);if(d.length)H.push({date:l.date,sets:d,min:x.min,max:x.max});}}));return H;}
 function lastOf(id){const H=histOf(id);return H[H.length-1]||null;}
 const e1rm=(w,r)=>w*(1+r/30);
-function bestOf(id){let b=null;histOf(id).forEach(h=>h.sets.forEach(s=>{const v=e1rm(+s.w||0,s.r);if(!b||v>b.v)b={v,w:s.w,r:s.r,date:h.date};}));return b;}
+function bestOf(id){let b=null;const e=EXI[id];histOf(id).forEach(h=>h.sets.forEach(s=>{const v=e1rm(e?realW(e,s.w):(+s.w||0),s.r);if(!b||v>b.v)b={v,w:s.w,r:s.r,date:h.date};}));return b;}
 const r25=(x,step)=>Math.round(x/step)*step;
-const wLabel=(e,w)=>e.band?'élastique n°'+fmtKg(w):e.bw?(+w?fmtKg(w)+' kg de lest':'poids du corps'):(+w===0?'sans charge':fmtKg(w)+' kg');
+const wLabel=(e,w)=>e.band?'élastique n°'+fmtKg(w):e.bw?(+w?fmtKg(w)+' kg de lest':'poids du corps'):loadKind(e)?(+w===0?(loadKind(e)==='b'?'barre seule':'poignées seules'):fmtKg(w)+' kg de disques'):(+w===0?'sans charge':fmtKg(w)+' kg');
 const fmtKg=w=>w==null||w===''?'–':String(Math.round(w*100)/100).replace('.',',');
 /* ---------- Disques : charges réellement faisables ---------- */
 const PLATE_OPTS=[25,20,15,10,5,2.5,2,1.25,1,0.5];
 function plates(){const p=S.settings.plates||{};return {bar:p.bar!=null?p.bar:20,handle:p.handle!=null?p.handle:2,pb:p.pb||[20,10,5,2,1,0.5],ph:p.ph||[20,10,5,2,1,0.5]};}
-/* barre : barre + disques des 2 côtés ; haltère : poignée + disques des 2 côtés */
+/* Les charges notées sont les DISQUES SEULS (sans la barre ni la poignée).
+ Le poids de la barre / poignée (baseOf) n’est ajouté que pour calculer la force réelle. */
 function loadKind(e){if(e.band||e.bw)return null;if(e.eq==='barre')return 'b';if(e.eq==='halteres'||(e.per==='h'&&e.eq==='pdc'))return 'h';return null;}
+const baseOf=e=>{const k=loadKind(e);if(!k)return 0;const P=plates();return k==='b'?P.bar:P.handle;};
+const realW=(e,w)=>(+w||0)+baseOf(e);
 let _ach={};
 function achList(k){const P=plates();const key=k+JSON.stringify(P);if(_ach[key])return _ach[key];const L=(k==='b'?P.pb:P.ph).slice().sort((a,b)=>b-a);const base=k==='b'?P.bar:P.handle;const lim=k==='b'?120:30;
  let side=new Set([0]);L.forEach(pl=>{const add=[];side.forEach(v=>{let x=v;for(let n=0;n<(k==='b'?6:4);n++){x=Math.round((x+pl)*100)/100;if(x<=lim)add.push(x);}});add.forEach(v=>side.add(v));});
- const T=[...side].map(v=>Math.round((base+2*v)*100)/100).sort((a,b)=>a-b);_ach={};_ach[key]=T;return T;}
+ const T=[...side].map(v=>Math.round(2*v*100)/100).sort((a,b)=>a-b);_ach={};_ach[key]=T;return T;}
 /* dir 1 = plus petite charge faisable ≥ w ; -1 = plus grande ≤ w ; 0 = la plus proche */
 /* Charges arrondies au kilo (disques de 0,5 kg minimum de chaque côté) */
 const incOf=e=>!e.inc?0:e.inc>=5?5:e.inc>=2?2:1;
-function snapW(e,w,dir){if(e.band||w==null||w<=0)return w;const k=loadKind(e);
+function snapW(e,w,dir){if(e.band||w==null)return w;if(w<=0)return 0;const k=loadKind(e);
  if(!k)return dir>0?Math.ceil(w-1e-9):dir<0?Math.floor(w+1e-9):Math.round(w);
  let T=achList(k);const I=T.filter(v=>Math.abs(v-Math.round(v))<1e-9);if(I.length)T=I;if(!T.length)return Math.round(w);
  if(dir>0){const x=T.find(v=>v>=w-0.001);return x!=null?x:T[T.length-1];}
  if(dir<0){const x=[...T].reverse().find(v=>v<=w+0.001);return x!=null?x:T[0];}
  return T.reduce((a,v)=>Math.abs(v-w)<Math.abs(a-w)?v:a,T[0]);}
-/* Détail des disques par côté */
-function platesTxt(e,w){const k=loadKind(e);if(!k||!(w>0))return '';const P=plates();const base=k==='b'?P.bar:P.handle;let side=Math.round((w-base)/2*100)/100;
- if(side<-0.001)return k==='b'?`Moins lourd que ta barre (${fmtKg(base)} kg)`:'';
+/* Détail des disques par côté (w = disques seuls) */
+function platesTxt(e,w){const k=loadKind(e);if(!k||w==null||w==='')return '';w=+w;if(w<=0)return k==='b'?'Barre seule, sans disques':'Poignée seule, sans disques';
+ const P=plates();const side=Math.round(w/2*100)/100;
  const L=(k==='b'?P.pb:P.ph).slice().sort((a,b)=>b-a);const out=[];let rest=side;
  L.forEach(pl=>{let n=0;while(rest>=pl-0.001&&n<(k==='b'?6:4)){rest=Math.round((rest-pl)*100)/100;n++;out.push(pl);}});
- const ok=rest<0.01;const what=k==='b'?`barre ${fmtKg(base)} kg`:`poignée ${fmtKg(base)} kg`;
- if(!out.length&&ok)return `Juste la ${what}`;
- return (ok?'':'≈ ')+'Par côté : '+(out.length?out.map(fmtKg).join(' + '):'rien')+` (${what})`+(ok?'':` · pas faisable pile avec tes disques`);}
+ const ok=rest<0.01;return (ok?'':'≈ ')+'Par côté : '+(out.length?out.map(fmtKg).join(' + '):'rien')+(k==='h'?' (sur chaque haltère)':'')+(ok?'':' · pas faisable pile avec tes disques');}
 /* RIR visé : '2-1' → 1 à 2 reps en réserve */
 function rirOf(it){const p=String(it.rir||'2-1').split('-').map(Number);return {hi:Math.max(p[0],p[1]||0),lo:Math.min(p[0],p[1]==null?p[0]:p[1])};}
 /* Historique utilisé pour la progression : sans les semaines allégées */
@@ -811,7 +812,7 @@ function histProg(id){const H=[];S.logs.forEach(l=>{if(l.dl)return;l.ex.forEach(
 function workOf(h,nSets){const w=Math.max(...h.sets.map(s=>+s.w||0));const ws=h.sets.filter(s=>(+s.w||0)===w).slice(0,nSets);return {w,ws,tot:ws.reduce((a,s)=>a+s.r,0)};}
 const effR=(s,lo)=>s.r+(s.rir!=null?s.rir:lo);
 /* Charge pour viser tR reps avec lo reps en réserve, d’après la force moyenne de tes séries (Epley) */
-function estW(ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(+s.w||0,effR(s,lo)),0)/ws.length;return m/(1+(tR+lo)/30);}
+function estW(e,ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(realW(e,s.w),effR(s,lo)),0)/ws.length;return m/(1+(tR+lo)/30)-baseOf(e);}
 /* ---------- Progression ----------
  Base : double progression (on ajoute des reps, puis de la charge), ajustée par le RIR si tu le notes.
  Monte la charge si : toutes les séries au plafond ; ou au plafond à 1 rep près 2 séances de suite ;
@@ -820,11 +821,11 @@ function estW(ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(+s.w||0,effR(s,lo)),0)/w
  ou 3 séances à la même charge sans gagner une seule rep (on repart à −10 %). */
 function suggest(it){const e=EXI[it.id];const inc=incOf(e);const {hi,lo}=rirOf(it);const R=it.min+'–'+it.max;
  const all=histProg(it.id);const H=all.filter(h=>h.max===it.max&&h.min===it.min);const last=H[H.length-1]||all[all.length-1];
- if(!last){if(it.w0!=null&&it.id===it.base)return {w:snapW(e,it.w0,0),why:'Charge de départ : ajuste-la dès la 1re série si c’est trop facile ou trop dur',reps:R,first:true};
+ if(!last){if(it.w0!=null&&it.id===it.base)return {w:snapW(e,Math.max(0,it.w0-baseOf(e)),0),why:'Charge de départ : ajuste-la dès la 1re série si c’est trop facile ou trop dur',reps:R,first:true};
   if(e.band)return {w:1,why:'Note le niveau de ton élastique : 1 = le plus léger',reps:R,first:true};
   if(e.bw)return {w:0,why:'Commence au poids du corps',reps:R,first:true};
   return {w:null,why:'Choisis une charge que tu peux soulever '+it.max+' fois en gardant '+lo+' à '+hi+' reps en réserve',reps:R,first:true};}
- const W=workOf(last,it.sets),w=W.w,ws=W.ws,n=ws.length,full=n>=it.sets;
+ const W=workOf(last,it.sets),w=W.w,ws=W.ws,n=ws.length,full=n>=it.sets;const B=baseOf(e),wr=w+B;
  const reps=ws.map(s=>s.r);const tg=Array.from({length:it.sets},(_,k)=>Math.min(it.max,(reps[k]!=null?reps[k]:reps[reps.length-1])+1));
  const prev=H.length>1?H[H.length-2]:null,PW=prev?workOf(prev,it.sets):null;const samePrev=PW&&PW.w===w;
  const allTop=full&&reps.every(r=>r>=it.max);
@@ -836,42 +837,42 @@ function suggest(it){const e=EXI[it.id];const inc=incOf(e);const {hi,lo}=rirOf(i
   if(e.band)return {w:w+1,why:`Tu es au plafond de ${it.max} reps : passe à l’élastique plus dur`,reps:R,up:true};
   if(!inc)return {w,why:'Tu es au plafond : ralentis la descente et fais une pause en bas pour rendre l’exercice plus dur',reps:R};
   let nw=w+inc,why;
-  if((over||easy)&&!e.bw&&w>0){const tR=Math.round(it.min+(it.max-it.min)*0.35);const est=estW(ws,lo,tR);nw=Math.max(w+inc,Math.min(est,w*1.15));
+  if((over||easy)&&!e.bw&&wr>0){const tR=Math.round(it.min+(it.max-it.min)*0.35);const est=estW(e,ws,lo,tR);nw=Math.max(w+inc,Math.min(est,wr*1.15-B));
    why=over?(ws.some(s=>s.r>=it.max+2)?`Tu as dépassé ${it.max} reps`:`Tu avais trop de reps en réserve`)+` : charge calculée sur ta force pour retomber vers ${tR} reps`:`Tu avais 4 reps ou plus en réserve : charge calculée pour retomber vers ${tR} reps`;}
   else why=allTop?`Toutes tes séries ont atteint ${it.max} reps : on monte`:`2 séances de suite au plafond à 1 rep près : on monte`;
   nw=snapW(e,nw,(over||easy)?0:1);if(nw<=w)nw=snapW(e,w+0.01,1);if(nw<=w)nw=w+inc;
   return up(nw,why+` (+${fmtKg(Math.round((nw-w)*100)/100)} kg)`);}
  const under=ws.some(s=>s.r<it.min);const prevUnder=samePrev&&PW.ws.some(s=>s.r<it.min);
  const crash=ws.length&&ws[0].r<=it.min-3;
- if(!e.bw&&!e.band&&w>0){
-  if(crash){const est=estW(ws,lo,it.min+1);const nw=snapW(e,Math.max(0,Math.min(w-inc,est)),-1);return {w:nw,why:`1re série à ${ws[0].r} reps, bien sous ${it.min} : charge recalculée sur ta force`,reps:R,down:true,tg:Array(it.sets).fill(it.min+1)};}
-  if(under&&prevUnder){const nw=snapW(e,Math.max(0,Math.min(w-inc,w*0.9)),-1);return {w:nw,why:'2 séances de suite sous '+it.min+' reps : on redescend d’environ 10 % pour repartir',reps:R,down:true,tg:Array(it.sets).fill(it.min+2)};}
+ if(!e.bw&&!e.band&&wr>0){
+  if(crash){const est=estW(e,ws,lo,it.min+1);const nw=snapW(e,Math.max(0,Math.min(w-inc,est)),-1);return {w:nw,why:`1re série à ${ws[0].r} reps, bien sous ${it.min} : charge recalculée sur ta force`,reps:R,down:true,tg:Array(it.sets).fill(it.min+1)};}
+  if(under&&prevUnder){const nw=snapW(e,Math.max(0,Math.min(w-inc,wr*0.9-B)),-1);return {w:nw,why:'2 séances de suite sous '+it.min+' reps : on redescend d’environ 10 % pour repartir',reps:R,down:true,tg:Array(it.sets).fill(it.min+2)};}
   /* stagnation : 3 séances à la même charge sans une rep de plus */
-  if(H.length>=3){const L3=H.slice(-3).map(h=>workOf(h,it.sets));if(L3.every(x=>x.w===w&&x.ws.length>=it.sets)&&L3[2].tot<=L3[0].tot){const nw=snapW(e,Math.max(0,Math.min(w-inc,w*0.9)),-1);
-   return {w:nw,why:'3 séances à '+fmtKg(w)+' kg sans gagner une rep : on repart à −10 % et tu remontes, tu dépasseras ton ancien niveau en 2 à 3 semaines',reps:R,down:true,plateau:true,tg:Array(it.sets).fill(Math.min(it.max,it.min+3))};}}}
+  if(H.length>=3){const L3=H.slice(-3).map(h=>workOf(h,it.sets));if(L3.every(x=>x.w===w&&x.ws.length>=it.sets)&&L3[2].tot<=L3[0].tot){const nw=snapW(e,Math.max(0,Math.min(w-inc,wr*0.9-B)),-1);
+   return {w:nw,why:'3 séances à '+wLabel(e,w)+' sans gagner une rep : on repart à −10 % et tu remontes, tu dépasseras ton ancien niveau en 2 à 3 semaines',reps:R,down:true,plateau:true,tg:Array(it.sets).fill(Math.min(it.max,it.min+3))};}}}
  if(under)return {w,why:`Une série sous ${it.min} : garde la charge et vise au moins ${it.min} partout`,reps:R,tg};
  return {w,why:`Même charge : vise ${tg.join(' · ')} reps (1 de plus sur chaque série sous ${it.max})`,reps:R,tg};}
 /* Conseil en direct après une série */
 function liveAdv(it,j){const e=EXI[it.id],s=it.sets[j];if(!s||!s.done||e.band)return null;const inc=incOf(e);if(!inc)return null;const {hi,lo}=rirOf(it);
- const left=it.sets.filter((x,k)=>k>j&&!x.done).length;if(!left)return null;const w=+s.w||0;
+ const left=it.sets.filter((x,k)=>k>j&&!x.done).length;if(!left)return null;const w=+s.w||0,B=baseOf(e),wr=w+B;
  const eff=s.r+(s.rir!=null?s.rir-lo:0);/* reps que tu aurais pu faire en gardant le RIR visé */
  const bigRir=s.rir!=null&&s.rir>=hi+2;
  const tooEasy=s.r>=it.max+2||(bigRir&&eff>it.max);
  if(s.rir!=null&&s.rir>hi&&!tooEasy&&s.r<it.max&&eff>s.r)return {k:'info',txt:`Il t’en restait ${s.rir===4?'4 ou plus':s.rir} : sur la suivante, garde la charge et pousse jusqu’à ${Math.min(it.max,eff)} reps`};
  if(tooEasy){if(e.bw)return {k:'up',w:w+inc,txt:`Trop facile : ajoute ${fmtKg(inc)} kg de lest pour les séries suivantes`};
-  const tR=Math.round((it.min+it.max)/2);const est=w*(1+effR(s,lo)/30)/(1+(tR+lo)/30);const nw0=snapW(e,Math.max(w+inc,Math.min(est,w*1.2)),0);const nw=nw0>w?nw0:snapW(e,w+0.01,1);
-  return {k:'up',w:nw,txt:`Trop facile : passe à ${fmtKg(nw)} kg pour les séries suivantes (vise environ ${tR} reps)`};}
+  const tR=Math.round((it.min+it.max)/2);const est=wr*(1+effR(s,lo)/30)/(1+(tR+lo)/30)-B;const nw0=snapW(e,Math.max(w+inc,Math.min(est,wr*1.2-B)),0);const nw=nw0>w?nw0:snapW(e,w+0.01,1);
+  return {k:'up',w:nw,txt:`Trop facile : passe à ${wLabel(e,nw)} pour les séries suivantes (vise environ ${tR} reps)`};}
  if(s.r<it.min){if(e.bw&&!w)return {k:'info',txt:`Sous ${it.min} reps : c’est normal au début, fais ce que tu peux sur les séries suivantes`};
-  const est=w*(1+effR(s,lo)/30)/(1+(it.min+1+lo)/30);const nw=snapW(e,Math.max(0,Math.min(w-inc,est)),-1);
-  return {k:'down',w:nw,txt:`Trop lourd : baisse à ${fmtKg(nw)} kg pour rester dans ${it.min}–${it.max} reps`};}
+  if(!(wr>0))return null;const est=wr*(1+effR(s,lo)/30)/(1+(it.min+1+lo)/30)-B;const nw=snapW(e,Math.max(0,Math.min(w-inc,est)),-1);
+  return {k:'down',w:nw,txt:`Trop lourd : baisse à ${wLabel(e,nw)} pour rester dans ${it.min}–${it.max} reps`};}
  if(s.rir===0&&j===0&&it.sets.length>2)return {k:'info',txt:'Échec dès la 1re série : garde la charge, mais les suivantes descendront sûrement sous la fourchette, c’est normal'};
  return null;}
 /* Exercices qui stagnent (pour proposer une semaine allégée) */
 function plateaus(){const ids=new Set();ORDER.forEach(d=>dayItems(d).forEach(it=>{const sg=suggest(it);if(sg.plateau||(sg.down&&!sg.first))ids.add(it.id);}));return [...ids];}
 const deloadOn=()=>S.deload&&S.deload.until>=todayKey();
 /* Échauffement pour le premier gros exercice de la séance */
-function warmupFor(it,w,first){const e=EXI[it.id];if(!w||e.bw||e.band||!['barre','machine','halteres'].includes(e.eq)||it.max>12)return null;
- const L=[];if(first&&e.eq==='barre')L.push(['Barre vide',10,plates().bar]);(first?[[.5,8],[.7,4],[.85,2]]:[[.6,5],[.8,2]]).forEach(([p,r])=>{const x=snapW(e,w*p,0);if(x>0&&x<w&&(!L.length||x>((L[L.length-1][2])||0)))L.push([fmtKg(x)+' kg',r,x]);});return L;}
+function warmupFor(it,w,first){const e=EXI[it.id];if(w==null||e.bw||e.band||!['barre','machine','halteres'].includes(e.eq)||it.max>12)return null;const B=baseOf(e),wr=w+B;if(!(wr>0))return null;
+ const L=[];if(first&&e.eq==='barre'&&w>0)L.push(['Barre seule',10,0]);(first?[[.5,8],[.7,4],[.85,2]]:[[.6,5],[.8,2]]).forEach(([p,r])=>{const x=snapW(e,wr*p-B,0);if(x>0&&x<w&&(!L.length||x>((L[L.length-1][2])||0)))L.push([wLabel(e,x),r,x]);});return L.length?L:null;}
 /* ---------- Volume par muscle (séries réalisées sur 7 jours glissants) ---------- */
 function weekVolume(endK){const from=addDays(endK||todayKey(),-6),to=endK||todayKey();const V={};Object.keys(MU).forEach(m=>V[m]=0);
  S.logs.filter(l=>l.date>=from&&l.date<=to).forEach(l=>l.ex.forEach(x=>{const e=EXI[x.id];if(!e)return;const n=x.sets.filter(s=>s.done).length;e.m.forEach(m=>V[m]+=n);e.s.forEach(m=>V[m]+=n/2);}));return V;}
@@ -896,7 +897,7 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
   html+=`<div class="card today">${catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
   ${catchUp?`<p class="hint" style="margin:-4px 0 8px">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:-4px 0 8px">Tu as raté une séance : le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
-  <div class="mini">${its.map(it=>{const sg=suggest(it),e=EXI[it.id];return `<div><span>${esc(e.n)}</span><b>${it.sets}×${it.min}–${it.max}${+sg.w>0?' · '+(e.band?'él. n°'+fmtKg(sg.w):fmtKg(sg.w)+' kg'):''}${sg.up?' ↑':''}</b></div>`;}).join('')}</div>
+  <div class="mini">${its.map(it=>{const sg=suggest(it),e=EXI[it.id];return `<div><span>${esc(e.n)}</span><b>${it.sets}×${it.min}–${it.max}${+sg.w>0?' · '+(e.band?'él. n°'+fmtKg(sg.w):wLabel(e,sg.w)):''}${sg.up?' ↑':''}</b></div>`;}).join('')}</div>
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
   ${S.cur?'':`<button class="btn ghost small skipbtn" data-a="skip">${catchUp?'Je me repose aujourd’hui':'Pas possible aujourd’hui'}</button>`}
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
@@ -988,7 +989,7 @@ function openWorkout(){closeSheet();let ov=el('lg');if(!ov){ov=document.createEl
 function closeWorkout(){const ov=el('lg');if(ov)ov.remove();clearInterval(restTimer);keepAwake(false);document.body.style.overflow='';render();}
 /* ================= Séance : un exercice à la fois ================= */
 function curPos(){const C=S.cur;if(C.pos==null||!C.items[C.pos]){const nx=nextSet(0);C.pos=nx?nx.i:C.items.length-1;}return C.pos;}
-const unitOf=e=>e.band?'élastique n°':e.bw?'lest (kg)':e.per==='h'?'kg par haltère':'kg';
+const unitOf=e=>e.band?'élastique n°':e.bw?'lest (kg)':loadKind(e)?(e.per==='h'?'disques / haltère':'kg de disques'):e.per==='h'?'kg par haltère':'kg';
 function drawWorkout(){const C=S.cur,ov=el('lg');if(!C||!ov)return;const i=curPos();
  const resting=C.restEnd&&C.restEnd>Date.now();
  const prog=`<div class="fx-prog">${C.items.map((it,k)=>{const d=it.sets.every(s=>s.done),p=it.sets.some(s=>s.done);return `<button data-l="goto" data-i="${k}" class="${d?'d':''} ${k===i&&!resting?'c':''} ${!d&&p?'p':''}" aria-label="Exercice ${k+1}"></button>`;}).join('')}</div>`;
@@ -1103,13 +1104,13 @@ function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.se
  const before={};C.items.forEach(it=>{before[it.id]=bestOf(it.id);});
  const log=curToLog(C,Date.now());
  S.logs.push(log);S.cur=null;save();el('toast').classList.remove('show');
- const prs=[];log.ex.forEach(x=>{const e=EXI[x.id];if(e.band||(e.bw&&x.sets.every(s=>!s.w)))return;const b=before[x.id];const best=x.sets.reduce((m,s)=>{const v=e1rm(s.w,s.r);return !m||v>m.v?{v,w:s.w,r:s.r}:m;},null);if(best&&b&&best.v>b.v+0.01)prs.push({e,best});});
- const sets=log.ex.reduce((a,x)=>a+x.sets.length,0),ton=log.ex.reduce((a,x)=>a+(EXI[x.id].bw||EXI[x.id].band?0:x.sets.reduce((b,s)=>b+s.w*s.r*(EXI[x.id].per==='h'?2:1),0)),0);
+ const prs=[];log.ex.forEach(x=>{const e=EXI[x.id];if(e.band||(e.bw&&x.sets.every(s=>!s.w)))return;const b=before[x.id];const best=x.sets.reduce((m,s)=>{const v=e1rm(realW(e,s.w),s.r);return !m||v>m.v?{v,w:s.w,r:s.r}:m;},null);if(best&&b&&best.v>b.v+0.01)prs.push({e,best});});
+ const sets=log.ex.reduce((a,x)=>a+x.sets.length,0),ton=log.ex.reduce((a,x)=>a+(EXI[x.id].bw||EXI[x.id].band?0:x.sets.reduce((b,s)=>b+realW(EXI[x.id],s.w)*s.r*(EXI[x.id].per==='h'?2:1),0)),0);
  const nexts=log.dl?[]:log.ex.map(x=>{const it=dayItems(log.day).find(y=>y.id===x.id);if(!it)return null;const sg=suggest(it);return (sg.up||sg.down)?{e:EXI[x.id],w:sg.w,up:sg.up}:null;}).filter(Boolean);const ups=nexts.filter(u=>u.up),downs=nexts.filter(u=>!u.up);
  closeWorkout();
  openSheet(`<div class="grab"></div><div style="text-align:center;font-size:54px">${E('bravo')}</div><h2 style="text-align:center">Séance terminée !</h2>
  <div class="stats3"><div><b>${fmtDur(log.dur)}</b><small>durée</small></div><div><b>${sets}</b><small>séries</small></div><div><b>${ton>=1000?(Math.round(ton/100)/10+' t').replace('.',','):Math.round(ton)+' kg'}</b><small>soulevés</small></div></div>
- ${prs.length?`<div class="sec-t">${E('record')} Nouveaux records</div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${fmtKg(p.best.w)} kg × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
+ ${prs.length?`<div class="sec-t">${E('record')} Nouveaux records</div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${wLabel(p.e,p.best.w)} × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
  ${ups.length?`<div class="sec-t">${E('courbe')} La charge monte la prochaine fois</div><div class="card">${ups.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  ${downs.length?`<div class="sec-t">${E('recycler')} On recule pour mieux repartir</div><div class="card">${downs.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  <button class="btn" onclick="closeSheet()" style="margin-top:12px">Super</button>`);
@@ -1150,7 +1151,7 @@ function spark(vals){if(vals.length<2)return '';const W=64,H=24;const mn=Math.mi
  const d=vals.map((v,i)=>(i?'L':'M')+(2+(W-4)*i/(vals.length-1)).toFixed(1)+' '+(H-3-(H-6)*(v-mn)/rg).toFixed(1)).join(' ');
  const up=vals[vals.length-1]>=vals[0];return `<svg class="spark" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${up?'var(--ok)':'#ff8a7a'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
 /* Poids du corps : on compte ton poids + le lest pour suivre ta force */
-const loadOf=(e,w)=>e.bw?((S.profile&&S.profile.weight)||75)+(+w||0):(+w||0);
+const loadOf=(e,w)=>e.bw?((S.profile&&S.profile.weight)||75)+(+w||0):realW(e,w);
 const sessE=(h,e)=>Math.max(...h.sets.map(s=>e1rm(loadOf(e,s.w),s.r)));
 function exRow(id){const H=histOf(id),e=EXI[id];const b=bestOf(id);const v=H.map(h=>sessE(h,e));const pc=v[0]?Math.round((v[v.length-1]/v[0]-1)*100):0;
  return `<button class="exrow" data-a="exstat" data-id="${id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>Record : ${wLabel(e,b.w)} × ${b.r} · ${H.length} séance${H.length>1?'s':''}</span></div>${H.length>1&&!e.band?`<span class="trend">${spark(v.slice(-10))}<span class="pc ${pc>0?'up':pc<0?'dn':''}">${pc>0?'+':''}${pc} %</span></span>`:''}</button>`;}
@@ -1378,13 +1379,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  else if(a==='kcal'){S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}});
 /* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
 function genDemo(){const real=S;const st=emptyState();st.profile=JSON.parse(JSON.stringify(real.profile));st.settings=JSON.parse(JSON.stringify(real.settings));st.swap=JSON.parse(JSON.stringify(real.swap||{}));
- st.mig2=1;st.mig3=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
+ st.mig2=1;st.mig3=1;st.mig4=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
  const k=todayKey(),ws=weekStart(k),start=addDays(ws,-7);st.profile.start=start;
  const W0={squat:60,'di-barre':45,rdl:70,'dc-barre':60,'row-barre':50,'dm-halteres':16,'dc-halteres':22,'curl-incline':10,'curl-barre':25,'curl-marteau':14,'ecarte-incline':10,'el-halteres':7,'cou-extension':5,bulgare:12,
   'leg-ext-poulie':15,'leg-curl-poulie':12,'mollets-barre':60,'el-poulie':6,'ext-tri-poulie':15,'tirage-genou':35,'row-halt':24,'pullover-poulie':15,'curl-poulie':12,'face-pull':15,'squat-talons':50,'adducteurs-poulie':12,'mollets-halt':20,'ext-tri-couche':10,'pushdown':17,'row-poulie':30,'oiseau-poulie':5,'shrugs-halt':26};
  S=st;st.remind=remindKey();let n=0;
  try{for(let d=start;d<k;d=addDays(d,1)){const pd=dayOf(d);if(!pd)continue;
-  const ex=dayItems(pd).map((it,ii)=>{const e=EXI[it.id],g=suggest(it);let w=g.first?(W0[it.id]!=null?W0[it.id]:(e.bw?0:10)):g.w;if(w==null)w=10;
+  const ex=dayItems(pd).map((it,ii)=>{const e=EXI[it.id],g=suggest(it);let w=g.first?(W0[it.id]!=null?Math.max(0,W0[it.id]-baseOf(e)):(e.bw?0:10)):g.w;if(w==null)w=10;
    const reps=Array.from({length:it.sets},(_,j)=>g.tg&&!g.first?g.tg[j]:Math.max(it.min,Math.min(it.max,it.max-(n+ii)%3+(((n+ii)%3===0)?0:0)-(j>1?1:0))));
    return {id:it.id,min:it.min,max:it.max,sets:reps.map((r,j)=>({w,r,done:true,rir:j===0?2:1}))};});
   st.logs.push({date:d,day:pd,dur:3000+(n%4)*240,ex});n++;}
@@ -1399,6 +1400,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* Profil de Louis déjà rempli : pas de questionnaire */
 if(!S.mig2){if(!S.profile)S.profile={prenom:'Louis',hour:'18:30',rest:6,start:todayKey()};Object.assign(S.profile,{weight:75,height:185,age:23,eq:LOUIS_EQ.slice()});S.swap={};if(!Object.keys(S.bw).length)S.bw[todayKey()]=75;S.mig2=1;save();}
 if(!S.mig3){if(S.profile)S.profile.rest=6;S.mig3=1;save();}
+/* Charges notées = disques seuls : on retire la barre / la poignée des anciennes séances */
+if(!S.mig4){const fix=x=>{const e=EXI[x.id];const B=e?baseOf(e):0;if(B)x.sets.forEach(st=>{if(st.w!==''&&st.w!=null)st.w=Math.max(0,Math.round((+st.w-B)*100)/100);});};S.logs.forEach(l=>l.ex.forEach(fix));if(S.cur)S.cur.items.forEach(it=>{fix(it);if(it.sg&&it.sg.w!=null&&baseOf(EXI[it.id]))it.sg.w=Math.max(0,it.sg.w-baseOf(EXI[it.id]));});S.mig4=1;save();}
 if(S.profile)autoCloseStale();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&autoCloseStale())render();});
 if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cours : touche la carte pour la reprendre'),600);}else startOnboarding();
@@ -1406,7 +1409,7 @@ if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cou
 /* ---------- Ma barre et mes disques ---------- */
 function openPlates(){const P=plates();const st={bar:P.bar,handle:P.handle,pb:new Set(P.pb),ph:new Set(P.ph)};
  const chips=k=>PLATE_OPTS.map(v=>`<button class="chip ${st[k].has(v)?'on':''}" data-pk="${k}" data-pv="${v}">${fmtKg(v)}</button>`).join('');
- const draw=()=>{openSheet(`<div class="grab"></div><h2>${E('poids')} Ma barre et mes disques</h2><p class="lead">L’appli ne te propose que des charges que tu peux vraiment monter, et t’affiche les disques à mettre de chaque côté.</p>
+ const draw=()=>{openSheet(`<div class="grab"></div><h2>${E('poids')} Ma barre et mes disques</h2><p class="lead">Tu notes uniquement le poids des disques, sans la barre ni la poignée. L’appli ne te propose que des charges faisables avec tes disques et t’affiche quoi mettre de chaque côté. Le poids de la barre et des poignées sert seulement à calculer ta force réelle.</p>
  <div class="card"><label class="fld"><span>Poids de ta barre (kg)</span><input id="plBar" inputmode="decimal" value="${fmtKg(st.bar)}"></label><div class="hint">Barre olympique de 2,2 m : 20 kg. Barre standard plus courte : souvent 7 à 10 kg.</div>
  <div class="sec-t">Disques pour la barre</div><div class="chips">${chips('pb')}</div></div>
  <div class="card"><label class="fld"><span>Poids d’une poignée d’haltère vide (kg)</span><input id="plHd" inputmode="decimal" value="${fmtKg(st.handle)}"></label><div class="hint">Pèse une poignée sans disques et ses 2 stop-disques.</div>
