@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Mon sport">
+<meta name="apple-mobile-web-app-title" content="Ma coach">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>Mon coach sport</title>
+<title>Ma coach sportive</title>
 <style>
 :root{--bg:#fff7f1;--card:#fff;--ink:#1f1a2e;--mute:#7a7088;--line:#f0e6df;--acc:#ff6a4d;--acc2:#ff8f6b;--acc-soft:#ffe9e2;--vio:#7c5cff;--vio-soft:#efeaff;--ok:#1fae7a;--ok-soft:#e1f6ee;--warn:#f0a020;--r:22px;--sh:0 10px 30px -12px rgba(90,40,30,.22)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1010,7 +1010,7 @@ function startOnboarding(edit){
 const OB_STEPS=['hello','name','eq','goals','avoid','days','dur','ready'];
 function obDraw(){
  const ov=el('ob'),id=OB_STEPS[OB.i],d=OB.d;let body='',foot='',canNext=true;
- if(id==='hello'){body=`<div style="text-align:center;margin-top:4vh">${canImg('coucou','').replace('class="pic','style="width:170px;height:170px;border-radius:50%;margin:0 auto 18px;box-shadow:var(--sh)" class="pic')}<h2>Bienvenue !</h2><p class="lead">Ton coach de sport à la maison, pensé pour bien débuter, tout doucement. Quelques questions, et ton programme sera prêt, rien que pour toi.</p></div>`;foot=`<button class="btn" data-o="next">C’est parti</button>`;}
+ if(id==='hello'){body=`<div style="text-align:center;margin-top:4vh">${canImg('coucou','').replace('class="pic','style="width:170px;height:170px;border-radius:50%;margin:0 auto 18px;box-shadow:var(--sh)" class="pic')}<h2>Bienvenue !</h2><p class="lead">Ta coach sportive à la maison, pensé pour bien débuter, tout doucement. Quelques questions, et ton programme sera prêt, rien que pour toi.</p></div>`;foot=`<button class="btn" data-o="next">C’est parti</button>`;}
  else if(id==='name'){body=`<h2>Comment je t’appelle ?</h2><p class="lead">Pour personnaliser ton programme et tes messages.</p><input type="text" id="obName" value="${esc(d.prenom)}" autocomplete="given-name">`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='eq'){body=`<h2>Quel matériel as-tu ?</h2><p class="lead">Coche tout ce que tu as. Une chaise et une table suffisent pour commencer.</p>${Object.entries(EQ).map(([k,v])=>`<button class="opt ${d.eq.includes(k)?'on':''}" data-o="eq" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b><small>${v.d}</small></span><span class="ck"></span></button>`).join('')}
   ${d.eq.includes('halteres')?`<div class="card" style="margin-top:6px"><b>Poids de chaque haltère</b><div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3,4,5].map(k=>`<button class="chip ${d.kg===k?'on':''}" data-o="kg" data-v="${k}">${String(k).replace('.',',')} kg</button>`).join('')}</div></div>`:''}`;foot=`<button class="btn" data-o="next">Continuer</button>`;}

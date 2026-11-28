@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Mon coach sport",
-  "short_name": "Mon sport",
+  "name": "Ma coach sportive",
+  "short_name": "Ma coach",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
