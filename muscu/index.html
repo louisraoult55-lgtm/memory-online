@@ -1208,7 +1208,7 @@ function startOnboarding(edit){const P=S.profile||{};const ob=document.createEle
  el('o_ok').onclick=()=>{const pre=el('o_pre').value.trim(),w=num(el('o_w').value),h=parseInt(el('o_h').value,10),a=parseInt(el('o_a').value,10);
   if(!pre){toast('Entre ton prénom');return;}if(!(w>30&&w<250)){toast('Entre ton poids en kilos');return;}if(!(h>120&&h<230)){toast('Entre ta taille en centimètres');return;}if(!(a>12&&a<100)){toast('Entre ton âge');return;}
   const old=S.profile;S.profile=Object.assign({},old||{},{prenom:pre,weight:w,height:h,age:a,hour:el('o_t').value||'18:30',rest:+el('o_r').value,start:old&&old.start||todayKey()});
-  if(!old)S.bw[todayKey()]=w;save();ob.remove();document.body.style.overflow='';if(!old){openEquip(true);return;}show('home');toast('Profil enregistré');};}
+  if(!old)S.bw[todayKey()]=w;save();ob.remove();document.body.style.overflow='';if(!old){openEquip(true);return;}show('home');if(S.remind&&S.remind!==remindKey())openRemind();else toast('Profil enregistré');};}
 function openEquip(first){const cur=new Set((S.profile&&S.profile.eq)||[]);const ob=document.createElement('div');ob.id='ob';ob.className='ob';
  const draw=()=>{ob.innerHTML=`<div class="ob-in"><h1>${first?'Ton matériel':'Mon matériel'}</h1><p class="lead">Coche tout ce que tu as à ta salle (ou chez toi). Le programme s’adapte : chaque exercice impossible est remplacé par le meilleur équivalent.</p>
   <div class="presets">${EQ_PRESETS.map((p,i)=>`<button class="pill" data-p="${i}">${esc(p[0])}</button>`).join('')}</div>
@@ -1245,12 +1245,12 @@ function remindHour(h){const m=/^(\d{1,2}):(\d{2})/.exec(h||'18:30');let t=m?(+m
 function remindKey(){return 'r'+S.profile.rest+'_'+remindHour(S.profile.hour);}
 function remindLabel(){const h=remindHour(S.profile.hour);return '6 séances à '+(+h.slice(0,2))+' h '+h.slice(2);}
 function icsFor(rest,hhmm){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ma muscu//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Ma muscu'];let i=0;
- [1,2,3,4,5,6,0].forEach(wd=>{if(wd===rest)return;const d=ORDER[i++],off=(wd+6)%7,dd=new Date(Date.UTC(2026,10,30+off));const ds=dd.getUTCFullYear()+pad(dd.getUTCMonth()+1)+pad(dd.getUTCDate());
-  L.push('BEGIN:VEVENT','UID:ma-muscu-jour'+wd+'@louisraoult55-lgtm.github.io','DTSTAMP:20261128T120000Z','DTSTART:'+ds+'T'+hhmm+'00','DURATION:PT75M','RRULE:FREQ=WEEKLY','SUMMARY:Muscu : '+DAYS[d].t,'DESCRIPTION:'+(DAYS[d].st+'. Ouvre Ma muscu pour ta séance.').replace(/([,;])/g,'\\$1'),'URL:'+APP_URL,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Séance '+DAYS[d].t+' : c’est l’heure !','TRIGGER:PT0M','END:VALARM','END:VEVENT');});
+ [1,2,3,4,5,6,0].forEach(wd=>{if(wd===rest)return;i++;const off=(wd+6)%7,dd=new Date(Date.UTC(2026,10,30+off));const ds=dd.getUTCFullYear()+pad(dd.getUTCMonth()+1)+pad(dd.getUTCDate());
+  L.push('BEGIN:VEVENT','UID:ma-muscu-jour'+wd+'@louisraoult55-lgtm.github.io','DTSTAMP:20261128T120000Z','DTSTART:'+ds+'T'+hhmm+'00','DURATION:PT75M','RRULE:FREQ=WEEKLY','SUMMARY:Muscu : séance du jour','DESCRIPTION:'+('Ouvre Ma muscu : elle t’indique ta séance du jour (décalée si tu en as raté une).').replace(/([,;])/g,'\\$1'),'URL:'+APP_URL,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:C’est l’heure de ta séance !','TRIGGER:PT0M','END:VALARM','END:VEVENT');});
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';}
 function openRemind(){const key=remindKey(),changed=S.remind&&S.remind!==key;
  openSheet(`<div class="grab"></div><div style="text-align:center;font-size:50px">${E('rappels')}</div><h2 style="text-align:center">${changed?'Mets à jour tes rappels':'Tes rappels de séance'}</h2>
- <p class="lead" style="text-align:center;margin-bottom:12px">Une notification à ${(+remindHour(S.profile.hour).slice(0,2))} h ${remindHour(S.profile.hour).slice(2)} avec le nom de la séance, les 6 jours d’entraînement.</p>
+ <p class="lead" style="text-align:center;margin-bottom:12px">Une notification à ${(+remindHour(S.profile.hour).slice(0,2))} h ${remindHour(S.profile.hour).slice(2)} les 6 jours d’entraînement.</p>
  ${changed?`<div class="tip">${E('attention')} <span>Ton jour de repos ou ton heure a changé. Dans l’app Calendrier, supprime d’abord les anciens évènements « Muscu : … » (Supprimer tous les évènements futurs), puis ajoute les nouveaux.</span></div>`:''}
  <div class="card"><ol class="steps"><li>Appuie sur le bouton ci-dessous.</li><li>Une fenêtre s’ouvre : appuie sur <b>Ajouter tout</b>.</li><li>Choisis ton calendrier, puis <b>OK</b>.</li></ol></div>
  <a class="btn" id="remGo" href="${ICS_BASE}${key}.ics" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Ajouter mes rappels</a>
