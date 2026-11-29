@@ -320,30 +320,50 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 .pl-acts img.ico{width:20px;height:20px}
 .cntbox .cnt{justify-content:center}
 @media (max-height:720px){.pl-pic{max-height:30vh}.pl h2{font-size:23px}.pl .tgt{font-size:34px}.pl .cue{min-height:0;font-size:14px}.pl-ring{width:170px;height:170px}.pl-ring svg{width:170px;height:170px}}
-/* À deux */
-.duo-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.duo-h b{font-size:16.5px}.duo-h small{color:var(--mute);font-size:12px}
-.duo-today{font-size:14.5px;margin-bottom:10px}.duo-ok{color:var(--ok);font-weight:900}.duo-wait{color:var(--acc)}
-.duo-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
-.duo-d{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:10px;border:1px solid var(--line)}
-.duo-d small{font-size:11px;color:var(--mute);font-weight:700}.duo-d i{font-style:normal;font-weight:900;font-size:14px;color:var(--mute)}
-.duo-d.d{background:var(--ok-soft);border-color:transparent}.duo-d.d i{color:var(--ok)}
-.duo-d.m i{color:#e5484d}.duo-d.p i{color:var(--vio,#9d8bff)}.duo-d.tdy{outline:2px solid var(--acc);outline-offset:-2px}
-.duo-ch{border-top:1px solid var(--line);padding-top:10px}
-.duo-ct{display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px}.duo-ct span{font-weight:800}
-.duo-bar{display:flex;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.duo-bar i{display:block;height:100%}
-.duo-me{background:var(--acc)}.duo-ot{background:var(--vio,#9d8bff)}
-.duo-lg{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin:6px 0 4px}.duo-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.duo-sr{font-size:13.5px;font-weight:700;margin:6px 0 0}
-.duo-btn{margin-top:12px}
-.duo-msg{display:flex;gap:10px;align-items:flex-start}.duo-msg p{margin:3px 0 2px;font-size:15px}.duo-msg small{color:var(--mute);font-size:12px}.duo-mi{font-size:22px}
-.duo-x{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;padding:0 4px;cursor:pointer}
+/* ================= À deux ================= */
+.card.duo{position:relative;overflow:hidden}
+.card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
+.duo-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.duo-avs{display:flex;flex:none}.duo-avs .duo-av+.duo-av{margin-left:-10px}
+.duo-av{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;border:2px solid var(--card,#171a21);flex:none}
+.duo-av.me{background:linear-gradient(135deg,var(--acc),#ffb35c)}.duo-av.ot{background:linear-gradient(135deg,#8b6dff,#c08bff)}
+.duo-av.sm{width:22px;height:22px;font-size:11px;border-width:0;margin-right:8px}
+.duo-ht{display:flex;flex-direction:column;min-width:0}.duo-ht b{font-size:17px;line-height:1.2}.duo-ht small{font-size:12px;color:var(--mute);margin-top:2px}
+.duo-today{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.08);margin-bottom:12px}
+.duo-dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none;margin-top:5px;opacity:.6}.duo-dot.ok{background:var(--ok);opacity:1;box-shadow:0 0 0 4px var(--ok-soft)}.duo-dot.wait{background:#8b6dff;opacity:1;box-shadow:0 0 0 4px rgba(139,109,255,.18)}
+.duo-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.duo-d{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 0 8px;border-radius:12px;background:rgba(127,127,127,.07)}
+.duo-d small{font-size:10.5px;color:var(--mute);font-weight:800;letter-spacing:.3px}.duo-d i{font-style:normal;font-weight:900;font-size:13px;color:var(--mute);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.duo-d.d i{background:var(--ok);color:#fff}.duo-d.m i{color:#e5484d}.duo-d.p i{color:#8b6dff;background:rgba(139,109,255,.14)}
+.duo-d.tdy{background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.duo-ch{padding:14px;border-radius:16px;background:rgba(127,127,127,.08)}
+.card.duo.win .duo-ch{background:linear-gradient(135deg,rgba(255,190,60,.18),rgba(255,120,60,.10))}
+.duo-ct{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.duo-ttl{font-weight:800;font-size:14.5px}
+.duo-num{font-size:13px;color:var(--mute);font-weight:700}.duo-num b{font-size:22px;color:inherit;font-weight:900;letter-spacing:-.5px}.duo-ct .duo-num b{color:var(--ink,var(--tx,#fff))}
+.duo-tr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.duo-who{display:flex;align-items:center;width:104px;flex:none;font-size:13.5px;font-weight:700}.duo-who em{font-style:normal;color:var(--mute);font-weight:700;margin-left:auto;padding-right:2px;font-size:12.5px}
+.duo-segs{flex:1;display:flex;gap:4px}.duo-segs i{flex:1;height:10px;border-radius:5px;background:rgba(127,127,127,.18)}
+.duo-segs i.on.me{background:linear-gradient(90deg,var(--acc),#ffb35c);box-shadow:0 2px 8px rgba(255,122,40,.35)}
+.duo-segs i.on.ot{background:linear-gradient(90deg,#8b6dff,#c08bff);box-shadow:0 2px 8px rgba(139,109,255,.35)}
+.card.duo.win .duo-segs i.on{background:linear-gradient(90deg,#ffbe3c,#ff8a3c)}
+.duo-ml{font-size:13.5px;line-height:1.4;color:var(--mute);margin:4px 0 0}
+.duo-sr{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,140,40,.15);color:#ff8a3c}
+.duo-btn{width:100%!important;margin-top:12px}
+.duo-nt{display:flex;align-items:center;gap:12px;margin-top:10px;padding:11px 12px;border-radius:14px;border:1px solid var(--line)}
+.duo-nt.on{border-color:transparent;background:var(--ok-soft)}
+.duo-ni{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(127,127,127,.12);flex:none}.duo-nt.on .duo-ni{background:rgba(255,255,255,.5)}
+.duo-ntx{flex:1;min-width:0;display:flex;flex-direction:column}.duo-ntx b{font-size:14px}.duo-ntx small{font-size:12px;color:var(--mute);line-height:1.35;margin-top:1px}
+.duo-nbtn{flex:none;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;background:var(--acc);cursor:pointer}
+.duo-nbtn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.8}
+.card.duo-msg{display:flex;gap:12px;align-items:flex-start}
+.duo-mb{flex:1;min-width:0}.duo-mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.duo-mh b{font-size:14px}.duo-mh small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.duo-mb p{margin:6px 0 0;padding:10px 12px;border-radius:4px 14px 14px 14px;background:rgba(139,109,255,.12);font-size:15px;line-height:1.4}
+.duo-x{background:none;border:0;color:var(--mute);font-size:22px;line-height:1;padding:0 2px;cursor:pointer;margin-top:-2px}
 .duo-pre{display:flex;flex-direction:column;gap:8px}
 .duo-p{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}
 .duo-own{display:flex;gap:8px;margin-top:12px}.duo-own input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px}.duo-own .btn{width:auto;padding:12px 16px}
-.duo-btn{width:100%!important}
-.duo-nb{margin-top:8px}.duo-nh{margin-top:10px}
 .duo-tl{display:block;margin-top:12px;font-size:12.5px;color:var(--mute);font-weight:700}.duo-tl input{display:block;width:100%;margin-top:5px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600}
-.duo-tst{color:var(--acc);font-weight:700;text-decoration:none}
+.duo-tst{color:var(--acc);font-weight:700;text-decoration:none}.duo-nh{margin-top:10px}
 .duo-chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;line-height:1.35;color:var(--mute)}.duo-chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--acc)}
 
 </style>
@@ -1602,13 +1622,14 @@ async function duoEnablePush(){
  catch(e){toast('Activation impossible, vérifie ta connexion');}}
 async function duoSubRefresh(){try{if(duoPushState()!=='on')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub||sub.endpoint!==DUO.subEp)await duoSubscribe();}catch(e){}}
 async function duoNotify(title,body){if(!duoPushOn())return 'na';try{const r=await fetch(DUO_PUSH+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:DUO_CFG.ot,title,body})});const j=await r.json();return j.ok?'ok':(j.why||'err');}catch(e){return 'err';}}
-function duoPushRow(){const st=duoPushState(),N=esc(DUO_CFG.otName);
+function duoPushRow(){const st=duoPushState(),N=esc(DUO_CFG.otName),pv=duoPrev();
  if(st==='na')return '';
- if(st==='on')return `<p class="hint duo-nh">🔔 ${duoPrev()?'Notifications de test activées (aperçu)':'Notifications activées'} · <a href="#" data-duo="test" class="duo-tst">m’envoyer une notification test</a></p>`;
- if(st==='off')return `<button class="btn small duo-btn duo-nb" data-duo="push">${duoPrev()?'🧪 Activer les notifications de test (aperçu)':esc(DUO_CFG.pushLabel||('🔔 Recevoir les messages de '+DUO_CFG.otName+' en notification'))}</button>`;
- if(st==='denied')return `<p class="hint duo-nh">🔕 Notifications bloquées. Pour les recevoir : Réglages de l’iPhone › Notifications › ${esc(document.title)}.</p>`;
- if(st==='browser')return `<p class="hint duo-nh">🔔 Pour recevoir les messages en notification, ouvre l’appli depuis son icône sur ton écran d’accueil.</p>`;
- return `<p class="hint duo-nh">🔔 Les notifications demandent iOS 16.4 ou plus récent.</p>`;}
+ const row=(cls,ic,t,sub,right)=>`<div class="duo-nt ${cls}"><span class="duo-ni">${ic}</span><div class="duo-ntx"><b>${t}</b><small>${sub}</small></div>${right||''}</div>`;
+ if(st==='on')return row('on','🔔',pv?'Notifications de test':'Notifications activées',pv?'Seulement sur ta copie (aperçu)':(DUO_CFG.me==='kira'?'Rappels de séance et messages de Louis':'Messages de '+N+' et défi à deux'),`<button class="duo-nbtn ghost" data-duo="test">Tester</button>`);
+ if(st==='off')return row('off',pv?'🧪':'🔔',pv?'Notifications de test':'Notifications',pv?'Pour tester sur ta copie, sans rien envoyer à Kira':(DUO_CFG.me==='kira'?'Rappels de séance et messages de Louis':'Reçois ses messages et le défi à deux'),`<button class="duo-nbtn" data-duo="push">Activer</button>`);
+ if(st==='denied')return row('off','🔕','Notifications bloquées',`Réglages de l’iPhone › Notifications › ${esc(document.title)}`);
+ if(st==='browser')return row('off','🔔','Notifications','Ouvre l’appli depuis son icône sur l’écran d’accueil pour les activer');
+ return row('off','🔔','Notifications','Disponibles à partir d’iOS 16.4');}
 /* l'état change (séance finie, etc.) : on envoie tout de suite */
 function duoMaybePush(){if(!duoOn()||duoPrev())return;try{const m=JSON.stringify(Object.assign({},DUO_CFG.mine(),{up:0}));if(m!==DUO.last)setTimeout(()=>duoSync(true),50);}catch(e){}}
 let duoStarted=false;
@@ -1636,24 +1657,30 @@ function duoCard(){
  if(!duoOn())return '';duoMaybePush();
  let k=todayKey(),ws=weekStart(k),me=DUO_CFG.mine(),ot=DUO.ot,N=esc(DUO_CFG.otName),il=DUO_CFG.fem?'elle':'il';
  let h='';
- if(!duoPrev())DUO.inbox.forEach(m=>{h+=`<div class="card duo-msg"><span class="duo-mi">💬</span><div style="flex:1"><b>${N} t’encourage</b><p>« ${esc(m.t)} »</p><small>${duoAgo(m.ts)}</small></div><button class="duo-x" data-duo="read" data-id="${esc(m.id)}" aria-label="Fermer">×</button></div>`;});
+ if(!duoPrev())DUO.inbox.forEach(m=>{h+=`<div class="card duo-msg"><span class="duo-av ot">${esc(DUO_CFG.otName[0])}</span><div class="duo-mb"><div class="duo-mh"><b>${N} t’encourage</b><small>${duoAgo(m.ts)}</small></div><p>${esc(m.t)}</p></div><button class="duo-x" data-duo="read" data-id="${esc(m.id)}" aria-label="Fermer">×</button></div>`;});
  const wait=!ot;if(wait)ot={tg:DUO_CFG.otTg,d:{},wk:'',wk_ws:''};
  const tday=ot.d&&ot.d[k]&&ot.d[k].length?ot.d[k][0]:null,code=(ot.wk||'')[(parseKey(k).getDay()+6)%7]||'r';
  const fresh=ot.wk_ws===ws;
- const today=tday?`<span class="duo-ok">✓</span> <b>Séance faite</b> · ${esc(tday.t)}${tday.m?' · '+tday.m+' min':''}`:code==='p'?`<span class="duo-wait">●</span> Séance prévue, pas encore faite`:code==='s'?`Séance reportée aujourd’hui`:`Jour de repos`;
+ const today=tday?`<span class="duo-dot ok"></span><span><b>Séance faite aujourd’hui</b> · ${esc(tday.t)}${tday.m?' · '+tday.m+' min':''}</span>`:code==='p'?`<span class="duo-dot wait"></span><span><b>Séance prévue aujourd’hui</b> · pas encore faite</span>`:code==='s'?`<span class="duo-dot"></span><span>Séance reportée aujourd’hui</span>`:`<span class="duo-dot"></span><span>Jour de repos aujourd’hui</span>`;
  const DOT={d:'✓',m:'✗',p:'•',s:'↷',r:'–'};
  const strip=[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i);let c=fresh?(ot.wk||'rrrrrrr')[i]:(ot.d&&ot.d[d]&&ot.d[d].length?'d':'r');if(ot.d&&ot.d[d]&&ot.d[d].length)c='d';return `<div class="duo-d ${c}${d===k?' tdy':''}"><small>${JC[parseKey(d).getDay()]}</small><i>${DOT[c]||'–'}</i></div>`;}).join('');
  const a=Math.min(duoWeekCount(me,ws),me.tg),b=Math.min(duoWeekCount(ot,ws),ot.tg),tot=me.tg+ot.tg,pct=Math.round((a+b)/tot*100);
  const done=a>=me.tg&&b>=ot.tg,left=tot-a-b,sr=duoStreak(me,ot,k);
  const lm=me.tg-a,lo=ot.tg-b;
  const msg=wait?`Votre objectif commun : ${tot} séances cette semaine, ${me.tg} pour toi et ${ot.tg} pour ${N}.`:done?`🎉 Défi réussi : vous avez fait toutes vos séances cette semaine !`:`Encore ${left} séance${left>1?'s':''} à vous deux${lm>0&&lo>0?` (${lm} pour toi, ${lo} pour ${N})`:lm>0?` : ${lm} pour toi`:` : ${lo} pour ${N}`}.`;
- h+=`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b><small>${duoPrev()?'👁 aperçu':wait?'en attente':duoAgo(ot.up||DUO.at)}</small></div>
- <div class="duo-today">${wait?`${N} n’a pas encore ouvert la nouvelle version de son appli : sa partie s’affichera dès qu’${DUO_CFG.fem?'elle':'il'} l’ouvrira.${navigator.onLine?'':' (Tu es hors connexion.)'}`:today}</div>
+ const MI=esc(DUO_CFG.myName[0]),OI=esc(DUO_CFG.otName[0]);
+ const segs=(n,t,c)=>Array.from({length:t},(_,i)=>`<i class="${i<n?'on '+c:''}"></i>`).join('');
+ const st=duoPrev()?'👁 aperçu':wait?'en attente':'à jour '+duoAgo(ot.up||DUO.at);
+ h+=`<div class="card duo${done?' win':''}">
+ <div class="duo-h"><div class="duo-avs"><span class="duo-av me">${MI}</span><span class="duo-av ot">${OI}</span></div><div class="duo-ht"><b>Avec ${N}</b><small>${st}</small></div></div>
+ <div class="duo-today">${wait?`<span class="duo-dot"></span><span>${N} n’a pas encore ouvert la nouvelle version de son appli : sa partie s’affichera dès qu’${DUO_CFG.fem?'elle':'il'} l’ouvrira.${navigator.onLine?'':' (Tu es hors connexion.)'}</span>`:today}</div>
  <div class="duo-week">${strip}</div>
- <div class="duo-ch"><div class="duo-ct"><b>Défi à deux de la semaine</b><span>${a+b} / ${tot}</span></div>
- <div class="duo-bar"><i class="duo-me" style="width:${a/tot*100}%"></i><i class="duo-ot" style="width:${b/tot*100}%"></i></div>
- <div class="duo-lg"><span><i class="duo-me"></i>Toi ${a}/${me.tg}</span><span><i class="duo-ot"></i>${N} ${b}/${ot.tg}</span></div>
- <p class="hint">${msg}</p>${sr?`<p class="duo-sr">🔥 ${sr} semaine${sr>1?'s':''} réussie${sr>1?'s':''} d’affilée à deux</p>`:''}</div>
+ <div class="duo-ch">
+  <div class="duo-ct"><span class="duo-ttl">${done?'🎉 Défi réussi':'Défi à deux de la semaine'}</span><span class="duo-num"><b>${a+b}</b> / ${tot}</span></div>
+  <div class="duo-tr"><div class="duo-who"><span class="duo-av me sm">${MI}</span>Toi<em>${a}/${me.tg}</em></div><div class="duo-segs">${segs(a,me.tg,'me')}</div></div>
+  <div class="duo-tr"><div class="duo-who"><span class="duo-av ot sm">${OI}</span>${N}<em>${b}/${ot.tg}</em></div><div class="duo-segs">${segs(b,ot.tg,'ot')}</div></div>
+  <p class="duo-ml">${msg}</p>${sr?`<span class="duo-sr">🔥 ${sr} semaine${sr>1?'s':''} réussie${sr>1?'s':''} d’affilée</span>`:''}
+ </div>
  <button class="btn ghost small duo-btn" data-duo="cheer">💬 Encourager ${N}</button>${duoPushRow()}</div>`;
  return h;}
 /* ---------- encouragements ---------- */
