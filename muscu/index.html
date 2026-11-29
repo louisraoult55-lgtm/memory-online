@@ -345,20 +345,23 @@ body::before{content:'';position:fixed;inset:0;z-index:-5;background:#0e1014 url
 .lg{background:#0e1014 url(img/f/fond-seance.webp) center/cover no-repeat}
 .lg .fx .card,.lg .prep,.lg .fs,.lg .fx-rc button,.lg .fx-nav button{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .prep{background-color:rgba(23,26,33,.88)}
-.card.bg-semaine{background:#171a21 url(img/f/carte-semaine.webp) right center/cover no-repeat}
-.card.bg-poids{background:#171a21 url(img/f/carte-poids.webp) right center/cover no-repeat}
-.card.bg-coach{background:#171a21 url(img/f/carte-coach.webp) right center/cover no-repeat}
-.card.bg-programme{background:#171a21 url(img/f/carte-programme.webp) right center/cover no-repeat}
-.card.bg-volume{background:#171a21 url(img/f/carte-volume.webp) right center/cover no-repeat}
-.card.bg-bandeau{background:#171a21 url(img/f/carte-bandeau.webp) right center/cover no-repeat}
-.card.bg-gpoids{background:#171a21 url(img/f/carte-graph-poids.webp) right center/cover no-repeat}
-.card.bg-mesures{background:#171a21 url(img/f/carte-mesures.webp) right center/cover no-repeat}
-.card.bg-historique{background:#171a21 url(img/f/carte-historique.webp) right center/cover no-repeat}
-.card.bg-objectifs{background:#171a21 url(img/f/carte-objectifs.webp) right center/cover no-repeat}
-.card.bg-journee{background:#171a21 url(img/f/carte-journee.webp) right center/cover no-repeat}
-.card.bg-reglages{background:#171a21 url(img/f/carte-reglages.webp) right center/cover no-repeat}
-.card.bg-force{background:#171a21 url(img/f/carte-force.webp) right top/100% auto no-repeat}
-.card.bg-recettes{background:#171a21 url(img/f/carte-recettes.webp) right top/100% auto no-repeat}
+/* Fonds des cartes : la lisibilité vient du dégradé, l'image peut être colorée */
+.card.bg-semaine{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-semaine.webp) right center/cover no-repeat,#171a21}
+.card.bg-poids{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-poids.webp) right center/cover no-repeat,#171a21}
+.card.bg-coach{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-coach.webp) right center/cover no-repeat,#171a21}
+.card.bg-programme{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-programme.webp) right center/cover no-repeat,#171a21}
+.card.bg-volume{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-volume.webp) right center/cover no-repeat,#171a21}
+.card.bg-bandeau{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-bandeau.webp) right center/cover no-repeat,#171a21}
+.card.bg-gpoids{background:linear-gradient(rgba(23,26,33,.72),rgba(23,26,33,.72)),url(img/f/carte-graph-poids.webp) center/cover no-repeat,#171a21}
+.card.bg-mesures{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-mesures.webp) right center/cover no-repeat,#171a21}
+.card.bg-historique{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-historique.webp) right center/cover no-repeat,#171a21}
+.card.bg-objectifs{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-objectifs.webp) right center/cover no-repeat,#171a21}
+.card.bg-journee{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-journee.webp) right center/cover no-repeat,#171a21}
+.card.bg-reglages{background:linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-reglages.webp) right center/cover no-repeat,#171a21}
+.card.bg-force{background:linear-gradient(180deg,rgba(23,26,33,0) 0%,rgba(23,26,33,.55) 260px,#171a21 420px),linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-force.webp) right top/100% auto no-repeat,#171a21}
+.card.bg-recettes{background:linear-gradient(180deg,rgba(23,26,33,0) 0%,rgba(23,26,33,.55) 260px,#171a21 420px),linear-gradient(90deg,rgba(23,26,33,.95) 0%,rgba(23,26,33,.86) 42%,rgba(23,26,33,.45) 70%,rgba(23,26,33,.12) 100%),url(img/f/carte-recettes.webp) right top/100% auto no-repeat,#171a21}
+.card{background-color:rgba(23,26,33,.74)}
+body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradient(180deg,rgba(14,16,20,.55) 0%,rgba(14,16,20,.25) 45%,rgba(14,16,20,.1) 100%);pointer-events:none}
 
 </style>
 </head>
