@@ -1626,11 +1626,12 @@ function openCart(){const items=cartItems(),chk=S.cartChk;
   try{if(navigator.share){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(txt);toast('Liste copiée');}catch(e){toast('Impossible de partager ici');}};}
 
 /* À deux : ce que l'appli de Louis partage avec Kira (séances seulement : dates, noms, durées) */
-const DUO_CFG={off:()=>DEMO_ON,me:'louis',myName:'Louis',ot:'kira',otName:'Kira',fem:true,
+const DUO_CFG={off:()=>DEMO_ON,me:'louis',myName:'Louis',otTg:3,pushLabel:'🔔 Recevoir les messages de Kira et le défi en notification',ot:'kira',otName:'Kira',fem:true,
  mine(){const k=todayKey(),ws=weekStart(k),W=weekProj(k),from=addDays(ws,-56),d={};
   S.logs.forEach(l=>{if(l.date>=from&&l.date<=k&&DAYS[l.day])(d[l.date]=d[l.date]||[]).push({t:DAYS[l.day].t,m:Math.round((l.dur||0)/60)});});
   let wk='';for(let i=0;i<7;i++){const x=addDays(ws,i),y=W.days[x]||{};wk+=y.done&&y.done.length?'d':y.miss?'m':y.skip?'s':y.plan?'p':'r';}
-  return {n:(S.profile&&S.profile.prenom)||'Louis',tg:Object.values(weekPlan()).filter(Boolean).length||6,st:(S.profile&&S.profile.start)||k,wk,wk_ws:ws,d};},
+  let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
+  return {tz,n:(S.profile&&S.profile.prenom)||'Louis',tg:Object.values(weekPlan()).filter(Boolean).length||6,st:(S.profile&&S.profile.start)||k,wk,wk_ws:ws,d};},
  home(){const v=el('v-home');return !!v&&v.classList.contains('on')&&!el('lg');},
  rerender(){if(typeof render==='function')render();}};
 
@@ -1683,7 +1684,7 @@ async function duoSubRefresh(){try{if(duoPushState()!=='on')return;const reg=awa
 async function duoNotify(title,body){if(!duoPushOn())return 'na';try{const r=await fetch(DUO_PUSH+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:DUO_CFG.ot,title,body})});const j=await r.json();return j.ok?'ok':(j.why||'err');}catch(e){return 'err';}}
 function duoPushRow(){const st=duoPushState(),N=esc(DUO_CFG.otName);
  if(st==='na'||st==='on')return '';
- if(st==='off')return `<button class="btn small duo-btn duo-nb" data-duo="push">🔔 Recevoir les messages de ${N} en notification</button>`;
+ if(st==='off')return `<button class="btn small duo-btn duo-nb" data-duo="push">${esc(DUO_CFG.pushLabel||('🔔 Recevoir les messages de '+DUO_CFG.otName+' en notification'))}</button>`;
  if(st==='denied')return `<p class="hint duo-nh">🔕 Notifications bloquées. Pour les recevoir : Réglages de l’iPhone › Notifications › ${esc(document.title)}.</p>`;
  if(st==='browser')return `<p class="hint duo-nh">🔔 Pour recevoir les messages en notification, ouvre l’appli depuis son icône sur ton écran d’accueil.</p>`;
  return `<p class="hint duo-nh">🔔 Les notifications demandent iOS 16.4 ou plus récent.</p>`;}
@@ -1707,10 +1708,10 @@ const duoAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<2?'à l’i
 /* ---------- carte d'accueil ---------- */
 function duoCard(){
  if(!duoOn())return '';duoMaybePush();
- const k=todayKey(),ws=weekStart(k),me=DUO_CFG.mine(),ot=DUO.ot,N=esc(DUO_CFG.otName),il=DUO_CFG.fem?'elle':'il';
+ let k=todayKey(),ws=weekStart(k),me=DUO_CFG.mine(),ot=DUO.ot,N=esc(DUO_CFG.otName),il=DUO_CFG.fem?'elle':'il';
  let h='';
  DUO.inbox.forEach(m=>{h+=`<div class="card duo-msg"><span class="duo-mi">💬</span><div style="flex:1"><b>${N} t’encourage</b><p>« ${esc(m.t)} »</p><small>${duoAgo(m.ts)}</small></div><button class="duo-x" data-duo="read" data-id="${esc(m.id)}" aria-label="Fermer">×</button></div>`;});
- if(!ot){return h+`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b></div><p class="hint">Dès que ${N} ouvrira son appli, vous verrez vos séances l’un de l’autre et votre défi de la semaine.${navigator.onLine?'':' Tu es hors connexion.'}</p>${duoPushRow()}</div>`;}
+ const wait=!ot;if(wait)ot={tg:DUO_CFG.otTg,d:{},wk:'',wk_ws:''};
  const tday=ot.d&&ot.d[k]&&ot.d[k].length?ot.d[k][0]:null,code=(ot.wk||'')[(parseKey(k).getDay()+6)%7]||'r';
  const fresh=ot.wk_ws===ws;
  const today=tday?`<span class="duo-ok">✓</span> <b>Séance faite</b> · ${esc(tday.t)}${tday.m?' · '+tday.m+' min':''}`:code==='p'?`<span class="duo-wait">●</span> Séance prévue, pas encore faite`:code==='s'?`Séance reportée aujourd’hui`:`Jour de repos`;
@@ -1719,9 +1720,9 @@ function duoCard(){
  const a=Math.min(duoWeekCount(me,ws),me.tg),b=Math.min(duoWeekCount(ot,ws),ot.tg),tot=me.tg+ot.tg,pct=Math.round((a+b)/tot*100);
  const done=a>=me.tg&&b>=ot.tg,left=tot-a-b,sr=duoStreak(me,ot,k);
  const lm=me.tg-a,lo=ot.tg-b;
- const msg=done?`🎉 Défi réussi : vous avez fait toutes vos séances cette semaine !`:`Encore ${left} séance${left>1?'s':''} à vous deux${lm>0&&lo>0?` (${lm} pour toi, ${lo} pour ${N})`:lm>0?` : ${lm} pour toi`:` : ${lo} pour ${N}`}.`;
- h+=`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b><small>${duoAgo(ot.up||DUO.at)}</small></div>
- <div class="duo-today">${today}</div>
+ const msg=wait?`Votre objectif commun : ${tot} séances cette semaine, ${me.tg} pour toi et ${ot.tg} pour ${N}.`:done?`🎉 Défi réussi : vous avez fait toutes vos séances cette semaine !`:`Encore ${left} séance${left>1?'s':''} à vous deux${lm>0&&lo>0?` (${lm} pour toi, ${lo} pour ${N})`:lm>0?` : ${lm} pour toi`:` : ${lo} pour ${N}`}.`;
+ h+=`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b><small>${wait?'en attente':duoAgo(ot.up||DUO.at)}</small></div>
+ <div class="duo-today">${wait?`${N} n’a pas encore ouvert la nouvelle version de son appli : sa partie s’affichera dès qu’${DUO_CFG.fem?'elle':'il'} l’ouvrira.${navigator.onLine?'':' (Tu es hors connexion.)'}`:today}</div>
  <div class="duo-week">${strip}</div>
  <div class="duo-ch"><div class="duo-ct"><b>Défi à deux de la semaine</b><span>${a+b} / ${tot}</span></div>
  <div class="duo-bar"><i class="duo-me" style="width:${a/tot*100}%"></i><i class="duo-ot" style="width:${b/tot*100}%"></i></div>
