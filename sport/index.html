@@ -1717,6 +1717,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(
   if(j.ok)toast('Notification envoyée : elle arrive dans quelques secondes');else if(j.why==='nosub'||j.why==='gone'){DUO.push=0;duoSave();DUO_CFG.rerender();toast('Ton téléphone n’est plus inscrit : réactive les notifications');}else toast('Le service n’a pas pu l’envoyer ('+(j.why||j.status||'erreur')+')');}catch(x){toast('Pas de connexion au service de notifications');}})();}
  else if(act==='read'){DUO.inbox=DUO.inbox.filter(m=>m.id!==b.dataset.id);duoSave();DUO_CFG.rerender();}},true);
 
+/* Séances de test effacées (avant le vrai départ du 30/11/2026) : sa progression repart de zéro */
+if(!S.migTest1){const D0='2026-11-29';const had=(S.sessions||[]).some(x=>x.date<=D0);
+ S.sessions=(S.sessions||[]).filter(x=>x.date>D0);
+ if(had){Object.keys(S.prog||{}).forEach(id=>{const p=S.prog[id];p.hist=(p.hist||[]).filter(h=>h.d>D0);if(!p.hist.length)delete S.prog[id];});
+  if(!Object.keys(S.prog).length){S.chosen={};delete S.seen;}}
+ S.migTest1=1;save();}
 /* ================= Progrès ================= */
 let calMonth=null;
 function renderProg(){
