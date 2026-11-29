@@ -1647,13 +1647,16 @@ const DUO_VAPID='BIyn1wTL9vy1fj9q0bzevN-xKBmcdXuG2PPSQDl1a1y9F3py--8g-ewFdQ5huRH
 let DUO=(()=>{try{return Object.assign({ot:null,at:0,inbox:[],last:''},JSON.parse(localStorage.getItem(DUO_KEY))||{});}catch(e){return {ot:null,at:0,inbox:[],last:''};}})();
 const duoSave=()=>{try{localStorage.setItem(DUO_KEY,JSON.stringify(DUO));}catch(e){}};
 const duoBase=()=>!/A-REMPLIR/.test(DUO_URL)&&!(DUO_CFG.off&&DUO_CFG.off());
-const duoOn=()=>duoBase()&&(!DUO_CFG.needLink||DUO.linked===1);
+const duoPrev=()=>!!DUO_CFG.needLink&&DUO.linked!==1&&DUO.hideLink===1;
+const duoOn=()=>duoBase()&&(!DUO_CFG.needLink||DUO.linked===1||duoPrev());
+const duoPrevToast=t=>toast('👁 Aperçu : '+t);
 async function duoReq(path,opt){const r=await fetch(DUO_URL+'/duo/'+DUO_CODE+path+'.json',Object.assign({cache:'no-store'},opt||{}));if(!r.ok)throw new Error('duo '+r.status);return r.json();}
 let duoBusy=false,duoLastTry=0;
 async function duoSync(force){
  if(!duoOn()||duoBusy||!navigator.onLine)return;if(!force&&Date.now()-duoLastTry<15000)return;
  duoBusy=true;duoLastTry=Date.now();let changed=false;
  try{
+  if(duoPrev()){const ot=await duoReq('/u/'+DUO_CFG.ot);if(JSON.stringify(ot)!==JSON.stringify(DUO.ot))changed=true;DUO.ot=ot;DUO.at=Date.now();duoSave();throw 'prev';}
   const mine=DUO_CFG.mine();mine.up=Date.now();
   await duoReq('/u/'+DUO_CFG.me,{method:'PUT',body:JSON.stringify(mine)});
   duoSubRefresh();
@@ -1672,7 +1675,7 @@ async function duoSync(force){
 /* ---------- vraies notifications (Web Push) ---------- */
 const duoPushOn=()=>!/A-REMPLIR/.test(DUO_PUSH);
 const duoStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-function duoPushState(){if(!duoPushOn())return 'na';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return duoStandalone()?'old':'browser';
+function duoPushState(){if(!duoPushOn())return 'na';if(duoPrev())return 'off';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return duoStandalone()?'old':'browser';
  if(Notification.permission==='denied')return 'denied';return Notification.permission==='granted'&&DUO.push?'on':'off';}
 const duoKey=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
 async function duoSubscribe(){const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
@@ -1692,7 +1695,7 @@ function duoPushRow(){const st=duoPushState(),N=esc(DUO_CFG.otName);
  if(st==='browser')return `<p class="hint duo-nh">🔔 Pour recevoir les messages en notification, ouvre l’appli depuis son icône sur ton écran d’accueil.</p>`;
  return `<p class="hint duo-nh">🔔 Les notifications demandent iOS 16.4 ou plus récent.</p>`;}
 /* l'état change (séance finie, etc.) : on envoie tout de suite */
-function duoMaybePush(){if(!duoOn())return;try{const m=JSON.stringify(Object.assign({},DUO_CFG.mine(),{up:0}));if(m!==DUO.last)setTimeout(()=>duoSync(true),50);}catch(e){}}
+function duoMaybePush(){if(!duoOn()||duoPrev())return;try{const m=JSON.stringify(Object.assign({},DUO_CFG.mine(),{up:0}));if(m!==DUO.last)setTimeout(()=>duoSync(true),50);}catch(e){}}
 let duoStarted=false;
 function duoStart(){if(duoStarted||!duoOn())return;duoStarted=true;
  setTimeout(()=>duoSync(true),300);
@@ -1712,13 +1715,13 @@ function duoStreak(me,ot,k){
 const duoAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<2?'à l’instant':m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j';};
 /* ---------- carte d'accueil ---------- */
 function duoCard(){
- if(duoBase()&&DUO_CFG.needLink&&DUO.linked!==1){if(DUO.hideLink)return '';const N=esc(DUO_CFG.otName);
+ if(duoBase()&&DUO_CFG.needLink&&DUO.linked!==1&&!duoPrev()){const N=esc(DUO_CFG.otName);
   return `<div class="card duo"><div class="duo-h"><b>🤝 Relier avec ${N}</b></div><p class="hint">Vous voyez chacun les séances de l’autre et votre défi à deux de la semaine. Tu reçois aussi ses encouragements et tes rappels de séance en notification.</p>
-  <button class="btn small duo-btn" data-duo="link">🤝 Relier avec ${N}</button><p class="hint duo-nh" style="text-align:center"><a href="#" class="duo-tst" data-duo="nolink">Ce n’est pas le téléphone de ${esc(DUO_CFG.myName)} ? Masquer</a></p></div>`;}
+  <button class="btn small duo-btn" data-duo="link">🤝 Relier avec ${N}</button><p class="hint duo-nh" style="text-align:center"><a href="#" class="duo-tst" data-duo="nolink">Ce n’est pas le téléphone de ${esc(DUO_CFG.myName)} ? Mode aperçu</a></p></div>`;}
  if(!duoOn())return '';duoMaybePush();
  let k=todayKey(),ws=weekStart(k),me=DUO_CFG.mine(),ot=DUO.ot,N=esc(DUO_CFG.otName),il=DUO_CFG.fem?'elle':'il';
  let h='';
- DUO.inbox.forEach(m=>{h+=`<div class="card duo-msg"><span class="duo-mi">💬</span><div style="flex:1"><b>${N} t’encourage</b><p>« ${esc(m.t)} »</p><small>${duoAgo(m.ts)}</small></div><button class="duo-x" data-duo="read" data-id="${esc(m.id)}" aria-label="Fermer">×</button></div>`;});
+ if(!duoPrev())DUO.inbox.forEach(m=>{h+=`<div class="card duo-msg"><span class="duo-mi">💬</span><div style="flex:1"><b>${N} t’encourage</b><p>« ${esc(m.t)} »</p><small>${duoAgo(m.ts)}</small></div><button class="duo-x" data-duo="read" data-id="${esc(m.id)}" aria-label="Fermer">×</button></div>`;});
  const wait=!ot;if(wait)ot={tg:DUO_CFG.otTg,d:{},wk:'',wk_ws:''};
  const tday=ot.d&&ot.d[k]&&ot.d[k].length?ot.d[k][0]:null,code=(ot.wk||'')[(parseKey(k).getDay()+6)%7]||'r';
  const fresh=ot.wk_ws===ws;
@@ -1729,7 +1732,7 @@ function duoCard(){
  const done=a>=me.tg&&b>=ot.tg,left=tot-a-b,sr=duoStreak(me,ot,k);
  const lm=me.tg-a,lo=ot.tg-b;
  const msg=wait?`Votre objectif commun : ${tot} séances cette semaine, ${me.tg} pour toi et ${ot.tg} pour ${N}.`:done?`🎉 Défi réussi : vous avez fait toutes vos séances cette semaine !`:`Encore ${left} séance${left>1?'s':''} à vous deux${lm>0&&lo>0?` (${lm} pour toi, ${lo} pour ${N})`:lm>0?` : ${lm} pour toi`:` : ${lo} pour ${N}`}.`;
- h+=`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b><small>${wait?'en attente':duoAgo(ot.up||DUO.at)}</small></div>
+ h+=`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b><small>${duoPrev()?'👁 aperçu':wait?'en attente':duoAgo(ot.up||DUO.at)}</small></div>
  <div class="duo-today">${wait?`${N} n’a pas encore ouvert la nouvelle version de son appli : sa partie s’affichera dès qu’${DUO_CFG.fem?'elle':'il'} l’ouvrira.${navigator.onLine?'':' (Tu es hors connexion.)'}`:today}</div>
  <div class="duo-week">${strip}</div>
  <div class="duo-ch"><div class="duo-ct"><b>Défi à deux de la semaine</b><span>${a+b} / ${tot}</span></div>
@@ -1746,7 +1749,7 @@ function duoCheer(){
  <div class="duo-pre">${P.map(t=>`<button class="duo-p" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
  ${duoPushOn()?`<label class="duo-tl">Titre de la notification<input id="duoTi" maxlength="60" value="💬 ${esc(DUO_CFG.myName)}" autocomplete="off"></label>`:''}
  <div class="duo-own"><input id="duoTx" maxlength="140" placeholder="Ou écris ton message…" autocomplete="off"><button class="btn small" id="duoSend">Envoyer</button></div>`);
- const send=async t=>{t=(t||'').trim();if(!t)return;if(!navigator.onLine){toast('Pas de connexion : réessaie quand tu as du réseau');return;}
+ const send=async t=>{t=(t||'').trim();if(!t)return;if(duoPrev()){closeSheet();duoPrevToast('chez '+DUO_CFG.myName+', ce message partirait à '+DUO_CFG.otName+'. Rien n’a été envoyé.');return;}if(!navigator.onLine){toast('Pas de connexion : réessaie quand tu as du réseau');return;}
   const ti=(el('duoTi')&&el('duoTi').value.trim())||('💬 '+DUO_CFG.myName);
   try{await duoReq('/in/'+DUO_CFG.ot,{method:'POST',body:JSON.stringify({t:t.slice(0,140),ts:Date.now()})});}catch(e){toast('Envoi impossible, réessaie dans un instant');return;}
   closeSheet();const r=await duoNotify(ti.slice(0,60),t.slice(0,140));
@@ -1755,14 +1758,17 @@ function duoCheer(){
  el('duoSend').onclick=()=>send(el('duoTx').value);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(!b)return;e.stopPropagation();
- if(b.dataset.duo==='cheer')duoCheer();
- else if(b.dataset.duo==='push')duoEnablePush();
- else if(b.dataset.duo==='link'){DUO.linked=1;DUO.hideLink=0;duoSave();duoStart();if(document.getElementById('sheetBg')&&typeof closeSheet==='function')closeSheet();if(duoPushState()==='off')duoEnablePush();DUO_CFG.rerender();setTimeout(()=>duoSync(true),400);}
- else if(b.dataset.duo==='unlink'){DUO.linked=0;DUO.hideLink=1;DUO.push=0;duoSave();duoReq('/push/'+DUO_CFG.me,{method:'DELETE'}).catch(()=>{});if(typeof closeSheet==='function')closeSheet();DUO_CFG.rerender();toast('Appli déliée : plus rien n’est partagé');}
- else if(b.dataset.duo==='nolink'){e.preventDefault();DUO.hideLink=1;duoSave();DUO_CFG.rerender();}
- else if(b.dataset.duo==='test'){e.preventDefault();(async()=>{try{const r=await fetch(DUO_PUSH+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:DUO_CFG.me,title:'🔔 Test',body:'Les notifications marchent ! Tu recevras ici les messages de '+DUO_CFG.otName+' et le défi à deux.'})});const j=await r.json();
+ let act=b.dataset.duo;if(act==='linkreal')act='link';
+ else if(duoPrev()&&['push','link','test'].includes(act)){e.preventDefault();if(typeof closeSheet==='function'&&document.getElementById('sheetBg'))closeSheet();
+  duoPrevToast(act==='test'?'chez '+DUO_CFG.myName+', une notification test arriverait.':'chez '+DUO_CFG.myName+', l’iPhone demanderait ici l’autorisation des notifications.');return;}
+ if(act==='cheer')duoCheer();
+ else if(act==='push')duoEnablePush();
+ else if(act==='link'){DUO.linked=1;DUO.hideLink=0;duoSave();duoStart();if(document.getElementById('sheetBg')&&typeof closeSheet==='function')closeSheet();if(duoPushState()==='off')duoEnablePush();DUO_CFG.rerender();setTimeout(()=>duoSync(true),400);}
+ else if(act==='unlink'){DUO.linked=0;DUO.hideLink=1;DUO.push=0;duoSave();duoReq('/push/'+DUO_CFG.me,{method:'DELETE'}).catch(()=>{});if(typeof closeSheet==='function')closeSheet();DUO_CFG.rerender();toast('Appli déliée : plus rien n’est partagé');}
+ else if(act==='nolink'){e.preventDefault();DUO.hideLink=1;duoSave();duoStart();DUO_CFG.rerender();setTimeout(()=>duoSync(true),300);}
+ else if(act==='test'){e.preventDefault();(async()=>{try{const r=await fetch(DUO_PUSH+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:DUO_CFG.me,title:'🔔 Test',body:'Les notifications marchent ! Tu recevras ici les messages de '+DUO_CFG.otName+' et le défi à deux.'})});const j=await r.json();
   if(j.ok)toast('Notification envoyée : elle arrive dans quelques secondes');else if(j.why==='nosub'||j.why==='gone'){DUO.push=0;duoSave();DUO_CFG.rerender();toast('Ton téléphone n’est plus inscrit : réactive les notifications');}else toast('Le service n’a pas pu l’envoyer ('+(j.why||j.status||'erreur')+')');}catch(x){toast('Pas de connexion au service de notifications');}})();}
- else if(b.dataset.duo==='read'){DUO.inbox=DUO.inbox.filter(m=>m.id!==b.dataset.id);duoSave();DUO_CFG.rerender();}},true);
+ else if(act==='read'){DUO.inbox=DUO.inbox.filter(m=>m.id!==b.dataset.id);duoSave();DUO_CFG.rerender();}},true);
 
 /* ================= Accueil, réglages, rappels ================= */
 function startOnboarding(edit){const P=S.profile||{};const ob=document.createElement('div');ob.id='ob';ob.className='ob';
