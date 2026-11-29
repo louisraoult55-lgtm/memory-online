@@ -825,6 +825,10 @@ const setupTxt=e=>SETUP[e.id]||'';
 /* Disques sur la poulie (une seule pile) */
 function pulleyTxt(e,w){if(e.eq!=='poulie'||!(+w>0))return '';const L=plates().pb.slice().sort((a,b)=>b-a);const out=[];let r=+w;L.forEach(pl=>{let n=0;while(r>=pl-0.001&&n<6){r=Math.round((r-pl)*100)/100;n++;out.push(pl);}});return (r<0.01?'':'≈ ')+'Sur la poulie : '+out.map(fmtKg).join(' + ');}
 const loadTxt=(e,w)=>platesTxt(e,w)||pulleyTxt(e,w);
+/* Charges de départ estimées (poids total, barre et poignée comprises) pour les exercices sans charge prévue */
+const START={'leg-ext-poulie':10,'leg-curl-poulie':10,'adducteurs-poulie':10,'el-poulie':5,'ext-tri-poulie':10,'pushdown':15,'tirage-genou':30,'pullover-poulie':10,'curl-poulie':10,'curl-corde':10,'face-pull':10,'row-poulie':25,'row-poulie-large':25,'oiseau-poulie':3,
+ 'mollets-barre':60,'squat-talons':50,'mollets-assis-barre':40,'shrugs-barre':60,'dm-barre':30,'barre-front':20,'reverse-curl':20,
+ 'row-halt':24,'mollets-halt':20,'ext-tri-couche':10,'shrugs-halt':26,'goblet-squat':16,'fentes':10,'rdl-halt':20,'curl-halt':10,'oiseau':4,'di-halteres':16,'ext-tri-halt':14,'pullover-halt':14,'sumo-halt':20,'rdl-unijambe':10,'fentes-laterales':8};
 /* RIR visé : '2-1' → 1 à 2 reps en réserve */
 function rirOf(it){const p=String(it.rir||'2-1').split('-').map(Number);return {hi:Math.max(p[0],p[1]||0),lo:Math.min(p[0],p[1]==null?p[0]:p[1])};}
 /* Historique utilisé pour la progression : sans les semaines allégées */
@@ -841,7 +845,7 @@ function estW(e,ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(realW(e,s.w),effR(s,lo
  ou 3 séances à la même charge sans gagner une seule rep (on repart à −10 %). */
 function suggest(it){const e=EXI[it.id];const inc=incOf(e);const {hi,lo}=rirOf(it);const R=it.min+'–'+it.max;
  const all=histProg(it.id);const H=all.filter(h=>h.max===it.max&&h.min===it.min);const last=H[H.length-1]||all[all.length-1];
- if(!last){if(it.w0!=null&&it.id===it.base)return {w:snapW(e,Math.max(0,it.w0-baseOf(e)),0),why:'Charge de départ : ajuste-la dès la 1re série si c’est trop facile ou trop dur',reps:R,first:true};
+ if(!last){const w0=it.w0!=null&&it.id===it.base?it.w0:START[it.id];if(w0!=null&&!e.band&&!e.bw)return {w:snapW(e,Math.max(0,w0-baseOf(e)),0),why:'Charge de départ : ajuste-la dès la 1re série si c’est trop facile ou trop dur',reps:R,first:true};
   if(e.band)return {w:1,why:'Note le niveau de ton élastique : 1 = le plus léger',reps:R,first:true};
   if(e.bw)return {w:0,why:'Commence au poids du corps',reps:R,first:true};
   return {w:null,why:'Choisis une charge que tu peux soulever '+it.max+' fois en gardant '+lo+' à '+hi+' reps en réserve',reps:R,first:true};}
@@ -1055,9 +1059,10 @@ function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it
  return h;}
 /* Ce qu’il faut préparer : réglage du matériel et disques à mettre */
 function prepCard(it,j,rest){const e=EXI[it.id],s=it.sets[j],w=s&&s.w!==''&&s.w!=null?+s.w:null,sg=it.sg||{};const newEx=!it.sets.some(x=>x.done);
- const lt=w!=null?loadTxt(e,w):'';const su=newEx?setupTxt(e):'';const tg=sg.tg&&sg.tg[j]!=null?sg.tg[j]+' reps':it.min+'–'+it.max+' reps';if(!rest&&!su&&!lt)return '';
- return `<div class="prep">${rest?`<div class="prep-h">${exImg(e,'th')}<div><small>${newEx?'Prépare le prochain exercice':'Prochaine série'}</small><b>${esc(e.n)}</b><span>Série ${j+1}/${it.sets.length} · ${w!=null?wLabel(e,w):'charge à choisir'} · ${tg}${sg.up&&newEx?' <em class="arrow">↑</em>':''}</span></div></div>`:''}
- ${su?`<div class="pl">${E('equipement')} <span>${esc(su)}</span></div>`:''}${lt?`<div class="pl big">${E('poids')} <span>${esc(lt)}</span></div>`:''}</div>`;}
+ const prevW=(()=>{const d=it.sets.filter(x=>x.done);return d.length?+d[d.length-1].w:null;})();const changed=newEx||prevW==null||w!==prevW;
+ const lt=w!=null&&changed?loadTxt(e,w):'';const su=newEx?setupTxt(e):'';const tg=sg.tg&&sg.tg[j]!=null?sg.tg[j]+' reps':it.min+'–'+it.max+' reps';if(!rest&&!su&&!lt)return '';
+ return `<div class="prep">${rest?`<div class="prep-h">${exImg(e,'th')}<div><small>${newEx?'Prépare le prochain exercice':'Prochaine série'}</small><b>${esc(e.n)}</b><span>Série ${j+1}/${it.sets.length} · ${w!=null?wLabel(e,w):'charge à choisir à la 1re série'} · ${tg}${sg.up&&newEx?' <em class="arrow">↑</em>':''}</span></div></div>`:''}
+ ${su?`<div class="pl">${E('equipement')} <span>${esc(su)}</span></div>`:''}${lt?`<div class="pl big">${E('poids')} <span>${!newEx&&prevW!=null?'Change les disques : ':''}${esc(lt)}</span></div>`:''}</div>`;}
 function restView(){const C=S.cur,left=(C.restEnd-Date.now())/1000;const nx=nextSet(C.pos!=null?C.pos:0);const L=C.last&&C.items[C.last.i];const adv=L&&L.adv&&nx&&nx.i===C.last.i?L.adv:null;
  const R=92,c=2*Math.PI*R;
  return `<div class="fx-phase">Repos</div><div class="fx-ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" class="rg-bg"/><circle id="rgFg" cx="110" cy="110" r="${R}" class="rg-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*Math.max(0,Math.min(1,1-left/C.restTot))).toFixed(1)}"/></svg><b id="rbT">${fmtClock(left)}</b></div>
