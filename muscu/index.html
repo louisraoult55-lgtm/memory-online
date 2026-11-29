@@ -828,7 +828,10 @@ const loadTxt=(e,w)=>platesTxt(e,w)||pulleyTxt(e,w);
 /* Charges de départ estimées (poids total, barre et poignée comprises) pour les exercices sans charge prévue */
 const START={'leg-ext-poulie':10,'leg-curl-poulie':10,'adducteurs-poulie':10,'el-poulie':5,'ext-tri-poulie':10,'pushdown':15,'tirage-genou':30,'pullover-poulie':10,'curl-poulie':10,'curl-corde':10,'face-pull':10,'row-poulie':25,'row-poulie-large':25,'oiseau-poulie':3,
  'mollets-barre':60,'squat-talons':50,'mollets-assis-barre':40,'shrugs-barre':60,'dm-barre':30,'barre-front':20,'reverse-curl':20,
- 'row-halt':24,'mollets-halt':20,'ext-tri-couche':10,'shrugs-halt':26,'goblet-squat':16,'fentes':10,'rdl-halt':20,'curl-halt':10,'oiseau':4,'di-halteres':16,'ext-tri-halt':14,'pullover-halt':14,'sumo-halt':20,'rdl-unijambe':10,'fentes-laterales':8};
+ 'row-halt':24,'mollets-halt':20,'ext-tri-couche':10,'shrugs-halt':26,'goblet-squat':16,'fentes':10,'rdl-halt':20,'curl-halt':10,'oiseau':4,'di-halteres':16,'ext-tri-halt':14,'pullover-halt':14,'sumo-halt':20,'rdl-unijambe':10,'fentes-laterales':8,'ecarte-sol':10,'mollets-assis':20,'cou-flexion':3,'cou-iso':0,
+ 'dc-machine':40,'di-smith':30,'dips-machine':40,'ecarte-poulie':7,'pec-deck':30,'dm-machine':30,'el-machine':20,'reverse-deck':20,'tractions-assist':30,'tirage-large':40,'tirage-neutre':40,'tirage-sup':40,'row-machine':40,'curl-pupitre':20,'hack-squat':40,'presse':80,'leg-ext':30,'leg-curl-assis':25,'leg-curl-allonge':20,'adducteurs':30,'mollets-debout':40,'mollets-presse':60};
+/* Charge de départ prévue dans le programme pour un exercice (utile quand on le choisit en remplacement) */
+function progW0(id){for(const d of ORDER){const r=DAYS[d].ex.find(x=>x[0]===id&&x[6]!=null);if(r)return r[6];}return null;}
 /* RIR visé : '2-1' → 1 à 2 reps en réserve */
 function rirOf(it){const p=String(it.rir||'2-1').split('-').map(Number);return {hi:Math.max(p[0],p[1]||0),lo:Math.min(p[0],p[1]==null?p[0]:p[1])};}
 /* Historique utilisé pour la progression : sans les semaines allégées */
@@ -845,7 +848,7 @@ function estW(e,ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(realW(e,s.w),effR(s,lo
  ou 3 séances à la même charge sans gagner une seule rep (on repart à −10 %). */
 function suggest(it){const e=EXI[it.id];const inc=incOf(e);const {hi,lo}=rirOf(it);const R=it.min+'–'+it.max;
  const all=histProg(it.id);const H=all.filter(h=>h.max===it.max&&h.min===it.min);const last=H[H.length-1]||all[all.length-1];
- if(!last){const w0=it.w0!=null&&it.id===it.base?it.w0:START[it.id];if(w0!=null&&!e.band&&!e.bw)return {w:snapW(e,Math.max(0,w0-baseOf(e)),0),why:'Charge de départ : ajuste-la dès la 1re série si c’est trop facile ou trop dur',reps:R,first:true};
+ if(!last){const w0=it.w0!=null&&it.id===it.base?it.w0:START[it.id]!=null?START[it.id]:progW0(it.id);if(w0!=null&&!e.band&&!e.bw)return {w:snapW(e,Math.max(0,w0-baseOf(e)),0),why:'Charge de départ : ajuste-la dès la 1re série si c’est trop facile ou trop dur',reps:R,first:true};
   if(e.band)return {w:1,why:'Note le niveau de ton élastique : 1 = le plus léger',reps:R,first:true};
   if(e.bw)return {w:0,why:'Commence au poids du corps',reps:R,first:true};
   return {w:null,why:'Choisis une charge que tu peux soulever '+it.max+' fois en gardant '+lo+' à '+hi+' reps en réserve',reps:R,first:true};}
