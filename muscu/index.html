@@ -782,7 +782,7 @@ function lastOf(id){const H=histOf(id);return H[H.length-1]||null;}
 const e1rm=(w,r)=>w*(1+r/30);
 function bestOf(id){let b=null;const e=EXI[id];histOf(id).forEach(h=>h.sets.forEach(s=>{const v=e1rm(e?realW(e,s.w):(+s.w||0),s.r);if(!b||v>b.v)b={v,w:s.w,r:s.r,date:h.date};}));return b;}
 const r25=(x,step)=>Math.round(x/step)*step;
-const wLabel=(e,w)=>e.band?'élastique n°'+fmtKg(w):e.bw?(+w?fmtKg(w)+' kg de lest':'poids du corps'):loadKind(e)?(+w===0?(loadKind(e)==='b'?'barre seule':'poignées seules'):fmtKg(w)+' kg de disques'):(+w===0?'sans charge':fmtKg(w)+' kg');
+const wLabel=(e,w)=>e.band?'élastique n°'+fmtKg(w):e.bw?(+w?fmtKg(w)+' kg de lest':'poids du corps'):loadKind(e)?(+w===0?(loadKind(e)==='b'?'barre seule':'poignées seules'):fmtKg(w)+' kg de disques'):e.eq==='poulie'?(+w===0?'sans disques':fmtKg(w)+' kg de disques'):(+w===0?'sans charge':fmtKg(w)+' kg');
 const fmtKg=w=>w==null||w===''?'–':String(Math.round(w*100)/100).replace('.',',');
 /* ---------- Disques : charges réellement faisables ---------- */
 const PLATE_OPTS=[25,20,15,10,5,2.5,2,1.25,1,0.5];
@@ -822,8 +822,8 @@ const SETUP={'leg-ext-poulie':'Poulie basse · sangle de cheville · banc dos à
  bulgare:'Banc plat derrière toi','mollets-halt':'Marche ou disque épais sous l’avant du pied','pullover-halt':'Banc plat','ext-tri-halt':'Banc réglé à 90°','tractions-pro':'Barre de traction · prise large, paumes vers l’avant',
  'tractions-sup':'Barre de traction · prise serrée, paumes vers toi','dips':'Barres de dips','nordic':'Chevilles bloquées sous la barre du rack','sissy':'Une main sur le rack','cou-extension':'Banc · disque sur l’arrière de la tête'};
 const setupTxt=e=>SETUP[e.id]||'';
-/* Disques sur la poulie (une seule pile) */
-function pulleyTxt(e,w){if(e.eq!=='poulie'||!(+w>0))return '';const L=plates().pb.slice().sort((a,b)=>b-a);const out=[];let r=+w;L.forEach(pl=>{let n=0;while(r>=pl-0.001&&n<6){r=Math.round((r-pl)*100)/100;n++;out.push(pl);}});return (r<0.01?'':'≈ ')+'Sur la poulie : '+out.map(fmtKg).join(' + ');}
+/* Disques sur la poulie : elle se charge comme un haltère, des deux côtés (charge notée = disques seuls) */
+function pulleyTxt(e,w){if(e.eq!=='poulie'||!(+w>0))return '';const L=plates().pb.slice().sort((a,b)=>b-a);const out=[];let r=Math.round(+w/2*100)/100;L.forEach(pl=>{let n=0;while(r>=pl-0.001&&n<6){r=Math.round((r-pl)*100)/100;n++;out.push(pl);}});return (r<0.01?'':'≈ ')+'Par côté de la poulie : '+(out.length?out.map(fmtKg).join(' + '):'rien')+(r<0.01?'':' · pas faisable pile avec tes disques');}
 const loadTxt=(e,w)=>platesTxt(e,w)||pulleyTxt(e,w);
 /* Charges de départ estimées (poids total, barre et poignée comprises) pour les exercices sans charge prévue */
 const START={'leg-ext-poulie':10,'leg-curl-poulie':10,'adducteurs-poulie':10,'el-poulie':5,'ext-tri-poulie':10,'pushdown':15,'tirage-genou':30,'pullover-poulie':10,'curl-poulie':10,'curl-corde':10,'face-pull':10,'row-poulie':25,'row-poulie-large':25,'oiseau-poulie':3,
@@ -1028,7 +1028,7 @@ function openWorkout(){closeSheet();let ov=el('lg');if(!ov){ov=document.createEl
 function closeWorkout(){const ov=el('lg');if(ov)ov.remove();clearInterval(restTimer);keepAwake(false);document.body.style.overflow='';render();}
 /* ================= Séance : un exercice à la fois ================= */
 function curPos(){const C=S.cur;if(C.pos==null||!C.items[C.pos]){const nx=nextSet(0);C.pos=nx?nx.i:C.items.length-1;}return C.pos;}
-const unitOf=e=>e.band?'élastique n°':e.bw?'lest (kg)':loadKind(e)?(e.per==='h'?'disques / haltère':'kg de disques'):e.per==='h'?'kg par haltère':'kg';
+const unitOf=e=>e.band?'élastique n°':e.bw?'lest (kg)':loadKind(e)?(e.per==='h'?'disques / haltère':'kg de disques'):e.eq==='poulie'?'kg de disques':e.per==='h'?'kg par haltère':'kg';
 function drawWorkout(){const C=S.cur,ov=el('lg');if(!C||!ov)return;const i=curPos();
  const resting=C.restEnd&&C.restEnd>Date.now();
  const prog=`<div class="fx-prog">${C.items.map((it,k)=>{const d=it.sets.every(s=>s.done),p=it.sets.some(s=>s.done);return `<button data-l="goto" data-i="${k}" class="${d?'d':''} ${k===i&&!resting?'c':''} ${!d&&p?'p':''}" aria-label="Exercice ${k+1}"></button>`;}).join('')}</div>`;
