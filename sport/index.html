@@ -1529,6 +1529,25 @@ const DUO_CFG={needLink:true,me:'kira',myName:'Kira',otTg:6,pushLabel:'🔔 Acti
   return {n:(S.profile&&S.profile.prenom)||'Kira',tg:(S.profile&&S.profile.days.length)||3,st:S.startDate||k,wk,wk_ws:ws,d,days:S.profile?S.profile.days.map(Number):[],hour:(S.profile&&S.profile.hour)||'18:30',tz};},
  home(){return !!S.profile&&tab==='home'&&!PL;},
  rerender(){if(typeof render==='function')render();}};
+/* Rappels : sur le téléphone de Kira, de vraies notifications (Mira) au lieu du calendrier */
+const _openRemindCal=openRemind;
+openRemind=function(){
+ if(typeof duoBase!=='function'||!duoBase()||DUO.hideLink||!S.profile)return _openRemindCal();
+ const st=duoPushState(),on=DUO.linked===1&&st==='on',lbl=esc(remindLabel(S.profile));
+ const top=`<div class="grab"></div><div style="text-align:center;font-size:52px;margin:4px 0 6px">${E('rappels')}</div><h2 style="text-align:center">Tes rappels de séance</h2>`;
+ let body;
+ if(on)body=`<p class="lead" style="text-align:center;margin-bottom:12px">✅ Tes notifications sont activées.</p>
+  <div class="card"><b>Ce que tu reçois</b><ol class="steps" style="margin-top:10px"><li>Un message de Mira à l’heure de ta séance : <b>${lbl}</b>.</li><li>Si tu ne l’as pas faite, un petit rappel en fin de journée.</li><li>Les messages de Louis et votre défi à deux.</li></ol></div>
+  <button class="btn" data-duo="test">M’envoyer une notification test</button>`;
+ else if(st==='browser')body=`<p class="lead" style="text-align:center">Pour recevoir les notifications, ouvre l’appli depuis <b>son icône sur ton écran d’accueil</b> (pas depuis Safari), puis reviens ici.</p>`;
+ else if(st==='denied')body=`<p class="lead" style="text-align:center">Les notifications sont bloquées. Va dans <b>Réglages de l’iPhone › Notifications › ${esc(document.title)}</b> et active « Autoriser les notifications ».</p>`;
+ else if(st==='old')body=`<p class="lead" style="text-align:center">Les notifications demandent iOS 16.4 ou plus récent. Tu peux utiliser le calendrier à la place.</p><button class="btn" data-x2="cal">Ajouter au calendrier</button>`;
+ else body=`<p class="lead" style="text-align:center;margin-bottom:12px">Une vraie notification de Mira à l’heure de ta séance : <b>${lbl}</b>. Et si tu ne l’as pas faite, un petit rappel en fin de journée.</p>
+  <button class="btn" data-duo="link">Activer mes notifications</button>
+  <p class="hint" style="text-align:center;margin-top:10px">L’iPhone te demande ensuite l’autorisation : appuie sur <b>Autoriser</b>. C’est tout !</p>`;
+ openSheet(top+body+(st==='old'?'':`<p class="hint" style="text-align:center;margin-top:14px"><a href="#" data-x2="cal" style="color:var(--mute)">Je préfère passer par le calendrier</a></p>`));
+ document.querySelectorAll('[data-x2=cal]').forEach(b=>b.onclick=ev=>{ev.preventDefault();closeSheet();_openRemindCal();});
+};
 
 /* ================= À deux : Louis (Ma muscu) ⇄ Kira (Ma coach sportive) =================
    Même fichier dans les deux applis. Chaque appli définit DUO_CFG avant ce fichier :
@@ -1699,7 +1718,7 @@ function openSettings(){
  <b>Repos entre deux tours</b><div class="seg" style="margin-top:8px">${[60,75,90,120].map(v=>`<button class="${st.restRound===v?'on':''}" data-r="restRound" data-v="${v}">${v} s</button>`).join('')}</div>
  <div class="hint" style="margin-top:10px">Les exercices s’enchaînent en changeant de muscle, donc chaque muscle se repose déjà plusieurs minutes entre deux séries.</div></div>
  ${typeof duoBase==='function'&&duoBase()?`<div class="card"><div class="switch"><span><b>🤝 Reliée avec Louis</b><div class="hint">${DUO.linked===1?'Séances, défi à deux et notifications partagés avec son appli':'Pas reliée : rien n’est partagé'}</div></span><button class="tog ${DUO.linked===1?'on':''}" data-duo="${DUO.linked===1?'unlink':'link'}"></button></div></div>`:''}
- <div class="card"><button class="exrow" data-x="remind"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('rappels')}</span></span><div class="tx"><b>Rappels de séance</b><span>${{on:'Activés · '+esc(remindLabel(S.profile)),off:'Pas encore activés',changed:'À mettre à jour',none:''}[remindState()]}</span></div><span class="go">›</span></button></div>
+ <div class="card"><button class="exrow" data-x="remind"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('rappels')}</span></span><div class="tx"><b>Rappels de séance</b><span>${typeof duoPushState==='function'&&DUO.linked===1&&duoPushState()==='on'?'Notifications activées · '+esc(remindLabel(S.profile)):{on:'Activés · '+esc(remindLabel(S.profile)),off:'Pas encore activés',changed:'À mettre à jour',none:''}[remindState()]}</span></div><span class="go">›</span></button></div>
  <div class="card"><button class="exrow" data-x="profile"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('modifier')}</span></span><div class="tx"><b>Modifier mon programme</b><span>Matériel, objectifs, jours, durée</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="why"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('science')}</span></span><div class="tx"><b>Pourquoi ça marche</b><span>Les études derrière le programme</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="export"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('sauvegarder')}</span></span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder en lieu sûr</span></div><span class="go">›</span></button>
