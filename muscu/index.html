@@ -284,6 +284,7 @@ body.demo{padding-top:calc(48px + env(safe-area-inset-top))}
 .fx-next{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px}
 .fx-next small{display:block;font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.fx-next b{display:block;font-size:15px}.fx-next span{display:block;font-size:13px;color:#c9ced8}
 .fx-info{margin-top:16px}.fx-info>*{margin-top:8px}.fx .sug{margin-top:10px}
+.fx-sw{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;flex:none}.fx-sw .ico{width:20px;height:20px}
 
 </style>
 </head>
@@ -867,6 +868,18 @@ function liveAdv(it,j){const e=EXI[it.id],s=it.sets[j];if(!s||!s.done||e.band)re
   return {k:'down',w:nw,txt:`Trop lourd : baisse à ${wLabel(e,nw)} pour rester dans ${it.min}–${it.max} reps`};}
  if(s.rir===0&&j===0&&it.sets.length>2)return {k:'info',txt:'Échec dès la 1re série : garde la charge, mais les suivantes descendront sûrement sous la fourchette, c’est normal'};
  return null;}
+/* Exercices proches pour remplacer : même muscle principal, mouvement le plus proche d’abord, faisables avec ton matériel */
+const PAT=[['tib',/^tibialis/],['calf',/^mollets/],['vpull',/^(tractions|tirage)/],['hpull',/^row/],['pullover',/^pullover/],['squat',/^(squat|goblet|hack|presse)/],['lunge',/^(bulgare|fentes$)/],['kneeext',/^(leg-ext|sissy)/],['kneeflex',/^(leg-curl|nordic)/],['hinge',/^(rdl|sumo)/],['vpress',/^(dm-|pike)/],['hpress',/^(dc-|di-|pompes$|dips)/],['fly',/^ecarte/],['lat',/^el-/],['rear',/^(oiseau|face-pull)/],['tri',/^(ext-tri|barre-front|pushdown|pompes-serrees)/],['curl',/^(curl|reverse-curl)/],['shrug',/^shrugs/],['neck',/^cou-/],['add',/^(adducteurs|fentes-laterales)/]];
+const patOf=id=>{const x=PAT.find(p=>p[1].test(id));return x?x[0]:null;};
+function similarEx(it){const cur=EXI[it.id],base=EXI[it.base]||cur,pm=base.m[0];const alts=new Set([...(base.alt||[]),...(cur.alt||[])]);
+ const comp=e=>e.m.length+e.s.length>1;const out=[];
+ Object.keys(EXI).forEach(id=>{if(id===it.id||typeof avail==='function'&&!avail(id))return;const e=EXI[id];if(!e.m.includes(pm))return;
+  const bp=patOf(base.id||it.base),sp=bp&&patOf(id)===bp;if((bp==='tib'||patOf(id)==='tib')&&!sp)return;
+  let sc=(e.m[0]===pm?4:2)+(alts.has(id)?6:0)+(id===it.base?20:0)+(sp?8:0);
+  const same=e.m.length===base.m.length&&e.m.every(m=>base.m.includes(m));if(same)sc+=3;if(comp(e)===comp(base))sc+=2;
+  sc+=e.s.filter(m=>base.s.includes(m)).length*0.5;if(!!e.bw===!!base.bw)sc+=1;if(e.band)sc-=4;
+  out.push({id,sc,why:id===it.base?'Exercice prévu':sp?'Mouvement très proche':'Mêmes muscles'});});
+ return out.sort((a,b)=>b.sc-a.sc).slice(0,6);}
 /* Exercices qui stagnent (pour proposer une semaine allégée) */
 function plateaus(){const ids=new Set();ORDER.forEach(d=>dayItems(d).forEach(it=>{const sg=suggest(it);if(sg.plateau||(sg.down&&!sg.first))ids.add(it.id);}));return [...ids];}
 const deloadOn=()=>S.deload&&S.deload.until>=todayKey();
@@ -1005,7 +1018,7 @@ function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it
  const sugH=`<div class="sug ${sg.up?'up':sg.down?'down':''}">${E(sg.up?'courbe':'objectifs')} ${sg.w!=null&&sg.w!==''?`<b>${wLabel(e,sg.w)}</b> × ${sg.reps}`:`<b>${sg.reps} reps</b>`}${sg.up?' <em class="arrow">↑</em>':sg.down?' <em class="arrow dn">↓</em>':''}<small>${esc(sg.why)}</small></div>`;
  let h=`<div class="fx-phase">Exercice ${i+1}/${n} · ${j>=0?`Série ${j+1} sur ${it.sets.length}`:'Terminé'}</div>
  ${exImg(e,'fx-pic')}
- <div class="fx-h"><h2>${esc(e.n)}</h2><button class="iconbtn" data-l="menu" data-i="${i}" aria-label="Options">⋯</button></div>
+ <div class="fx-h"><h2>${esc(e.n)}</h2><button class="fx-sw" data-l="swap" data-i="${i}">${E('remplacer')} Changer</button><button class="iconbtn" data-l="menu" data-i="${i}" aria-label="Options">⋯</button></div>
  <div class="fx-meta"><span>${it.min}–${it.max} reps</span><span>RIR ${it.rir.replace('-',' à ')}</span><span>repos ${fmtRest(it.rest)}</span><span>tempo ${it.tempo||'2-0-1'}</span></div>
  ${j>=0?sugH:''}
  ${wu?`<details class="wu"><summary>${E('echauffement')} Échauffement conseillé</summary><div>${wu.map(w=>`<span>${w[0]} × ${w[1]}</span>`).join('')}</div><small>Repos court (1 min). Ces séries ne comptent pas.</small></details>`:''}
@@ -1057,11 +1070,10 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b||b.disabled)ret
  else if(a==='how'){openSheet(howHTML(EXI[C.items[i].id],C.items[i]));el('sheetBg').style.zIndex=80;}
  else if(a==='menu'){const it=C.items[i],e=EXI[it.id];const note=(S.notes||{})[it.id]||'';openSheet(`<div class="grab"></div><h2>${esc(e.n)}</h2><button class="btn ghost" onclick="closeSheet();openSheet(howHTML(EXI['${it.id}']));el('sheetBg').style.zIndex=80">${E('astuce')} Comment faire</button>
   <div class="sec-t">${E('modifier')} Ma note sur cet exercice</div><textarea id="exNote" class="notein" rows="2" placeholder="Ex. : banc au 3e cran, prise un peu plus large, poulie au trou 4">${esc(note)}</textarea><button class="btn small" id="exNoteOk" style="margin-top:6px">Enregistrer la note</button>
-  <div class="sec-t">Remplacer par :</div><div class="card">${swapList(it).map(x=>`<button class="exrow" data-sw="${x}">${exImg(EXI[x],'th')}<div class="tx"><b>${esc(EXI[x].n)}</b><span>${EQN[EXI[x].eq]}${x===it.base?' · exercice prévu':''}</span></div></button>`).join('')||'<p class="hint">Aucune autre variante faisable avec ton matériel.</p>'}</div>
-  <label class="chkrow"><input type="checkbox" id="swKeep" checked> Garder ce remplacement pour les prochaines séances</label>`);el('sheetBg').style.zIndex=80;
+  <button class="btn ghost" style="margin-top:10px" onclick="closeSheet();openSwap(${i})">${E('remplacer')} Changer d’exercice</button>`);el('sheetBg').style.zIndex=80;
   el('exNoteOk').onclick=()=>{S.notes=S.notes||{};const v=el('exNote').value.trim();if(v)S.notes[it.id]=v;else delete S.notes[it.id];save();closeSheet();drawWorkout();toast(v?'Note enregistrée':'Note effacée');};
-  document.querySelectorAll('[data-sw]').forEach(x=>x.onclick=()=>{const nid=x.dataset.sw;if(el('swKeep').checked){S.swap=S.swap||{};if(nid===it.base)delete S.swap[it.day+':'+it.i];else S.swap[it.day+':'+it.i]=nid;}
-   it.id=nid;it.sg=suggest(it);it.adv=null;it.sets.forEach(s=>{if(!s.done)s.w=it.sg.w!=null?it.sg.w:'';});save();closeSheet();drawWorkout();toast('Exercice remplacé');});}
+}
+ else if(a==='swap')openSwap(i);
  else if(a==='restplus'){C.restEnd+=15000;C.restTot+=15;save();lgTick();}
  else if(a==='restminus'){C.restEnd=Math.max(Date.now()+1000,C.restEnd-15000);save();lgTick();}
  else if(a==='restskip')endRest();
@@ -1075,6 +1087,17 @@ function completeSet(i,j){const C=S.cur,it=C.items[i],s=it.sets[j],w=s.w;
  if(!lastEx){const nx=nextSet(i);if(isLast&&nx){C.pos=nx.i;}const rs=isLast&&nx?Math.max(it.rest,nx.it.rest):it.rest;startRest(rs);say(isLast?'Repos. Ensuite : '+EXI[nx.it.id].n:'Repos.');}else{C.restEnd=0;}
  save();drawWorkout();beep(660,.08);
  if(lastEx)setTimeout(()=>{toast('Dernière série faite : enregistre ta séance');},300);}
+function openSwap(i){const C=S.cur,it=C.items[i],e=EXI[it.id];const L=similarEx(it);const done=it.sets.filter(x=>x.done).length;
+ openSheet(`<div class="grab"></div><h2>${E('remplacer')} Changer d’exercice</h2><p class="lead">Exercices qui travaillent les mêmes muscles que <b>${esc(e.n)}</b>, le plus proche en premier, faisables avec ton matériel.${done===1?` Ta série déjà faite reste enregistrée sur ${esc(e.n)}.`:done>1?` Tes ${done} séries déjà faites restent enregistrées sur ${esc(e.n)}.`:''}</p>
+ <div class="card">${L.map(x=>{const n=EXI[x.id];return `<button class="exrow" data-sw="${x.id}">${exImg(n,'th')}<div class="tx"><b>${esc(n.n)}</b><span>${x.why} · ${EQN[n.eq]}</span></div><span class="go">›</span></button>`;}).join('')||'<p class="hint">Aucune autre variante faisable avec ton matériel.</p>'}</div>
+ <label class="chkrow"><input type="checkbox" id="swKeep"> Garder ce changement pour les prochaines séances</label>`);el('sheetBg').style.zIndex=80;
+ document.querySelectorAll('[data-sw]').forEach(x=>x.onclick=()=>{const nid=x.dataset.sw;if(el('swKeep').checked){S.swap=S.swap||{};if(nid===it.base)delete S.swap[it.day+':'+it.i];else S.swap[it.day+':'+it.i]=nid;}
+  let tgt=it,ti=i;
+  if(done){/* les séries faites restent sur l’ancien exercice, le reste passe sur le nouveau */
+   const rest=it.sets.filter(s=>!s.done);it.sets=it.sets.filter(s=>s.done);it.pq=null;it.adv=null;
+   tgt=Object.assign({},JSON.parse(JSON.stringify(it)),{sets:rest});ti=i+1;C.items.splice(ti,0,tgt);if(C.last&&C.last.i>i)C.last.i++;}
+  tgt.id=nid;tgt.sg=suggest(tgt);tgt.adv=null;tgt.pq=null;tgt.sets.forEach(s=>{if(!s.done){s.w=tgt.sg.w!=null?tgt.sg.w:'';s.r='';}});
+  C.pos=ti;C.restEnd=0;save();closeSheet();drawWorkout();toast('Exercice changé : '+EXI[nid].n);});}
 function swapList(it){const base=EXI[it.base];const L=[it.base].concat(base.alt||[]).concat((EXI[it.id].alt||[]));(base.alt||[]).forEach(a=>(EXI[a]&&EXI[a].alt||[]).forEach(b=>L.push(b)));return L.filter((x,k,a)=>a.indexOf(x)===k&&x!==it.id&&EXI[x]&&avail(x));}
 function lgTick(){const C=S.cur;if(!C)return;const ck=el('lgClock');if(ck)ck.textContent=fmtClock((Date.now()-C.start)/1000);
  if(!C.restEnd)return;const left=(C.restEnd-Date.now())/1000;const t=el('rbT'),f=el('rgFg');
@@ -1084,7 +1107,7 @@ function lgTick(){const C=S.cur;if(!C)return;const ck=el('lgClock');if(ck)ck.tex
  if(left<=3.05&&left>0){const k=Math.ceil(left);if(C.restBeep!==k){C.restBeep=k;beep(740,.1);}}
  if(left<=0){if(C.restBeep!=='end'){C.restBeep='end';ding();try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}say('C’est reparti.');}endRest();}}
 function howHTML(e,it){const D=DET[e.id]||{};return `<div class="grab"></div>${exImg(e,'exhero')}<h2>${esc(e.n)}</h2><div class="zones"><span class="pill">${EQN[e.eq]}</span>${e.m.map(m=>`<span class="pill acc">${MU[m]}</span>`).join('')}${e.s.map(m=>`<span class="pill gray">${MU[m]}</span>`).join('')}</div>${readBtn(e.id)}
- ${it?`<div class="howmeta"><div><small>Séries × reps</small><b>${it.sets} × ${it.min}–${it.max}</b></div><div><small>Repos</small><b>${fmtRest(it.rest)}</b></div><div><small>RIR</small><b>${it.rir.replace('-',' à ')}</b></div></div><div class="tip">${E('tempo')} <span><b>Tempo :</b> ${tempoTxt(it.tempo)}.</span></div>`:''}
+ ${it?`<div class="howmeta"><div><small>Séries × reps</small><b>${Array.isArray(it.sets)?it.sets.length:it.sets} × ${it.min}–${it.max}</b></div><div><small>Repos</small><b>${fmtRest(it.rest)}</b></div><div><small>RIR</small><b>${it.rir.replace('-',' à ')}</b></div></div><div class="tip">${E('tempo')} <span><b>Tempo :</b> ${tempoTxt(it.tempo)}.</span></div>`:''}
  ${D.set?`<div class="sec-t">Installation</div><ul class="nlist">${D.set.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  <div class="sec-t">Le mouvement</div><ol class="steps">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
  ${D.feel?`<div class="tip ok">${E('muscle')} <span><b>Où tu dois sentir :</b> ${esc(D.feel)}</span></div>`:''}
