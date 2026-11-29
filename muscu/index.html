@@ -337,6 +337,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
 .co-it p{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:#dfe3ea}.co-it .co-a{color:#fff;font-weight:600;display:flex;gap:6px;align-items:flex-start}.co-it .co-a .ico{width:18px;height:18px;flex:none;margin-top:1px}
 .co-it small{display:block;margin-top:8px;font-size:11.5px;color:var(--mute);line-height:1.4}
 .stats3.four{grid-template-columns:repeat(4,1fr)}
+.sl-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sl-ch button{padding:16px 6px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:16px}
 
 </style>
 </head>
@@ -1073,7 +1074,7 @@ function startWorkout(day){autoCloseStale();
    if(dl){const L=lastOf(it.id);const lw=L?Math.max(...L.sets.map(s=>+s.w||0)):sg.w;it.sets=Math.max(1,Math.ceil(it.sets/2));it.rir='4-3';
     sg={w:sg.down?sg.w:(lw!=null?lw:sg.w),why:'Semaine allégée : même charge, moitié des séries, arrête-toi à 3–4 reps de l’échec',reps:it.min+'–'+it.max,dl:true};}
    return Object.assign(it,{sg,sets:Array.from({length:it.sets},()=>({w:sg.w!=null?sg.w:'',r:'',done:false}))});});
-  S.cur={day,date:todayKey(),start:Date.now(),items,restEnd:0,restTot:0,dl:dl?1:0,last:null};save();}
+  S.cur={day,date:todayKey(),start:Date.now(),items,restEnd:0,restTot:0,dl:dl?1:0,last:null};save();audioInit();openWorkout();askSleep();return;}
  audioInit();openWorkout();
 }
 function openWorkout(){closeSheet();let ov=el('lg');if(!ov){ov=document.createElement('div');ov.id='lg';ov.className='lg';document.body.appendChild(ov);ov.addEventListener('click',lgClick);ov.addEventListener('input',lgInput);ov.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))ov.classList.add('typing');});ov.addEventListener('focusout',()=>setTimeout(()=>{if(!ov.contains(document.activeElement)||!document.activeElement.matches('input,textarea'))ov.classList.remove('typing');},50));}
@@ -1197,11 +1198,15 @@ function howHTML(e,it){const D=DET[e.id]||{};return `<div class="grab"></div>${e
  ${D.br?`<div class="tip vio">${E('souffle')} <span><b>Respiration :</b> ${esc(D.br)}</span></div>`:''}
  ${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div style="height:10px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
 /* ---------- Fin de séance ---------- */
-function curToLog(C,end){return {date:C.date,day:C.day,st:C.start,dl:C.dl||undefined,dur:Math.max(60,Math.round((end-C.start)/1000)),ex:C.items.map(it=>({id:it.id,min:it.min,max:it.max,sets:it.sets.filter(s=>s.done).map(s=>{const o={w:+s.w||0,r:s.r,done:true};if(s.rir!=null)o.rir=s.rir;if(s.t)o.t=s.t;return o;})})).filter(x=>x.sets.length)};}
+function curToLog(C,end){return {date:C.date,day:C.day,st:C.start,sl:C.sl,dl:C.dl||undefined,dur:Math.max(60,Math.round((end-C.start)/1000)),ex:C.items.map(it=>({id:it.id,min:it.min,max:it.max,sets:it.sets.filter(s=>s.done).map(s=>{const o={w:+s.w||0,r:s.r,done:true};if(s.rir!=null)o.rir=s.rir;if(s.t)o.t=s.t;return o;})})).filter(x=>x.sets.length)};}
 /* Séance oubliée (pas appuyé sur Terminer) : enregistrée toute seule le lendemain ou après 4 h sans rien valider */
 function autoCloseStale(){const C=S.cur;if(!C||el('lg'))return false;const last=C.act||C.start;if(C.date>=todayKey()&&Date.now()-last<4*3600e3)return false;
  const n=C.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);S.cur=null;
  if(n){S.logs.push(curToLog(C,last));save();toast(`${DAYS[C.day].t} du ${fmtShort(C.date)} était restée ouverte : enregistrée (${n} série${n>1?'s':''})`);}else save();return true;}
+/* Sommeil de la nuit : 1 appui au début de la séance, le coach le croise avec ta force */
+const SLEEP=['moins de 6 h','6 à 7 h','7 à 8 h','plus de 8 h'];
+function askSleep(){openSheet(`<div class="grab"></div><h2>${E('sommeil')} Tu as dormi combien cette nuit&nbsp;?</h2><p class="lead">Le coach compare ta force selon ton sommeil.</p><div class="sl-ch">${SLEEP.map((t,i)=>`<button data-sl="${i}">${t}</button>`).join('')}</div><button class="lnk" id="slSkip" style="display:block;margin:12px auto 0">Passer</button>`);el('sheetBg').style.zIndex=80;
+ document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{S.cur.sl=+b.dataset.sl;save();closeSheet();if(S.cur.sl===0)toast('Nuit courte : tu seras sûrement un peu moins fort. Garde tes charges, pas de record forcé aujourd’hui.');});el('slSkip').onclick=closeSheet;}
 function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);
  if(!done){openSheet(`<div class="grab"></div><h2>Aucune série validée</h2><p class="lead">Valide tes séries avec ✓ au fur et à mesure.</p><button class="btn" onclick="closeSheet()">OK</button>`);el('sheetBg').style.zIndex=80;return;}
  const left=C.items.reduce((a,it)=>a+it.sets.filter(s=>!s.done).length,0);
@@ -1309,7 +1314,9 @@ const CO_SRC={
  time:'Grgic 2019 (méta-analyse) : le muscle grossit autant le matin que le soir ; ton corps s’adapte à l’heure à laquelle tu t’entraînes souvent.',
  volume:'Pelland 2024 (méta-analyse) : plus de séries par muscle = plus de muscle, avec des gains qui ralentissent.',
  freq:'Une séance ratée = du volume en moins pour les muscles du jour (Pelland 2024).',
- prog:'Surcharge progressive : la charge ou les reps doivent monter avec le temps.'};
+ prog:'Surcharge progressive : la charge ou les reps doivent monter avec le temps.',
+ sleep:'Craven 2022 (méta-analyse) : une nuit de 6 h ou moins fait baisser la performance d’environ 7,6 % en moyenne. Knowles 2018 : plusieurs nuits courtes d’affilée réduisent la force sur les gros exercices.',
+ fatigue:'Bell 2024 (enquête auprès d’athlètes) : les semaines allégées servent surtout quand la performance stagne ou baisse.'};
 const tempoSum=t=>{const p=String(t||'').split('-').map(Number).filter(x=>!isNaN(x));return p.length?p.reduce((a,b)=>a+b,0):3;};
 function coPlan(day,id){const it=dayItems(day).find(x=>x.id===id);return it||null;}
 function coLoad(e,w){return e.bw?((S.profile&&S.profile.weight)||75)+(+w||0):realW(e,w);}
@@ -1384,6 +1391,16 @@ function coachData(){const k=todayKey(),L=coLogs(),start=S.profile&&S.profile.st
  const run=l=>{let n=1;for(let o=1;o<7;o++){if(L.some(x=>x.date===addDays(l.date,-o)))n++;else break;}return n;};
  const fr=[],ti=[];L42.forEach((l,i)=>{if(IX[i]==null)return;const n=run(l);if(n<=2)fr.push(IX[i]);else if(n>=4)ti.push(IX[i]);});
  if(fr.length>=3&&ti.length>=3){const d=(avg(fr)/avg(ti)-1)*100;if(d>=4)I.push({lvl:'tip',pri:62,ico:'repos',t:'La fatigue s’accumule en fin de semaine',d:`Après 4 jours d’affilée ou plus, tu es ${pct(-d).replace('+','')} moins fort qu’après un repos.`,a:'Dors 7 à 9 h et mange bien les jours d’affilée, ou place ton jour de repos au milieu de la semaine (Réglages → Mon profil).'});}
+ // 14. Sommeil croisé avec la force du jour
+ const sb={c:[],b:[]};L42.forEach((l,i)=>{if(IX[i]==null||l.sl==null)return;(l.sl<=1?sb.c:sb.b).push(IX[i]);});
+ if(sb.c.length>=3&&sb.b.length>=3){const d=(avg(sb.b)/avg(sb.c)-1)*100;if(d>=3)I.push({lvl:'warn',pri:78,ico:'sommeil',t:`Moins de 7 h de sommeil = ${pct(-d).replace('+','')} de force`,d:`Après une nuit de moins de 7 h, tu es en moyenne ${String(Math.round(d*10)/10).replace('.',',')} % moins fort qu’après une bonne nuit.`,a:'Vise 7 à 9 h. Les jours de nuit courte, garde tes charges sans chercher de record.',src:CO_SRC.sleep});
+  else I.push({lvl:'info',pri:22,ico:'sommeil',t:'Ton sommeil ne pèse pas encore sur ta force',d:'Pour l’instant, pas d’écart net entre tes nuits courtes et tes bonnes nuits.'});}
+ else{const sl=L.filter(l=>l.sl!=null&&l.date>addDays(k,-10));if(sl.length>=4&&sl.filter(l=>l.sl===0).length>=2)I.push({lvl:'tip',pri:64,ico:'sommeil',t:'Plusieurs nuits de moins de 6 h',d:`${sl.filter(l=>l.sl===0).length} nuits de moins de 6 h sur tes ${sl.length} dernières séances.`,a:'Vise 7 à 9 h : plusieurs nuits courtes d’affilée font baisser la force sur les gros exercices.',src:CO_SRC.sleep});
+  need.push('Sommeil : réponds à la question en début de séance (3 nuits courtes et 3 bonnes nuits)');}
+ // 15. Fatigue accumulée : force en baisse sur beaucoup d'exercices depuis 2 semaines
+ const F={};L.filter(l=>l.date>addDays(k,-15)).forEach(l=>l.ex.forEach(x=>{const b=coBest(x);if(b>0)(F[x.id]=F[x.id]||[]).push(b);}));
+ const FE=Object.values(F).filter(v=>v.length>=3);if(FE.length>=5){const dn=FE.filter(v=>v[v.length-1]<v[0]*0.97).length;
+  if(dn/FE.length>=0.4&&!deloadOn())I.push({lvl:'warn',pri:88,ico:'repos',t:'Fatigue accumulée',d:`Ta force baisse sur ${dn} exercices sur ${FE.length} depuis 2 semaines. Ce n’est pas un manque de motivation : c’est de la fatigue.`,a:'Vérifie d’abord ton sommeil et que ton poids monte. Si ça continue la semaine prochaine, fais une semaine allégée (Réglages).',src:CO_SRC.fatigue});}
  // 9. Durée des séances
  const D=last(28).slice(-8);if(D.length>=4){const r=avg(D.map(l=>l.dur/Math.max(1,estDur(l.day))));if(r>1.3)I.push({lvl:'tip',pri:42,ico:'chrono',t:'Tes séances durent plus que prévu',d:`En moyenne ${fmtDur(avg(D.map(l=>l.dur)))}, soit ${Math.round((r-1)*100)} % de plus que prévu.`,a:'Prépare les disques du prochain exercice pendant le repos (la carte « Prépare » te les donne).'});}
  // 10. Exercices pas terminés
@@ -1410,7 +1427,7 @@ function coWeek(){const k=todayKey(),ws=addDays(weekStart(k),-7),we=addDays(ws,6
  const sets=L.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0);const ton=L.reduce((a,l)=>a+l.ex.reduce((b,x)=>{const e=EXI[x.id];return b+x.sets.reduce((c,s)=>c+(e&&!e.bw&&!e.band?realW(e,s.w)*s.r*(e.per==='h'?2:1):0),0);},0),0);
  const wa=Object.entries(S.bw).filter(([d])=>d>=ws&&d<=we).map(([,w])=>w),wb=Object.entries(S.bw).filter(([d])=>d>=addDays(ws,-7)&&d<ws).map(([,w])=>w);
  const pr=coRecords(ws).filter(id=>S.logs.some(l=>l.date>=ws&&l.date<=we&&l.ex.some(x=>x.id===id)));
- return {from:ws,n:new Set(L.map(l=>l.day)).size,sets,ton,pr:pr.length,dw:wa.length&&wb.length?avg(wa)-avg(wb):null};}
+ const sl=L.filter(l=>l.sl!=null);return {from:ws,n:new Set(L.map(l=>l.day)).size,sets,ton,pr:pr.length,dw:wa.length&&wb.length?avg(wa)-avg(wb):null,short:sl.filter(l=>l.sl<=1).length,sln:sl.length};}
 /* Notes du coach sur la séance qui vient de se terminer */
 function coSession(log){const out=[];const P=l=>coPlan(log.day,l);const R=coRests([log]);
  if(R.length>=4){const r=med(R.map(x=>x.real/x.plan));if(r<0.8)out.push(`Repos coupés aujourd’hui : ${Math.round(r*100)} % du temps prévu en moyenne. Attends le minuteur la prochaine fois.`);}
@@ -1426,9 +1443,9 @@ function coachCard(){if(!S.profile)return '';const {I}=coachData();const td=coTo
  const x=top||{lvl:'info',ico:'objectifs',t:td.t,d:td.d};
  return `<button class="card coach co-${x.lvl}" data-a="coach"><div class="co-k">${E('astuce')} Ton coach</div><div class="co-h">${E(x.ico||'astuce')}<b>${esc(x.t)}</b></div><p class="sub">${esc(x.a||x.d)}</p><span class="co-more">${I.length>1?`Voir les ${I.length} analyses`:'Voir l’analyse'} ›</span></button>`;}
 function openCoach(){const {I,need}=coachData(),td=coToday(),wk=coWeek();
- let h=`<div class="grab"></div><h2>${E('astuce')} Ton coach</h2><p class="hint" style="margin-bottom:10px">Il croise tes séances, tes repos réels, tes reps en réserve, ton poids, tes mensurations, l’heure et l’enchaînement de tes séances. Tout est calculé dans ton téléphone, même hors ligne.</p>`;
+ let h=`<div class="grab"></div><h2>${E('astuce')} Ton coach</h2><p class="hint" style="margin-bottom:10px">Il croise tes séances, tes repos réels, tes reps en réserve, ton sommeil, ton poids, tes mensurations, l’heure et l’enchaînement de tes séances. Tout est calculé dans ton téléphone, même hors ligne.</p>`;
  if(td)h+=`<div class="co-it today"><div class="co-h">${E('objectifs')}<b>${esc(td.t)}</b></div><p>${esc(td.d)}</p></div>`;
- if(wk)h+=`<div class="sec-t">${E('semaine')} Bilan de la semaine du ${fmtShort(wk.from)}</div><div class="stats3 four"><div><b>${wk.n}/6</b><small>séances</small></div><div><b>${wk.sets}</b><small>séries</small></div><div><b>${wk.ton>=1000?(Math.round(wk.ton/100)/10+' t').replace('.',','):Math.round(wk.ton)+' kg'}</b><small>soulevés</small></div><div><b>${wk.dw==null?'–':(wk.dw>0?'+':'')+fmtKg(Math.round(wk.dw*10)/10)+' kg'}</b><small>poids</small></div></div>${wk.pr?`<p class="hint" style="margin-top:6px">${wk.pr} record${wk.pr>1?'s':''} battu${wk.pr>1?'s':''} cette semaine-là.</p>`:''}`;
+ if(wk)h+=`<div class="sec-t">${E('semaine')} Bilan de la semaine du ${fmtShort(wk.from)}</div><div class="stats3 four"><div><b>${wk.n}/6</b><small>séances</small></div><div><b>${wk.sets}</b><small>séries</small></div><div><b>${wk.ton>=1000?(Math.round(wk.ton/100)/10+' t').replace('.',','):Math.round(wk.ton)+' kg'}</b><small>soulevés</small></div><div><b>${wk.dw==null?'–':(wk.dw>0?'+':'')+fmtKg(Math.round(wk.dw*10)/10)+' kg'}</b><small>poids</small></div></div>${wk.pr||wk.sln?`<p class="hint" style="margin-top:6px">${wk.pr?`${wk.pr} record${wk.pr>1?'s':''} battu${wk.pr>1?'s':''}. `:''}${wk.sln?`${wk.short} nuit${wk.short>1?'s':''} de moins de 7 h sur ${wk.sln} séances.`:''}</p>`:''}`;
  ['warn','tip','good','info'].forEach(l=>{const L=I.filter(x=>x.lvl===l);if(L.length)h+=`<div class="sec-t">${CO_LV[l][0]}</div>`+L.map(coItem).join('');});
  if(!I.length&&!td)h+=`<div class="card"><p class="sub">Pas encore assez de données. Fais quelques séances en notant tes reps en réserve, et pèse-toi 3 à 4 fois par semaine.</p></div>`;
  if(need.length)h+=`<div class="sec-t">Le coach apprend encore</div><div class="card">${need.map(n=>`<div class="prrow"><span>${esc(n)}</span></div>`).join('')}</div>`;
