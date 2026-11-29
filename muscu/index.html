@@ -326,6 +326,17 @@ body{margin:0;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
 .recbanner{display:flex;align-items:center;gap:12px;margin:16px 0 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(90deg,rgba(255,176,58,.14),rgba(255,106,61,.06));border:1px solid rgba(255,176,58,.35)}
 .recbanner img{width:64px;height:64px;object-fit:contain;flex:none}.recbanner b{display:block;font-size:16px}.recbanner small{display:block;color:#c9ced8;font-size:13px}
 .recbanner img{border-radius:12px}
+/* Coach */
+.card.coach{display:block;width:100%;text-align:left;border-left:4px solid var(--acc2)}
+.card.coach.co-warn{border-left-color:#ff8a7a}.card.coach.co-good{border-left-color:var(--ok)}
+.co-k{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2);display:flex;align-items:center;gap:6px;margin-bottom:6px}.co-k .ico{width:18px;height:18px}
+.co-h{display:flex;align-items:center;gap:8px}.co-h .ico{width:24px;height:24px;flex:none}.co-h b{font-size:15.5px;line-height:1.25}
+.card.coach .sub{margin:6px 0 0}.co-more{display:block;margin-top:8px;font-size:13.5px;font-weight:800;color:var(--acc2)}
+.co-it{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc2);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.co-it.warn{border-left-color:#ff8a7a}.co-it.good{border-left-color:var(--ok)}.co-it.info{border-left-color:#7aa7ff}.co-it.today{border-left-color:var(--acc);background:rgba(255,106,61,.08)}
+.co-it p{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:#dfe3ea}.co-it .co-a{color:#fff;font-weight:600;display:flex;gap:6px;align-items:flex-start}.co-it .co-a .ico{width:18px;height:18px;flex:none;margin-top:1px}
+.co-it small{display:block;margin-top:8px;font-size:11.5px;color:var(--mute);line-height:1.4}
+.stats3.four{grid-template-columns:repeat(4,1fr)}
 
 </style>
 </head>
@@ -983,6 +994,7 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
  else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest ban" ${bgBan('seance-reportee')}><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
  else html+=`<div class="card today rest ban" ${bgBan('banniere-repos')}><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
+ html+=coachCard();
  // semaine allégée / stagnation
  if(deloadOn())html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><div class="row-b"><b>${E('repos')} Semaine allégée</b><span class="hint">jusqu’au ${fmtShort(S.deload.until)}</span></div><p class="sub">Moitié des séries, même charge, 3–4 reps en réserve. Tes charges normales reviennent toutes seules après.</p><button class="btn small ghost" data-a="dloff">Arrêter la semaine allégée</button></div>`;
  else{const pl=plateaus();if(pl.length>=3&&S.logs.length>=12)html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><b>${E('attention')} Tu recules ou stagnes sur ${pl.length} exercices</b><p class="sub">${pl.slice(0,4).map(id=>esc(EXI[id].n)).join(', ')}${pl.length>4?'…':''}. Vérifie d’abord ton sommeil (7 à 9 h) et que ton poids monte. Si c’est bon, fais une semaine allégée.</p><button class="btn small" data-a="dlon">Faire une semaine allégée</button></div>`;}
@@ -1151,7 +1163,7 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b||b.disabled)ret
  else if(a==='abandon'){openSheet(`<div class="grab"></div><h2>Abandonner la séance ?</h2><p class="lead">Les séries notées seront effacées.</p><button class="btn" style="background:#e5484d" onclick="closeSheet();S.cur=null;save();closeWorkout();toast('Séance abandonnée')">Oui, abandonner</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Non, continuer</button>`);el('sheetBg').style.zIndex=80;}
 }
 function completeSet(i,j){const C=S.cur,it=C.items[i],s=it.sets[j],w=s.w;
- s.done=true;C.act=Date.now();it.sets.forEach((x,k)=>{if(k>j&&!x.done&&(x.w===''||x.w==null))x.w=w;});
+ s.done=true;s.t=Date.now();C.act=Date.now();it.sets.forEach((x,k)=>{if(k>j&&!x.done&&(x.w===''||x.w==null))x.w=w;});
  const isLast=it.sets.every(x=>x.done);const lastEx=C.items.every(x=>x.sets.every(y=>y.done));
  it.adv=liveAdv(it,j);if(it.adv)it.adv.j=j;C.last={i,j};
  if(!lastEx){const nx=nextSet(i);if(isLast&&nx){C.pos=nx.i;}const rs=isLast&&nx?Math.max(it.rest,nx.it.rest):it.rest;startRest(rs);say(isLast?'Repos. Ensuite : '+EXI[nx.it.id].n:'Repos.');}else{C.restEnd=0;}
@@ -1185,7 +1197,7 @@ function howHTML(e,it){const D=DET[e.id]||{};return `<div class="grab"></div>${e
  ${D.br?`<div class="tip vio">${E('souffle')} <span><b>Respiration :</b> ${esc(D.br)}</span></div>`:''}
  ${(e.tips||[]).map(s=>`<div class="tip">${E('astuce')} <span>${esc(s)}</span></div>`).join('')}<div style="height:10px"></div><button class="btn" onclick="closeSheet()">J’ai compris</button>`;}
 /* ---------- Fin de séance ---------- */
-function curToLog(C,end){return {date:C.date,day:C.day,dl:C.dl||undefined,dur:Math.max(60,Math.round((end-C.start)/1000)),ex:C.items.map(it=>({id:it.id,min:it.min,max:it.max,sets:it.sets.filter(s=>s.done).map(s=>{const o={w:+s.w||0,r:s.r,done:true};if(s.rir!=null)o.rir=s.rir;return o;})})).filter(x=>x.sets.length)};}
+function curToLog(C,end){return {date:C.date,day:C.day,st:C.start,dl:C.dl||undefined,dur:Math.max(60,Math.round((end-C.start)/1000)),ex:C.items.map(it=>({id:it.id,min:it.min,max:it.max,sets:it.sets.filter(s=>s.done).map(s=>{const o={w:+s.w||0,r:s.r,done:true};if(s.rir!=null)o.rir=s.rir;if(s.t)o.t=s.t;return o;})})).filter(x=>x.sets.length)};}
 /* Séance oubliée (pas appuyé sur Terminer) : enregistrée toute seule le lendemain ou après 4 h sans rien valider */
 function autoCloseStale(){const C=S.cur;if(!C||el('lg'))return false;const last=C.act||C.start;if(C.date>=todayKey()&&Date.now()-last<4*3600e3)return false;
  const n=C.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);S.cur=null;
@@ -1203,7 +1215,7 @@ function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.se
  closeWorkout();
  openSheet(`<div class="grab"></div><div class="sheetban tall"><img src="${sImg('fin-seance')}" alt=""></div><h2 style="text-align:center">Séance terminée !</h2>
  <div class="stats3"><div><b>${fmtDur(log.dur)}</b><small>durée</small></div><div><b>${sets}</b><small>séries</small></div><div><b>${ton>=1000?(Math.round(ton/100)/10+' t').replace('.',','):Math.round(ton)+' kg'}</b><small>soulevés</small></div></div>
- ${prs.length?`<div class="recbanner"><img src="${sImg('record')}" alt=""><div><b>${prs.length} nouveau${prs.length>1?'x':''} record${prs.length>1?'s':''} !</b><small>Ta force estimée n’a jamais été aussi haute sur ${prs.length>1?'ces exercices':'cet exercice'}.</small></div></div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${wLabel(p.e,p.best.w)} × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
+ ${(()=>{const n=coSession(log);return n.length?`<div class="co-it tip" style="margin-top:14px"><div class="co-h">${E('astuce')}<b>Le mot du coach</b></div>${n.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:'';})()}${prs.length?`<div class="recbanner"><img src="${sImg('record')}" alt=""><div><b>${prs.length} nouveau${prs.length>1?'x':''} record${prs.length>1?'s':''} !</b><small>Ta force estimée n’a jamais été aussi haute sur ${prs.length>1?'ces exercices':'cet exercice'}.</small></div></div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${wLabel(p.e,p.best.w)} × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
  ${ups.length?`<div class="sec-t">${E('courbe')} La charge monte la prochaine fois</div><div class="card">${ups.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  ${downs.length?`<div class="sec-t">${E('recycler')} On recule pour mieux repartir</div><div class="card">${downs.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  <button class="btn" onclick="closeSheet()" style="margin-top:12px">Super</button>`);
@@ -1285,6 +1297,142 @@ function openHist(){const W={};S.logs.forEach((l,n)=>{const w=weekStart(l.date);
  ${ks.map((w,i)=>{const L=W[w].slice().reverse();const sets=L.reduce((a,n)=>a+S.logs[n].ex.reduce((b,x)=>b+x.sets.length,0),0);
   return `<details class="card wkh" ${i===0?'open':''}><summary><b>Semaine du ${fmtShort(w)}</b><span>${L.length} séance${L.length>1?'s':''} · ${sets} séries</span></summary>${L.map(n=>{const l=S.logs[n];return `<button class="exrow" data-hl="${n}"><span class="dbadge">${JC[parseKey(l.date).getDay()]}</span><div class="tx"><b>${esc(DAYS[l.day].t)} · ${fmtShort(l.date)}</b><span>${l.ex.reduce((a,x)=>a+x.sets.length,0)} séries · ${fmtDur(l.dur)}${l.dl?' · allégée':''}</span></div><span class="go">›</span></button>`;}).join('')}</details>`;}).join('')}`);
  document.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>openLog(+b.dataset.hl));}
+
+/* ================= Coach : analyse hors ligne de toutes tes données =================
+ Chaque règle s'appuie sur tes vrais chiffres et sur des études vérifiées.
+ Rien ne part sur Internet : tout est calculé dans le téléphone. */
+const CO_SRC={
+ rest:'Singer 2024 (méta-analyse) : plus de 60–90 s de repos donne un peu plus de muscle. Schoenfeld 2016 : 3 min font plus progresser qu’1 min.',
+ restLong:'Singer 2024 : au-delà de 90 s, pas de différence nette sur le muscle.',
+ rir:'Robinson 2024 (méta-analyse) : plus on s’approche de l’échec, plus le muscle grossit, l’échec complet en plus ne rapporte presque rien.',
+ weight:'Iraki 2019 (revue) : en prise de masse, viser +0,25 à 0,5 % du poids de corps par semaine.',
+ time:'Grgic 2019 (méta-analyse) : le muscle grossit autant le matin que le soir ; ton corps s’adapte à l’heure à laquelle tu t’entraînes souvent.',
+ volume:'Pelland 2024 (méta-analyse) : plus de séries par muscle = plus de muscle, avec des gains qui ralentissent.',
+ freq:'Une séance ratée = du volume en moins pour les muscles du jour (Pelland 2024).',
+ prog:'Surcharge progressive : la charge ou les reps doivent monter avec le temps.'};
+const tempoSum=t=>{const p=String(t||'').split('-').map(Number).filter(x=>!isNaN(x));return p.length?p.reduce((a,b)=>a+b,0):3;};
+function coPlan(day,id){const it=dayItems(day).find(x=>x.id===id);return it||null;}
+function coLoad(e,w){return e.bw?((S.profile&&S.profile.weight)||75)+(+w||0):realW(e,w);}
+function coBest(x){const e=EXI[x.id];if(!e||e.band)return 0;return Math.max(0,...x.sets.map(s=>e1rm(coLoad(e,s.w),s.r)));}
+const coLogs=()=>S.logs.filter(l=>!l.dl);
+const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);const m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const pct=v=>(v>0?'+':'')+String(Math.round(v*10)/10).replace('.',',')+' %';
+/* Indice de forme d'une séance : force du jour comparée aux séances voisines du même exercice (corrige la progression normale) */
+function coIndex(L){const by={};L.forEach((l,i)=>l.ex.forEach(x=>{const b=coBest(x);if(b>0)(by[x.id]=by[x.id]||[]).push({i,b});}));
+ const idx=L.map(()=>[]);Object.values(by).forEach(A=>{A.forEach((p,k)=>{const ref=A.slice(Math.max(0,k-2),k).concat(A.slice(k+1,k+3)).map(q=>q.b);if(ref.length>=2)idx[p.i].push(p.b/avg(ref));});});
+ return idx.map(a=>a.length?avg(a):null);}
+/* Repos réels entre les séries (à partir de l'heure de validation de chaque série) */
+function coRests(L){const out=[];L.forEach(l=>l.ex.forEach(x=>{const P=coPlan(l.day,x.id);if(!P)return;const st=x.sets.filter(s=>s.t);for(let k=1;k<st.length;k++){const gap=(st[k].t-st[k-1].t)/1000;if(gap<20||gap>900)continue;
+  const rest=gap-(st[k].r*tempoSum(P.tempo)+5);out.push({id:x.id,plan:P.rest,real:Math.max(0,rest),drop:st[k-1].r?st[k].r/st[k-1].r:1,big:P.rest>=150});}}));return out;}
+function coachData(){const k=todayKey(),L=coLogs(),start=S.profile&&S.profile.start||k;const I=[];const need=[];
+ const last=n=>L.filter(l=>l.date>addDays(k,-n));
+ // 1. Régularité
+ const days=Math.min(28,diffDays(start,k));const plan=weekPlan();
+ if(days>=7){let exp=0;const miss={};for(let o=1;o<=days;o++){const d=addDays(k,-o);const wd=parseKey(d).getDay();if(plan[wd]){exp++;if(!S.logs.some(l=>l.date===d))miss[wd]=(miss[wd]||0)+1;}}
+  const done=S.logs.filter(l=>l.date>addDays(k,-days-1)&&l.date<k).length;const r=exp?done/exp:1;
+  if(r<0.7)I.push({lvl:'warn',pri:90,ico:'semaine',t:`${done} séances sur ${exp} prévues`,d:`Sur les ${days} derniers jours, tu as fait ${Math.round(r*100)} % de ton programme. Les muscles des séances ratées perdent du volume, et c’est le volume qui les fait grossir.`,a:'Utilise « Pas possible aujourd’hui » pour décaler au lieu de sauter, et rattrape sur ton jour de repos.',src:CO_SRC.freq});
+  else if(r>=0.9)I.push({lvl:'good',pri:30,ico:'fait',t:`Régularité : ${Math.round(Math.min(1,r)*100)} %`,d:`${done} séances sur ${exp} prévues ces ${days} derniers jours. C’est la base de tout le reste.`});
+  const wm=Object.entries(miss).sort((a,b)=>b[1]-a[1])[0];
+  if(wm&&wm[1]>=3&&days>=21)I.push({lvl:'tip',pri:70,ico:'semaine',t:`Tu rates souvent le ${JOURS[wm[0]]}`,d:`${wm[1]} ${JOURS[wm[0]]}s sans séance sur les 4 dernières semaines.`,a:`Mets ton jour de repos le ${JOURS[wm[0]]} : Réglages → Mon profil.`});}
+ else need.push('Régularité : encore '+(7-days)+' jour'+(7-days>1?'s':''));
+ // 2. Repos réels
+ const R=coRests(last(21));
+ if(R.length>=15){const ratio=med(R.map(x=>x.real/x.plan));const big=R.filter(x=>x.big);
+  const sh=R.filter(x=>x.real<x.plan*0.75),ok=R.filter(x=>x.real>=x.plan*0.9);const dS=avg(sh.map(x=>x.drop)),dO=avg(ok.map(x=>x.drop));
+  const lost=sh.length>=5&&ok.length>=5&&dO-dS>0.06?Math.round((dO-dS)*100):0;
+  if(ratio<0.8)I.push({lvl:'warn',pri:80,ico:'chrono',t:'Tu coupes tes repos',d:`En moyenne tu reprends après ${Math.round(ratio*100)} % du repos prévu${big.length?` (environ ${fmtRest(Math.round(med(big.map(x=>x.real))/5)*5)} au lieu de ${fmtRest(Math.round(med(big.map(x=>x.plan))))} sur les gros exercices)`:''}.${lost?` Quand tu coupes, tu fais ${lost} % de reps en moins à la série suivante.`:''}`,a:'Attends la fin du minuteur : plus de reps par série = plus de muscle.',src:CO_SRC.rest});
+  else if(ratio>1.6)I.push({lvl:'tip',pri:50,ico:'chrono',t:'Tes repos sont très longs',d:`Tu te reposes en moyenne ${Math.round(ratio*10)/10} fois plus que prévu. Ta séance s’allonge sans gain de muscle.`,a:'Relance-toi quand le minuteur sonne.',src:CO_SRC.restLong});
+  else I.push({lvl:'good',pri:20,ico:'chrono',t:'Repos bien respectés',d:`Tu reprends en moyenne à ${Math.round(ratio*100)} % du repos prévu.`});
+  if(lost>=10&&ratio>=0.8)I.push({lvl:'tip',pri:55,ico:'chrono',t:'Les repos courts te coûtent des reps',d:`Les fois où tu as repris trop tôt, tu as fait ${lost} % de reps en moins à la série suivante.`,a:'Sur les gros exercices, attends tout le repos.',src:CO_SRC.rest});}
+ else need.push(`Repos : ${Math.max(1,15-R.length)} série${15-R.length>1?'s':''} de plus à analyser`);
+ // 3. Chute de reps entre la 1re et la dernière série
+ const drops={};last(21).forEach(l=>l.ex.forEach(x=>{if(x.sets.length<3)return;const a=x.sets[0].r,b=x.sets[x.sets.length-1].r;if(a>0)(drops[x.id]=drops[x.id]||[]).push(1-b/a);}));
+ const bad=Object.entries(drops).filter(([id,v])=>v.length>=2&&avg(v)>0.35).sort((a,b)=>avg(b[1])-avg(a[1]))[0];
+ if(bad)I.push({lvl:'tip',pri:60,ico:'courbe',t:`${EXI[bad[0]].n} : tu t’écroules en fin d’exercice`,d:`Tu perds en moyenne ${Math.round(avg(bad[1])*100)} % de reps entre ta 1re et ta dernière série.`,a:'Rallonge le repos de 30 s sur cet exercice, ou baisse un peu la charge pour rester dans la fourchette sur toutes les séries.',src:CO_SRC.rest});
+ // 4. Reps en réserve
+ const rr=[];last(21).forEach(l=>l.ex.forEach(x=>x.sets.forEach(s=>{if(s.rir!=null)rr.push(s.rir);})));
+ if(rr.length>=20){const m=avg(rr),f=rr.filter(v=>v===0).length/rr.length;
+  if(f>0.4)I.push({lvl:'tip',pri:58,ico:'attention',t:'Tu vas très souvent jusqu’à l’échec',d:`${Math.round(f*100)} % de tes séries finissent à 0 rep en réserve. Ça fatigue beaucoup pour très peu de muscle en plus.`,a:'Garde 1 à 2 reps en réserve sur les gros exercices, l’échec seulement sur la dernière série des petits.',src:CO_SRC.rir});
+  else if(m>=2.8)I.push({lvl:'warn',pri:75,ico:'attention',t:'Tu t’arrêtes trop loin de l’échec',d:`En moyenne il te reste ${String(Math.round(m*10)/10).replace('.',',')} reps en réserve. Au-delà de 2–3, le muscle est beaucoup moins stimulé.`,a:'Pousse jusqu’à 1 à 2 reps en réserve : l’appli montera tes charges plus vite.',src:CO_SRC.rir});
+  else I.push({lvl:'good',pri:18,ico:'objectifs',t:'Intensité juste',d:`En moyenne ${String(Math.round(m*10)/10).replace('.',',')} reps en réserve : pile dans la zone qui fait grossir.`,src:CO_SRC.rir});}
+ else need.push(`Intensité : ${20-rr.length} série${20-rr.length>1?'s':''} de plus`);
+ // 5. Progression par muscle (4 dernières semaines)
+ const W=L.filter(l=>l.date>addDays(k,-28));const byEx={};W.forEach(l=>l.ex.forEach(x=>{const b=coBest(x);if(b>0)(byEx[x.id]=byEx[x.id]||[]).push(b);}));
+ const mus={};Object.entries(byEx).forEach(([id,v])=>{if(v.length<3)return;const a=avg(v.slice(0,2)),b=avg(v.slice(-2));const m=EXI[id].m[0];(mus[m]=mus[m]||[]).push((b/a-1)*100);});
+ const ME=Object.entries(mus).map(([m,v])=>[m,avg(v)]).sort((a,b)=>b[1]-a[1]);
+ const MEp=ME.filter(x=>!['cou','avantbras'].includes(x[0]));
+ if(ME.length>=3){const top=MEp[0]||ME[0],low=ME.filter(x=>x[1]<=0.5);
+  if(top[1]>1)I.push({lvl:'good',pri:35,ico:'muscle',t:`Muscle qui progresse le plus : ${MU[top[0]]}`,d:`Force estimée ${pct(top[1])} en 4 semaines. Suivent : ${MEp.filter(x=>x!==top).slice(0,2).filter(x=>x[1]>0).map(x=>MU[x[0]]+' '+pct(x[1])).join(', ')||'—'}.`});
+  if(low.length)I.push({lvl:'warn',pri:72,ico:'muscle',t:`Ça bloque : ${low.slice(0,3).map(x=>MU[x[0]]).join(', ')}`,d:`Pas de progrès de force sur ${low.length>1?'ces muscles':'ce muscle'} depuis 4 semaines.`,a:'Vérifie que tu pousses jusqu’à 1–2 reps en réserve, que tes repos sont complets et que ton poids monte. Si ça bloque encore, change d’exercice avec « Changer ».',src:CO_SRC.prog});}
+ else need.push('Progrès par muscle : 3 séances de plus par exercice');
+ // 6. Poids de corps et force croisés
+ const wk={};Object.entries(S.bw).forEach(([d,w])=>{if(d>addDays(k,-35)){const s=weekStart(d);(wk[s]=wk[s]||[]).push(w);}});const ws=Object.keys(wk).sort();
+ const n7=Object.keys(S.bw).filter(d=>d>addDays(k,-7)).length;
+ if(ws.length>=3){const a=avg(wk[ws[ws.length-3]]),b=avg(wk[ws[ws.length-1]]);const perW=((b/a)-1)*100/2;
+  const strUp=ME.length?avg(ME.map(x=>x[1])):null;
+  if(perW<0.15)I.push({lvl:'warn',pri:85,ico:'poids',t:'Ton poids ne monte pas assez',d:`${pct(perW)} par semaine alors que la prise de masse vise +0,25 à 0,5 %.${strUp!=null&&strUp<1?' Et ta force stagne aussi : il te manque sûrement des calories.':''}`,a:'Ajoute 150 kcal par jour (onglet Nutrition), puis regarde la tendance dans 2 semaines.',src:CO_SRC.weight});
+  else if(perW>0.6)I.push({lvl:'tip',pri:65,ico:'poids',t:'Tu prends du poids trop vite',d:`${pct(perW)} par semaine : au-delà de 0,5 %, une bonne partie est du gras.`,a:'Retire 150 kcal par jour (onglet Nutrition).',src:CO_SRC.weight});
+  else I.push({lvl:'good',pri:32,ico:'poids',t:'Prise de poids idéale',d:`${pct(perW)} par semaine, pile dans la zone qui construit du muscle sans trop de gras.`,src:CO_SRC.weight});}
+ else need.push('Poids : '+(3-ws.length)+' semaine'+(3-ws.length>1?'s':'')+' de pesées');
+ if(n7<2&&S.logs.length)I.push({lvl:'tip',pri:40,ico:'poids',t:'Pèse-toi plus souvent',d:`${n7} pesée${n7>1?'s':''} cette semaine. Le poids varie de 1 kg d’un jour à l’autre : il faut 3 à 4 pesées pour une moyenne fiable.`,a:'Le matin, après les toilettes, avant de manger.',src:CO_SRC.weight});
+ // 7. Heure de la séance et 8. enchaînement de jours
+ const L42=L.filter(l=>l.date>addDays(k,-42));const IX=coIndex(L42);
+ const tb={m:[],a:[],s:[]};L42.forEach((l,i)=>{if(IX[i]==null||!l.st)return;const h=new Date(l.st).getHours();tb[h<12?'m':h<18?'a':'s'].push(IX[i]);});
+ const TB=Object.entries(tb).filter(([,v])=>v.length>=4).map(([b,v])=>[b,avg(v)]);const TN={m:'le matin',a:'l’après-midi',s:'le soir'};
+ if(TB.length>=2){TB.sort((a,b)=>b[1]-a[1]);const d=(TB[0][1]/TB[TB.length-1][1]-1)*100;if(d>=4)I.push({lvl:'info',pri:45,ico:'chrono',t:`Tu es plus fort ${TN[TB[0][0]]}`,d:`${pct(d)} de force ${TN[TB[0][0]]} que ${TN[TB[TB.length-1][0]]}, à charge égale.`,a:`Si tu peux, garde tes séances ${TN[TB[0][0]]}. Le plus important reste de t’entraîner à la même heure.`,src:CO_SRC.time});}
+ const run=l=>{let n=1;for(let o=1;o<7;o++){if(L.some(x=>x.date===addDays(l.date,-o)))n++;else break;}return n;};
+ const fr=[],ti=[];L42.forEach((l,i)=>{if(IX[i]==null)return;const n=run(l);if(n<=2)fr.push(IX[i]);else if(n>=4)ti.push(IX[i]);});
+ if(fr.length>=3&&ti.length>=3){const d=(avg(fr)/avg(ti)-1)*100;if(d>=4)I.push({lvl:'tip',pri:62,ico:'repos',t:'La fatigue s’accumule en fin de semaine',d:`Après 4 jours d’affilée ou plus, tu es ${pct(-d).replace('+','')} moins fort qu’après un repos.`,a:'Dors 7 à 9 h et mange bien les jours d’affilée, ou place ton jour de repos au milieu de la semaine (Réglages → Mon profil).'});}
+ // 9. Durée des séances
+ const D=last(28).slice(-8);if(D.length>=4){const r=avg(D.map(l=>l.dur/Math.max(1,estDur(l.day))));if(r>1.3)I.push({lvl:'tip',pri:42,ico:'chrono',t:'Tes séances durent plus que prévu',d:`En moyenne ${fmtDur(avg(D.map(l=>l.dur)))}, soit ${Math.round((r-1)*100)} % de plus que prévu.`,a:'Prépare les disques du prochain exercice pendant le repos (la carte « Prépare » te les donne).'});}
+ // 10. Exercices pas terminés
+ const inc={};last(28).forEach(l=>l.ex.forEach(x=>{const P=coPlan(l.day,x.id);if(!P)return;(inc[x.id]=inc[x.id]||[]).push(x.sets.length<P.sets);}));
+ const skip=Object.entries(inc).filter(([,v])=>v.length>=3&&v.slice(-3).filter(Boolean).length>=2)[0];
+ if(skip)I.push({lvl:'tip',pri:52,ico:'remplacer',t:`Tu ne finis pas souvent : ${EXI[skip[0]].n}`,d:'Des séries prévues manquent sur 2 des 3 dernières séances.',a:'Si l’exercice ne te convient pas, remplace-le avec le bouton « Changer » et coche « Garder ce changement ».'});
+ // 11. Volume réel par muscle (7 jours)
+ if(L.some(l=>l.date<=addDays(k,-7))){const V=weekVolume(),P=plannedVolume();const lowV=Object.keys(MU).filter(m=>P[m]>=8&&V[m]<P[m]*0.7);
+  if(lowV.length)I.push({lvl:'warn',pri:68,ico:'haltere',t:`Volume trop bas cette semaine : ${lowV.slice(0,3).map(m=>MU[m]).join(', ')}`,d:lowV.slice(0,3).map(m=>`${MU[m]} : ${String(Math.round(V[m]*2)/2).replace('.',',')} séries sur ${String(Math.round(P[m]*2)/2).replace('.',',')} prévues`).join(' · ')+'.',a:'Rattrape la séance manquée sur ton jour de repos si tu peux.',src:CO_SRC.volume});}
+ // 12. Mensurations
+ const M=S.meas||[];const lm=M[M.length-1];if(S.logs.length>=8&&(!lm||lm.d<addDays(k,-28)))I.push({lvl:'tip',pri:25,ico:'mesures',t:'Reprends tes mensurations',d:lm?`Dernière mesure le ${fmtShort(lm.d)}.`:'Aucune mesure pour l’instant.',a:'Tour de bras, de poitrine, de taille et de cuisse, une fois par mois (onglet Progrès).'});
+ else if(M.length>=2){const f=M.find(m=>m.d>=addDays(k,-60))||M[0];const g=['bras','cuisse','poitrine'].filter(p=>lm[p]&&f[p]&&lm[p]>f[p]).map(p=>`${p} +${fmtKg(Math.round((lm[p]-f[p])*10)/10)} cm`);if(g.length&&f!==lm)I.push({lvl:'good',pri:28,ico:'mesures',t:'Tes mensurations montent',d:g.join(', ')+` depuis le ${fmtShort(f.d)}.`});}
+ // 13. Records récents
+ const pr=coRecords(addDays(k,-7));if(pr.length)I.push({lvl:'good',pri:38,ico:'record',t:`${pr.length} record${pr.length>1?'s':''} cette semaine`,d:pr.slice(0,4).map(id=>EXI[id].n).join(', ')+(pr.length>4?'…':'')+'.'});
+ return {I:I.sort((a,b)=>b.pri-a.pri),need};}
+/* Exercices avec un record de force battu depuis la date donnée */
+function coRecords(since){const out=[];const seen={};coLogs().forEach(l=>l.ex.forEach(x=>{const b=coBest(x);if(!b)return;const prev=seen[x.id]||0;if(l.date>=since&&prev&&b>prev+0.01&&!out.includes(x.id))out.push(x.id);seen[x.id]=Math.max(prev,b);}));return out;}
+/* Objectif du jour : l'exercice où tu peux battre ta dernière perf */
+function coToday(){const W=weekProj(),T=W.days[todayKey()];const d=T&&T.plan;if(!d)return null;
+ const c=dayItems(d).map(it=>({it,sg:suggest(it),last:lastOf(it.id)})).filter(x=>x.last&&!x.sg.first);const up=(c[0]&&c[0].sg.up)?c[0]:c.slice(0,3).find(x=>x.sg.up)||c[0];if(!up)return null;const e=EXI[up.it.id];
+ return {t:`Objectif du jour : ${e.n}`,d:up.sg.up?`Nouvelle charge : ${wLabel(e,up.sg.w)}. ${up.sg.why}.`:`${up.sg.why}. La dernière fois : ${up.last.sets.map(s=>fmtKg(s.w)+'×'+s.r).join(' · ')}.`};}
+/* Bilan de la semaine dernière */
+function coWeek(){const k=todayKey(),ws=addDays(weekStart(k),-7),we=addDays(ws,6);const L=S.logs.filter(l=>l.date>=ws&&l.date<=we);if(!L.length)return null;
+ const sets=L.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0);const ton=L.reduce((a,l)=>a+l.ex.reduce((b,x)=>{const e=EXI[x.id];return b+x.sets.reduce((c,s)=>c+(e&&!e.bw&&!e.band?realW(e,s.w)*s.r*(e.per==='h'?2:1):0),0);},0),0);
+ const wa=Object.entries(S.bw).filter(([d])=>d>=ws&&d<=we).map(([,w])=>w),wb=Object.entries(S.bw).filter(([d])=>d>=addDays(ws,-7)&&d<ws).map(([,w])=>w);
+ const pr=coRecords(ws).filter(id=>S.logs.some(l=>l.date>=ws&&l.date<=we&&l.ex.some(x=>x.id===id)));
+ return {from:ws,n:new Set(L.map(l=>l.day)).size,sets,ton,pr:pr.length,dw:wa.length&&wb.length?avg(wa)-avg(wb):null};}
+/* Notes du coach sur la séance qui vient de se terminer */
+function coSession(log){const out=[];const P=l=>coPlan(log.day,l);const R=coRests([log]);
+ if(R.length>=4){const r=med(R.map(x=>x.real/x.plan));if(r<0.8)out.push(`Repos coupés aujourd’hui : ${Math.round(r*100)} % du temps prévu en moyenne. Attends le minuteur la prochaine fois.`);}
+ log.ex.forEach(x=>{if(x.sets.length>=3){const a=x.sets[0].r,b=x.sets[x.sets.length-1].r;if(a&&1-b/a>0.4)out.push(`${EXI[x.id].n} : ${a} reps à la 1re série, ${b} à la dernière. Repos plus long ou charge un peu plus basse.`);}
+  const p=P(x.id);if(p&&x.sets.length<p.sets)out.push(`${EXI[x.id].n} : ${x.sets.length} série${x.sets.length>1?'s':''} sur ${p.sets} prévues.`);});
+ const rr=log.ex.flatMap(x=>x.sets.map(s=>s.rir)).filter(v=>v!=null);if(rr.length>=6&&avg(rr)>=3)out.push(`Il te restait en moyenne ${String(Math.round(avg(rr)*10)/10).replace('.',',')} reps en réserve : tu peux pousser plus près de l’échec.`);
+ return out.slice(0,3);}
+/* ---------- Affichage ---------- */
+const CO_LV={warn:['À corriger','warn'],tip:['Conseils','tip'],good:['Ce qui marche','good'],info:['À savoir','info']};
+function coItem(x){return `<div class="co-it ${x.lvl}"><div class="co-h">${E(x.ico||'astuce')}<b>${esc(x.t)}</b></div><p>${esc(x.d)}</p>${x.a?`<p class="co-a">${E('objectifs')} ${esc(x.a)}</p>`:''}${x.src?`<small>${esc(x.src)}</small>`:''}</div>`;}
+function coachCard(){if(!S.profile)return '';const {I}=coachData();const td=coToday();const top=I.find(x=>x.lvl==='warn'||x.lvl==='tip')||I[0];
+ if(!top&&!td)return `<button class="card coach" data-a="coach"><div class="co-h">${E('astuce')}<b>Ton coach</b></div><p class="sub">Il analysera tes séances, tes repos, tes reps en réserve et ton poids dès tes premières séances.</p></button>`;
+ const x=top||{lvl:'info',ico:'objectifs',t:td.t,d:td.d};
+ return `<button class="card coach co-${x.lvl}" data-a="coach"><div class="co-k">${E('astuce')} Ton coach</div><div class="co-h">${E(x.ico||'astuce')}<b>${esc(x.t)}</b></div><p class="sub">${esc(x.a||x.d)}</p><span class="co-more">${I.length>1?`Voir les ${I.length} analyses`:'Voir l’analyse'} ›</span></button>`;}
+function openCoach(){const {I,need}=coachData(),td=coToday(),wk=coWeek();
+ let h=`<div class="grab"></div><h2>${E('astuce')} Ton coach</h2><p class="hint" style="margin-bottom:10px">Il croise tes séances, tes repos réels, tes reps en réserve, ton poids, tes mensurations, l’heure et l’enchaînement de tes séances. Tout est calculé dans ton téléphone, même hors ligne.</p>`;
+ if(td)h+=`<div class="co-it today"><div class="co-h">${E('objectifs')}<b>${esc(td.t)}</b></div><p>${esc(td.d)}</p></div>`;
+ if(wk)h+=`<div class="sec-t">${E('semaine')} Bilan de la semaine du ${fmtShort(wk.from)}</div><div class="stats3 four"><div><b>${wk.n}/6</b><small>séances</small></div><div><b>${wk.sets}</b><small>séries</small></div><div><b>${wk.ton>=1000?(Math.round(wk.ton/100)/10+' t').replace('.',','):Math.round(wk.ton)+' kg'}</b><small>soulevés</small></div><div><b>${wk.dw==null?'–':(wk.dw>0?'+':'')+fmtKg(Math.round(wk.dw*10)/10)+' kg'}</b><small>poids</small></div></div>${wk.pr?`<p class="hint" style="margin-top:6px">${wk.pr} record${wk.pr>1?'s':''} battu${wk.pr>1?'s':''} cette semaine-là.</p>`:''}`;
+ ['warn','tip','good','info'].forEach(l=>{const L=I.filter(x=>x.lvl===l);if(L.length)h+=`<div class="sec-t">${CO_LV[l][0]}</div>`+L.map(coItem).join('');});
+ if(!I.length&&!td)h+=`<div class="card"><p class="sub">Pas encore assez de données. Fais quelques séances en notant tes reps en réserve, et pèse-toi 3 à 4 fois par semaine.</p></div>`;
+ if(need.length)h+=`<div class="sec-t">Le coach apprend encore</div><div class="card">${need.map(n=>`<div class="prrow"><span>${esc(n)}</span></div>`).join('')}</div>`;
+ openSheet(h);}
 
 /* ================= Nutrition (prise de masse) ================= */
 const NUT=[
@@ -1466,7 +1614,7 @@ function openRemind(){const key=remindKey(),changed=S.remind&&S.remind!==key;
 /* ---------- Clics ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){show(t.dataset.tab);return;}
  const b=e.target.closest('[data-a]');if(!b||b.closest('#lg'))return;const a=b.dataset.a;
- if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};save();render();}else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
+ if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};save();render();}else if(a==='coach')openCoach();else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
  else if(a==='weigh')openWeigh();else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
  else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='hist')openHist();else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
