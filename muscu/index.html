@@ -1010,13 +1010,18 @@ function render(){if(!S.profile){if(!el('ob'))startOnboarding();return;}({home:r
 const doneOn=k=>S.logs.filter(l=>l.date===k);
 function estDur(day){return dayItems(day).reduce((a,it)=>a+it.sets*(45+it.rest),0)-60;}
 function lastBw(){const k=Object.keys(S.bw).sort();return k.length?S.bw[k[k.length-1]]:(S.profile&&S.profile.weight)||null;}
-function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),done=doneOn(k),W=weekProj(k),T=W.days[k];
+function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=doneOn(k),W=weekProj(k),T=W.days[k];
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)}</h1><div class="sub">${cap(fmtLong(k))}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div>`;
  // jour de repos avec une séance en retard : on propose de la rattraper (sinon elle sauterait)
  const catchUp=T.rest&&!T.skip&&!done.length&&W.left.length?W.pend[0]:null;
  const sd=T.plan||catchUp;const fresh=S.profile.start&&S.profile.start>weekStart(k);const shifted=!fresh&&T.plan&&dayOf(k)&&ORDER.indexOf(T.plan)<ORDER.indexOf(dayOf(k));
  if(S.cur)html+=`<button class="card live" data-a="resume"><span class="dot"></span><div class="tx"><b>${esc(DAYS[S.cur.day].t)} en cours</b><small>${S.cur.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)} séries validées · touche pour reprendre</small></div><span class="go">›</span></button>`;
- if(done.length){const l=done[done.length-1];const sets=l.ex.reduce((a,x)=>a+x.sets.length,0);
+ const pre=S.profile.start&&S.profile.start>k&&!S.cur&&!done.length;
+ if(pre){const st=S.profile.start,fd=dayOf(st)||ORDER[0],nd=Math.round((parseKey(st)-parseKey(k))/864e5),its=dayItems(fd);
+  html+=`<div class="card today ban" ${bgBan('banniere-'+fd)}><div class="tag">${nd===1?'Tu commences demain':'Tu commences '+JOURS[parseKey(st).getDay()]}</div><h2>${esc(DAYS[fd].t)}</h2><p class="sub">${esc(DAYS[fd].st)}</p>
+  <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(fd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
+  <button class="btn ghost" data-a="day" data-d="${fd}">Voir la séance</button></div>`;}
+ else if(done.length){const l=done[done.length-1];const sets=l.ex.reduce((a,x)=>a+x.sets.length,0);
   html+=`<div class="card today done ban" ${bgBan('banniere-'+l.day)}><div class="tag ok">${E('fait')} Séance faite</div><h2>${esc(DAYS[l.day].t)}</h2><p class="sub">${sets} séries · ${fmtDur(l.dur)}</p>${nextHint(k)}</div>`;}
  else if(sd){const its=dayItems(sd);
   html+=`<div class="card today ban" ${bgBan('banniere-'+sd)}>${catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
@@ -1028,13 +1033,13 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
  else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest ban" ${bgBan('seance-reportee')}><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
  else html+=`<div class="card today rest ban" ${bgBan('banniere-repos')}><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
- html+=coachCard();
+ if(!pre)html+=coachCard();
  // semaine allégée / stagnation
  if(deloadOn())html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><div class="row-b"><b>${E('repos')} Semaine allégée</b><span class="hint">jusqu’au ${fmtShort(S.deload.until)}</span></div><p class="sub">Moitié des séries, même charge, 3–4 reps en réserve. Tes charges normales reviennent toutes seules après.</p><button class="btn small ghost" data-a="dloff">Arrêter la semaine allégée</button></div>`;
  else{const pl=plateaus();if(pl.length>=3&&S.logs.length>=12)html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><b>${E('attention')} Tu recules ou stagnes sur ${pl.length} exercices</b><p class="sub">${pl.slice(0,4).map(id=>esc(EXI[id].n)).join(', ')}${pl.length>4?'…':''}. Vérifie d’abord ton sommeil (7 à 9 h) et que ton poids monte. Si c’est bon, fais une semaine allégée.</p><button class="btn small" data-a="dlon">Faire une semaine allégée</button></div>`;}
  // semaine
- const ws=weekStart(k);
- html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} Cette semaine</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
+ const ws=weekStart(pre?S.profile.start:k);if(pre)W=weekProj(S.profile.start);
+ html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} ${pre?'Ta première semaine':'Cette semaine'}</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
   return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small>${(x.done&&x.done.length)||x.plan?sThumb((x.done&&x.done.length)?x.done[0]:x.plan):''}<i>${x.done&&x.done.length?'✓':(x.miss||x.skip)?'✗':x.plan?'':'–'}</i></div>`;}).join('')}</div></div>`;
  // poids de corps
  const bw=lastBw(),tr=bwTrend();
@@ -1671,7 +1676,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  else if(a==='kcal'){S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}});
 /* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
 function genDemo(){const real=S;const st=emptyState();st.profile=JSON.parse(JSON.stringify(real.profile));st.settings=JSON.parse(JSON.stringify(real.settings));st.swap=JSON.parse(JSON.stringify(real.swap||{}));
- st.mig2=1;st.mig3=1;st.mig4=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
+ st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
  const k=todayKey(),ws=weekStart(k),start=addDays(ws,-7);st.profile.start=start;
  const W0={squat:60,'di-barre':45,rdl:70,'dc-barre':60,'row-barre':50,'dm-halteres':16,'dc-halteres':22,'curl-incline':10,'curl-barre':25,'curl-marteau':14,'ecarte-incline':10,'el-halteres':7,'cou-extension':5,bulgare:12,
   'leg-ext-poulie':15,'leg-curl-poulie':12,'mollets-barre':60,'el-poulie':6,'ext-tri-poulie':15,'tirage-genou':35,'row-halt':24,'pullover-poulie':15,'curl-poulie':12,'face-pull':15,'squat-talons':50,'adducteurs-poulie':12,'mollets-halt':20,'ext-tri-couche':10,'pushdown':17,'row-poulie':30,'oiseau-poulie':5,'shrugs-halt':26};
@@ -1694,6 +1699,8 @@ if(!S.mig2){if(!S.profile)S.profile={prenom:'Louis',hour:'18:30',rest:6,start:to
 if(!S.mig3){if(S.profile)S.profile.rest=6;S.mig3=1;save();}
 /* Charges notées = disques seuls : on retire la barre / la poignée des anciennes séances */
 if(!S.mig4){const fix=x=>{const e=EXI[x.id];const B=e?baseOf(e):0;if(B)x.sets.forEach(st=>{if(st.w!==''&&st.w!=null)st.w=Math.max(0,Math.round((+st.w-B)*100)/100);});};S.logs.forEach(l=>l.ex.forEach(fix));if(S.cur)S.cur.items.forEach(it=>{fix(it);if(it.sg&&it.sg.w!=null&&baseOf(EXI[it.id]))it.sg.w=Math.max(0,it.sg.w-baseOf(EXI[it.id]));});S.mig4=1;save();}
+/* Louis commence le lundi 30 novembre 2026 : rien avant ne compte */
+if(!S.mig5&&!DEMO_ON){const D0='2026-11-30';if(S.profile){S.profile.start=D0;}S.logs=S.logs.filter(l=>l.date>=D0);if(S.cur&&S.cur.date<D0)S.cur=null;if(S.skip)Object.keys(S.skip).forEach(d=>{if(d<D0)delete S.skip[d];});S.mig5=1;save();}
 if(S.profile)autoCloseStale();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&autoCloseStale())render();});
 if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cours : touche la carte pour la reprendre'),600);}else startOnboarding();
