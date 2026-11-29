@@ -369,6 +369,27 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .sp-in i{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
 .sp-in i:after{content:'';position:absolute;inset:0;width:40%;border-radius:2px;background:#ff7a28;animation:spl 1s ease-in-out infinite}
 @keyframes spl{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+/* À deux */
+.duo-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.duo-h b{font-size:16.5px}.duo-h small{color:var(--mute);font-size:12px}
+.duo-today{font-size:14.5px;margin-bottom:10px}.duo-ok{color:var(--ok);font-weight:900}.duo-wait{color:var(--acc)}
+.duo-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.duo-d{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:10px;border:1px solid var(--line)}
+.duo-d small{font-size:11px;color:var(--mute);font-weight:700}.duo-d i{font-style:normal;font-weight:900;font-size:14px;color:var(--mute)}
+.duo-d.d{background:var(--ok-soft);border-color:transparent}.duo-d.d i{color:var(--ok)}
+.duo-d.m i{color:#e5484d}.duo-d.p i{color:var(--vio,#9d8bff)}.duo-d.tdy{outline:2px solid var(--acc);outline-offset:-2px}
+.duo-ch{border-top:1px solid var(--line);padding-top:10px}
+.duo-ct{display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px}.duo-ct span{font-weight:800}
+.duo-bar{display:flex;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.duo-bar i{display:block;height:100%}
+.duo-me{background:var(--acc)}.duo-ot{background:var(--vio,#9d8bff)}
+.duo-lg{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin:6px 0 4px}.duo-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.duo-sr{font-size:13.5px;font-weight:700;margin:6px 0 0}
+.duo-btn{margin-top:12px}
+.duo-msg{display:flex;gap:10px;align-items:flex-start}.duo-msg p{margin:3px 0 2px;font-size:15px}.duo-msg small{color:var(--mute);font-size:12px}.duo-mi{font-size:22px}
+.duo-x{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;padding:0 4px;cursor:pointer}
+.duo-pre{display:flex;flex-direction:column;gap:8px}
+.duo-p{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}
+.duo-own{display:flex;gap:8px;margin-top:12px}.duo-own input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px}.duo-own .btn{width:auto;padding:12px 16px}
+.duo-btn{width:100%!important}
 
 </style>
 </head>
@@ -1033,6 +1054,7 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
  else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest ban" ${bgBan('seance-reportee')}><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
  else html+=`<div class="card today rest ban" ${bgBan('banniere-repos')}><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
+ html+=duoCard();
  if(!pre)html+=coachCard();
  // semaine allégée / stagnation
  if(deloadOn())html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><div class="row-b"><b>${E('repos')} Semaine allégée</b><span class="hint">jusqu’au ${fmtShort(S.deload.until)}</span></div><p class="sub">Moitié des séries, même charge, 3–4 reps en réserve. Tes charges normales reviennent toutes seules après.</p><button class="btn small ghost" data-a="dloff">Arrêter la semaine allégée</button></div>`;
@@ -1600,6 +1622,102 @@ function openCart(){const items=cartItems(),chk=S.cartChk;
  el('cartClear').onclick=()=>{S.cart=[];S.cartChk={};save();closeSheet();renderNut();toast('Liste vidée');};
  el('cartShare').onclick=async()=>{const txt='Liste de courses\n'+Object.keys(RAYT).map(rk=>{const L=items.filter(i=>i.r===rk);return L.length?'\n'+RAYT[rk]+'\n'+L.map(i=>'- '+i.n+' : '+fmtQ(i.q,i.u)).join('\n'):'';}).join('\n');
   try{if(navigator.share){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(txt);toast('Liste copiée');}catch(e){toast('Impossible de partager ici');}};}
+
+/* À deux : ce que l'appli de Louis partage avec Kira (séances seulement : dates, noms, durées) */
+const DUO_CFG={off:()=>DEMO_ON,me:'louis',ot:'kira',otName:'Kira',fem:true,
+ mine(){const k=todayKey(),ws=weekStart(k),W=weekProj(k),from=addDays(ws,-56),d={};
+  S.logs.forEach(l=>{if(l.date>=from&&l.date<=k&&DAYS[l.day])(d[l.date]=d[l.date]||[]).push({t:DAYS[l.day].t,m:Math.round((l.dur||0)/60)});});
+  let wk='';for(let i=0;i<7;i++){const x=addDays(ws,i),y=W.days[x]||{};wk+=y.done&&y.done.length?'d':y.miss?'m':y.skip?'s':y.plan?'p':'r';}
+  return {n:(S.profile&&S.profile.prenom)||'Louis',tg:Object.values(weekPlan()).filter(Boolean).length||6,st:(S.profile&&S.profile.start)||k,wk,wk_ws:ws,d};},
+ home(){const v=el('v-home');return !!v&&v.classList.contains('on')&&!el('lg');},
+ rerender(){if(typeof render==='function')render();}};
+
+/* ================= À deux : Louis (Ma muscu) ⇄ Kira (Ma coach sportive) =================
+   Même fichier dans les deux applis. Chaque appli définit DUO_CFG avant ce fichier :
+   {me, ot, otName, fem (l'autre est une fille ?), mine() → {n,tg,st,wk,d,wc}, home() → true si l'accueil est affiché, rerender()} */
+const DUO_URL='https://duo-sport-default-rtdb.europe-west1.firebasedatabase.app';
+const DUO_CODE='j8f0bmbjlprst01ws22lf6';
+const DUO_KEY='duo.v1';
+let DUO=(()=>{try{return Object.assign({ot:null,at:0,inbox:[],last:''},JSON.parse(localStorage.getItem(DUO_KEY))||{});}catch(e){return {ot:null,at:0,inbox:[],last:''};}})();
+const duoSave=()=>{try{localStorage.setItem(DUO_KEY,JSON.stringify(DUO));}catch(e){}};
+const duoOn=()=>!/A-REMPLIR/.test(DUO_URL)&&!(DUO_CFG.off&&DUO_CFG.off());
+async function duoReq(path,opt){const r=await fetch(DUO_URL+'/duo/'+DUO_CODE+path+'.json',Object.assign({cache:'no-store'},opt||{}));if(!r.ok)throw new Error('duo '+r.status);return r.json();}
+let duoBusy=false,duoLastTry=0;
+async function duoSync(force){
+ if(!duoOn()||duoBusy||!navigator.onLine)return;if(!force&&Date.now()-duoLastTry<15000)return;
+ duoBusy=true;duoLastTry=Date.now();let changed=false;
+ try{
+  const mine=DUO_CFG.mine();mine.up=Date.now();
+  await duoReq('/u/'+DUO_CFG.me,{method:'PUT',body:JSON.stringify(mine)});
+  DUO.last=JSON.stringify(Object.assign({},mine,{up:0}));
+  const [ot,inb]=await Promise.all([duoReq('/u/'+DUO_CFG.ot),duoReq('/in/'+DUO_CFG.me)]);
+  if(JSON.stringify(ot)!==JSON.stringify(DUO.ot))changed=true;
+  DUO.ot=ot;DUO.at=Date.now();
+  if(inb){const ids=Object.keys(inb).sort();
+   for(const id of ids){const m=inb[id];if(m&&m.t&&!DUO.inbox.some(x=>x.id===id)){DUO.inbox.push({id,t:String(m.t).slice(0,140),ts:+m.ts||Date.now()});changed=true;}
+    duoReq('/in/'+DUO_CFG.me+'/'+id,{method:'DELETE'}).catch(()=>{});}}
+  DUO.inbox=DUO.inbox.slice(-5);duoSave();
+ }catch(e){}
+ duoBusy=false;
+ if(changed&&DUO_CFG.home()&&!document.getElementById('sheetBg'))DUO_CFG.rerender();
+}
+/* l'état change (séance finie, etc.) : on envoie tout de suite */
+function duoMaybePush(){if(!duoOn())return;try{const m=JSON.stringify(Object.assign({},DUO_CFG.mine(),{up:0}));if(m!==DUO.last)setTimeout(()=>duoSync(true),50);}catch(e){}}
+if(duoOn()){
+ setTimeout(()=>duoSync(true),300);
+ setInterval(()=>{if(document.visibilityState==='visible')duoSync();},30000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')duoSync(true);});
+ window.addEventListener('online',()=>duoSync(true));
+}
+/* ---------- calculs du défi ---------- */
+function duoWeekCount(u,ws){if(!u||!u.d)return 0;let n=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(u.d[d]&&u.d[d].length)n++;}return n;}
+function duoStreak(me,ot,k){
+ const st=[me.st,ot.st].filter(Boolean).sort().pop()||k;const tgA=me.tg||1,tgB=ot.tg||1;let ws=weekStart(k),n=0;
+ const ok=w=>duoWeekCount(me,w)>=tgA&&duoWeekCount(ot,w)>=tgB;
+ if(ok(ws))n++;
+ for(let i=1;i<60;i++){const w=addDays(weekStart(k),-7*i);if(addDays(w,6)<st)break;if(ok(w))n++;else break;}
+ return n;}
+const duoAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<2?'à l’instant':m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j';};
+/* ---------- carte d'accueil ---------- */
+function duoCard(){
+ if(!duoOn())return '';duoMaybePush();
+ const k=todayKey(),ws=weekStart(k),me=DUO_CFG.mine(),ot=DUO.ot,N=esc(DUO_CFG.otName),il=DUO_CFG.fem?'elle':'il';
+ let h='';
+ DUO.inbox.forEach(m=>{h+=`<div class="card duo-msg"><span class="duo-mi">💬</span><div style="flex:1"><b>${N} t’encourage</b><p>« ${esc(m.t)} »</p><small>${duoAgo(m.ts)}</small></div><button class="duo-x" data-duo="read" data-id="${esc(m.id)}" aria-label="Fermer">×</button></div>`;});
+ if(!ot){return h+`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b></div><p class="hint">Dès que ${N} ouvrira son appli, vous verrez vos séances l’un${DUO_CFG.fem?' de l’autre':' de l’autre'} et votre défi de la semaine.${navigator.onLine?'':' Tu es hors connexion.'}</p></div>`;}
+ const tday=ot.d&&ot.d[k]&&ot.d[k].length?ot.d[k][0]:null,code=(ot.wk||'')[(parseKey(k).getDay()+6)%7]||'r';
+ const fresh=ot.wk_ws===ws;
+ const today=tday?`<span class="duo-ok">✓</span> <b>Séance faite</b> · ${esc(tday.t)}${tday.m?' · '+tday.m+' min':''}`:code==='p'?`<span class="duo-wait">●</span> Séance prévue, pas encore faite`:code==='s'?`Séance reportée aujourd’hui`:`Jour de repos`;
+ const DOT={d:'✓',m:'✗',p:'•',s:'↷',r:'–'};
+ const strip=[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i);let c=fresh?(ot.wk||'rrrrrrr')[i]:(ot.d&&ot.d[d]&&ot.d[d].length?'d':'r');if(ot.d&&ot.d[d]&&ot.d[d].length)c='d';return `<div class="duo-d ${c}${d===k?' tdy':''}"><small>${JC[parseKey(d).getDay()]}</small><i>${DOT[c]||'–'}</i></div>`;}).join('');
+ const a=Math.min(duoWeekCount(me,ws),me.tg),b=Math.min(duoWeekCount(ot,ws),ot.tg),tot=me.tg+ot.tg,pct=Math.round((a+b)/tot*100);
+ const done=a>=me.tg&&b>=ot.tg,left=tot-a-b,sr=duoStreak(me,ot,k);
+ const lm=me.tg-a,lo=ot.tg-b;
+ const msg=done?`🎉 Défi réussi : vous avez fait toutes vos séances cette semaine !`:`Encore ${left} séance${left>1?'s':''} à vous deux${lm>0&&lo>0?` (${lm} pour toi, ${lo} pour ${N})`:lm>0?` : ${lm} pour toi`:` : ${lo} pour ${N}`}.`;
+ h+=`<div class="card duo"><div class="duo-h"><b>🤝 Avec ${N}</b><small>${duoAgo(ot.up||DUO.at)}</small></div>
+ <div class="duo-today">${today}</div>
+ <div class="duo-week">${strip}</div>
+ <div class="duo-ch"><div class="duo-ct"><b>Défi à deux de la semaine</b><span>${a+b} / ${tot}</span></div>
+ <div class="duo-bar"><i class="duo-me" style="width:${a/tot*100}%"></i><i class="duo-ot" style="width:${b/tot*100}%"></i></div>
+ <div class="duo-lg"><span><i class="duo-me"></i>Toi ${a}/${me.tg}</span><span><i class="duo-ot"></i>${N} ${b}/${ot.tg}</span></div>
+ <p class="hint">${msg}</p>${sr?`<p class="duo-sr">🔥 ${sr} semaine${sr>1?'s':''} réussie${sr>1?'s':''} d’affilée à deux</p>`:''}</div>
+ <button class="btn ghost small duo-btn" data-duo="cheer">💬 Encourager ${N}</button></div>`;
+ return h;}
+/* ---------- encouragements ---------- */
+function duoCheer(){
+ const N=esc(DUO_CFG.otName),f=DUO_CFG.fem;
+ const P=[`Bravo pour ta séance ! 💪`,`Allez, tu peux le faire aujourd’hui !`,`${f?'Fier':'Fière'} de toi ❤️`,`On lâche rien cette semaine, on réussit le défi !`,`Je viens de finir ma séance, à toi 😉`,`Repose-toi bien, tu l’as mérité`];
+ openSheet(`<div class="grab"></div><h2>Encourager ${N}</h2><p class="hint" style="margin:-4px 0 12px">${N} verra ton message en ouvrant son appli.</p>
+ <div class="duo-pre">${P.map(t=>`<button class="duo-p" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ <div class="duo-own"><input id="duoTx" maxlength="140" placeholder="Ou écris ton message…" autocomplete="off"><button class="btn small" id="duoSend">Envoyer</button></div>`);
+ const send=async t=>{t=(t||'').trim();if(!t)return;if(!navigator.onLine){toast('Pas de connexion : réessaie quand tu as du réseau');return;}
+  try{await duoReq('/in/'+DUO_CFG.ot,{method:'POST',body:JSON.stringify({t:t.slice(0,140),ts:Date.now()})});closeSheet();toast('Message envoyé à '+DUO_CFG.otName);}catch(e){toast('Envoi impossible, réessaie dans un instant');}};
+ document.querySelectorAll('.duo-p').forEach(b=>b.onclick=()=>send(b.dataset.t));
+ el('duoSend').onclick=()=>send(el('duoTx').value);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(!b)return;e.stopPropagation();
+ if(b.dataset.duo==='cheer')duoCheer();
+ else if(b.dataset.duo==='read'){DUO.inbox=DUO.inbox.filter(m=>m.id!==b.dataset.id);duoSave();DUO_CFG.rerender();}},true);
 
 /* ================= Accueil, réglages, rappels ================= */
 function startOnboarding(edit){const P=S.profile||{};const ob=document.createElement('div');ob.id='ob';ob.className='ob';
