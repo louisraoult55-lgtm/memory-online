@@ -294,6 +294,38 @@ body.demo{padding-top:calc(48px + env(safe-area-inset-top))}
 html{min-height:100%;background:var(--bg)}
 body{margin:0;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
 .tabs{transform:translateZ(0);-webkit-transform:translateZ(0);height:calc(72px + env(safe-area-inset-bottom));box-sizing:border-box;align-items:flex-start}
+/* Images de séances et bannières */
+.ban{position:relative;overflow:hidden;isolation:isolate}
+.ban::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--ban) right center/cover no-repeat}
+.ban::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(23,26,33,.97) 0%,rgba(23,26,33,.9) 45%,rgba(23,26,33,.35) 75%,rgba(23,26,33,.15) 100%)}
+.card.today.ban .btn,.card.today.ban .skipbtn{position:relative}
+.hero{border-radius:22px;padding:22px 18px 26px;margin:0 0 14px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line)}
+.hero h1{margin:0;font-size:32px}.hero .sub{max-width:62%}
+.sth{display:block;width:34px;height:34px;border-radius:10px;object-fit:cover;margin:4px auto 2px;background:#171a21}
+.wd .sth{width:100%;max-width:38px;aspect-ratio:1;height:auto}
+.wd.off .sth,.wd.miss .sth{opacity:.4}.wd i{font-style:normal}
+.wd.dn i{color:var(--ok);font-weight:900}
+.dthumb{position:relative;flex:none;width:52px;height:52px;border-radius:14px;overflow:hidden;border:2px solid transparent}
+.dthumb .sth{width:100%;height:100%;margin:0;border-radius:0}
+.dthumb i{position:absolute;left:3px;bottom:3px;font-style:normal;font-size:11px;font-weight:900;background:rgba(14,16,20,.85);color:#fff;border-radius:6px;padding:1px 5px}
+.dthumb.on{border-color:var(--acc)}.dthumb.on i{background:var(--acc)}
+.exrow.off .dthumb{opacity:.55}
+.sheetban{margin:-4px -4px 12px;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#171a21}.sheetban img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block}
+.sheetban.tall{aspect-ratio:3/2}.sheetban.tall img{object-position:center}
+.recard{position:relative;padding-right:84px}.recard .trophy{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:66px;height:66px;object-fit:contain}
+.card.empty{text-align:center}.card.empty img{width:150px;height:150px;object-fit:cover;border-radius:20px;display:block;margin:4px auto 10px}
+/* Texte jamais par-dessus le mannequin : image calée à droite, texte sur les 60 % de gauche */
+.ban::before{background:var(--ban) right center/auto 100% no-repeat}
+.ban::after{background:linear-gradient(90deg,rgba(23,26,33,.98) 0%,rgba(23,26,33,.96) 52%,rgba(23,26,33,.5) 70%,rgba(23,26,33,.08) 100%)}
+.card.ban h2,.card.ban .sub,.card.ban .hint,.card.ban>p,.card.ban .meta,.card.ban .row-b,.card.ban>b{max-width:60%;position:relative}
+.card.ban .meta{flex-direction:column;align-items:flex-start;gap:4px}
+.hero .sub{max-width:55%}
+.sheetban{aspect-ratio:21/9}.sheetban img{object-position:right center}
+.sheetban img{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%);mask-image:linear-gradient(90deg,transparent 0%,#000 45%)}
+.sheetban.tall img{-webkit-mask-image:none;mask-image:none}.sheetban{background:transparent}
+.recbanner{display:flex;align-items:center;gap:12px;margin:16px 0 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(90deg,rgba(255,176,58,.14),rgba(255,106,61,.06));border:1px solid rgba(255,176,58,.35)}
+.recbanner img{width:64px;height:64px;object-fit:contain;flex:none}.recbanner b{display:block;font-size:16px}.recbanner small{display:block;color:#c9ced8;font-size:13px}
+.recbanner img{border-radius:12px}
 
 </style>
 </head>
@@ -726,6 +758,11 @@ const readBtn=id=>`<button class="btn ghost small readbtn" data-read="${id}" onc
 let wakeLock=null;async function keepAwake(on){try{if(on&&'wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen');}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null;}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.cur)keepAwake(true);});
 
+/* Images de séances et d’ambiance (img/s) */
+const sImg=n=>'img/s/'+n+'.webp';
+const sThumb=(d,cls)=>`<img class="sth ${cls||''}" src="${sImg('seance-'+(d||'repos'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const bgBan=n=>`style="--ban:url('${sImg(n)}')"`;
+
 /* ================= Programme =================
  Chaque exercice : [id, séries, reps min, reps max, repos (s), RIR visé, charge de départ (kg) ou null] */
 /* [id, séries, reps min, reps max, repos (s), RIR, charge de départ (kg) ou null, tempo « descente-pause en bas-montée » en secondes] */
@@ -935,24 +972,24 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
  const sd=T.plan||catchUp;const fresh=S.profile.start&&S.profile.start>weekStart(k);const shifted=!fresh&&T.plan&&dayOf(k)&&ORDER.indexOf(T.plan)<ORDER.indexOf(dayOf(k));
  if(S.cur)html+=`<button class="card live" data-a="resume"><span class="dot"></span><div class="tx"><b>${esc(DAYS[S.cur.day].t)} en cours</b><small>${S.cur.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)} séries validées · touche pour reprendre</small></div><span class="go">›</span></button>`;
  if(done.length){const l=done[done.length-1];const sets=l.ex.reduce((a,x)=>a+x.sets.length,0);
-  html+=`<div class="card today done"><div class="tag ok">${E('fait')} Séance faite</div><h2>${esc(DAYS[l.day].t)}</h2><p class="sub">${sets} séries · ${fmtDur(l.dur)}</p>${nextHint(k)}</div>`;}
+  html+=`<div class="card today done ban" ${bgBan('banniere-'+l.day)}><div class="tag ok">${E('fait')} Séance faite</div><h2>${esc(DAYS[l.day].t)}</h2><p class="sub">${sets} séries · ${fmtDur(l.dur)}</p>${nextHint(k)}</div>`;}
  else if(sd){const its=dayItems(sd);
-  html+=`<div class="card today">${catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
+  html+=`<div class="card today ban" ${bgBan('banniere-'+sd)}>${catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
   ${catchUp?`<p class="hint" style="margin:-4px 0 8px">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:-4px 0 8px">Tu as raté une séance : le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
 
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
   ${S.cur?'':`<button class="btn ghost small skipbtn" data-a="skip">${catchUp?'Je me repose aujourd’hui':'Pas possible aujourd’hui'}</button>`}
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
- else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest"><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
- else html+=`<div class="card today rest"><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
+ else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest ban" ${bgBan('seance-reportee')}><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
+ else html+=`<div class="card today rest ban" ${bgBan('banniere-repos')}><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
  // semaine allégée / stagnation
- if(deloadOn())html+=`<div class="card dlcard"><div class="row-b"><b>${E('repos')} Semaine allégée</b><span class="hint">jusqu’au ${fmtShort(S.deload.until)}</span></div><p class="sub">Moitié des séries, même charge, 3–4 reps en réserve. Tes charges normales reviennent toutes seules après.</p><button class="btn small ghost" data-a="dloff">Arrêter la semaine allégée</button></div>`;
- else{const pl=plateaus();if(pl.length>=3&&S.logs.length>=12)html+=`<div class="card dlcard"><b>${E('attention')} Tu recules ou stagnes sur ${pl.length} exercices</b><p class="sub">${pl.slice(0,4).map(id=>esc(EXI[id].n)).join(', ')}${pl.length>4?'…':''}. Vérifie d’abord ton sommeil (7 à 9 h) et que ton poids monte. Si c’est bon, fais une semaine allégée.</p><button class="btn small" data-a="dlon">Faire une semaine allégée</button></div>`;}
+ if(deloadOn())html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><div class="row-b"><b>${E('repos')} Semaine allégée</b><span class="hint">jusqu’au ${fmtShort(S.deload.until)}</span></div><p class="sub">Moitié des séries, même charge, 3–4 reps en réserve. Tes charges normales reviennent toutes seules après.</p><button class="btn small ghost" data-a="dloff">Arrêter la semaine allégée</button></div>`;
+ else{const pl=plateaus();if(pl.length>=3&&S.logs.length>=12)html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><b>${E('attention')} Tu recules ou stagnes sur ${pl.length} exercices</b><p class="sub">${pl.slice(0,4).map(id=>esc(EXI[id].n)).join(', ')}${pl.length>4?'…':''}. Vérifie d’abord ton sommeil (7 à 9 h) et que ton poids monte. Si c’est bon, fais une semaine allégée.</p><button class="btn small" data-a="dlon">Faire une semaine allégée</button></div>`;}
  // semaine
  const ws=weekStart(k);
  html+=`<div class="card"><div class="row-b"><b>${E('semaine')} Cette semaine</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
-  return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small><i>${lab}</i></div>`;}).join('')}</div></div>`;
+  return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small>${(x.done&&x.done.length)||x.plan?sThumb((x.done&&x.done.length)?x.done[0]:x.plan):''}<i>${x.done&&x.done.length?'✓':(x.miss||x.skip)?'✗':x.plan?'':'–'}</i></div>`;}).join('')}</div></div>`;
  // poids de corps
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
@@ -1000,7 +1037,7 @@ const SCI=[
  ['Cou','Des extensions de la nuque chargées ont augmenté le volume des muscles du cou de 13 %, alors que la musculation classique seule ne l’a pas fait grossir.','Conley et al., 1997'],
  ['Double progression','On monte la charge seulement quand toutes les séries atteignent le haut de la fourchette : c’est la surcharge progressive, le moteur de la prise de muscle.','Principe de surcharge progressive (ACSM, 2009)']];
 function renderPlan(){const plan=weekPlan(),k=todayKey();let html=`<div class="top"><div><h1>Programme</h1><div class="sub">6 séances par semaine · repos le ${JOURS[S.profile.rest]}</div></div></div>`;
- html+=`<div class="card">${[1,2,3,4,5,6,0].map(wd=>{const d=plan[wd];const isT=parseKey(k).getDay()===wd;return d?`<button class="exrow" data-a="day" data-d="${d}"><span class="dbadge ${isT?'on':''}">${JC[wd]}</span><div class="tx"><b>${cap(JOURS[wd])} · ${esc(DAYS[d].t)}</b><span>${esc(DAYS[d].st)} · ${dayItems(d).length} exercices</span></div><span class="go">›</span></button>`:`<div class="exrow off"><span class="dbadge">${JC[wd]}</span><div class="tx"><b>${cap(JOURS[wd])} · Repos</b><span>Récupération</span></div></div>`;}).join('')}</div>`;
+ html+=`<div class="card">${[1,2,3,4,5,6,0].map(wd=>{const d=plan[wd];const isT=parseKey(k).getDay()===wd;return d?`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(d)}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · ${esc(DAYS[d].t)}</b><span>${esc(DAYS[d].st)} · ${dayItems(d).length} exercices</span></div><span class="go">›</span></button>`:`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · Repos</b><span>Récupération</span></div></div>`;}).join('')}</div>`;
  const AD=adaptations();
  if(AD.length)html+=`<details class="card fold" open><summary>${E('remplacer')} <b>Adapté à ton matériel (${AD.length})</b></summary>${AD.map(a=>`<div class="chg"><b>${esc(DAYS[a.d].t)}</b><p>${a.id?esc(EXI[a.base].n)+' → <b>'+esc(EXI[a.id].n)+'</b>':esc(EXI[a.base].n)+' : retiré, aucun exercice possible avec ton matériel'}</p></div>`).join('')}<button class="btn small ghost" data-a="equip" style="margin-top:10px">Modifier mon matériel</button></details>`;
  const V=plannedVolume();
@@ -1011,7 +1048,7 @@ function renderPlan(){const plan=weekPlan(),k=todayKey();let html=`<div class="t
  el('v-plan').innerHTML=html;}
 function volBars(V,planned){const max=24;return Object.keys(MU).map(m=>{const v=Math.round(V[m]*2)/2;const p=Math.min(100,v/max*100);const z=v>=10&&v<=20?'ok':v>20?'hi':'lo';
  return `<div class="vb"><span>${MU[m]}</span><div class="vbar"><i class="zone"></i><b class="${z}" style="width:${p}%"></b></div><em>${String(v).replace('.',',')}</em></div>`;}).join('');}
-function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><h2>${esc(DAYS[d].t)}</h2><p class="hint" style="margin-bottom:10px">${esc(DAYS[d].st)} · environ ${fmtDur(estDur(d))}</p>
+function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><div class="sheetban"><img src="${sImg('banniere-'+d)}" alt=""></div><h2>${esc(DAYS[d].t)}</h2><p class="hint" style="margin-bottom:10px">${esc(DAYS[d].st)} · environ ${fmtDur(estDur(d))}</p>
  <div class="card">${its.map(it=>{const e=EXI[it.id],sg=suggest(it);return `<button class="exrow" data-ex="${it.id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets} × ${it.min}–${it.max} · repos ${fmtRest(it.rest)} · RIR ${it.rir.replace('-',' à ')} · tempo ${it.tempo}${+sg.w>0?' · '+wLabel(e,sg.w):''}</span>${it.id!==it.base?`<span class="hint">Remplace : ${esc(EXI[it.base].n)}</span>`:''}</div><span class="go">›</span></button>`;}).join('')}</div>
  <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button>`);
  document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">Retour à la séance</button>`));}
@@ -1164,9 +1201,9 @@ function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.se
  const sets=log.ex.reduce((a,x)=>a+x.sets.length,0),ton=log.ex.reduce((a,x)=>a+(EXI[x.id].bw||EXI[x.id].band?0:x.sets.reduce((b,s)=>b+realW(EXI[x.id],s.w)*s.r*(EXI[x.id].per==='h'?2:1),0)),0);
  const nexts=log.dl?[]:log.ex.map(x=>{const it=dayItems(log.day).find(y=>y.id===x.id);if(!it)return null;const sg=suggest(it);return (sg.up||sg.down)?{e:EXI[x.id],w:sg.w,up:sg.up}:null;}).filter(Boolean);const ups=nexts.filter(u=>u.up),downs=nexts.filter(u=>!u.up);
  closeWorkout();
- openSheet(`<div class="grab"></div><div style="text-align:center;font-size:54px">${E('bravo')}</div><h2 style="text-align:center">Séance terminée !</h2>
+ openSheet(`<div class="grab"></div><div class="sheetban tall"><img src="${sImg('fin-seance')}" alt=""></div><h2 style="text-align:center">Séance terminée !</h2>
  <div class="stats3"><div><b>${fmtDur(log.dur)}</b><small>durée</small></div><div><b>${sets}</b><small>séries</small></div><div><b>${ton>=1000?(Math.round(ton/100)/10+' t').replace('.',','):Math.round(ton)+' kg'}</b><small>soulevés</small></div></div>
- ${prs.length?`<div class="sec-t">${E('record')} Nouveaux records</div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${wLabel(p.e,p.best.w)} × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
+ ${prs.length?`<div class="recbanner"><img src="${sImg('record')}" alt=""><div><b>${prs.length} nouveau${prs.length>1?'x':''} record${prs.length>1?'s':''} !</b><small>Ta force estimée n’a jamais été aussi haute sur ${prs.length>1?'ces exercices':'cet exercice'}.</small></div></div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${wLabel(p.e,p.best.w)} × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
  ${ups.length?`<div class="sec-t">${E('courbe')} La charge monte la prochaine fois</div><div class="card">${ups.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  ${downs.length?`<div class="sec-t">${E('recycler')} On recule pour mieux repartir</div><div class="card">${downs.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  <button class="btn" onclick="closeSheet()" style="margin-top:12px">Super</button>`);
@@ -1211,7 +1248,8 @@ const loadOf=(e,w)=>e.bw?((S.profile&&S.profile.weight)||75)+(+w||0):realW(e,w);
 const sessE=(h,e)=>Math.max(...h.sets.map(s=>e1rm(loadOf(e,s.w),s.r)));
 function exRow(id){const H=histOf(id),e=EXI[id];const b=bestOf(id);const v=H.map(h=>sessE(h,e));const pc=v[0]?Math.round((v[v.length-1]/v[0]-1)*100):0;
  return `<button class="exrow" data-a="exstat" data-id="${id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>Record : ${wLabel(e,b.w)} × ${b.r} · ${H.length} séance${H.length>1?'s':''}</span></div>${H.length>1&&!e.band?`<span class="trend">${spark(v.slice(-10))}<span class="pc ${pc>0?'up':pc<0?'dn':''}">${pc>0?'+':''}${pc} %</span></span>`:''}</button>`;}
-function renderProg(){const k=todayKey();let html=`<div class="top"><div><h1>Progrès</h1><div class="sub">${S.logs.length} séance${S.logs.length>1?'s':''} enregistrée${S.logs.length>1?'s':''}</div></div></div>`;
+function renderProg(){const k=todayKey();let html=`<div class="hero ban" ${bgBan('banniere-progres')}><h1>Progrès</h1><div class="sub">${S.logs.length} séance${S.logs.length>1?'s':''} enregistrée${S.logs.length>1?'s':''}</div></div>`;
+ if(!S.logs.length)html+=`<div class="card empty"><img src="${sImg('progres-vide')}" alt=""><b>Tout est prêt</b><p class="sub">Tes courbes de force, ton poids et tes records apparaîtront ici dès ta première séance.</p></div>`;
  // Poids : moyennes par semaine
  const wk={};Object.entries(S.bw).forEach(([d,w])=>{const s=weekStart(d);(wk[s]=wk[s]||[]).push(w);});const wpts=Object.keys(wk).sort().map(s=>({x:s,y:wk[s].reduce((a,b)=>a+b,0)/wk[s].length}));
  const tr=bwTrend();
@@ -1309,7 +1347,7 @@ function planCard(T){const P=mealPlan(T.kcal);const tk=P.reduce((a,m)=>a+m.k,0),
  <div class="hint" style="margin-top:10px">Les jours de repos, mange pareil : les muscles se construisent surtout ces jours-là. Ajoute 3 à 5 g de créatine par jour, et bois 2,5 à 3 litres d’eau.</div></div>`;}
 
 let NUT_OPEN=new Set();
-function renderNut(){const T=nutTargets();let html=`<div class="top"><div><h1>Nutrition</h1><div class="sub">Prise de masse propre, basée sur les études</div></div></div>`;
+function renderNut(){const T=nutTargets();let html=`<div class="hero ban" ${bgBan('banniere-nutrition')}><h1>Nutrition</h1><div class="sub">Prise de masse propre, basée sur les études</div></div>`;
  html+=`<div class="card"><b>${E('objectifs')} Tes objectifs par jour</b>${T?`<div class="tgts"><div class="big"><b>${T.kcal}</b><small>kcal</small></div><div><b>${T.pr} g</b><small>protéines min.</small></div><div><b>${T.carb} g</b><small>glucides</small></div><div><b>${T.fat} g</b><small>lipides</small></div></div>
  <div class="hint">Calcul pour ${fmtKg(T.w)} kg : tu dépenses environ ${T.maint} kcal par jour avec 6 séances par semaine, plus ${S.kcalAdj||300} kcal pour construire du muscle. ${(()=>{const tr=bwTrend();return tr?bwAdvice(tr):'Après 2 semaines de pesées, l’appli te dira s’il faut ajuster.';})()}</div>
  <div class="row" style="margin-top:10px"><button class="btn small ghost" data-a="kcal" data-v="-150">− 150 kcal</button><button class="btn small ghost" data-a="kcal" data-v="150">+ 150 kcal</button></div>`:`<p class="hint">Indique ta taille et ton âge dans les réglages pour calculer tes besoins.</p>`}</div>`;
@@ -1352,7 +1390,7 @@ function openRec(id){const r=RECI[id],inC=S.cart.includes(id);
 function cartItems(){const m={};S.cart.forEach(id=>{const r=RECI[id];if(!r)return;r.ing.forEach(i=>{const k=i.n+'|'+i.u;if(!m[k])m[k]=Object.assign({},i,{q:0});m[k].q+=i.q;});});return Object.values(m);}
 function openCart(){const items=cartItems(),chk=S.cartChk;
  if(!items.length){openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px">${E('panier')}</div><h2 style="text-align:center">Ta liste est vide</h2><p class="lead" style="text-align:center">Ouvre une recette et appuie sur « Ajouter à ma liste de courses ». Les quantités s’additionnent toutes seules.</p>`);return;}
- let h=`<div class="grab"></div><h2>${E('panier')} Ma liste de courses</h2><div class="hint" style="margin-bottom:10px">Pour : ${S.cart.map(id=>esc(RECI[id].t)).join(', ')}.</div>`;
+ let h=`<div class="grab"></div><div class="sheetban"><img src="${sImg('courses')}" alt=""></div><h2>${E('panier')} Ma liste de courses</h2><div class="hint" style="margin-bottom:10px">Pour : ${S.cart.map(id=>esc(RECI[id].t)).join(', ')}.</div>`;
  Object.keys(RAYT).forEach(rk=>{const L=items.filter(i=>i.r===rk);if(!L.length)return;h+=`<div class="sec-t">${E('rayon-'+rk)} ${RAYT[rk]}</div><div class="card">${L.map(i=>{const k=i.n+'|'+i.u;return `<label class="chk ${chk[k]?'on':''}"><input type="checkbox" data-k="${esc(k)}" ${chk[k]?'checked':''}><span>${esc(i.n)}</span><small>${fmtQ(i.q,i.u)}</small></label>`;}).join('')}</div>`;});
  h+=`<div class="row"><button class="btn ghost small" id="cartShare">${E('partager')} Envoyer</button><button class="btn ghost small" id="cartClear" style="color:#ff8a7a">Vider la liste</button></div>`;openSheet(h);
  document.querySelectorAll('.chk input').forEach(c=>c.onchange=()=>{S.cartChk[c.dataset.k]=c.checked;c.parentNode.classList.toggle('on',c.checked);save();});
