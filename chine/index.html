@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B3261E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Chine">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Notre voyage en Chine</title>
+<style>
+:root{
+  --paper:#FBF6EE; --surface:#FFFFFF; --ink:#1F1A17; --muted:#6E625A; --line:#EADFD2;
+  --red:#B3261E; --red-ink:#FFFFFF; --red-soft:#F8E4E0; --gold:#8A5D00; --gold-soft:#F6ECD3; --ok:#2E7D5B; --danger:#B3261E; --hero:#B3261E; --hero-ink:#FFFFFF;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,"Noto Sans SC",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#15110F; --surface:#211B18; --ink:#F3EBE4; --muted:#B5A89E; --line:#3A302A;
+  --red:#E0645A; --red-ink:#1A0F0D; --red-soft:#3B201D; --gold:#E0B04A; --gold-soft:#352A15; --ok:#6CC59A; --danger:#F08A80; --hero:#9E2A22; --hero-ink:#FFF4F1;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:640px;margin:0 auto;display:flex;align-items:baseline;gap:10px}
+.top h1{margin:0;font-family:var(--serif);font-weight:600;font-size:25px;line-height:1.15}
+.top .seal{font-family:var(--serif);color:var(--red);font-size:18px}
+main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+.tabs-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabs button{background:none;border:0;color:var(--muted);display:grid;justify-items:center;gap:1px;padding:4px 0;cursor:pointer;min-height:48px}
+.tabs .zh{font-family:var(--serif);font-size:21px;line-height:1.15}
+.tabs .lb{font-size:11px;font-weight:600}
+.tabs button[aria-current="page"]{color:var(--red)}
+.tabs button:focus-visible,.btn:focus-visible,.row:focus-visible,.tile:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.card h2{margin:0 0 8px;font-family:var(--serif);font-weight:600;font-size:20px}
+.card p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.hero{background:var(--hero);color:var(--hero-ink);border:0;text-align:center;padding:26px 16px 22px}
+.hero .kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hero .big{font-family:var(--serif);font-size:76px;line-height:1;font-weight:600;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.hero .mid{font-family:var(--serif);font-size:30px;line-height:1.15;font-weight:600;margin:8px 0 4px;text-wrap:balance}
+.hero p{margin:4px 0 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:grid;gap:4px;align-content:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;min-height:92px}
+.tile .zh{font-family:var(--serif);font-size:22px;color:var(--red);line-height:1.1}
+.tile b{font-size:15px}
+.tile span.s{font-size:13px;color:var(--muted)}
+.tile[aria-disabled="true"]{opacity:.55}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;background:var(--red);color:var(--red-ink);min-height:46px;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--red);padding:8px 10px;min-height:40px}
+.btn.wide{width:100%}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.note{background:var(--gold-soft);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px}
+.note b{color:var(--gold)}
+.status{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);justify-content:center;text-align:center}
+.status.ok{color:var(--ok)}
+.list{display:grid}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;cursor:pointer}
+.row:first-child{border-top:0}
+.row .fr{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.row .zh{font-size:15px;color:var(--muted);display:block;font-weight:400;margin-top:2px}
+.row .go{color:var(--red);font-size:20px;font-family:var(--serif)}
+.sec-title{margin:6px 2px 0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.qz{display:flex;gap:14px;align-items:center}
+.qz .big{font-family:var(--sans);font-size:44px;line-height:1;color:var(--ok);font-weight:700;letter-spacing:.05em;white-space:nowrap;flex-shrink:0}
+.dish{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.dish:first-of-type{border-top:0}
+.dish .zh{font-size:20px;grid-row:span 2;align-self:center}
+.dish .py{font-size:13px;color:var(--muted)}
+.day{display:grid;gap:8px}
+.day.today{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.day-head h2{margin:0}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--red-soft);color:var(--red)}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.acts li{display:grid;grid-template-columns:52px 1fr;gap:8px}
+.acts .h{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;padding-top:1px}
+.empty{text-align:center;padding:28px 16px}
+.empty .zh{font-family:var(--serif);font-size:44px;color:var(--red);line-height:1}
+.empty h2{margin:10px 0 6px}
+.entry{display:grid;gap:10px}
+.entry-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.entry-head b{font-family:var(--serif);font-size:18px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.photos.one{grid-template-columns:1fr}
+.photos.one img{aspect-ratio:4/3}
+.entry .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.form{display:grid;gap:12px}
+.form label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+.form input[type=date],.form textarea,.add input{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+.form textarea{min-height:140px;resize:vertical}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thumb{position:relative}
+.thumb img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.thumb button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.err{color:var(--danger);font-size:14px;font-weight:600}
+.okmsg{color:var(--ok);font-size:14px;font-weight:600}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.check{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:11px 2px;border-top:1px solid var(--line)}
+.check:first-of-type{border-top:0}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--ok)}
+.check .t{min-width:0;overflow-wrap:anywhere}
+.check input:checked + .t{color:var(--muted);text-decoration:line-through}
+.check .x{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;padding:0 4px;cursor:pointer}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.carte{position:fixed;inset:0;z-index:20;background:var(--surface);display:grid;grid-template-rows:1fr auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.carte[hidden]{display:none}
+.carte .c-in{display:grid;align-content:center;justify-items:center;text-align:center;gap:16px;overflow:auto}
+.carte .c-zh{font-size:clamp(38px,11vw,68px);line-height:1.25;font-weight:600;overflow-wrap:anywhere;color:var(--ink)}
+.carte .c-zh.long{font-size:clamp(28px,8vw,44px)}
+.carte .c-sub{font-size:clamp(22px,6vw,32px);line-height:1.3;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.carte .c-py{font-size:18px;color:var(--muted)}
+.carte .c-fr{font-size:16px;color:var(--muted);max-width:30ch}
+.clock{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.clock div{display:grid;gap:2px}
+.clock b{font-family:var(--serif);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.clock span{font-size:13px;color:var(--muted)}
+.clock p{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.conv-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.conv-row label,.f2{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0}
+.conv-row .eq{padding-bottom:13px;color:var(--muted);font-size:20px}
+.inp{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:18px;min-width:0;font-weight:400}
+#adr{scroll-margin-top:120px}
+.amb{display:grid;gap:10px}
+.amb-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.amb-h b{font-size:16px}
+.tels{display:grid;gap:8px}
+.tel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--paper)}
+.tel span{font-size:12px;color:var(--muted);font-weight:600}
+.tel b{font-variant-numeric:tabular-nums;color:var(--red);white-space:nowrap}
+.tel:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+details.guide{padding:0}
+details.guide summary{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary::after{content:"+";margin-left:auto;color:var(--red);font-size:22px;line-height:1}
+details.guide[open] summary::after{content:"–"}
+details.guide summary .zh{font-family:var(--serif);font-size:22px;color:var(--red);min-width:46px}
+details.guide summary b{font-size:16px}
+details.guide summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px;border-radius:16px}
+.g-body{padding:0 16px 16px;display:grid;gap:10px;font-size:15px}
+.g-body p,.g-body ul,.g-body ol{margin:0}
+.g-body ul,.g-body ol{padding-left:20px;display:grid;gap:6px}
+.row.doc{grid-template-columns:52px minmax(0,1fr);gap:12px}
+.row.doc img{width:52px;height:52px;object-fit:cover;border-radius:8px;display:block}
+select.inp{font-size:16px;appearance:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.search{display:block}
+.search .inp{font-size:16px;background:var(--surface)}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cat{aspect-ratio:1;display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 6px;cursor:pointer;min-width:0}
+.cat .zh{font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--red)}
+.cat b{font-size:clamp(12px,3.6vw,14px);line-height:1.2;overflow-wrap:normal;hyphens:auto}
+.cat .n{font-size:11px;color:var(--muted)}
+.cat.alerte{background:var(--red-soft);border-color:var(--red)}
+.cat:focus-visible,.num:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.back{justify-self:start;padding:6px 0;min-height:0}
+.cat-head{display:flex;align-items:center;gap:12px}
+.cat-head .zh{font-family:var(--serif);font-size:34px;color:var(--red);line-height:1}
+.cat-head h2{margin:0;font-family:var(--serif);font-weight:600;font-size:24px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.num{display:grid;justify-items:center;gap:2px;padding:12px 4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;min-width:0}
+.num .zh{font-size:28px;line-height:1.1}
+.num b{font-size:14px;overflow-wrap:anywhere;text-align:center}
+.num .py{font-size:12px;color:var(--muted)}
+.urg{background:var(--red-soft);border-color:var(--red)}
+.urg-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.urg-n div{display:grid;gap:2px}
+.urg-n b{font-family:var(--serif);font-size:30px;color:var(--red)}
+.urg-n span{font-size:13px;color:var(--muted)}
+.arow .row .go{display:none}
+textarea.inp{min-height:90px;resize:vertical}
+.rate{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+.rate .inp{width:96px;font-size:16px;padding:10px}
+.rate .btn.ghost{padding:4px 6px;min-height:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:10px;padding:10px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.album button{border:0;padding:0;background:var(--line);border-radius:8px;overflow:hidden;cursor:pointer;aspect-ratio:1}
+.album img{width:100%;height:100%;object-fit:cover;display:block}
+.alb-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.alb-h b{font-family:var(--serif);font-size:18px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}
+.arow:first-child{border-top:0}
+.arow .row{border-top:0}
+.viewer{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.viewer[hidden]{display:none}
+.viewer .v-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.viewer .v-img{min-height:0;display:grid;place-items:center}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.viewer .v-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.viewer button{background:#333;color:#fff;border:0;border-radius:12px;padding:12px 14px;font-weight:700;min-height:46px;cursor:pointer}
+.viewer button:disabled{opacity:.35}
+.viewer button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.c-bottom{display:grid;gap:8px}
+.c-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c-bar.one{grid-template-columns:1fr}
+.c-msg{font-size:14px;color:var(--muted);text-align:center;margin:0}
+.c-msg:empty{display:none}
+.carte .c-tag{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><h1 id="titre">Notre voyage</h1><span class="seal" aria-hidden="true">中国</span></div></header>
+<main id="app" aria-live="polite"></main>
+<nav class="tabs" aria-label="Menu"><div class="tabs-in">
+  <button type="button" data-tab="accueil"><span class="zh" aria-hidden="true">家</span><span class="lb">Accueil</span></button>
+  <button type="button" data-tab="programme"><span class="zh" aria-hidden="true">日</span><span class="lb">Programme</span></button>
+  <button type="button" data-tab="phrases"><span class="zh" aria-hidden="true">话</span><span class="lb">Phrases</span></button>
+  <button type="button" data-tab="journal"><span class="zh" aria-hidden="true">记</span><span class="lb">Journal</span></button>
+  <button type="button" data-tab="valise"><span class="zh" aria-hidden="true">包</span><span class="lb">Valise</span></button>
+</div></nav>
+<div id="carte" class="carte" hidden role="dialog" aria-modal="true" aria-label="Phrase à montrer">
+  <div class="c-in" id="carteIn"></div>
+  <div class="c-bottom">
+    <p class="c-msg" id="carteMsg" role="status"></p>
+    <div class="c-bar" id="carteBar"><button type="button" class="btn" id="carteSpeak">Écouter</button><button type="button" class="btn alt" id="carteClose">Fermer</button></div>
+  </div>
+</div>
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="v-top"><span id="vInfo"></span><button type="button" id="vClose">Fermer</button></div>
+  <div class="v-img"><img id="vImg" alt=""></div>
+  <div class="v-nav"><button type="button" id="vPrev">Précédente</button><button type="button" id="vNext">Suivante</button></div>
+</div>
+
+<script>
+/* ==========================================================
+   LE VOYAGE — c'est ici qu'on remplira le programme.
+   Dates au format "AAAA-MM-JJ".
+   ========================================================== */
+const VOYAGE = {
+  depart: "",   // ex. "2027-05-10"
+  retour: "",   // ex. "2027-05-24"
+  jours: [
+    // { date: "2027-05-10", ville: "Pékin", titre: "Arrivée",
+    //   activites: [ { heure: "15:00", texte: "Installation à l'hôtel" } ],
+    //   hotel: { nom: "Nom de l'hôtel", adresseZh: "北京市……", adresseFr: "Adresse en lettres latines" } }
+  ],
+  restaurants: [
+    // { ville: "Xi'an", nom: "Nom du restaurant", nomZh: "店名", adresseZh: "西安市……", note: "Ce qu'on y mange" }
+  ]
+};
+
+/* ========================================================== */
+(function(){
+"use strict";
+
+const P = (fr, zh, py) => ({ fr, zh, py });
+const CATS = [
+  { id: "halal", zh: "清真", t: "Halal", titre: "Manger halal", items: [
+    P("Je suis musulmane, je mange seulement halal.", "我是穆斯林，只吃清真食品。", "Wǒ shì Mùsīlín, zhǐ chī qīngzhēn shípǐn."),
+    P("Ce restaurant est-il halal ?", "这家餐厅是清真的吗？", "Zhè jiā cāntīng shì qīngzhēn de ma?"),
+    P("Y a-t-il un restaurant halal près d'ici ?", "附近有清真餐厅吗？", "Fùjìn yǒu qīngzhēn cāntīng ma?"),
+    P("Nous ne mangeons pas de porc.", "我们不吃猪肉。", "Wǒmen bù chī zhūròu."),
+    P("Sans porc, sans saindoux, sans alcool, même pour la cuisson.", "请不要放猪肉、猪油、料酒或任何酒。", "Qǐng búyào fàng zhūròu, zhūyóu, liàojiǔ huò rènhé jiǔ."),
+    P("Y a-t-il du porc dans ce plat ?", "这道菜里有猪肉吗？", "Zhè dào cài lǐ yǒu zhūròu ma?"),
+    P("Le bouillon est-il fait avec des os de porc ?", "汤是用猪骨熬的吗？", "Tāng shì yòng zhūgǔ áo de ma?"),
+    P("C'est du bœuf, de l'agneau ou du poulet ?", "这是牛肉、羊肉还是鸡肉？", "Zhè shì niúròu, yángròu háishi jīròu?"),
+    P("Faites-nous un plat de légumes, sans viande.", "请给我们做素菜，不要放肉。", "Qǐng gěi wǒmen zuò sùcài, búyào fàng ròu."),
+    P("Où est la mosquée la plus proche ?", "最近的清真寺在哪里？", "Zuìjìn de qīngzhēnsì zài nǎlǐ?")
+  ]},
+  { id: "resto", zh: "点菜", t: "Restaurant", titre: "Au restaurant", items: [
+    P("Nous sommes deux.", "我们两个人。", "Wǒmen liǎng ge rén."),
+    P("Le menu, s'il vous plaît.", "请给我们菜单。", "Qǐng gěi wǒmen càidān."),
+    P("Avez-vous un menu avec des photos ?", "有图片菜单吗？", "Yǒu túpiàn càidān ma?"),
+    P("Qu'est-ce que vous nous conseillez ?", "有什么推荐的菜？", "Yǒu shénme tuījiàn de cài?"),
+    P("Je voudrais ça.", "我要这个。", "Wǒ yào zhège."),
+    P("Pas épicé, s'il vous plaît.", "请不要辣。", "Qǐng búyào là."),
+    P("Juste un peu épicé.", "微辣就好。", "Wēi là jiù hǎo."),
+    P("Sans coriandre.", "不要香菜。", "Búyào xiāngcài."),
+    P("Un bol de riz, s'il vous plaît.", "请给我一碗米饭。", "Qǐng gěi wǒ yì wǎn mǐfàn."),
+    P("Une bouteille d'eau, s'il vous plaît.", "请给我一瓶水。", "Qǐng gěi wǒ yì píng shuǐ."),
+    P("Avez-vous de l'eau froide ?", "有冰水吗？", "Yǒu bīng shuǐ ma?"),
+    P("Avez-vous une fourchette ?", "有叉子吗？", "Yǒu chāzi ma?"),
+    P("C'est très bon !", "很好吃！", "Hěn hǎochī!"),
+    P("À emporter, s'il vous plaît.", "请帮我们打包。", "Qǐng bāng wǒmen dǎbāo."),
+    P("L'addition, s'il vous plaît.", "请结账。", "Qǐng jiézhàng."),
+    P("Nous avons déjà payé.", "我们已经付过了。", "Wǒmen yǐjīng fù guo le.")
+  ]},
+  { id: "adresses", zh: "地址", t: "Adresses", titre: "Mes adresses", special: "adresses", items: [] },
+  { id: "taxi", zh: "打车", t: "Taxi, métro", titre: "Taxi et métro", items: [
+    P("Emmenez-nous à cette adresse, s'il vous plaît.", "请带我们去这个地址。", "Qǐng dài wǒmen qù zhège dìzhǐ."),
+    P("Nous allons à la gare TGV.", "我们要去高铁站。", "Wǒmen yào qù gāotiězhàn."),
+    P("Nous allons à l'aéroport.", "我们要去机场。", "Wǒmen yào qù jīchǎng."),
+    P("Combien ça coûte environ ?", "大概多少钱？", "Dàgài duōshao qián?"),
+    P("Combien de temps faut-il ?", "要多长时间？", "Yào duō cháng shíjiān?"),
+    P("Mettez le compteur, s'il vous plaît.", "请打表。", "Qǐng dǎbiǎo."),
+    P("Roulez plus doucement, s'il vous plaît.", "请开慢一点。", "Qǐng kāi màn yìdiǎn."),
+    P("Arrêtez-vous ici, s'il vous plaît.", "请在这里停车。", "Qǐng zài zhèlǐ tíngchē."),
+    P("Attendez-nous ici, s'il vous plaît.", "请在这里等我们。", "Qǐng zài zhèlǐ děng wǒmen."),
+    P("Où est la station de métro ?", "地铁站在哪里？", "Dìtiězhàn zài nǎlǐ?"),
+    P("Ce métro ou ce bus va-t-il ici ?", "这车去这里吗？", "Zhè chē qù zhèlǐ ma?"),
+    P("Où devons-nous descendre ?", "我们应该在哪儿下车？", "Wǒmen yīnggāi zài nǎr xià chē?")
+  ]},
+  { id: "direction", zh: "方向", t: "Directions", titre: "Trouver son chemin", items: [
+    P("C'est par où ?", "往哪边走？", "Wǎng nǎ biān zǒu?"),
+    P("C'est loin d'ici ?", "离这里远吗？", "Lí zhèlǐ yuǎn ma?"),
+    P("On peut y aller à pied ?", "走路能到吗？", "Zǒulù néng dào ma?"),
+    P("Nous sommes perdus.", "我们迷路了。", "Wǒmen mílù le."),
+    P("Pouvez-vous nous montrer sur la carte ?", "能在地图上指给我们看吗？", "Néng zài dìtú shang zhǐ gěi wǒmen kàn ma?"),
+    P("Montrez-moi la direction, s'il vous plaît.", "请给我指一下方向。", "Qǐng gěi wǒ zhǐ yíxià fāngxiàng."),
+    P("À gauche", "左边", "zuǒbian"),
+    P("À droite", "右边", "yòubian"),
+    P("Tout droit", "一直走", "yìzhí zǒu"),
+    P("Ici", "这里", "zhèlǐ"),
+    P("Là-bas", "那里", "nàlǐ")
+  ]},
+  { id: "train", zh: "高铁", t: "Train", titre: "Train et gare", items: [
+    P("Où est la gare TGV ?", "高铁站在哪里？", "Gāotiězhàn zài nǎlǐ?"),
+    P("Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."),
+    P("Où est le guichet ?", "售票处在哪里？", "Shòupiàochù zài nǎlǐ?"),
+    P("Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"),
+    P("Ce train va-t-il ici ?", "这趟车去这里吗？", "Zhè tàng chē qù zhèlǐ ma?"),
+    P("Où est notre voiture ?", "我们的车厢在哪里？", "Wǒmen de chēxiāng zài nǎlǐ?"),
+    P("Ce sont nos places.", "这是我们的座位。", "Zhè shì wǒmen de zuòwèi."),
+    P("Le train est-il en retard ?", "火车晚点了吗？", "Huǒchē wǎndiǎn le ma?"),
+    P("Où est la consigne à bagages ?", "行李寄存在哪里？", "Xíngli jìcún zài nǎlǐ?")
+  ]},
+  { id: "hotel", zh: "酒店", t: "Hôtel", titre: "À l'hôtel", items: [
+    P("Nous avons une réservation.", "我们有预订。", "Wǒmen yǒu yùdìng."),
+    P("Voici nos passeports.", "这是我们的护照。", "Zhè shì wǒmen de hùzhào."),
+    P("À quelle heure est le petit-déjeuner ?", "早餐几点？", "Zǎocān jǐ diǎn?"),
+    P("Quel est le mot de passe du wifi ?", "WiFi密码是多少？", "WiFi mìmǎ shì duōshao?"),
+    P("Il n'y a pas d'eau chaude.", "没有热水。", "Méiyǒu rèshuǐ."),
+    P("La climatisation ne marche pas.", "空调坏了。", "Kōngtiáo huài le."),
+    P("Deux serviettes de plus, s'il vous plaît.", "请再给我们两条毛巾。", "Qǐng zài gěi wǒmen liǎng tiáo máojīn."),
+    P("Pouvez-vous nettoyer la chambre ?", "房间可以打扫一下吗？", "Fángjiān kěyǐ dǎsǎo yíxià ma?"),
+    P("Pouvez-vous garder nos bagages ?", "可以寄存行李吗？", "Kěyǐ jìcún xíngli ma?"),
+    P("Pouvez-vous nous appeler un taxi ?", "能帮我们叫一辆出租车吗？", "Néng bāng wǒmen jiào yí liàng chūzūchē ma?"),
+    P("À quelle heure faut-il quitter la chambre ?", "几点退房？", "Jǐ diǎn tuìfáng?"),
+    P("Nous voudrions libérer la chambre.", "我们要退房。", "Wǒmen yào tuìfáng.")
+  ]},
+  { id: "achats", zh: "购物", t: "Achats", titre: "Achats et marchandage", items: [
+    P("Combien ça coûte ?", "多少钱？", "Duōshao qián?"),
+    P("C'est trop cher.", "太贵了。", "Tài guì le."),
+    P("Vous pouvez faire un peu moins cher ?", "可以便宜一点吗？", "Kěyǐ piányi yìdiǎn ma?"),
+    P("Si j'en prends deux, c'est combien ?", "买两个多少钱？", "Mǎi liǎng ge duōshao qián?"),
+    P("Tapez le prix sur la calculatrice, s'il vous plaît.", "请在计算器上打出价格。", "Qǐng zài jìsuànqì shang dǎ chū jiàgé."),
+    P("Je regarde seulement.", "我只是看看。", "Wǒ zhǐshì kànkan."),
+    P("Je le prends.", "我要了。", "Wǒ yào le."),
+    P("Avez-vous une autre taille ?", "有别的尺码吗？", "Yǒu biéde chǐmǎ ma?"),
+    P("Avez-vous une autre couleur ?", "有别的颜色吗？", "Yǒu biéde yánsè ma?"),
+    P("Je peux payer avec Alipay ?", "可以用支付宝吗？", "Kěyǐ yòng Zhīfùbǎo ma?"),
+    P("Je peux payer par carte ?", "可以刷卡吗？", "Kěyǐ shuākǎ ma?"),
+    P("Je peux payer en espèces ?", "可以用现金吗？", "Kěyǐ yòng xiànjīn ma?"),
+    P("Un sac, s'il vous plaît.", "请给我一个袋子。", "Qǐng gěi wǒ yí ge dàizi.")
+  ]},
+  { id: "chiffres", zh: "数字", t: "Chiffres", titre: "Chiffres et prix", special: "chiffres", items: [
+    P("1", "一", "yī"), P("2", "二", "èr"), P("3", "三", "sān"), P("4", "四", "sì"), P("5", "五", "wǔ"),
+    P("6", "六", "liù"), P("7", "七", "qī"), P("8", "八", "bā"), P("9", "九", "jiǔ"), P("10", "十", "shí"),
+    P("20", "二十", "èrshí"), P("50", "五十", "wǔshí"), P("100", "一百", "yìbǎi"), P("200", "两百", "liǎngbǎi"), P("1000", "一千", "yìqiān"),
+    P("Yuan", "块", "kuài")
+  ]},
+  { id: "visites", zh: "景点", t: "Visites", titre: "Visites et billets", items: [
+    P("Deux billets, s'il vous plaît.", "请给我们两张票。", "Qǐng gěi wǒmen liǎng zhāng piào."),
+    P("Combien coûte l'entrée ?", "门票多少钱？", "Ménpiào duōshao qián?"),
+    P("Faut-il réserver à l'avance ?", "需要提前预约吗？", "Xūyào tíqián yùyuē ma?"),
+    P("Nous avons réservé avec nos passeports.", "我们用护照预约了。", "Wǒmen yòng hùzhào yùyuē le."),
+    P("À quelle heure ça ouvre ?", "几点开门？", "Jǐ diǎn kāimén?"),
+    P("À quelle heure ça ferme ?", "几点关门？", "Jǐ diǎn guānmén?"),
+    P("Où est l'entrée ?", "入口在哪里？", "Rùkǒu zài nǎlǐ?"),
+    P("Où est la sortie ?", "出口在哪里？", "Chūkǒu zài nǎlǐ?"),
+    P("Peut-on prendre des photos ici ?", "这里可以拍照吗？", "Zhèlǐ kěyǐ pāizhào ma?")
+  ]},
+  { id: "besoins", zh: "方便", t: "Besoins", titre: "Toilettes, eau, recharge", items: [
+    P("Où sont les toilettes ?", "洗手间在哪里？", "Xǐshǒujiān zài nǎlǐ?"),
+    P("Y a-t-il des toilettes assises ?", "有坐式马桶吗？", "Yǒu zuòshì mǎtǒng ma?"),
+    P("Y a-t-il du papier toilette ?", "有卫生纸吗？", "Yǒu wèishēngzhǐ ma?"),
+    P("Où peut-on acheter de l'eau ?", "哪里可以买水？", "Nǎlǐ kěyǐ mǎi shuǐ?"),
+    P("Y a-t-il un supermarché près d'ici ?", "附近有超市吗？", "Fùjìn yǒu chāoshì ma?"),
+    P("Où peut-on louer une batterie externe ?", "哪里可以借充电宝？", "Nǎlǐ kěyǐ jiè chōngdiànbǎo?"),
+    P("Où peut-on recharger le téléphone ?", "哪里可以给手机充电？", "Nǎlǐ kěyǐ gěi shǒujī chōngdiàn?"),
+    P("Y a-t-il le wifi ici ?", "这里有WiFi吗？", "Zhèlǐ yǒu WiFi ma?"),
+    P("Y a-t-il un distributeur de billets près d'ici ?", "附近有取款机吗？", "Fùjìn yǒu qǔkuǎnjī ma?")
+  ]},
+  { id: "rencontres", zh: "聊天", t: "Rencontres", titre: "Parler avec les gens", items: [
+    P("Nous sommes en voyage.", "我们是来旅游的。", "Wǒmen shì lái lǚyóu de."),
+    P("Je suis Belge.", "我是比利时人。", "Wǒ shì Bǐlìshírén."),
+    P("Je suis Français.", "我是法国人。", "Wǒ shì Fǎguórén."),
+    P("C'est ma copine.", "这是我女朋友。", "Zhè shì wǒ nǚpéngyou."),
+    P("C'est mon copain.", "这是我男朋友。", "Zhè shì wǒ nánpéngyou."),
+    P("La Chine est très belle.", "中国很漂亮。", "Zhōngguó hěn piàoliang."),
+    P("Pouvez-vous nous prendre en photo ?", "能帮我们拍张照片吗？", "Néng bāng wǒmen pāi zhāng zhàopiàn ma?"),
+    P("Je peux vous prendre en photo ?", "我可以给你拍照吗？", "Wǒ kěyǐ gěi nǐ pāizhào ma?"),
+    P("Je peux caresser votre chien ?", "我可以摸摸你的狗吗？", "Wǒ kěyǐ mōmo nǐ de gǒu ma?"),
+    P("Merci pour votre aide.", "谢谢你的帮助。", "Xièxie nǐ de bāngzhù.")
+  ]},
+  { id: "bases", zh: "你好", t: "Les bases", titre: "Les bases", items: [
+    P("Bonjour", "你好", "Nǐ hǎo"),
+    P("Merci", "谢谢", "Xièxie"),
+    P("Merci beaucoup", "非常感谢", "Fēicháng gǎnxiè"),
+    P("Pardon, désolé", "对不起", "Duìbuqǐ"),
+    P("Excusez-moi, une question…", "请问……", "Qǐngwèn…"),
+    P("Oui, c'est ça", "对", "Duì"),
+    P("Non", "不是", "Bú shì"),
+    P("Pas de problème", "没问题", "Méi wèntí"),
+    P("Je ne comprends pas.", "我听不懂。", "Wǒ tīng bu dǒng."),
+    P("Je ne parle pas chinois.", "我不会说中文。", "Wǒ bú huì shuō Zhōngwén."),
+    P("Vous parlez anglais ?", "你会说英语吗？", "Nǐ huì shuō Yīngyǔ ma?"),
+    P("Pouvez-vous l'écrire ?", "能写下来吗？", "Néng xiě xiàlai ma?"),
+    P("Plus lentement, s'il vous plaît.", "请说慢一点。", "Qǐng shuō màn yìdiǎn."),
+    P("Au revoir", "再见", "Zàijiàn")
+  ]},
+  { id: "sante", zh: "药店", t: "Santé", titre: "Santé et pharmacie", items: [
+    P("Y a-t-il une pharmacie près d'ici ?", "请问附近有药店吗？", "Qǐngwèn fùjìn yǒu yàodiàn ma?"),
+    P("Je ne me sens pas bien.", "我不舒服。", "Wǒ bù shūfu."),
+    P("J'ai mal à la tête.", "我头疼。", "Wǒ tóuténg."),
+    P("J'ai mal au ventre.", "我肚子疼。", "Wǒ dùzi téng."),
+    P("J'ai mal à la gorge.", "我嗓子疼。", "Wǒ sǎngzi téng."),
+    P("J'ai de la fièvre.", "我发烧了。", "Wǒ fāshāo le."),
+    P("J'ai la diarrhée.", "我拉肚子。", "Wǒ lā dùzi."),
+    P("J'ai des règles douloureuses.", "我痛经。", "Wǒ tòngjīng."),
+    P("J'ai besoin de serviettes hygiéniques.", "我需要卫生巾。", "Wǒ xūyào wèishēngjīn."),
+    P("J'ai besoin de voir un médecin.", "我需要看医生。", "Wǒ xūyào kàn yīshēng."),
+    P("Où est l'hôpital le plus proche ?", "最近的医院在哪里？", "Zuìjìn de yīyuàn zài nǎlǐ?")
+  ]},
+  { id: "urgences", zh: "求助", t: "Urgences", titre: "Problèmes et urgences", special: "urgences", items: [
+    P("Aidez-moi, s'il vous plaît.", "请帮帮我。", "Qǐng bāngbang wǒ."),
+    P("Appelez la police !", "请报警！", "Qǐng bàojǐng!"),
+    P("Appelez une ambulance !", "请叫救护车！", "Qǐng jiào jiùhùchē!"),
+    P("J'ai perdu mon passeport.", "我的护照丢了。", "Wǒ de hùzhào diū le."),
+    P("J'ai perdu mon téléphone.", "我的手机丢了。", "Wǒ de shǒujī diū le."),
+    P("On m'a volé mon téléphone.", "我的手机被偷了。", "Wǒ de shǒujī bèi tōu le."),
+    P("Où est l'ambassade de France ?", "法国大使馆在哪里？", "Fǎguó dàshǐguǎn zài nǎlǐ?"),
+    P("Où est l'ambassade de Belgique ?", "比利时大使馆在哪里？", "Bǐlìshí dàshǐguǎn zài nǎlǐ?")
+  ]}
+];
+const AMBASSADES = [
+  { pays: "France", nom: "Ambassade de France", ville: "Pékin", nomZh: "法国驻华大使馆", adresseZh: "北京市朝阳区天泽路60号", adresseFr: "60 Tianze Lu, Chaoyang", urgence: "+86 137 0107 8733" },
+  { pays: "France", nom: "Consulat général de France", ville: "Shanghai", nomZh: "法国驻上海总领事馆", adresseZh: "上海市长宁区中山西路1055号SOHO中山广场A座18楼", adresseFr: "1055 Zhongshan Xi Lu, Soho Zhongshan Plaza, bâtiment A, 18e étage", tel: "+86 21 6010 6300", urgence: "+86 136 0160 7871" },
+  { pays: "France", nom: "Consulat général de France", ville: "Canton, sud de la Chine", nomZh: "法国驻广州总领事馆", adresseZh: "广州市天河区冼村路5号凯华国际中心19楼", adresseFr: "Kaihua International Center, 19e étage, 5 Xiancun Road, Tianhe", urgence: "+86 20 2829 2001" },
+  { pays: "Belgique", nom: "Ambassade de Belgique", ville: "Pékin", nomZh: "比利时驻华大使馆", adresseZh: "北京市朝阳区三里屯路6号", adresseFr: "6 Sanlitun Lu, Chaoyang", tel: "+86 10 8531 2900", urgence: "+86 138 1004 9154" },
+  { pays: "Belgique", nom: "Consulat général de Belgique", ville: "Shanghai", nomZh: "比利时驻上海总领事馆", adresseZh: "上海市长宁区武夷路127号", adresseFr: "127 Wuyi Lu, Changning", tel: "+86 21 6437 6628", urgence: "+86 139 0165 6117" }
+];
+const ALL_PHRASES = [];
+CATS.forEach((c) => { if (c.special !== "chiffres") c.items.forEach((p) => ALL_PHRASES.push({ p, cat: c })); });
+const PHRASE_HALAL = CATS[0].items[0];
+
+const PLATS = [
+  { zh: "兰州拉面", py: "Lánzhōu lāmiàn", fr: "Nouilles tirées à la main, au bœuf" },
+  { zh: "羊肉串", py: "yángròu chuàn", fr: "Brochettes d'agneau au cumin" },
+  { zh: "羊肉泡馍", py: "yángròu pàomó", fr: "Soupe d'agneau au pain émietté, spécialité de Xi'an" },
+  { zh: "大盘鸡", py: "dàpán jī", fr: "Grand plat de poulet aux pommes de terre" },
+  { zh: "手抓饭", py: "shǒuzhuā fàn", fr: "Riz pilaf à l'agneau et aux carottes" }
+];
+
+const VALISE = [
+  { id: "demarches", t: "Avant le départ", items: [
+    ["d-passeport", "Passeports valides au moins 6 mois après le retour"],
+    ["d-visa", "Vérifier que l'exemption de visa vaut pour nos dates et la durée du voyage"],
+    ["d-copies", "Photos des passeports enregistrées dans le téléphone"],
+    ["d-assurance", "Assurance voyage"],
+    ["d-banque", "Prévenir la banque du voyage"],
+    ["d-esim", "Acheter une eSIM avec internet pour la Chine"],
+    ["d-alipay", "Installer Alipay et y ajouter une carte bancaire"],
+    ["d-traduire", "Télécharger le chinois dans l'app Traduire d'Apple, pour l'utiliser hors ligne"],
+    ["d-trains", "Réserver les trains à grande vitesse entre les villes"],
+    ["d-appli", "Ouvrir cette appli avec internet la veille du départ, pour la mettre à jour"]
+  ]},
+  { id: "valise", t: "Dans la valise", items: [
+    ["v-passeports", "Passeports"],
+    ["v-adaptateur", "Adaptateur de prise universel"],
+    ["v-batterie", "Batterie externe"],
+    ["v-chargeurs", "Chargeurs de téléphone"],
+    ["v-medicaments", "Médicaments habituels"],
+    ["v-mouchoirs", "Mouchoirs en papier, beaucoup"],
+    ["v-gel", "Gel hydroalcoolique"],
+    ["v-chaussures", "Chaussures confortables pour marcher"],
+    ["v-vetements", "Vêtements selon la saison"],
+    ["v-soleil", "Lunettes de soleil et crème solaire"],
+    ["v-cadenas", "Petit cadenas pour les bagages"],
+    ["v-especes", "Un peu d'argent liquide en yuans"]
+  ]}
+];
+
+/* ---------- Petits outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const isoOf = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+function parseD(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return isNaN(d) ? null : d;
+}
+function today() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+const daysBetween = (a, b) => Math.round((b - a) / 86400000);
+const fmtLong = (d) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+const fmtShort = (d) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(d);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- Le voyage ---------- */
+const DEP = parseD(VOYAGE.depart);
+const RET = parseD(VOYAGE.retour) || (VOYAGE.jours.length ? parseD(VOYAGE.jours[VOYAGE.jours.length - 1].date) : null) || DEP;
+const JOURS = (VOYAGE.jours || []).filter((j) => parseD(j.date)).slice().sort((a, b) => a.date.localeCompare(b.date));
+
+function phase() {
+  const t = today();
+  if (!DEP) return { k: "sansdate" };
+  if (t < DEP) return { k: "avant", n: daysBetween(t, DEP) };
+  if (RET && t <= RET) return { k: "pendant", n: daysBetween(DEP, t) + 1, total: daysBetween(DEP, RET) + 1 };
+  return { k: "apres" };
+}
+function jourDu(iso) { return JOURS.find((j) => j.date === iso) || null; }
+function numeroJour(iso) {
+  const d = parseD(iso);
+  if (!DEP || !d) return null;
+  if (d < DEP || (RET && d > RET)) return null;
+  return daysBetween(DEP, d) + 1;
+}
+function hotelCourant() {
+  const t = isoOf(today());
+  const ph = phase();
+  if (ph.k === "pendant") {
+    const passes = JOURS.filter((j) => j.date <= t && j.hotel && j.hotel.adresseZh);
+    if (passes.length) return passes[passes.length - 1].hotel;
+  }
+  const premier = JOURS.find((j) => j.hotel && j.hotel.adresseZh);
+  return premier ? premier.hotel : null;
+}
+
+/* ---------- Carte plein écran ---------- */
+const carte = $("#carte"), carteIn = $("#carteIn");
+let carteRetour = null, carteDire = "";
+const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+function ouvrirCarte(html, dire) {
+  carteRetour = document.activeElement;
+  carteIn.innerHTML = html;
+  carteDire = canSpeak && dire ? dire : "";
+  $("#carteSpeak").hidden = !carteDire;
+  $("#carteBar").className = "c-bar" + (carteDire ? "" : " one");
+  $("#carteMsg").textContent = "";
+  carte.hidden = false;
+  document.body.style.overflow = "hidden";
+  $("#carteClose").focus();
+}
+function fermerCarte() {
+  try { if (canSpeak) speechSynthesis.cancel(); } catch (e) {}
+  carte.hidden = true;
+  document.body.style.overflow = "";
+  if (carteRetour && carteRetour.focus) carteRetour.focus();
+}
+$("#carteClose").addEventListener("click", fermerCarte);
+function parler(t) {
+  const msg = $("#carteMsg");
+  msg.textContent = "";
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "zh-CN"; u.rate = 0.8;
+    const vs = speechSynthesis.getVoices() || [];
+    const v = vs.find((x) => /^zh[-_]CN/i.test(x.lang)) || vs.find((x) => /^(zh|cmn)/i.test(x.lang) && !/HK|TW/i.test(x.lang));
+    if (v) u.voice = v;
+    else if (vs.length) msg.textContent = "Si tu n'entends rien, ajoute une voix chinoise : Réglages, Accessibilité, Contenu énoncé, Voix.";
+    u.onerror = (e) => { if (e && (e.error === "interrupted" || e.error === "canceled")) return; msg.textContent = "La lecture n'a pas marché. Vérifie que le son du téléphone est activé."; };
+    speechSynthesis.speak(u);
+  } catch (e) { msg.textContent = "La lecture n'a pas marché sur ce téléphone."; }
+}
+$("#carteSpeak").addEventListener("click", () => { if (carteDire) parler(carteDire); });
+if (canSpeak) { try { speechSynthesis.getVoices(); } catch (e) {} }
+carteIn.addEventListener("click", fermerCarte);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !carte.hidden) fermerCarte(); });
+
+function cartePhrase(p) {
+  ouvrirCarte(
+    '<div class="c-zh' + (p.zh.length > 12 ? " long" : "") + '" lang="zh-CN">' + esc(p.zh) + "</div>" +
+    '<div class="c-py">' + esc(p.py) + "</div>" +
+    '<div class="c-fr">' + esc(p.fr) + "</div>",
+    p.zh
+  );
+}
+function carteHotel() {
+  const h = hotelCourant();
+  if (!h) return;
+  ouvrirCarte(
+    '<div class="c-tag">Montrer au chauffeur</div>' +
+    '<div class="c-sub" lang="zh-CN">请带我回这个酒店：</div>' +
+    (h.nomZh ? '<div class="c-zh long" lang="zh-CN">' + esc(h.nomZh) + "</div>" : "") +
+    '<div class="c-zh long" lang="zh-CN">' + esc(h.adresseZh) + "</div>" +
+    '<div class="c-fr">' + esc(h.nom || "") + (h.adresseFr ? "<br>" + esc(h.adresseFr) : "") + "</div>",
+    "请带我回这个酒店。" + (h.nomZh || "") + " " + h.adresseZh
+  );
+}
+function carteResto(r) {
+  ouvrirCarte(
+    '<div class="c-tag">Montrer au chauffeur</div>' +
+    '<div class="c-sub" lang="zh-CN">请带我去这家餐厅：</div>' +
+    (r.nomZh ? '<div class="c-zh long" lang="zh-CN">' + esc(r.nomZh) + "</div>" : "") +
+    (r.adresseZh ? '<div class="c-zh long" lang="zh-CN">' + esc(r.adresseZh) + "</div>" : "") +
+    '<div class="c-fr">' + esc(r.nom || "") + "</div>",
+    "请带我去这家餐厅。" + (r.nomZh || "") + " " + (r.adresseZh || "")
+  );
+}
+
+/* ---------- Valise : état ---------- */
+const VKEY = "chine-valise-v1";
+let vState = store.get(VKEY, { checked: {}, custom: {} });
+if (!vState || typeof vState !== "object") vState = { checked: {}, custom: {} };
+vState.checked = vState.checked || {}; vState.custom = vState.custom || {};
+function vItems(sec) { return sec.items.map(([id, t]) => ({ id, t, perso: false })).concat((vState.custom[sec.id] || []).map((c) => ({ id: c.id, t: c.t, perso: true }))); }
+function vProgress() {
+  let n = 0, done = 0;
+  VALISE.forEach((s) => vItems(s).forEach((it) => { n++; if (vState.checked[it.id]) done++; }));
+  return { n, done };
+}
+
+/* ---------- Journal : base de données ---------- */
+const DB = {
+  db: null, ok: true,
+  open() {
+    return new Promise((res, rej) => {
+      if (!("indexedDB" in window)) { DB.ok = false; return rej(new Error("indisponible")); }
+      let r;
+      try { r = indexedDB.open("voyage-chine", 2); } catch (e) { DB.ok = false; return rej(e); }
+      r.onupgradeneeded = () => {
+        ["souvenirs", "docs"].forEach((n) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" }); });
+      };
+      r.onsuccess = () => { DB.db = r.result; res(r.result); };
+      r.onerror = () => { DB.ok = false; rej(r.error); };
+    });
+  },
+  req(mode, fn, store) {
+    const n = store || "souvenirs";
+    return new Promise((res, rej) => {
+      try {
+        const tx = DB.db.transaction(n, mode);
+        const q = fn(tx.objectStore(n));
+        tx.oncomplete = () => res(q && q.result);
+        tx.onerror = () => rej(tx.error);
+        tx.onabort = () => rej(tx.error || new Error("annulé"));
+      } catch (e) { rej(e); }
+    });
+  },
+  all(store) { return DB.req("readonly", (s) => s.getAll(), store).then((r) => r || []); },
+  put(o, store) { return DB.req("readwrite", (s) => s.put(o), store); },
+  del(id, store) { return DB.req("readwrite", (s) => s.delete(id), store); }
+};
+const dbReady = DB.open().catch(() => null);
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+let urls = [];
+function urlDe(blob) { const u = URL.createObjectURL(blob); urls.push(u); return u; }
+function libererUrls() { urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; }
+
+function compresser(file, maxPx, qualite) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = maxPx || 1600;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) { URL.revokeObjectURL(u); return rej(new Error("image vide")); }
+      const r = Math.min(1, max / Math.max(w, h));
+      w = Math.round(w * r); h = Math.round(h * r);
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(u);
+      c.toBlob((b) => b ? res(b) : rej(new Error("conversion impossible")), "image/jpeg", qualite || 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("image illisible")); };
+    img.src = u;
+  });
+}
+const blobVersTexte = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+async function texteVersBlob(s) {
+  const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(s || "");
+  if (!m) throw new Error("photo illisible");
+  const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+  const a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type: m[1] || "image/jpeg" });
+}
+const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* ---------- Navigation ---------- */
+const TITRES = { accueil: "Notre voyage", programme: "Le programme", phrases: "Phrases à montrer", journal: "Notre journal", valise: "La valise", guide: "Guide pratique", docs: "Nos documents" };
+let onglet = store.get("chine-onglet", "accueil");
+if (!TITRES[onglet]) onglet = "accueil";
+let jEdit = null;   // souvenir en cours d'écriture
+let jMsg = "";      // message sous le journal
+
+function aller(t) {
+  if (!TITRES[t]) return;
+  if (t !== "journal") jEdit = null;
+  if (t !== "docs") dEdit = null;
+  if (t !== "phrases") aEdit = null;
+  if (t === "phrases") { phrCat = null; phrQuery = ""; aEdit = null; }
+  onglet = t; store.set("chine-onglet", t);
+  render();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => aller(b.dataset.tab)));
+
+function render() {
+  libererUrls();
+  $("#titre").textContent = TITRES[onglet];
+  document.querySelectorAll(".tabs button").forEach((b) => { if (b.dataset.tab === onglet) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  ({ accueil: rAccueil, programme: rProgramme, phrases: rPhrases, journal: rJournal, valise: rValise, guide: rGuide, docs: rDocs })[onglet]();
+}
+
+/* ---------- Accueil ---------- */
+function rAccueil() {
+  const ph = phase();
+  let hero = "";
+  if (ph.k === "sansdate") {
+    hero = '<div class="kicker">Bientôt</div><div class="mid">La Chine nous attend</div><p>La date du départ sera ajoutée bientôt.</p>';
+  } else if (ph.k === "avant") {
+    hero = '<div class="kicker">Avant le départ</div><div class="big">' + ph.n + "</div><p>" + (ph.n === 1 ? "jour. On part demain !" : "jours") + '</p><p class="small" style="opacity:.85">Départ le ' + esc(fmtLong(DEP)) + "</p>";
+  } else if (ph.k === "pendant") {
+    const j = jourDu(isoOf(today()));
+    hero = '<div class="kicker">Jour ' + ph.n + " sur " + ph.total + '</div><div class="mid">' + esc(j && j.ville ? j.ville : "En Chine") + "</div><p>" + esc(cap(fmtShort(today()))) + "</p>";
+  } else {
+    hero = '<div class="kicker">De retour</div><div class="mid">Le voyage est fini</div><p>Tous nos souvenirs sont dans le journal.</p>';
+  }
+
+  let auj = "";
+  if (ph.k === "pendant") {
+    const j = jourDu(isoOf(today()));
+    if (j) auj = '<section class="card day"><h2>' + esc(j.titre || "Aujourd'hui") + "</h2>" + actsHtml(j) + "</section>";
+  }
+
+  const h = hotelCourant();
+  const v = vProgress();
+  const tiles =
+    '<div class="tiles">' +
+    '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b><span class="s">La phrase à montrer</span></button>' +
+    '<button type="button" class="tile" data-act="hotel"' + (h ? "" : ' aria-disabled="true"') + '><span class="zh" lang="zh-CN">酒店</span><b>Rentrer à l\'hôtel</b><span class="s">' + (h ? "L'adresse en chinois" : "Pas encore ajouté") + "</span></button>" +
+    '<button type="button" class="tile" data-act="souvenir"><span class="zh" lang="zh-CN">记</span><b>Un souvenir</b><span class="s">Photo et quelques lignes</span></button>' +
+    '<button type="button" class="tile" data-act="valise"><span class="zh" lang="zh-CN">包</span><b>La valise</b><span class="s">' + v.done + " sur " + v.n + ' prêts</span><span class="bar" aria-hidden="true"><i style="width:' + (v.n ? Math.round(v.done / v.n * 100) : 0) + '%"></i></span></button>' +
+    '<button type="button" class="tile" data-act="guide"><span class="zh" lang="zh-CN">指南</span><b>Guide pratique</b><span class="s">Payer, internet, usages</span></button>' +
+    '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b><span class="s">Passeports, billets</span></button>' +
+    "</div>";
+
+  app.innerHTML = '<section class="card hero">' + hero + "</section>" + auj + tiles + convHtml() + clockHtml() + installHtml() + '<p class="status" id="status">Vérification du mode hors ligne…</p>';
+  bindConv();
+
+  app.querySelector('[data-act="halal"]').addEventListener("click", () => cartePhrase(PHRASE_HALAL));
+  app.querySelector('[data-act="hotel"]').addEventListener("click", () => { if (hotelCourant()) carteHotel(); });
+  app.querySelector('[data-act="souvenir"]').addEventListener("click", () => { onglet = "journal"; store.set("chine-onglet", "journal"); jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
+  app.querySelector('[data-act="valise"]').addEventListener("click", () => aller("valise"));
+  app.querySelector('[data-act="guide"]').addEventListener("click", () => aller("guide"));
+  app.querySelector('[data-act="docs"]').addEventListener("click", () => { dMsg = ""; aller("docs"); });
+  const ib = app.querySelector("[data-act=install-x]");
+  if (ib) ib.addEventListener("click", () => { store.set("chine-install-vu", true); render(); });
+  majStatut();
+}
+function installHtml() {
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (standalone || store.get("chine-install-vu", false)) return "";
+  return '<div class="note"><b>Pour l\'avoir comme une vraie appli :</b> dans Safari, touche le bouton Partager, puis « Sur l\'écran d\'accueil ».' +
+    '<div style="margin-top:8px"><button type="button" class="btn ghost" data-act="install-x" style="padding:0;min-height:0">C\'est fait</button></div></div>';
+}
+async function majStatut() {
+  const el = $("#status");
+  if (!el) return;
+  let pret = false;
+  try {
+    if ("caches" in window) {
+      const m = (await caches.match("./index.html")) || (await caches.match("./"));
+      pret = !!m;
+    }
+  } catch (e) {}
+  if (!$("#status")) return;
+  if (pret) { el.className = "status ok"; el.textContent = "✓ Prête à marcher sans internet"; }
+  else { el.className = "status"; el.textContent = "Ouvre l'appli une fois avec internet pour qu'elle marche hors ligne."; }
+}
+
+/* ---------- Convertisseur ---------- */
+const TKEY = "chine-taux";
+let convEdit = false;
+function parseNum(v) {
+  const t = String(v == null ? "" : v).replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+  if (!t) return null;
+  const n = Number(t);
+  return isFinite(n) && n >= 0 ? n : NaN;
+}
+const fmtNum = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+function tauxOk() { const t = store.get(TKEY, null); return typeof t === "number" && t > 0 && t < 1000 ? t : null; }
+function convHtml() {
+  const taux = tauxOk();
+  if (!taux || convEdit) {
+    return '<section class="card" id="conv"><h2>Convertir un prix</h2><p class="small muted">Entre le taux du jour avant de partir, par exemple depuis l\'appli de ta banque.</p>' +
+      '<div class="rate"><span>1 € =</span><input class="inp" id="cRate" inputmode="decimal" autocomplete="off" placeholder="8,00" value="' + (taux ? esc(fmtNum(taux)) : "") + '" aria-label="Nombre de yuans pour 1 euro"><span>¥</span><button type="button" class="btn" id="cRateSave">Enregistrer</button>' +
+      (taux ? '<button type="button" class="btn ghost" id="cRateCancel">Annuler</button>' : "") + '</div><p class="err" id="cErr" role="alert" hidden></p></section>';
+  }
+  return '<section class="card" id="conv"><h2>Convertir un prix</h2><div class="conv-row"><label>Yuans (¥)<input class="inp" id="cY" inputmode="decimal" autocomplete="off" placeholder="0"></label><span class="eq" aria-hidden="true">=</span><label>Euros (€)<input class="inp" id="cE" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>' +
+    '<div class="rate"><span>1 € = ' + esc(fmtNum(taux)) + ' ¥</span><button type="button" class="btn ghost" id="cRateEdit">Changer le taux</button></div><p class="err" id="cErr" role="alert" hidden></p></section>';
+}
+function reConv() { const box = $("#conv"); if (!box) return; box.outerHTML = convHtml(); bindConv(); }
+function bindConv() {
+  const box = $("#conv"); if (!box) return;
+  const err = $("#cErr");
+  const save = $("#cRateSave");
+  if (save) {
+    const inp = $("#cRate");
+    const go = () => {
+      const n = parseNum(inp.value);
+      if (n == null || isNaN(n) || n <= 0 || n >= 1000) { err.textContent = "Entre un taux valable, par exemple 8,05."; err.hidden = false; inp.focus(); return; }
+      store.set(TKEY, n); convEdit = false; reConv();
+    };
+    save.addEventListener("click", go);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    inp.addEventListener("input", () => { err.hidden = true; });
+    const c = $("#cRateCancel"); if (c) c.addEventListener("click", () => { convEdit = false; reConv(); });
+    return;
+  }
+  const taux = tauxOk() || 1;
+  const y = $("#cY"), e = $("#cE");
+  const upd = (from, to, f) => {
+    const n = parseNum(from.value);
+    if (n == null) { to.value = ""; err.hidden = true; return; }
+    if (isNaN(n)) { to.value = ""; err.textContent = "Tape seulement un nombre, par exemple 25 ou 12,5."; err.hidden = false; return; }
+    err.hidden = true; to.value = fmtNum(f(n));
+  };
+  y.addEventListener("input", () => upd(y, e, (n) => n / taux));
+  e.addEventListener("input", () => upd(e, y, (n) => n * taux));
+  $("#cRateEdit").addEventListener("click", () => { convEdit = true; reConv(); const r = $("#cRate"); if (r) r.focus(); });
+}
+
+/* ---------- Heure en Chine et en France ---------- */
+function heureDe(tz) { try { return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: tz }).format(new Date()); } catch (e) { return "--:--"; } }
+function minutesDe(tz) {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date());
+  const g = (t) => +((p.find((x) => x.type === t) || {}).value);
+  return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute")) / 60000;
+}
+function diffTxt() {
+  try { const d = Math.round((minutesDe("Asia/Shanghai") - minutesDe("Europe/Paris")) / 60); return isFinite(d) ? "La Chine a " + d + " h d'avance sur la France." : ""; }
+  catch (e) { return ""; }
+}
+function clockHtml() {
+  return '<section class="card clock" aria-label="Heures"><div><b id="hCn">' + heureDe("Asia/Shanghai") + '</b><span>En Chine</span></div><div><b id="hFr">' + heureDe("Europe/Paris") + '</b><span>En France</span></div><p id="hDiff">' + esc(diffTxt()) + "</p></section>";
+}
+function majHorloge() {
+  const a = $("#hCn"); if (!a) return;
+  a.textContent = heureDe("Asia/Shanghai"); $("#hFr").textContent = heureDe("Europe/Paris"); $("#hDiff").textContent = diffTxt();
+}
+setInterval(majHorloge, 15000);
+
+/* ---------- Programme ---------- */
+function actsHtml(j) {
+  const a = (j.activites || []).filter((x) => x && x.texte);
+  let out = a.length ? '<ul class="acts">' + a.map((x) => '<li><span class="h">' + esc(x.heure || "") + "</span><span>" + esc(x.texte) + "</span></li>").join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
+  if (j.hotel && (j.hotel.nom || j.hotel.adresseZh)) {
+    out += '<p class="small muted">Hôtel : ' + esc(j.hotel.nom || "") + "</p>";
+  }
+  return out;
+}
+function rProgramme() {
+  if (!JOURS.length) {
+    app.innerHTML = '<section class="card empty"><div class="zh" lang="zh-CN">日程</div><h2>Le programme arrive bientôt</h2><p class="muted">Les villes, les visites et les hôtels de chaque jour apparaîtront ici.</p></section>';
+    return;
+  }
+  const t = isoOf(today());
+  app.innerHTML = JOURS.map((j) => {
+    const n = numeroJour(j.date);
+    const d = parseD(j.date);
+    const isT = j.date === t;
+    return '<section class="card day' + (isT ? " today" : "") + '"' + (isT ? ' id="auj"' : "") + '>' +
+      '<div class="day-head"><h2>' + (n ? "Jour " + n + " · " : "") + esc(j.ville || "") + "</h2>" + (isT ? '<span class="badge">Aujourd\'hui</span>' : "") + "</div>" +
+      '<p class="muted small">' + esc(cap(fmtShort(d))) + (j.titre ? " · " + esc(j.titre) : "") + "</p>" +
+      actsHtml(j) +
+      (j.hotel && j.hotel.adresseZh ? '<div><button type="button" class="btn alt" data-hotel="' + esc(j.date) + '">Montrer l\'adresse de l\'hôtel</button></div>' : "") +
+      "</section>";
+  }).join("");
+  app.querySelectorAll("[data-hotel]").forEach((b) => b.addEventListener("click", () => {
+    const j = jourDu(b.dataset.hotel);
+    if (!j || !j.hotel) return;
+    const h = j.hotel;
+    ouvrirCarte('<div class="c-tag">Montrer au chauffeur</div><div class="c-sub" lang="zh-CN">请带我去这个酒店：</div>' + (h.nomZh ? '<div class="c-zh long" lang="zh-CN">' + esc(h.nomZh) + "</div>" : "") + '<div class="c-zh long" lang="zh-CN">' + esc(h.adresseZh) + '</div><div class="c-fr">' + esc(h.nom || "") + (h.adresseFr ? "<br>" + esc(h.adresseFr) : "") + "</div>", "请带我去这个酒店。" + (h.nomZh || "") + " " + h.adresseZh);
+  }));
+  const a = $("#auj");
+  if (a) setTimeout(() => a.scrollIntoView({ block: "start" }), 0);
+}
+
+/* ---------- Mes adresses ---------- */
+const AKEY = "chine-adresses-v1";
+let adresses = store.get(AKEY, []);
+if (!Array.isArray(adresses)) adresses = [];
+adresses = adresses.filter((a) => a && a.zh);
+let aEdit = null;
+function carteAdresse(a) {
+  ouvrirCarte('<div class="c-tag">Montrer au chauffeur</div><div class="c-sub" lang="zh-CN">请带我去这里：</div><div class="c-zh long" lang="zh-CN">' + esc(a.zh) + '</div><div class="c-fr">' + esc(a.nom || "") + (a.note ? "<br>" + esc(a.note) : "") + "</div>", "请带我去这里。" + a.zh);
+}
+function adressesHtml() {
+  let h = '<section class="card" id="adr">';
+  if (aEdit) {
+    h += '<div class="form"><h2>' + (aEdit.id ? "Modifier l'adresse" : "Nouvelle adresse") + "</h2>" +
+      '<label class="f2">Nom, pour s\'y retrouver<input class="inp" id="aNom" maxlength="80" placeholder="Ex. Nouilles près de l\'hôtel" value="' + esc(aEdit.nom) + '"></label>' +
+      '<label class="f2">Adresse ou nom en chinois<textarea class="inp" id="aZh" lang="zh-CN" placeholder="Colle ici l\'adresse en chinois">' + esc(aEdit.zh) + "</textarea></label>" +
+      '<label class="f2">Note, si besoin<input class="inp" id="aNote" maxlength="120" placeholder="Ex. fermé le lundi" value="' + esc(aEdit.note) + '"></label>' +
+      '<p class="err" id="aErr" role="alert" hidden></p>' +
+      '<div class="btns"><button type="button" class="btn" id="aSave">Enregistrer</button><button type="button" class="btn alt" id="aCancel">Annuler</button></div>' +
+      (aEdit.id ? (aEdit.confirmDel
+        ? '<div class="note">Supprimer cette adresse ?<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="aDelYes">Oui, supprimer</button><button type="button" class="btn alt" id="aDelNo">Non</button></div></div>'
+        : '<div><button type="button" class="btn ghost" id="aDel">Supprimer cette adresse</button></div>') : "") + "</div>";
+  } else {
+    if (adresses.length) {
+      h += '<div class="list">' + adresses.map((a, i) => '<div class="arow"><button type="button" class="row" data-a="' + i + '"><span class="fr">' + esc(a.nom || a.zh) + '<span class="zh" lang="zh-CN">' + esc(a.zh) + '</span></span><span class="go" aria-hidden="true">›</span></button><button type="button" class="btn ghost" data-ae="' + i + '">Modifier</button></div>').join("") + "</div>";
+    } else {
+      h += '<p class="small muted">Un endroit trouvé sur place ? Colle son adresse en chinois ici, et tu pourras la montrer au chauffeur en plein écran.</p>';
+    }
+    h += '<div style="margin-top:12px"><button type="button" class="btn alt wide" id="aNew">Ajouter une adresse</button></div>';
+  }
+  return h + "</section>";
+}
+function reAdr() { rPhrases(); const b = $("#adr"); if (b && aEdit) b.scrollIntoView({ block: "start" }); }
+function bindAdresses() {
+  const nw = $("#aNew");
+  if (nw) nw.addEventListener("click", () => { aEdit = { id: null, nom: "", zh: "", note: "", confirmDel: false }; reAdr(); const z = $("#aNom"); if (z) z.focus(); });
+  app.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => { const a = adresses[+b.dataset.a]; if (a) carteAdresse(a); }));
+  app.querySelectorAll("[data-ae]").forEach((b) => b.addEventListener("click", () => {
+    const a = adresses[+b.dataset.ae]; if (!a) return;
+    aEdit = { id: a.id, nom: a.nom || "", zh: a.zh, note: a.note || "", confirmDel: false }; reAdr();
+  }));
+  const sv = $("#aSave"); if (!sv) return;
+  const keep = () => { aEdit.nom = $("#aNom").value; aEdit.zh = $("#aZh").value; aEdit.note = $("#aNote").value; };
+  $("#aZh").addEventListener("input", () => { $("#aErr").hidden = true; });
+  sv.addEventListener("click", () => {
+    keep();
+    const zh = aEdit.zh.trim();
+    if (!zh) { const e = $("#aErr"); e.textContent = "Colle d'abord l'adresse en chinois."; e.hidden = false; $("#aZh").focus(); return; }
+    const o = { id: aEdit.id || nouvelId(), nom: aEdit.nom.trim(), zh, note: aEdit.note.trim() };
+    const i = adresses.findIndex((x) => x.id === o.id);
+    if (i >= 0) adresses[i] = o; else adresses.push(o);
+    store.set(AKEY, adresses); aEdit = null; reAdr();
+  });
+  $("#aCancel").addEventListener("click", () => { aEdit = null; reAdr(); });
+  const d = $("#aDel"); if (d) d.addEventListener("click", () => { keep(); aEdit.confirmDel = true; reAdr(); });
+  const dn = $("#aDelNo"); if (dn) dn.addEventListener("click", () => { keep(); aEdit.confirmDel = false; reAdr(); });
+  const dy = $("#aDelYes"); if (dy) dy.addEventListener("click", () => { const id = aEdit.id; adresses = adresses.filter((x) => x.id !== id); store.set(AKEY, adresses); aEdit = null; reAdr(); });
+}
+
+/* ---------- Phrases ---------- */
+let phrCat = null;     // catégorie ouverte
+let phrQuery = "";     // recherche
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ");
+function phraseRow(p, key) {
+  return '<button type="button" class="row" data-p="' + key + '"><span class="fr">' + esc(p.fr) + '<span class="zh" lang="zh-CN">' + esc(p.zh) + '</span></span><span class="go" aria-hidden="true">›</span></button>';
+}
+function catCount(c) {
+  if (c.special === "adresses") return adresses.length ? adresses.length + (adresses.length === 1 ? " adresse" : " adresses") : "À remplir";
+  if (c.special === "chiffres") return c.items.length + " chiffres";
+  return c.items.length + " phrases";
+}
+function rPhrases() {
+  if (phrCat) return rCategorie();
+  let html = '<label class="search"><span class="sr">Chercher une phrase</span><input class="inp" id="pSearch" type="search" autocomplete="off" placeholder="Chercher une phrase, ex. toilettes" value="' + esc(phrQuery) + '"></label>' +
+    '<div id="pResults"></div>' +
+    '<div class="cats" id="pCats">' + CATS.map((c) =>
+      '<button type="button" class="cat' + (c.id === "urgences" ? " alerte" : "") + '" data-cat="' + c.id + '"><span class="zh" lang="zh-CN">' + esc(c.zh) + '</span><b>' + esc(c.t) + '</b><span class="n">' + esc(catCount(c)) + "</span></button>"
+    ).join("") + "</div>";
+  app.innerHTML = html;
+  app.querySelectorAll("[data-cat]").forEach((b) => b.addEventListener("click", () => { phrCat = b.dataset.cat; aEdit = null; rPhrases(); window.scrollTo(0, 0); }));
+  const s = $("#pSearch");
+  s.addEventListener("input", () => { phrQuery = s.value; majRecherche(); });
+  majRecherche();
+}
+function majRecherche() {
+  const box = $("#pResults"), cats = $("#pCats");
+  if (!box) return;
+  const q = norm(phrQuery).trim();
+  if (!q) { box.innerHTML = ""; cats.hidden = false; return; }
+  cats.hidden = true;
+  const mots = q.split(/\s+/).filter(Boolean);
+  const trouve = (texte, zh) => {
+    const ws = norm(texte).split(/[^a-z0-9]+/).filter(Boolean);
+    return mots.every((m) => (zh && zh.includes(m)) || ws.some((w) => w.startsWith(m)));
+  };
+  const res = ALL_PHRASES.map((o, i) => ({ o, i })).filter(({ o }) => trouve(o.p.fr + " " + o.p.py, o.p.zh));
+  const adr = adresses.filter((a) => trouve((a.nom || "") + " " + (a.note || ""), a.zh));
+  const cm = CATS.filter((c) => trouve(c.t + " " + c.titre, c.zh));
+  if (!res.length && !adr.length && !cm.length) { box.innerHTML = '<section class="card"><p class="muted">Aucune phrase trouvée. Essaie un autre mot, par exemple « taxi », « eau » ou « prix ».</p></section>'; return; }
+  box.innerHTML = (cm.length ? '<div class="btns">' + cm.map((c) => '<button type="button" class="btn alt" data-gocat="' + c.id + '"><span lang="zh-CN" style="color:var(--red)">' + esc(c.zh) + "</span> " + esc(c.titre) + " ›</button>").join("") + "</div>" : "") +
+    (res.length || adr.length ? '<section class="card list">' +
+    adr.map((a) => '<button type="button" class="row" data-ra="' + esc(a.id) + '"><span class="fr">' + esc(a.nom || a.zh) + '<span class="zh" lang="zh-CN">' + esc(a.zh) + '</span></span><span class="go" aria-hidden="true">›</span></button>').join("") +
+    res.map(({ o, i }) => phraseRow(o.p, "s" + i)).join("") + "</section>" : "");
+  box.querySelectorAll("[data-gocat]").forEach((b) => b.addEventListener("click", () => { phrCat = b.dataset.gocat; phrQuery = ""; aEdit = null; rPhrases(); window.scrollTo(0, 0); }));
+  box.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => cartePhrase(ALL_PHRASES[+b.dataset.p.slice(1)].p)));
+  box.querySelectorAll("[data-ra]").forEach((b) => b.addEventListener("click", () => { const a = adresses.find((x) => x.id === b.dataset.ra); if (a) carteAdresse(a); }));
+}
+function rCategorie() {
+  const c = CATS.find((x) => x.id === phrCat);
+  if (!c) { phrCat = null; return rPhrases(); }
+  let html = '<button type="button" class="btn ghost back" id="pBack">‹ Toutes les catégories</button>' +
+    '<div class="cat-head"><span class="zh" lang="zh-CN">' + esc(c.zh) + "</span><h2>" + esc(c.titre) + "</h2></div>";
+
+  if (c.special === "adresses") {
+    app.innerHTML = html + adressesHtml();
+    $("#pBack").addEventListener("click", retourCats);
+    bindAdresses();
+    return;
+  }
+  if (c.id === "halal") {
+    html += '<section class="card"><h2>Repérer un restaurant halal</h2>' +
+      '<div class="qz"><span class="big" lang="zh-CN">清真</span><p class="small">Cherche ces deux caractères sur l\'enseigne : <b>qīngzhēn</b>, « halal ». L\'enseigne est souvent verte, parfois avec de l\'écriture arabe.</p></div>' +
+      '<p class="small muted" style="margin-top:10px">Les restaurants de nouilles de Lanzhou sont presque toujours tenus par des Hui, musulmans chinois. Vérifie quand même le mot 清真.</p></section>';
+  }
+  if (c.special === "urgences") {
+    html += '<section class="card urg"><h2>Numéros d\'urgence en Chine</h2><div class="urg-n"><div><b>110</b><span>Police</span></div><div><b>120</b><span>Ambulance</span></div><div><b>119</b><span>Pompiers</span></div></div></section>';
+  }
+  let ambHtml = "";
+  if (c.special === "urgences") {
+    const tel = (n, lb) => '<a class="tel" href="tel:' + esc(n.replace(/\s/g, "")) + '"><span>' + lb + "</span><b>" + esc(n) + "</b></a>";
+    ambHtml = '<h3 class="sec-title">Ambassades et consulats</h3>' +
+      '<p class="small muted" style="margin:0 2px">Le numéro d\'urgence sert seulement en cas de grave problème : passeport volé, arrestation, hospitalisation. Pour le reste, appelle aux heures d\'ouverture.</p>' +
+      AMBASSADES.map((a, i) => '<section class="card amb"><div class="amb-h"><span class="badge">' + esc(a.pays) + "</span><b>" + esc(a.nom) + '</b><span class="muted small">' + esc(a.ville) + "</span></div>" +
+        '<p class="small">' + esc(a.adresseFr) + "</p>" +
+        '<div class="tels">' + (a.tel ? tel(a.tel, "Standard") : "") + tel(a.urgence, "Urgence") + "</div>" +
+        '<button type="button" class="btn alt" data-amb="' + i + '">Montrer l\'adresse au chauffeur</button></section>').join("") +
+      '<p class="small muted" style="margin:0 2px">Numéros vérifiés en novembre 2026. Revérifie-les sur les sites officiels avant le départ.</p>';
+  }
+  if (c.special === "chiffres") {
+    html += '<section class="card"><p class="small muted">Touche un chiffre pour l\'afficher en grand. Au marché, on dit souvent « kuài » au lieu de « yuan ». Pour compter deux objets, on dit « liǎng » (两) et pas « èr ».</p></section>' +
+      '<div class="nums">' + c.items.map((p, i) => '<button type="button" class="num" data-p="c' + i + '"><span class="zh" lang="zh-CN">' + esc(p.zh) + "</span><b>" + esc(p.fr) + '</b><span class="py">' + esc(p.py) + "</span></button>").join("") + "</div>";
+  } else {
+    html += '<section class="card list">' + c.items.map((p, i) => phraseRow(p, "c" + i)).join("") + "</section>" + ambHtml;
+  }
+  if (c.id === "halal") {
+    html += '<h3 class="sec-title">Plats halal à goûter</h3><section class="card">' + PLATS.map((p) => '<div class="dish"><span class="zh" lang="zh-CN">' + esc(p.zh) + "</span><span>" + esc(p.fr) + '</span><span class="py">' + esc(p.py) + "</span></div>").join("") + "</section>";
+    const restos = (VOYAGE.restaurants || []).filter((r) => r && (r.nom || r.nomZh));
+    if (restos.length) {
+      const villes = [...new Set(restos.map((r) => r.ville || "Autres"))];
+      html += villes.map((v) => '<h3 class="sec-title">Nos restaurants · ' + esc(v) + '</h3><section class="card list">' +
+        restos.map((r, i) => ({ r, i })).filter((o) => (o.r.ville || "Autres") === v).map((o) =>
+          '<button type="button" class="row" data-resto="' + o.i + '"><span class="fr">' + esc(o.r.nom || o.r.nomZh) + (o.r.note ? '<span class="zh">' + esc(o.r.note) + "</span>" : "") + '</span><span class="go" aria-hidden="true">›</span></button>'
+        ).join("") + "</section>").join("");
+    }
+    app.innerHTML = html;
+    app.querySelectorAll("[data-resto]").forEach((b) => b.addEventListener("click", () => carteResto(restos[+b.dataset.resto])));
+  } else {
+    app.innerHTML = html;
+  }
+  $("#pBack").addEventListener("click", retourCats);
+  app.querySelectorAll("[data-amb]").forEach((b) => b.addEventListener("click", () => {
+    const a = AMBASSADES[+b.dataset.amb]; if (!a) return;
+    ouvrirCarte('<div class="c-tag">Montrer au chauffeur</div><div class="c-sub" lang="zh-CN">请带我去这里：</div><div class="c-zh long" lang="zh-CN">' + esc(a.nomZh) + '</div><div class="c-zh long" lang="zh-CN">' + esc(a.adresseZh) + '</div><div class="c-fr">' + esc(a.nom) + " · " + esc(a.ville) + "<br>" + esc(a.adresseFr) + "</div>", "请带我去" + a.nomZh + "。" + a.adresseZh);
+  }));
+  app.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => {
+    const p = c.items[+b.dataset.p.slice(1)];
+    if (!p) return;
+    if (c.special === "chiffres") ouvrirCarte('<div class="c-zh" lang="zh-CN" style="font-size:clamp(80px,30vw,150px)">' + esc(p.zh) + '</div><div class="c-py">' + esc(p.py) + '</div><div class="c-fr">' + esc(p.fr) + "</div>", p.zh);
+    else cartePhrase(p);
+  }));
+}
+function retourCats() { phrCat = null; aEdit = null; rPhrases(); window.scrollTo(0, 0); }
+
+/* ---------- Journal ---------- */
+function titreJour(iso) {
+  const d = parseD(iso), n = numeroJour(iso), j = jourDu(iso);
+  return n ? "Jour " + n + (j && j.ville ? " · " + j.ville : "") : (d ? cap(fmtShort(d)) : "");
+}
+let jVue = store.get("chine-jvue", "souvenirs");
+if (jVue !== "album") jVue = "souvenirs";
+function segHtml() {
+  return '<div class="seg" role="group" aria-label="Affichage du journal"><button type="button" data-vue="souvenirs" aria-pressed="' + (jVue === "souvenirs") + '">Souvenirs</button><button type="button" data-vue="album" aria-pressed="' + (jVue === "album") + '">Album</button></div>';
+}
+function bindSeg() {
+  app.querySelectorAll("[data-vue]").forEach((b) => b.addEventListener("click", () => { if (jVue === b.dataset.vue) return; jVue = b.dataset.vue; store.set("chine-jvue", jVue); jMsg = ""; render(); }));
+}
+function albumHtml(all, flat) {
+  const asc = all.slice().sort((a, b) => (a.date + a.id).localeCompare(b.date + b.id));
+  const groups = [];
+  asc.forEach((s) => {
+    const ph = (s.photos || []).filter(Boolean);
+    if (!ph.length) return;
+    let g = groups.length && groups[groups.length - 1].date === s.date ? groups[groups.length - 1] : null;
+    if (!g) { g = { date: s.date, titre: titreJour(s.date), items: [] }; groups.push(g); }
+    ph.forEach((b) => { const it = { url: urlDe(b), label: g.titre, i: flat.length }; flat.push(it); g.items.push(it); });
+  });
+  if (!flat.length) {
+    return '<section class="card empty"><div class="zh" lang="zh-CN">相册</div><h2>Aucune photo pour l\'instant</h2><p class="muted">Les photos ajoutées au journal se rangent ici, jour par jour.</p><div style="margin-top:14px"><button type="button" class="btn" data-act="new">Ajouter un souvenir</button></div></section>';
+  }
+  return '<p class="muted small" style="margin:0 2px">' + flat.length + (flat.length === 1 ? " photo" : " photos") + "</p>" +
+    groups.map((g) => '<section class="card"><div class="alb-h"><b>' + esc(g.titre) + '</b><span class="muted small">' + g.items.length + '</span></div><div class="album">' +
+      g.items.map((it) => '<button type="button" data-ph="' + it.i + '" aria-label="Voir la photo ' + (it.i + 1) + '"><img alt="" loading="lazy" src="' + it.url + '"></button>').join("") + "</div></section>").join("");
+}
+
+/* ---------- Visionneuse de photos ---------- */
+const viewer = $("#viewer");
+let vList = [], vI = 0, vRetour = null, vX = null;
+function ouvrirViewer(list, i) {
+  vList = list; vI = i; vRetour = document.activeElement;
+  viewer.hidden = false; document.body.style.overflow = "hidden";
+  majViewer(); $("#vClose").focus();
+}
+function majViewer() {
+  const it = vList[vI]; if (!it) return;
+  $("#vImg").src = it.url;
+  $("#vInfo").textContent = it.label + " · " + (vI + 1) + " / " + vList.length;
+  $("#vPrev").disabled = vI === 0; $("#vNext").disabled = vI === vList.length - 1;
+}
+function fermerViewer() {
+  viewer.hidden = true; document.body.style.overflow = "";
+  $("#vImg").removeAttribute("src");
+  if (vRetour && vRetour.focus) vRetour.focus();
+}
+const vPrev = () => { if (vI > 0) { vI--; majViewer(); } };
+const vNext = () => { if (vI < vList.length - 1) { vI++; majViewer(); } };
+$("#vClose").addEventListener("click", fermerViewer);
+$("#vPrev").addEventListener("click", vPrev);
+$("#vNext").addEventListener("click", vNext);
+viewer.addEventListener("touchstart", (e) => { vX = e.touches[0].clientX; }, { passive: true });
+viewer.addEventListener("touchend", (e) => {
+  if (vX == null) return;
+  const dx = e.changedTouches[0].clientX - vX; vX = null;
+  if (Math.abs(dx) > 50) { if (dx < 0) vNext(); else vPrev(); }
+}, { passive: true });
+document.addEventListener("keydown", (e) => {
+  if (viewer.hidden) return;
+  if (e.key === "Escape") fermerViewer();
+  else if (e.key === "ArrowLeft") vPrev();
+  else if (e.key === "ArrowRight") vNext();
+});
+
+function nouveauSouvenir() { return { id: null, date: isoOf(today()), texte: "", photos: [], err: "", busy: false, confirmDel: false }; }
+
+async function rJournal() {
+  if (jEdit) return rJournalForm();
+  await dbReady;
+  if (onglet !== "journal" || jEdit) return;
+  if (!DB.db) {
+    app.innerHTML = '<section class="card empty"><div class="zh" lang="zh-CN">记</div><h2>Journal indisponible</h2><p class="muted">Ce téléphone ne permet pas d\'enregistrer le journal. Ouvre l\'appli depuis l\'écran d\'accueil, pas en navigation privée.</p></section>';
+    return;
+  }
+  let all = [];
+  try { all = await DB.all(); } catch (e) { all = []; }
+  if (onglet !== "journal" || jEdit) return;
+  all.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+
+  if (jVue === "album") {
+    const flat = [];
+    app.innerHTML = segHtml() + albumHtml(all, flat);
+    bindSeg();
+    app.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => ouvrirViewer(flat, +b.dataset.ph)));
+    const nb = app.querySelector('[data-act="new"]');
+    if (nb) nb.addEventListener("click", () => { jMsg = ""; jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
+    return;
+  }
+
+  let html = segHtml() + '<button type="button" class="btn wide" data-act="new">Ajouter un souvenir</button>';
+  if (jMsg) html += '<p class="okmsg" role="status">' + esc(jMsg) + "</p>";
+  if (!all.length) {
+    html += '<section class="card empty"><div class="zh" lang="zh-CN">回忆</div><h2>Aucun souvenir pour l\'instant</h2><p class="muted">Chaque soir, une photo et quelques lignes sur la journée.</p></section>';
+  } else {
+    html += all.map((s) => {
+      const d = parseD(s.date);
+      const n = numeroJour(s.date);
+      const titre = titreJour(s.date);
+      const ph = (s.photos || []).filter(Boolean);
+      return '<section class="card entry"><div class="entry-head"><b>' + esc(titre) + "</b>" + (n && d ? '<span class="muted small">' + esc(fmtShort(d)) + "</span>" : "") + "</div>" +
+        (ph.length ? '<div class="photos' + (ph.length === 1 ? " one" : "") + '">' + ph.map((b) => '<img alt="" src="' + urlDe(b) + '">').join("") + "</div>" : "") +
+        (s.texte ? '<p class="txt">' + esc(s.texte) + "</p>" : "") +
+        '<div><button type="button" class="btn ghost" data-edit="' + esc(s.id) + '">Modifier</button></div></section>';
+    }).join("");
+  }
+  html += '<section class="card"><h2>Sauvegarde</h2><p class="small muted">Le journal est gardé dans ce téléphone. Fais une sauvegarde de temps en temps, et surtout après le voyage, pour ne jamais le perdre.</p>' +
+    '<div class="btns" style="margin-top:12px"><button type="button" class="btn alt" data-act="export"' + (all.length ? "" : " disabled") + '>Sauvegarder le journal</button>' +
+    '<span class="btn alt file-btn">Restaurer<input type="file" accept="application/json,.json" data-act="import" aria-label="Restaurer une sauvegarde"></span></div>' +
+    '<p class="err" id="jErr" role="alert" hidden></p></section>';
+  app.innerHTML = html;
+  bindSeg();
+
+  app.querySelector('[data-act="new"]').addEventListener("click", () => { jMsg = ""; jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
+  app.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
+    const s = all.find((x) => x.id === b.dataset.edit);
+    if (!s) return;
+    jMsg = "";
+    jEdit = { id: s.id, date: s.date, texte: s.texte || "", photos: (s.photos || []).filter(Boolean).slice(), err: "", busy: false, confirmDel: false };
+    render(); window.scrollTo(0, 0);
+  }));
+  const ex = app.querySelector('[data-act="export"]');
+  ex.addEventListener("click", () => exporter(all));
+  app.querySelector('[data-act="import"]').addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importer(f); });
+}
+
+function rJournalForm() {
+  const s = jEdit;
+  const max = 6;
+  app.innerHTML = '<section class="card form">' +
+    "<h2>" + (s.id ? "Modifier le souvenir" : "Nouveau souvenir") + "</h2>" +
+    '<label class="f">Date<input type="date" id="jDate" value="' + esc(s.date) + '"></label>' +
+    '<div class="f" style="display:grid;gap:6px;font-weight:600;font-size:14px">Photos <span class="muted" style="font-weight:400">(' + s.photos.length + " sur " + max + ")</span></div>" +
+    (s.photos.length ? '<div class="thumbs">' + s.photos.map((b, i) => '<div class="thumb"><img alt="" src="' + urlDe(b) + '"><button type="button" data-rm="' + i + '" aria-label="Retirer la photo">×</button></div>').join("") + "</div>" : "") +
+    (s.photos.length < max ? '<span class="btn alt file-btn">' + (s.busy ? "Préparation des photos…" : "Ajouter des photos") + '<input type="file" accept="image/*" multiple id="jFile" aria-label="Ajouter des photos"' + (s.busy ? " disabled" : "") + "></span>" : "") +
+    '<label class="f">Ce qu\'on a vécu aujourd\'hui<textarea id="jTxt" placeholder="Ce qu\'on a vu, mangé, ce qui nous a fait rire…">' + esc(s.texte) + "</textarea></label>" +
+    '<p class="err" id="fErr" role="alert"' + (s.err ? "" : " hidden") + ">" + esc(s.err) + "</p>" +
+    '<div class="btns"><button type="button" class="btn" id="jSave"' + (s.busy ? " disabled" : "") + '>Enregistrer</button><button type="button" class="btn alt" id="jCancel">Annuler</button></div>' +
+    (s.id ? (s.confirmDel
+      ? '<div class="note">Supprimer ce souvenir pour toujours ?<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="jDelYes">Oui, supprimer</button><button type="button" class="btn alt" id="jDelNo">Non</button></div></div>'
+      : '<div><button type="button" class="btn ghost" id="jDel">Supprimer ce souvenir</button></div>') : "") +
+    "</section>";
+
+  const keep = () => { s.date = $("#jDate").value || s.date; s.texte = $("#jTxt").value; };
+  $("#jTxt").addEventListener("input", () => { s.texte = $("#jTxt").value; if (s.err) { s.err = ""; $("#fErr").hidden = true; } });
+  $("#jDate").addEventListener("change", () => { s.date = $("#jDate").value || s.date; });
+  app.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { keep(); s.photos.splice(+b.dataset.rm, 1); render(); }));
+  const f = $("#jFile");
+  if (f) f.addEventListener("change", async () => {
+    keep();
+    const files = Array.from(f.files || []).slice(0, max - s.photos.length);
+    if (!files.length) return;
+    s.busy = true; s.err = ""; render();
+    let rates = 0;
+    for (const file of files) {
+      try { s.photos.push(await compresser(file)); } catch (e) { rates++; }
+    }
+    s.busy = false;
+    if (rates) s.err = rates === 1 ? "Une photo n'a pas pu être ajoutée." : rates + " photos n'ont pas pu être ajoutées.";
+    if (jEdit === s && onglet === "journal") render();
+  });
+  $("#jSave").addEventListener("click", async () => {
+    keep();
+    if (!s.photos.length && !s.texte.trim()) { s.err = "Ajoute au moins une photo ou quelques lignes."; $("#fErr").textContent = s.err; $("#fErr").hidden = false; return; }
+    if (!parseD(s.date)) { s.err = "Choisis une date."; $("#fErr").textContent = s.err; $("#fErr").hidden = false; return; }
+    await dbReady;
+    if (!DB.db) { s.err = "Ce téléphone ne permet pas d'enregistrer le journal."; render(); return; }
+    s.busy = true; $("#jSave").disabled = true;
+    try {
+      await DB.put({ id: s.id || nouvelId(), date: s.date, texte: s.texte.trim(), photos: s.photos, maj: Date.now() });
+      jEdit = null; jMsg = "Souvenir enregistré.";
+      render(); window.scrollTo(0, 0);
+    } catch (e) {
+      s.busy = false;
+      s.err = "L'enregistrement a échoué. Le téléphone est peut-être plein.";
+      render();
+    }
+  });
+  $("#jCancel").addEventListener("click", () => { jEdit = null; render(); window.scrollTo(0, 0); });
+  const d1 = $("#jDel"); if (d1) d1.addEventListener("click", () => { keep(); s.confirmDel = true; render(); });
+  const dn = $("#jDelNo"); if (dn) dn.addEventListener("click", () => { keep(); s.confirmDel = false; render(); });
+  const dy = $("#jDelYes"); if (dy) dy.addEventListener("click", async () => {
+    try { await DB.del(s.id); jEdit = null; jMsg = "Souvenir supprimé."; } catch (e) { s.err = "La suppression a échoué."; s.confirmDel = false; }
+    render(); window.scrollTo(0, 0);
+  });
+}
+
+function jErreur(t) { const e = $("#jErr"); if (e) { e.textContent = t; e.hidden = false; } }
+async function exporter(all) {
+  try {
+    const out = { app: "voyage-chine", version: 1, date: new Date().toISOString(), souvenirs: [] };
+    for (const s of all) out.souvenirs.push({ id: s.id, date: s.date, texte: s.texte || "", maj: s.maj || 0, photos: await Promise.all((s.photos || []).filter(Boolean).map(blobVersTexte)) });
+    const nom = "journal-chine-" + isoOf(today()) + ".json";
+    const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
+    let file = null;
+    try { file = new File([blob], nom, { type: "application/json" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Journal Chine" }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nom;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  } catch (e) { jErreur("La sauvegarde a échoué."); }
+}
+async function importer(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || data.app !== "voyage-chine" || !Array.isArray(data.souvenirs)) throw new Error("format");
+    await dbReady;
+    if (!DB.db) throw new Error("db");
+    let n = 0;
+    for (const s of data.souvenirs) {
+      if (!s || !s.id || !parseD(s.date)) continue;
+      const photos = [];
+      for (const p of (s.photos || [])) { try { photos.push(await texteVersBlob(p)); } catch (e) {} }
+      await DB.put({ id: String(s.id), date: s.date, texte: String(s.texte || ""), photos, maj: s.maj || Date.now() });
+      n++;
+    }
+    jMsg = n ? (n === 1 ? "1 souvenir restauré." : n + " souvenirs restaurés.") : "Aucun souvenir trouvé dans ce fichier.";
+    render();
+  } catch (e) {
+    jErreur("Ce fichier n'est pas une sauvegarde du journal.");
+  }
+}
+
+/* ---------- Valise ---------- */
+function rValise() {
+  const p = vProgress();
+  let html = '<section class="card"><p><b>' + p.done + " sur " + p.n + "</b> prêts</p>" + '<div class="bar" aria-hidden="true"><i style="width:' + (p.n ? Math.round(p.done / p.n * 100) : 0) + '%"></i></div></section>';
+  html += VALISE.map((sec) => '<h3 class="sec-title">' + esc(sec.t) + '</h3><section class="card">' +
+    vItems(sec).map((it) => '<label class="check"><input type="checkbox" data-c="' + esc(it.id) + '"' + (vState.checked[it.id] ? " checked" : "") + '><span class="t">' + esc(it.t) + "</span>" +
+      (it.perso ? '<button type="button" class="x" data-x="' + esc(sec.id) + "|" + esc(it.id) + '" aria-label="Retirer ' + esc(it.t) + '">×</button>' : "<span></span>") + "</label>").join("") +
+    '<div class="add"><input type="text" maxlength="120" placeholder="Ajouter une chose" data-in="' + esc(sec.id) + '" aria-label="Ajouter à ' + esc(sec.t) + '"><button type="button" class="btn" data-add="' + esc(sec.id) + '">Ajouter</button></div>' +
+    '<p class="err" data-err="' + esc(sec.id) + '" hidden></p></section>').join("");
+  html += '<div style="text-align:center"><button type="button" class="btn ghost" id="vReset">Tout décocher</button></div><div id="vResetBox"></div>';
+  app.innerHTML = html;
+
+  app.querySelectorAll("[data-c]").forEach((c) => c.addEventListener("change", () => { vState.checked[c.dataset.c] = c.checked; if (!c.checked) delete vState.checked[c.dataset.c]; store.set(VKEY, vState); majCompte(); }));
+  app.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", (e) => {
+    e.preventDefault();
+    const [sid, id] = b.dataset.x.split("|");
+    vState.custom[sid] = (vState.custom[sid] || []).filter((c) => c.id !== id);
+    delete vState.checked[id];
+    store.set(VKEY, vState); rValise();
+  }));
+  const ajouter = (sid) => {
+    const inp = app.querySelector('[data-in="' + sid + '"]'), err = app.querySelector('[data-err="' + sid + '"]');
+    const t = inp.value.trim();
+    if (!t) { err.textContent = "Écris d'abord ce que tu veux ajouter."; err.hidden = false; inp.focus(); return; }
+    (vState.custom[sid] = vState.custom[sid] || []).push({ id: "c-" + nouvelId(), t });
+    store.set(VKEY, vState); rValise();
+    const ni = app.querySelector('[data-in="' + sid + '"]'); if (ni) ni.focus();
+  };
+  app.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => ajouter(b.dataset.add)));
+  app.querySelectorAll("[data-in]").forEach((inp) => {
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ajouter(inp.dataset.in); } });
+    inp.addEventListener("input", () => { const err = app.querySelector('[data-err="' + inp.dataset.in + '"]'); if (err) err.hidden = true; });
+  });
+  $("#vReset").addEventListener("click", () => {
+    $("#vResetBox").innerHTML = '<div class="note">Tout décocher pour refaire la valise ?<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="vrYes">Oui</button><button type="button" class="btn alt" id="vrNo">Non</button></div></div>';
+    $("#vrYes").addEventListener("click", () => { vState.checked = {}; store.set(VKEY, vState); rValise(); });
+    $("#vrNo").addEventListener("click", () => { $("#vResetBox").innerHTML = ""; });
+  });
+  function majCompte() {
+    const q = vProgress();
+    const card = app.querySelector(".card");
+    card.querySelector("b").textContent = q.done + " sur " + q.n;
+    card.querySelector(".bar i").style.width = (q.n ? Math.round(q.done / q.n * 100) : 0) + "%";
+  }
+}
+
+/* ---------- Guide pratique ---------- */
+const GUIDE = [
+  { t: "Payer avec Alipay", zh: "支付", h:
+    "<p>Installe Alipay avant le départ, ajoute ta carte Visa ou Mastercard et fais vérifier ton identité avec ton passeport.</p>" +
+    "<p><b>Deux façons de payer :</b></p><ul><li>Tu scannes le QR code du commerçant avec le bouton <b>Scan</b>, puis tu tapes le montant.</li><li>Tu ouvres ton code de paiement avec le bouton <b>Pay</b>, et c'est le vendeur qui le scanne.</li></ul>" +
+    "<p><b>Frais :</b> aucun frais Alipay jusqu'à 200 yuans par paiement. Au-delà, Alipay prend 3 %. Ta banque peut ajouter ses propres frais. Ces conditions peuvent changer, vérifie-les dans l'appli avant de partir.</p>" +
+    "<p>Garde quand même un peu d'argent liquide en yuans, pour les petits stands ou si l'appli ne marche pas.</p>" },
+  { t: "Internet et téléphone", zh: "上网", h:
+    "<p>Avec une <b>eSIM de voyage</b>, Google, WhatsApp et Instagram fonctionnent, parce que la connexion passe par l'étranger. Avec le wifi d'un hôtel chinois, ces applis sont bloquées.</p>" +
+    "<ul><li>Installe l'eSIM avant de partir, et active-la en arrivant.</li><li>Active l'itinérance des données sur la ligne de l'eSIM.</li><li>Beaucoup de wifi publics demandent un numéro chinois pour envoyer un code : compte plutôt sur l'eSIM.</li></ul>" },
+  { t: "Se déplacer", zh: "交通", h:
+    "<p><b>Taxi :</b> commande un Didi directement dans Alipay, l'appli existe en anglais. Sinon, montre l'adresse en chinois au chauffeur, depuis l'onglet Phrases, carré Adresses.</p>" +
+    "<p><b>Métro :</b> dans Alipay, active la carte de transport de la ville pour avoir un QR code à scanner aux portiques. Ça dépend des villes ; sinon, achète un ticket aux machines. À l'entrée du métro, les sacs passent au scanner.</p>" +
+    "<p><b>Train à grande vitesse :</b> réserve sur Trip.com. Le passeport sert de billet. Arrive au moins 45 minutes avant le départ, à cause des contrôles. L'embarquement ferme quelques minutes avant le départ.</p>" +
+    "<p><b>Plans :</b> Apple Plans marche bien en Chine. Google Maps y est souvent décalé ou incomplet.</p>" },
+  { t: "Manger", zh: "吃饭", h:
+    "<ul><li>Cherche le mot <b>清真</b> sur les enseignes : il veut dire halal.</li><li>L'eau du robinet ne se boit pas. Achète des bouteilles, ou bois de l'eau bouillie.</li><li>Au restaurant, on sert souvent de l'eau chaude ou du thé.</li><li>Les plats se partagent souvent au milieu de la table : on commande plusieurs plats pour deux.</li><li>On ne laisse pas de pourboire en Chine.</li></ul>" },
+  { t: "Usages à connaître", zh: "须知", h:
+    "<ul><li>Garde toujours ton passeport sur toi. L'hôtel, les trains et beaucoup de sites touristiques le demandent.</li><li>Les grands sites, comme la Cité interdite, se réservent souvent à l'avance en ligne, au nom du passeport.</li><li>Les toilettes publiques n'ont souvent pas de papier, et certaines sont à la turque. Garde des mouchoirs et du gel sur toi.</li><li>On marchande sur les marchés et dans les petites boutiques de souvenirs, pas dans les magasins à prix affichés.</li><li>Évite les grandes vacances chinoises, où tout est bondé : la semaine du 1er au 7 octobre, le Nouvel An chinois et les premiers jours de mai.</li></ul>" },
+  { t: "Prises et électricité", zh: "插座", h:
+    "<p>Le courant est en 220 V, comme en France. Les prises chinoises sont de types A, C et I. Un chargeur français fin à deux broches rondes rentre souvent dans les prises multiples, mais pas toujours. Prends un adaptateur universel.</p>" },
+  { t: "Traduire une conversation", zh: "翻译", h:
+    "<p>L'app <b>Traduire</b> de l'iPhone traduit une conversation à voix haute, dans les deux sens.</p>" +
+    "<ol><li>Avant de partir, dans les réglages de l'app Traduire, télécharge le français et le chinois mandarin. Elle marchera sans internet.</li><li>Sur place, ouvre Traduire, onglet <b>Conversation</b>, et choisis français et chinois mandarin.</li><li>Touche le micro et parle. La traduction s'affiche et se lit à voix haute. Ensuite, la personne répond en chinois.</li><li>Pour parler face à face, choisis l'affichage <b>Face à face</b> : l'écran se coupe en deux.</li></ol>" },
+  { t: "Santé", zh: "药店", h:
+    "<ul><li>Les pharmacies s'appellent <b>药店</b> et ont souvent une croix verte.</li><li>Garde tes médicaments dans leur boîte d'origine, avec l'ordonnance.</li><li>Les phrases utiles sont dans l'onglet Phrases, carré Santé.</li></ul>" },
+  { t: "Applis à installer", zh: "应用", h:
+    "<ul><li><b>Alipay</b> pour payer, commander un Didi et prendre le métro.</li><li><b>Trip.com</b> pour les trains et les hôtels.</li><li><b>Traduire</b> d'Apple, avec le chinois téléchargé.</li><li><b>Plans</b> d'Apple.</li><li>L'appli de ton <b>eSIM</b>.</li></ul>" }
+];
+function rGuide() {
+  app.innerHTML = '<button type="button" class="btn ghost back" id="gBack">‹ Accueil</button>' +
+    GUIDE.map((g, i) => '<details class="card guide"' + (i === 0 ? " open" : "") + '><summary><span class="zh" lang="zh-CN">' + esc(g.zh) + "</span><b>" + esc(g.t) + "</b></summary><div class=\"g-body\">" + g.h + "</div></details>").join("");
+  $("#gBack").addEventListener("click", () => aller("accueil"));
+}
+
+/* ---------- Nos documents ---------- */
+const DOC_CATS = ["Passeports", "Billets de train", "Avion", "Hôtels", "Assurance", "Autre"];
+let dEdit = null;
+let dMsg = "";
+function nouveauDoc() { return { id: null, nom: "", cat: DOC_CATS[0], photos: [], err: "", busy: false, confirmDel: false }; }
+async function rDocs() {
+  if (dEdit) return rDocForm();
+  await dbReady;
+  if (onglet !== "docs" || dEdit) return;
+  const head = '<button type="button" class="btn ghost back" id="dBack">‹ Accueil</button>';
+  if (!DB.db) {
+    app.innerHTML = head + '<section class="card empty"><div class="zh" lang="zh-CN">证件</div><h2>Coffre indisponible</h2><p class="muted">Ce téléphone ne permet pas d\'enregistrer les documents. Ouvre l\'appli depuis l\'écran d\'accueil, pas en navigation privée.</p></section>';
+    $("#dBack").addEventListener("click", () => aller("accueil"));
+    return;
+  }
+  let all = [];
+  try { all = await DB.all("docs"); } catch (e) { all = []; }
+  if (onglet !== "docs" || dEdit) return;
+  let html = head + '<p class="note">Les documents restent seulement dans ce téléphone. Rien n\'est envoyé sur internet, et tout s\'ouvre sans connexion.</p>' +
+    '<button type="button" class="btn wide" id="dNew">Ajouter un document</button>';
+  if (dMsg) html += '<p class="okmsg" role="status">' + esc(dMsg) + "</p>";
+  const flat = {};
+  if (!all.length) {
+    html += '<section class="card empty"><div class="zh" lang="zh-CN">证件</div><h2>Aucun document pour l\'instant</h2><p class="muted">Prends en photo les passeports, les billets, les réservations d\'hôtel et l\'assurance.</p></section>';
+  } else {
+    const cats = DOC_CATS.filter((c) => all.some((d) => d.cat === c));
+    all.filter((d) => !DOC_CATS.includes(d.cat)).forEach((d) => { d.cat = "Autre"; if (!cats.includes("Autre")) cats.push("Autre"); });
+    html += cats.map((c) => '<h3 class="sec-title">' + esc(c) + '</h3><section class="card list">' +
+      all.filter((d) => d.cat === c).sort((a, b) => (a.nom || "").localeCompare(b.nom || "", "fr")).map((d) => {
+        const ph = (d.photos || []).filter(Boolean);
+        flat[d.id] = ph.map((b, i) => ({ url: urlDe(b), label: d.nom || c }));
+        return '<div class="arow"><button type="button" class="row doc" data-d="' + esc(d.id) + '">' +
+          (ph.length ? '<img alt="" src="' + flat[d.id][0].url + '">' : "<span></span>") +
+          '<span class="fr">' + esc(d.nom || c) + '<span class="zh">' + ph.length + (ph.length > 1 ? " pages" : " page") + "</span></span></button>" +
+          '<button type="button" class="btn ghost" data-de="' + esc(d.id) + '">Modifier</button></div>';
+      }).join("") + "</section>").join("");
+  }
+  app.innerHTML = html;
+  $("#dBack").addEventListener("click", () => aller("accueil"));
+  $("#dNew").addEventListener("click", () => { dMsg = ""; dEdit = nouveauDoc(); render(); window.scrollTo(0, 0); });
+  app.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const l = flat[b.dataset.d]; if (l && l.length) ouvrirViewer(l, 0); }));
+  app.querySelectorAll("[data-de]").forEach((b) => b.addEventListener("click", () => {
+    const d = all.find((x) => x.id === b.dataset.de); if (!d) return;
+    dMsg = ""; dEdit = { id: d.id, nom: d.nom || "", cat: d.cat, photos: (d.photos || []).filter(Boolean).slice(), err: "", busy: false, confirmDel: false };
+    render(); window.scrollTo(0, 0);
+  }));
+}
+function rDocForm() {
+  const s = dEdit, max = 8;
+  app.innerHTML = '<section class="card form">' +
+    "<h2>" + (s.id ? "Modifier le document" : "Nouveau document") + "</h2>" +
+    '<label class="f">Type de document<select class="inp" id="dCat">' + DOC_CATS.map((c) => '<option' + (c === s.cat ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select></label>" +
+    '<label class="f">Nom<input class="inp" id="dNom" maxlength="80" placeholder="Ex. Passeport de Kira" value="' + esc(s.nom) + '"></label>' +
+    '<div class="f" style="display:grid;gap:6px;font-weight:600;font-size:14px">Photos des pages <span class="muted" style="font-weight:400">(' + s.photos.length + " sur " + max + ")</span></div>" +
+    (s.photos.length ? '<div class="thumbs">' + s.photos.map((b, i) => '<div class="thumb"><img alt="" src="' + urlDe(b) + '"><button type="button" data-rm="' + i + '" aria-label="Retirer la page">×</button></div>').join("") + "</div>" : "") +
+    (s.photos.length < max ? '<span class="btn alt file-btn">' + (s.busy ? "Préparation…" : "Ajouter des photos") + '<input type="file" accept="image/*" multiple id="dFile" aria-label="Ajouter des photos"' + (s.busy ? " disabled" : "") + "></span>" : "") +
+    '<p class="small muted">Pour un billet en PDF, fais une capture d\'écran puis ajoute-la ici.</p>' +
+    '<p class="err" id="dErr" role="alert"' + (s.err ? "" : " hidden") + ">" + esc(s.err) + "</p>" +
+    '<div class="btns"><button type="button" class="btn" id="dSave"' + (s.busy ? " disabled" : "") + '>Enregistrer</button><button type="button" class="btn alt" id="dCancel">Annuler</button></div>' +
+    (s.id ? (s.confirmDel
+      ? '<div class="note">Supprimer ce document pour toujours ?<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="dDelYes">Oui, supprimer</button><button type="button" class="btn alt" id="dDelNo">Non</button></div></div>'
+      : '<div><button type="button" class="btn ghost" id="dDel">Supprimer ce document</button></div>') : "") +
+    "</section>";
+  const keep = () => { s.nom = $("#dNom").value; s.cat = $("#dCat").value; };
+  const showErr = (t) => { s.err = t; const e = $("#dErr"); e.textContent = t; e.hidden = false; };
+  $("#dNom").addEventListener("input", () => { if (s.err) { s.err = ""; $("#dErr").hidden = true; } });
+  app.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { keep(); s.photos.splice(+b.dataset.rm, 1); render(); }));
+  const f = $("#dFile");
+  if (f) f.addEventListener("change", async () => {
+    keep();
+    const files = Array.from(f.files || []).slice(0, max - s.photos.length);
+    if (!files.length) return;
+    s.busy = true; s.err = ""; render();
+    let rates = 0;
+    for (const file of files) { try { s.photos.push(await compresser(file, 2400, 0.9)); } catch (e) { rates++; } }
+    s.busy = false;
+    if (rates) s.err = rates === 1 ? "Une photo n'a pas pu être ajoutée." : rates + " photos n'ont pas pu être ajoutées.";
+    if (dEdit === s && onglet === "docs") render();
+  });
+  $("#dSave").addEventListener("click", async () => {
+    keep();
+    if (!s.photos.length) { showErr("Ajoute au moins une photo du document."); return; }
+    await dbReady;
+    if (!DB.db) { showErr("Ce téléphone ne permet pas d'enregistrer les documents."); return; }
+    s.busy = true; $("#dSave").disabled = true;
+    try {
+      await DB.put({ id: s.id || nouvelId(), nom: s.nom.trim() || s.cat, cat: s.cat, photos: s.photos, maj: Date.now() }, "docs");
+      dEdit = null; dMsg = "Document enregistré.";
+      render(); window.scrollTo(0, 0);
+    } catch (e) {
+      s.busy = false; s.err = "L'enregistrement a échoué. Le téléphone est peut-être plein."; render();
+    }
+  });
+  $("#dCancel").addEventListener("click", () => { dEdit = null; render(); window.scrollTo(0, 0); });
+  const d1 = $("#dDel"); if (d1) d1.addEventListener("click", () => { keep(); s.confirmDel = true; render(); });
+  const dn = $("#dDelNo"); if (dn) dn.addEventListener("click", () => { keep(); s.confirmDel = false; render(); });
+  const dy = $("#dDelYes"); if (dy) dy.addEventListener("click", async () => {
+    try { await DB.del(s.id, "docs"); dEdit = null; dMsg = "Document supprimé."; } catch (e) { s.err = "La suppression a échoué."; s.confirmDel = false; }
+    render(); window.scrollTo(0, 0);
+  });
+}
+
+/* ---------- Démarrage ---------- */
+render();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && onglet === "accueil" && carte.hidden && viewer.hidden) render(); });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => setTimeout(majStatut, 800)).catch(() => {});
+  });
+}
+})();
+</script>
+</body>
+</html>
