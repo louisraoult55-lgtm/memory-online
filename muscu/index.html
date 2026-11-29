@@ -363,10 +363,17 @@ body::before{content:'';position:fixed;inset:0;z-index:-5;background:radial-grad
 .card{background-color:rgba(23,26,33,.74)}
 body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradient(180deg,rgba(14,16,20,0) 0%,rgba(14,16,20,0) 100%);pointer-events:none}
 .fx-in label>span{color:#e8eaf0;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.7)}
+#splash{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 55% at 85% -5%,rgba(255,122,40,.55) 0%,rgba(230,90,20,.28) 35%,rgba(120,40,8,.1) 60%,rgba(0,0,0,0) 80%),radial-gradient(90% 45% at 0% 105%,rgba(255,110,30,.28) 0%,rgba(150,50,10,.1) 45%,rgba(0,0,0,0) 75%),linear-gradient(180deg,#1a0f08 0%,#0b0b0d 45%,#08080a 100%);transition:opacity .3s}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:18px}.sp-in b{font-size:30px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.sp-in i{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.sp-in i:after{content:'';position:absolute;inset:0;width:40%;border-radius:2px;background:#ff7a28;animation:spl 1s ease-in-out infinite}
+@keyframes spl{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 
 </style>
 </head>
 <body>
+<div id="splash"><div class="sp-in"><b>Ma muscu</b><i></i></div></div>
 <main>
 <section class="view on" id="v-home"></section>
 <section class="view" id="v-plan"></section>
@@ -381,6 +388,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 </nav>
 <div id="toast" class="toast" role="status"></div>
 <script>
+const ALL_IMGS=["img/ex/adducteurs-poulie.webp", "img/ex/barre-front.webp", "img/ex/bulgare.webp", "img/ex/cou-extension.webp", "img/ex/cou-flexion.webp", "img/ex/cou-iso.webp", "img/ex/curl-barre.webp", "img/ex/curl-corde.webp", "img/ex/curl-halt.webp", "img/ex/curl-incline.webp", "img/ex/curl-marteau.webp", "img/ex/curl-poulie.webp", "img/ex/dc-barre.webp", "img/ex/dc-halteres.webp", "img/ex/di-barre.webp", "img/ex/di-halteres.webp", "img/ex/dips.webp", "img/ex/dm-barre.webp", "img/ex/dm-halteres.webp", "img/ex/ecarte-incline.webp", "img/ex/ecarte-sol.webp", "img/ex/el-halteres.webp", "img/ex/el-poulie.webp", "img/ex/ext-tri-couche.webp", "img/ex/ext-tri-halt.webp", "img/ex/ext-tri-poulie.webp", "img/ex/face-pull.webp", "img/ex/fentes-laterales.webp", "img/ex/fentes.webp", "img/ex/goblet-squat.webp", "img/ex/leg-curl-poulie.webp", "img/ex/leg-ext-poulie.webp", "img/ex/mollets-assis-barre.webp", "img/ex/mollets-assis.webp", "img/ex/mollets-barre.webp", "img/ex/mollets-halt.webp", "img/ex/nordic.webp", "img/ex/oiseau-poulie.webp", "img/ex/oiseau.webp", "img/ex/pike.webp", "img/ex/pompes-serrees.webp", "img/ex/pompes.webp", "img/ex/pullover-halt.webp", "img/ex/pullover-poulie.webp", "img/ex/pushdown.webp", "img/ex/rdl-halt.webp", "img/ex/rdl-unijambe.webp", "img/ex/rdl.webp", "img/ex/reverse-curl.webp", "img/ex/row-barre.webp", "img/ex/row-halt.webp", "img/ex/row-poulie-large.webp", "img/ex/row-poulie.webp", "img/ex/shrugs-barre.webp", "img/ex/shrugs-halt.webp", "img/ex/sissy.webp", "img/ex/squat-talons.webp", "img/ex/squat.webp", "img/ex/sumo-halt.webp", "img/ex/tibialis.webp", "img/ex/tirage-genou.webp", "img/ex/tractions-pro.webp", "img/ex/tractions-sup.webp", "img/f/carte-bandeau.webp", "img/f/carte-coach.webp", "img/f/carte-force.webp", "img/f/carte-graph-poids.webp", "img/f/carte-historique.webp", "img/f/carte-journee.webp", "img/f/carte-mesures.webp", "img/f/carte-objectifs.webp", "img/f/carte-poids.webp", "img/f/carte-programme.webp", "img/f/carte-recettes.webp", "img/f/carte-reglages.webp", "img/f/carte-semaine.webp", "img/f/carte-volume.webp", "img/f/fond-seance.webp", "img/ic/ajouter.webp", "img/ic/appetit.webp", "img/ic/assiette.webp", "img/ic/astuce.webp", "img/ic/attention.webp", "img/ic/bravo.webp", "img/ic/calories.webp", "img/ic/chrono.webp", "img/ic/courbe.webp", "img/ic/creatine.webp", "img/ic/echauffement.webp", "img/ic/equipement.webp", "img/ic/fait.webp", "img/ic/glucides.webp", "img/ic/haltere.webp", "img/ic/historique.webp", "img/ic/mesures.webp", "img/ic/modifier.webp", "img/ic/muet.webp", "img/ic/muscle.webp", "img/ic/nut-eau.webp", "img/ic/nut-proteines.webp", "img/ic/nut-seance.webp", "img/ic/objectifs.webp", "img/ic/panier.webp", "img/ic/partager.webp", "img/ic/poids.webp", "img/ic/portions.webp", "img/ic/rappels.webp", "img/ic/rayon-bo.webp", "img/ic/rayon-ep.webp", "img/ic/rayon-fl.webp", "img/ic/rayon-fr.webp", "img/ic/rayon-pl.webp", "img/ic/rayon-su.webp", "img/ic/rayon-vp.webp", "img/ic/record.webp", "img/ic/recycler.webp", "img/ic/reglages.webp", "img/ic/remplacer.webp", "img/ic/repos.webp", "img/ic/restaurer.webp", "img/ic/sauvegarder.webp", "img/ic/science.webp", "img/ic/semaine.webp", "img/ic/sommeil.webp", "img/ic/son.webp", "img/ic/souffle.webp", "img/ic/supprimer.webp", "img/ic/tab-accueil.webp", "img/ic/tab-nutrition.webp", "img/ic/tab-programme.webp", "img/ic/tab-progres.webp", "img/ic/tempo.webp", "img/rec/bolo.webp", "img/rec/bowl.webp", "img/rec/chili.webp", "img/rec/collation.webp", "img/rec/curry.webp", "img/rec/gratin.webp", "img/rec/omelette.webp", "img/rec/poke.webp", "img/rec/porridge.webp", "img/rec/smoothie.webp", "img/rec/steak.webp", "img/rec/wraps.webp", "img/s/banniere-legsA.webp", "img/s/banniere-legsB.webp", "img/s/banniere-nutrition.webp", "img/s/banniere-progres.webp", "img/s/banniere-pullA.webp", "img/s/banniere-pullB.webp", "img/s/banniere-pushA.webp", "img/s/banniere-pushB.webp", "img/s/banniere-repos.webp", "img/s/courses.webp", "img/s/fin-seance.webp", "img/s/progres-vide.webp", "img/s/record.webp", "img/s/seance-legsA.webp", "img/s/seance-legsB.webp", "img/s/seance-pullA.webp", "img/s/seance-pullB.webp", "img/s/seance-pushA.webp", "img/s/seance-pushB.webp", "img/s/seance-reportee.webp", "img/s/seance-repos.webp", "img/s/semaine-allegee.webp"];
 /* ================= Exercices =================
  m : muscles principaux (1 série comptée), s : muscles secondaires (½ série comptée)
  inc : palier d’augmentation en kg · per : 'h' = poids par haltère · bw : exercice au poids du corps (la charge = lest ajouté) */
@@ -797,7 +805,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* Images de séances et d’ambiance (img/s) */
 const sImg=n=>'img/s/'+n+'.webp';
-const sThumb=(d,cls)=>`<img class="sth ${cls||''}" src="${sImg('seance-'+(d||'repos'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const sThumb=(d,cls)=>`<img class="sth ${cls||''}" src="${sImg('seance-'+(d||'repos'))}" alt="" onerror="this.style.visibility='hidden'">`;
 const bgBan=n=>`style="--ban:url('${sImg(n)}')"`;
 
 /* ================= Programme =================
@@ -1703,6 +1711,19 @@ function openPlates(){const P=plates();const st={bar:P.bar,handle:P.handle,pb:ne
   el('plOk').onclick=()=>{const bar=num(el('plBar').value),hd=num(el('plHd').value);if(bar==null||bar<0||hd==null||hd<0){toast('Entre un poids valide');return;}if(!st.pb.size||!st.ph.size){toast('Coche au moins un disque');return;}
    S.settings.plates={bar,handle:hd,pb:[...st.pb].sort((a,b)=>b-a),ph:[...st.ph].sort((a,b)=>b-a)};_ach={};save();closeSheet();render();toast('Barre et disques enregistrés');};};
  draw();}
+
+/* ---------- Préchargement : aucune image ne doit apparaître en retard ---------- */
+const _PRE=[];
+function preImg(u){return new Promise(res=>{const im=new Image();_PRE.push(im);im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(res);};im.onerror=res;im.src=u;});}
+(function(){
+ const sp=document.getElementById('splash');let done=false;
+ const hide=()=>{if(done||!sp)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),350);};
+ const crit=ALL_IMGS.filter(u=>/img\/(f|s|ic|rec)\//.test(u)),rest=ALL_IMGS.filter(u=>!crit.includes(u));
+ /* les images déjà présentes à l'écran passent en premier */
+ document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src');if(s&&!crit.includes(s))crit.unshift(s);});
+ Promise.all(crit.map(preImg)).then(()=>{hide();rest.forEach(preImg);});
+ setTimeout(hide,4000);
+})();
 
 </script>
 </body>
