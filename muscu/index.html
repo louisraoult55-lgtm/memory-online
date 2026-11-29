@@ -392,6 +392,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .duo-btn{width:100%!important}
 .duo-nb{margin-top:8px}.duo-nh{margin-top:10px}
 .duo-tl{display:block;margin-top:12px;font-size:12.5px;color:var(--mute);font-weight:700}.duo-tl input{display:block;width:100%;margin-top:5px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600}
+.duo-tst{color:var(--acc);font-weight:700;text-decoration:none}
 
 </style>
 </head>
@@ -1683,7 +1684,8 @@ async function duoEnablePush(){
 async function duoSubRefresh(){try{if(duoPushState()!=='on')return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub||sub.endpoint!==DUO.subEp)await duoSubscribe();}catch(e){}}
 async function duoNotify(title,body){if(!duoPushOn())return 'na';try{const r=await fetch(DUO_PUSH+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:DUO_CFG.ot,title,body})});const j=await r.json();return j.ok?'ok':(j.why||'err');}catch(e){return 'err';}}
 function duoPushRow(){const st=duoPushState(),N=esc(DUO_CFG.otName);
- if(st==='na'||st==='on')return '';
+ if(st==='na')return '';
+ if(st==='on')return `<p class="hint duo-nh">🔔 Notifications activées · <a href="#" data-duo="test" class="duo-tst">m’envoyer une notification test</a></p>`;
  if(st==='off')return `<button class="btn small duo-btn duo-nb" data-duo="push">${esc(DUO_CFG.pushLabel||('🔔 Recevoir les messages de '+DUO_CFG.otName+' en notification'))}</button>`;
  if(st==='denied')return `<p class="hint duo-nh">🔕 Notifications bloquées. Pour les recevoir : Réglages de l’iPhone › Notifications › ${esc(document.title)}.</p>`;
  if(st==='browser')return `<p class="hint duo-nh">🔔 Pour recevoir les messages en notification, ouvre l’appli depuis son icône sur ton écran d’accueil.</p>`;
@@ -1749,6 +1751,8 @@ function duoCheer(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(!b)return;e.stopPropagation();
  if(b.dataset.duo==='cheer')duoCheer();
  else if(b.dataset.duo==='push')duoEnablePush();
+ else if(b.dataset.duo==='test'){e.preventDefault();(async()=>{try{const r=await fetch(DUO_PUSH+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:DUO_CFG.me,title:'🔔 Test',body:'Les notifications marchent ! Tu recevras ici les messages de '+DUO_CFG.otName+' et le défi à deux.'})});const j=await r.json();
+  if(j.ok)toast('Notification envoyée : elle arrive dans quelques secondes');else if(j.why==='nosub'||j.why==='gone'){DUO.push=0;duoSave();DUO_CFG.rerender();toast('Ton téléphone n’est plus inscrit : réactive les notifications');}else toast('Le service n’a pas pu l’envoyer ('+(j.why||j.status||'erreur')+')');}catch(x){toast('Pas de connexion au service de notifications');}})();}
  else if(b.dataset.duo==='read'){DUO.inbox=DUO.inbox.filter(m=>m.id!==b.dataset.id);duoSave();DUO_CFG.rerender();}},true);
 
 /* ================= Accueil, réglages, rappels ================= */
