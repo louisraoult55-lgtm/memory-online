@@ -285,6 +285,11 @@ body.demo{padding-top:calc(48px + env(safe-area-inset-top))}
 .fx-next small{display:block;font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.fx-next b{display:block;font-size:15px}.fx-next span{display:block;font-size:13px;color:#c9ced8}
 .fx-info{margin-top:16px}.fx-info>*{margin-top:8px}.fx .sug{margin-top:10px}
 .fx-sw{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;flex:none}.fx-sw .ico{width:20px;height:20px}
+.prep{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:12px}
+.prep-h{display:flex;gap:12px;align-items:center}.prep-h small{display:block;font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.prep-h b{display:block;font-size:15.5px}.prep-h span{display:block;font-size:13px;color:#c9ced8}
+.prep .pl{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:600;color:#dfe3ea;background:var(--card2);border-radius:10px;padding:8px 10px}.prep .pl .ico{width:20px;height:20px;flex:none}
+.prep .pl.big{font-size:16.5px;font-weight:800;color:#fff}
+.fx .prep:empty{display:none}
 
 </style>
 </head>
@@ -806,6 +811,20 @@ function platesTxt(e,w){const k=loadKind(e);if(!k||w==null||w==='')return '';w=+
  const L=(k==='b'?P.pb:P.ph).slice().sort((a,b)=>b-a);const out=[];let rest=side;
  L.forEach(pl=>{let n=0;while(rest>=pl-0.001&&n<(k==='b'?6:4)){rest=Math.round((rest-pl)*100)/100;n++;out.push(pl);}});
  const ok=rest<0.01;return (ok?'':'≈ ')+'Par côté : '+(out.length?out.map(fmtKg).join(' + '):'rien')+(k==='h'?' (sur chaque haltère)':'')+(ok?'':' · pas faisable pile avec tes disques');}
+/* Réglage du matériel, en une ligne (affiché pendant le repos avant l’exercice) */
+const SETUP={'leg-ext-poulie':'Poulie basse · sangle de cheville · banc dos à la poulie','leg-curl-poulie':'Poulie basse · sangle de cheville · banc face à la poulie','adducteurs-poulie':'Poulie basse · sangle de cheville',
+ 'el-poulie':'Poulie basse · poignée simple · de profil','face-pull':'Poulie haute · corde','ext-tri-poulie':'Poulie haute · corde · dos à la poulie','pushdown':'Poulie haute · corde ou barre droite',
+ 'tirage-genou':'Poulie haute · barre longue, prise large · à genoux','pullover-poulie':'Poulie haute · barre droite ou corde','row-poulie':'Poulie basse · poignée en V (prise serrée)','row-poulie-large':'Poulie basse · barre longue, prise large',
+ 'curl-poulie':'Poulie basse · barre droite','curl-corde':'Poulie basse · corde','oiseau-poulie':'Poulie haute · poignée simple · un bras',
+ squat:'Rack · supports au haut de la poitrine, sécurités juste sous ta position basse','squat-talons':'Rack · 2 petits disques sous les talons','mollets-barre':'Rack · barre sur le dos · disque épais sous l’avant des pieds',
+ 'mollets-assis-barre':'Banc · disque épais sous l’avant des pieds · barre sur les cuisses','rdl':'Rack · supports à mi-cuisses','row-barre':'Rack · supports à mi-cuisses','di-barre':'Banc incliné à 30° dans le rack','dc-barre':'Banc plat dans le rack',
+ 'dm-halteres':'Banc réglé à 80–90°','dc-halteres':'Banc plat','di-halteres':'Banc incliné à 30°','ecarte-incline':'Banc incliné à 30°','curl-incline':'Banc incliné à 45–60°','ext-tri-couche':'Banc plat','row-halt':'Banc plat · un genou et une main dessus',
+ bulgare:'Banc plat derrière toi','mollets-halt':'Marche ou disque épais sous l’avant du pied','pullover-halt':'Banc plat','ext-tri-halt':'Banc réglé à 90°','tractions-pro':'Barre de traction · prise large, paumes vers l’avant',
+ 'tractions-sup':'Barre de traction · prise serrée, paumes vers toi','dips':'Barres de dips','nordic':'Chevilles bloquées sous la barre du rack','sissy':'Une main sur le rack','cou-extension':'Banc · disque sur l’arrière de la tête'};
+const setupTxt=e=>SETUP[e.id]||'';
+/* Disques sur la poulie (une seule pile) */
+function pulleyTxt(e,w){if(e.eq!=='poulie'||!(+w>0))return '';const L=plates().pb.slice().sort((a,b)=>b-a);const out=[];let r=+w;L.forEach(pl=>{let n=0;while(r>=pl-0.001&&n<6){r=Math.round((r-pl)*100)/100;n++;out.push(pl);}});return (r<0.01?'':'≈ ')+'Sur la poulie : '+out.map(fmtKg).join(' + ');}
+const loadTxt=(e,w)=>platesTxt(e,w)||pulleyTxt(e,w);
 /* RIR visé : '2-1' → 1 à 2 reps en réserve */
 function rirOf(it){const p=String(it.rir||'2-1').split('-').map(Number);return {hi:Math.max(p[0],p[1]||0),lo:Math.min(p[0],p[1]==null?p[0]:p[1])};}
 /* Historique utilisé pour la progression : sans les semaines allégées */
@@ -910,7 +929,7 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
   html+=`<div class="card today">${catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
   ${catchUp?`<p class="hint" style="margin:-4px 0 8px">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:-4px 0 8px">Tu as raté une séance : le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
-  <div class="mini">${its.map(it=>{const sg=suggest(it),e=EXI[it.id];return `<div><span>${esc(e.n)}</span><b>${it.sets}×${it.min}–${it.max}${+sg.w>0?' · '+(e.band?'él. n°'+fmtKg(sg.w):wLabel(e,sg.w)):''}${sg.up?' ↑':''}</b></div>`;}).join('')}</div>
+
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
   ${S.cur?'':`<button class="btn ghost small skipbtn" data-a="skip">${catchUp?'Je me repose aujourd’hui':'Pas possible aujourd’hui'}</button>`}
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
@@ -927,8 +946,8 @@ function renderHome(){const P=S.profile,k=todayKey(),h=new Date().getHours(),don
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
  <div class="bwline"><div><b>${bw?fmtKg(bw)+' kg':'–'}</b><small>${tr?`${tr.d>0?'+':''}${fmtKg(Math.round(tr.d*100)/100)} kg par semaine`:'Pèse-toi 3 à 4 matins par semaine'}</small></div><button class="btn small ${S.bw[k]?'ghost':''}" data-a="weigh">${S.bw[k]?'Modifier':'Me peser'}</button></div>${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
- if(S.remind&&S.remind!==remindKey())html+=`<button class="card remind" data-a="remind"><span class="ri">${E('rappels')}</span><span class="tx"><b>Mets à jour tes rappels</b><small>Ton jour de repos a changé : tes rappels sont encore sur l’ancien</small></span><span class="go">›</span></button>`;
- else if(!S.remind)html+=`<button class="card remind" data-a="remind"><span class="ri">${E('rappels')}</span><span class="tx"><b>Active tes rappels</b><small>Une notification à l’heure de chaque séance</small></span><span class="go">›</span></button>`;
+
+
  el('v-home').innerHTML=html;}
 function nextHint(k){const W=weekProj(k);for(let o=1;o<=7;o++){const d=addDays(k,o);const pd=d<=addDays(weekStart(k),6)?(W.days[d]&&W.days[d].plan):dayOf(d);if(pd)return `<div class="hint" style="margin-top:8px">Prochaine séance : <b>${esc(DAYS[pd].t)}</b>, ${o===1?'demain':JOURS[parseKey(d).getDay()]}.</div>`;}return '';}
 /* ---------- Poids de corps ---------- */
@@ -1013,36 +1032,38 @@ const drawRest=()=>drawWorkout();const redrawCard=()=>drawWorkout();
 function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it),last=lastOf(it.id);const j=it.sets.findIndex(s=>!s.done);const n=C.items.length;
  const allDone=C.items.every(x=>x.sets.every(y=>y.done));const s=j>=0?it.sets[j]:null;
  const cw=s?num(s.w):null;const pt=cw!=null?platesTxt(e,cw):'';const note=(S.notes||{})[it.id];const adv=it.adv;
- const wu=(i===0||it.rest>=150)&&!it.sets.some(x=>x.done)?warmupFor(it,num(sg.w),i===0):null;
+ const start=!C.items.some(x=>x.sets.some(y=>y.done));
  const tr=s?(sg.tg&&sg.tg[j]!=null?String(sg.tg[j]):it.min+'–'+it.max):'';
  const sugH=`<div class="sug ${sg.up?'up':sg.down?'down':''}">${E(sg.up?'courbe':'objectifs')} ${sg.w!=null&&sg.w!==''?`<b>${wLabel(e,sg.w)}</b> × ${sg.reps}`:`<b>${sg.reps} reps</b>`}${sg.up?' <em class="arrow">↑</em>':sg.down?' <em class="arrow dn">↓</em>':''}<small>${esc(sg.why)}</small></div>`;
  let h=`<div class="fx-phase">Exercice ${i+1}/${n} · ${j>=0?`Série ${j+1} sur ${it.sets.length}`:'Terminé'}</div>
  ${exImg(e,'fx-pic')}
  <div class="fx-h"><h2>${esc(e.n)}</h2><button class="fx-sw" data-l="swap" data-i="${i}">${E('remplacer')} Changer</button><button class="iconbtn" data-l="menu" data-i="${i}" aria-label="Options">⋯</button></div>
- <div class="fx-meta"><span>${it.min}–${it.max} reps</span><span>RIR ${it.rir.replace('-',' à ')}</span><span>repos ${fmtRest(it.rest)}</span><span>tempo ${it.tempo||'2-0-1'}</span></div>
- ${j>=0?sugH:''}
- ${wu?`<details class="wu"><summary>${E('echauffement')} Échauffement conseillé</summary><div>${wu.map(w=>`<span>${w[0]} × ${w[1]}</span>`).join('')}</div><small>Repos court (1 min). Ces séries ne comptent pas.</small></details>`:''}
+ <div class="fx-meta"><span>${it.min}–${it.max} reps</span><span>RIR ${it.rir.replace('-',' à ')}</span></div>
+ ${start&&s?prepCard(it,j):''}
  <div class="fx-sets">${it.sets.map((x,k)=>x.done?`<button class="fs d" data-l="undo" data-i="${i}" data-j="${k}"><small>Série ${k+1}</small><b>${fmtKg(x.w)}×${x.r}</b>${x.rir!=null?`<i>R${x.rir}</i>`:''}</button>`:`<div class="fs ${k===j?'c':''}"><small>Série ${k+1}</small><b>${k===j?'en cours':x.w!==''&&x.w!=null?fmtKg(x.w)+' kg':'–'}</b></div>`).join('')}</div>
  ${adv&&j>=0?`<div class="adv ${adv.k}"><span>${esc(adv.txt)}</span>${adv.w!=null?`<button data-l="advok" data-i="${i}">Appliquer</button>`:''}<button class="x" data-l="advx" data-i="${i}" aria-label="Ignorer">×</button></div>`:''}`;
  if(s){h+=`<div class="fx-in"><label><span>${unitOf(e)}</span><input inputmode="decimal" autocomplete="off" data-w="${i}:${j}" value="${s.w===''||s.w==null?'':fmtKg(s.w)}" placeholder="${sg.w!=null?fmtKg(sg.w):'kg'}"></label><label><span>reps</span><input inputmode="numeric" autocomplete="off" data-r="${i}:${j}" value="${s.r||''}" placeholder="${tr}"></label></div>
-  ${pt?`<div class="plates">${E('poids')} ${esc(pt)}</div>`:''}
   ${it.pq===j?`<div class="rirq big" id="rirq"><span>Combien de reps tu aurais encore pu faire ?</span><div>${[0,1,2,3,4].map(v=>`<button data-l="rirset" data-i="${i}" data-j="${j}" data-v="${v}">${v===4?'4+':v}</button>`).join('')}</div><small>0 = tu ne pouvais plus en faire une seule · <button class="lnk" data-l="rircancel" data-i="${i}">corriger</button></small></div>`
    :`<button class="btn fx-go" data-l="tick" data-i="${i}" data-j="${j}">✓ Série ${j+1} faite</button>`}`;}
  else if(allDone)h+=`<div class="fx-end">${E('bravo')}<b>Toutes les séries sont faites</b></div><button class="btn fx-go" data-l="finish">Enregistrer la séance</button>`;
  else{const nx=nextSet(i);h+=`<div class="fx-end">${E('fait')}<b>Exercice terminé</b></div>${nx?`<button class="btn fx-go" data-l="goto" data-i="${nx.i}">Exercice suivant : ${esc(EXI[nx.it.id].n)}</button>`:''}`;}
  h+=`<div class="fx-info"><div class="tempo">Tempo ${it.tempo||'2-0-1'} : ${tempoTxt(it.tempo)}</div>
  ${note?`<div class="exnote">${E('modifier')} ${esc(note)}</div>`:''}
- ${j<0?sugH:''}
  ${last?`<div class="last">${E('historique')} Dernière fois (${fmtShort(last.date)}) : ${last.sets.map(x=>fmtKg(x.w)+'×'+x.r+(x.rir!=null?' <i>R'+x.rir+'</i>':'')).join(' · ')}</div>`:''}</div>
  <div class="fx-nav"><button data-l="goto" data-i="${i-1}" ${i===0?'disabled':''}>‹ Précédent</button><button data-l="how" data-i="${i}">Comment faire ?</button><button data-l="goto" data-i="${i+1}" ${i===n-1?'disabled':''}>Suivant ›</button></div>
  <button class="lnk fx-ab" data-l="abandon">Abandonner la séance</button>`;
  return h;}
+/* Ce qu’il faut préparer : réglage du matériel et disques à mettre */
+function prepCard(it,j,rest){const e=EXI[it.id],s=it.sets[j],w=s&&s.w!==''&&s.w!=null?+s.w:null,sg=it.sg||{};const newEx=!it.sets.some(x=>x.done);
+ const lt=w!=null?loadTxt(e,w):'';const su=newEx?setupTxt(e):'';const tg=sg.tg&&sg.tg[j]!=null?sg.tg[j]+' reps':it.min+'–'+it.max+' reps';if(!rest&&!su&&!lt)return '';
+ return `<div class="prep">${rest?`<div class="prep-h">${exImg(e,'th')}<div><small>${newEx?'Prépare le prochain exercice':'Prochaine série'}</small><b>${esc(e.n)}</b><span>Série ${j+1}/${it.sets.length} · ${w!=null?wLabel(e,w):'charge à choisir'} · ${tg}${sg.up&&newEx?' <em class="arrow">↑</em>':''}</span></div></div>`:''}
+ ${su?`<div class="pl">${E('equipement')} <span>${esc(su)}</span></div>`:''}${lt?`<div class="pl big">${E('poids')} <span>${esc(lt)}</span></div>`:''}</div>`;}
 function restView(){const C=S.cur,left=(C.restEnd-Date.now())/1000;const nx=nextSet(C.pos!=null?C.pos:0);const L=C.last&&C.items[C.last.i];const adv=L&&L.adv&&nx&&nx.i===C.last.i?L.adv:null;
  const R=92,c=2*Math.PI*R;
  return `<div class="fx-phase">Repos</div><div class="fx-ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" class="rg-bg"/><circle id="rgFg" cx="110" cy="110" r="${R}" class="rg-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*Math.max(0,Math.min(1,1-left/C.restTot))).toFixed(1)}"/></svg><b id="rbT">${fmtClock(left)}</b></div>
  <div class="fx-rc"><button data-l="restminus">−15 s</button><button data-l="restplus">+15 s</button><button data-l="restskip" class="sk">Passer</button></div>
  ${adv?`<div class="adv ${adv.k}"><span>${esc(adv.txt)}</span>${adv.w!=null?`<button data-l="advok" data-i="${C.last.i}">Appliquer</button>`:''}<button class="x" data-l="advx" data-i="${C.last.i}" aria-label="Ignorer">×</button></div>`:''}
- ${nx?`<div class="pl-next fx-next">${exImg(EXI[nx.it.id],'th')}<div><small>Ensuite</small><b>${esc(EXI[nx.it.id].n)}</b><span>Série ${nx.j+1}/${nx.it.sets.length}${nx.it.sets[nx.j].w!==''&&nx.it.sets[nx.j].w!=null?' · '+wLabel(EXI[nx.it.id],nx.it.sets[nx.j].w):''} · ${nx.it.sg&&nx.it.sg.tg&&nx.it.sg.tg[nx.j]!=null?nx.it.sg.tg[nx.j]:nx.it.min+'–'+nx.it.max} reps</span></div></div>`:''}`;}
+ ${nx?prepCard(nx.it,nx.j,true):''}`;}
 function lgInput(ev){const t=ev.target;if(!S.cur)return;
  if(t.dataset.w){const [i,j]=t.dataset.w.split(':').map(Number);S.cur.items[i].sets[j].w=t.value===''?'':num(t.value);save();const it=S.cur.items[i];const p=document.querySelector('#fx .plates');const w=num(t.value);if(p&&w!=null){const tx=platesTxt(EXI[it.id],w);if(tx)p.lastChild.textContent=' '+tx;}}
  if(t.dataset.r){const [i,j]=t.dataset.r.split(':').map(Number);const v=parseInt(t.value,10);S.cur.items[i].sets[j].r=isNaN(v)?'':v;save();}}
