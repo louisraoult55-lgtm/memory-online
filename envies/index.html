@@ -50,6 +50,15 @@ p{margin:0}
 .ph .cr{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
 .where{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.04em}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--red);margin-top:6px}
+.inc{margin:0;padding-left:20px;display:grid;gap:4px}
+.inc li::marker{color:var(--red)}
+.infos{display:grid;gap:8px;margin-top:8px}
+.infos div{display:grid;gap:1px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.infos span{font-size:12px;font-weight:700;color:var(--muted)}
+.infos b{font-weight:600;font-size:15px}
+.pill{justify-self:start;font-weight:700;font-size:16px;padding:8px 14px;border-radius:12px;background:var(--line);color:var(--ink)}
+.pill.multi{background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold)}
 .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold)}
 .ask{font-family:var(--display);font-size:20px;text-align:center;margin-top:2px}
 .opts{display:grid;gap:10px}
@@ -118,10 +127,11 @@ const C = (id, sec, where, t, d, w, zh, tags) => ({ id, type: "card", sec, where
 const S = (id, sec, t, opts, o) => Object.assign({ id, type: "single", sec, t, opts }, o || {});
 const M = (id, sec, t, opts, o) => Object.assign({ id, type: "multi", sec, t, opts }, o || {});
 const T = (id, sec, t, ph) => ({ id, type: "text", sec, t, ph });
+const L = (id, where, t, zh, w, d, inc, info) => ({ id, type: "card", sec: "lieux", where, t, d, w, zh, tags: [], inc, info });
 
 const SECTIONS = {
   voyage: { t: "Notre voyage", zh: "旅行", intro: "D'abord, quelques questions pour savoir comment tu imagines le voyage." },
-  lieux: { t: "Les endroits", zh: "地方", intro: "Voici des régions de Chine. Pour chacune, dis-moi si elle te fait envie. Il n'y a pas de mauvaise réponse." },
+  lieux: { t: "Les endroits", zh: "地方", intro: "Voici 22 régions de Chine. Pour chacune, tu verras l'ambiance, ce qu'il y a à faire et combien de jours il faut. Dis-moi si elle te fait envie : il n'y a pas de mauvaise réponse." },
   pekin: { t: "Pékin", zh: "北京", intro: "La capitale : la Grande Muraille, les palais des empereurs et les vieilles ruelles." },
   xian: { t: "Xi'an", zh: "西安", intro: "L'ancienne capitale impériale, avec un grand quartier musulman où tout est halal." },
   guilin: { t: "Guilin et Yangshuo", zh: "桂林", intro: "Les montagnes en pain de sucre, les rivières et les rizières du sud." },
@@ -135,39 +145,105 @@ const SECTIONS = {
 
 const Q = [
   S("duree", "voyage", "Combien de temps tu aimerais partir ?", ["10 jours", "2 semaines", "3 semaines", "Je ne sais pas encore"]),
-  M("saison", "voyage", "À quelle saison tu préférerais partir ?", ["Au printemps, en avril ou mai", "En été, de juin à août", "En automne, de septembre à novembre", "En hiver, de décembre à février", "Peu importe"], { hint: "Tu peux en choisir plusieurs." }),
+  M("saison", "voyage", "À quelle saison tu préférerais partir ?", ["Au printemps, en avril ou mai", "En été, de juin à août", "En automne, de septembre à novembre", "En hiver, de décembre à février", "Peu importe"]),
   S("rythme", "voyage", "Quel rythme tu préfères ?", ["Très tranquille, on prend notre temps", "Équilibré, des visites et du repos", "Plein, on veut tout voir"]),
   S("matin", "voyage", "Et le matin ?", ["Je veux me lever tranquillement tous les jours", "Un réveil tôt de temps en temps, pour un lever de soleil", "Ça ne me dérange pas de me lever tôt"]),
   S("villes", "voyage", "Combien d'endroits différents ?", ["2 ou 3, en restant plusieurs jours à chaque fois", "4 ou 5", "Le plus possible"]),
   S("foule", "voyage", "La foule, pour toi, c'est…", ["À éviter à tout prix", "Acceptable si l'endroit vaut vraiment le coup", "Pas un problème"]),
   S("marche", "voyage", "Combien tu veux marcher ?", ["Un peu, sans me fatiguer", "Pas mal, des balades de quelques heures", "Beaucoup, même des randonnées"]),
   S("hauteur", "voyage", "Les hauteurs et le vertige ?", ["J'ai le vertige, pas de ponts en verre", "Ça va, sans exagérer", "J'adore, plus c'est haut, mieux c'est"]),
-  M("transport", "voyage", "Comment tu veux voyager entre les villes ?", ["En train à grande vitesse", "En avion", "En train de nuit, avec une couchette", "En voiture avec chauffeur"], { hint: "Tu peux en choisir plusieurs." }),
-  M("dodo", "voyage", "Où tu aimerais dormir ?", ["Dans de beaux hôtels modernes", "Dans des hôtels de charme traditionnels, avec une cour", "Dans des maisons d'hôtes à la campagne", "Une nuit insolite : yourte, maison ronde en terre, temple", "Peu importe"], { hint: "Tu peux en choisir plusieurs." }),
-  M("reve", "voyage", "Ce qui te fait le plus rêver en Chine ?", ["Les paysages et la nature", "L'histoire et les monuments", "Les animaux", "Les spectacles", "La nourriture", "Les villes modernes et leurs lumières", "Les traditions et la culture", "Le shopping", "Me détendre et me faire chouchouter"], { max: 3, hint: "Choisis jusqu'à 3 réponses." }),
+  M("transport", "voyage", "Comment tu veux voyager entre les villes ?", ["En train à grande vitesse", "En avion", "En train de nuit, avec une couchette", "En voiture avec chauffeur"]),
+  M("dodo", "voyage", "Où tu aimerais dormir ?", ["Dans de beaux hôtels modernes", "Dans des hôtels de charme traditionnels, avec une cour", "Dans des maisons d'hôtes à la campagne", "Une nuit insolite : yourte, maison ronde en terre, temple", "Peu importe"]),
+  M("reve", "voyage", "Ce qui te fait le plus rêver en Chine ?", ["Les paysages et la nature", "L'histoire et les monuments", "Les animaux", "Les spectacles", "La nourriture", "Les villes modernes et leurs lumières", "Les traditions et la culture", "Le shopping", "Me détendre et me faire chouchouter"]),
 
-  C("l-pekin", "lieux", "Nord", "Pékin", "La Cité interdite, la Grande Muraille, les palais et les ruelles anciennes. La capitale incontournable.", "Forbidden City", "北京"),
-  C("l-xian", "lieux", "Centre", "Xi'an", "L'armée de terre cuite, les remparts et un grand quartier musulman plein de street food halal.", "Terracotta Army", "西安"),
-  C("l-guilin", "lieux", "Sud", "Guilin et Yangshuo", "Des centaines de montagnes en pain de sucre au bord de la rivière. Les paysages des peintures chinoises.", "Yangshuo County", "桂林"),
-  C("l-shanghai", "lieux", "Est", "Shanghai", "La ville futuriste, le Bund illuminé et les villages sur l'eau tout autour.", "The Bund", "上海"),
-  C("l-chengdu", "lieux", "Sud-ouest", "Chengdu", "La ville des pandas géants, des salons de thé et de la vie tranquille.", "Chengdu Research Base of Giant Panda Breeding", "熊猫"),
-  C("l-zhangjiajie", "lieux", "Hunan", "Zhangjiajie", "Des milliers de piliers de pierre dans la brume. Ils ont inspiré les montagnes du film Avatar.", "Zhangjiajie National Forest Park", "张家界"),
-  C("l-hangzhou", "lieux", "Est", "Hangzhou", "Le lac de l'Ouest, ses jardins et ses plantations de thé. Très calme et très beau.", "West Lake", "杭州"),
-  C("l-suzhou", "lieux", "Est", "Suzhou", "Les plus beaux jardins classiques de Chine, avec des canaux et des maisons blanches.", "Humble Administrator's Garden", "苏州"),
-  C("l-chongqing", "lieux", "Sud-ouest", "Chongqing", "Une ville géante sur les collines, avec des néons partout et un métro qui traverse un immeuble.", "Hongyadong", "重庆"),
-  C("l-yunnan", "lieux", "Sud-ouest", "Lijiang et Dali", "Des vieilles villes en bois au pied de montagnes enneigées, et des peuples aux costumes colorés.", "Old Town of Lijiang", "丽江"),
-  C("l-huangshan", "lieux", "Anhui", "Huangshan, la Montagne Jaune", "Des pics de granit au-dessus d'une mer de nuages, et des villages anciens comme des peintures.", "Huangshan", "黄山"),
-  C("l-hongkong", "lieux", "Sud", "Hong Kong", "Les gratte-ciel, les îles, les dauphins roses et une ambiance très différente du reste de la Chine.", "Victoria Harbour", "香港"),
-  C("l-jiuzhaigou", "lieux", "Sichuan", "Jiuzhaigou", "Une vallée de lacs turquoise et de cascades, encore plus belle en automne.", "Jiuzhaigou", "九寨沟", ["Plus beau en automne"]),
-  C("l-dunhuang", "lieux", "Gansu", "Dunhuang", "Le désert de la Route de la soie : dunes de sable, oasis en croissant et balade à dos de chameau.", "Crescent Lake (Dunhuang)", "敦煌", ["Loin"]),
-  C("l-zhangye", "lieux", "Gansu", "Les montagnes arc-en-ciel de Zhangye", "Des collines rayées de rouge, d'orange et de jaune, comme peintes à la main.", "Zhangye National Geopark", "张掖", ["Loin"]),
-  C("l-kashgar", "lieux", "Xinjiang", "Kashgar", "Une ville de la Route de la soie, musulmane, avec des bazars et une cuisine ouïghoure entièrement halal.", "Kashgar", "喀什", ["Très loin"]),
-  C("l-guizhou", "lieux", "Guizhou", "Guizhou", "Des cascades immenses et des villages miao en bois accrochés aux collines. Peu de touristes.", "Huangguoshu Waterfall", "贵州", ["Peu de monde"]),
-  C("l-xishuangbanna", "lieux", "Yunnan", "Xishuangbanna", "La jungle tropicale, des temples bouddhistes dorés et des éléphants sauvages.", "Xishuangbanna Dai Autonomous Prefecture", "西双版纳"),
-  C("l-mongolie", "lieux", "Mongolie-Intérieure", "Les prairies de Mongolie", "Dormir sous une yourte, monter à cheval et voir l'herbe à perte de vue.", "Hulunbuir", "草原", ["En été"]),
-  C("l-tulou", "lieux", "Fujian", "Les maisons rondes du Fujian", "D'immenses maisons rondes en terre où vivent des villages entiers. On peut y dormir.", "Fujian tulou", "土楼"),
-  C("l-harbin", "lieux", "Nord-est", "Harbin et son festival de glace", "Des châteaux entiers sculptés dans la glace et illuminés la nuit. Il fait jusqu'à -25 °C.", "Harbin International Ice and Snow Sculpture Festival", "冰雪", ["En hiver seulement"]),
-  C("l-datong", "lieux", "Shanxi", "Le temple suspendu", "Un temple de 1 500 ans accroché à une falaise, près de grottes remplies de bouddhas sculptés.", "Hanging Temple", "悬空寺", ["Peu de monde"]),
+  L("l-pekin", "Nord", "Pékin", "北京", "Forbidden City",
+    "La capitale impériale et une très grande ville moderne : des avenues immenses, des palais rouges et dorés, et de vieilles ruelles où l'on vit encore comme avant.",
+    ["La Grande Muraille, à une heure et demie de la ville", "La Cité interdite, le palais des empereurs", "Le Temple du Ciel, où les habitants font du tai-chi le matin", "Le Palais d'été et son grand lac", "Les hutongs, les ruelles anciennes", "Un opéra de Pékin"],
+    [["Combien de jours", "3 à 4"], ["Meilleure saison", "Printemps et automne"], ["Halal", "Beaucoup, surtout autour de la mosquée Niujie"]]),
+  L("l-xian", "Centre", "Xi'an", "西安", "Terracotta Army",
+    "L'ancienne capitale de la Chine pendant plus de mille ans, et le point de départ de la Route de la soie. La vieille ville est entourée de remparts, et une grande communauté musulmane y vit.",
+    ["L'armée de terre cuite et ses milliers de soldats", "Le tour des remparts à vélo", "Le quartier musulman et sa street food le soir", "La Grande Mosquée, construite comme un temple chinois", "La Grande Pagode de l'oie sauvage", "Un grand spectacle de la dynastie Tang"],
+    [["Combien de jours", "2 à 3"], ["Depuis Pékin", "Environ 4 h 30 de train à grande vitesse"], ["Halal", "Partout : la ville idéale pour manger"]]),
+  L("l-guilin", "Sud", "Guilin et Yangshuo", "桂林", "Yangshuo County",
+    "La campagne de carte postale : des centaines de pics en pain de sucre, des rivières calmes, des buffles et des rizières. On y vit au rythme lent, et Yangshuo s'anime le soir.",
+    ["La croisière sur la rivière Li", "Le radeau de bambou sur la rivière Yulong", "Le vélo entre les rizières", "Les rizières en terrasses de Longji", "Le spectacle de nuit sur la rivière", "La grotte de la Flûte de roseau"],
+    [["Combien de jours", "3 à 4"], ["Meilleure saison", "D'avril à octobre, quand tout est vert"], ["Halal", "Surtout des restaurants de nouilles de Lanzhou"]]),
+  L("l-shanghai", "Est", "Shanghai", "上海", "The Bund",
+    "La ville la plus moderne et la plus internationale de Chine : des gratte-ciel futuristes, des rues à l'européenne, et des lumières partout la nuit.",
+    ["Le Bund illuminé la nuit", "La vue depuis la Shanghai Tower", "Le jardin Yu et la vieille ville", "Les rues de l'ancienne concession française", "Un village sur l'eau, à une heure", "Un spectacle d'acrobaties", "Disneyland Shanghai"],
+    [["Combien de jours", "3"], ["Bonus", "Suzhou et Hangzhou sont à 30 min et 1 h de train"], ["Halal", "Oui, il faut chercher un peu"]]),
+  L("l-chengdu", "Sud-ouest", "Chengdu", "熊猫", "Chengdu Research Base of Giant Panda Breeding",
+    "La ville la plus détendue de Chine : on y passe des heures dans les salons de thé, on joue au mahjong au parc, et surtout, c'est le pays des pandas géants.",
+    ["La base des pandas géants, tôt le matin", "Une journée de soigneuse de pandas à Dujiangyan", "L'opéra du Sichuan et ses changements de visage", "Un après-midi dans un salon de thé", "Le Grand Bouddha de Leshan, sculpté dans la falaise", "Le mont Qingcheng et ses temples dans la forêt"],
+    [["Combien de jours", "3 à 4"], ["Bon à savoir", "La cuisine est très pimentée, il faut demander « pas épicé »"], ["Pandas", "Plus actifs tôt le matin"]]),
+  L("l-zhangjiajie", "Hunan", "Zhangjiajie", "张家界", "Zhangjiajie National Forest Park",
+    "Un paysage qui ne ressemble à rien d'autre : des milliers de piliers de pierre couverts d'arbres, qui sortent de la brume. On y vient pour la nature et les vues.",
+    ["Les piliers de pierre qui ont inspiré Avatar", "L'ascenseur Bailong, collé à la falaise", "Le pont de verre au-dessus du canyon", "La montagne Tianmen et son arche géante", "Le plus long téléphérique de montagne"],
+    [["Combien de jours", "2 à 3"], ["Bon à savoir", "Beaucoup de marches et de hauteurs"], ["Foule", "Plus calme en semaine"]]),
+  L("l-hangzhou", "Est", "Hangzhou", "杭州", "West Lake",
+    "Une ville romantique et calme autour d'un grand lac bordé de saules, de ponts et de pagodes, avec des collines couvertes de théiers.",
+    ["La barque sur le lac de l'Ouest", "Le vélo sur les digues du lac", "Les plantations de thé Longjing", "Le temple Lingyin et ses sculptures dans la roche", "Un spectacle de nuit sur le lac"],
+    [["Combien de jours", "1 à 2"], ["Depuis Shanghai", "Environ 1 h de train"], ["Meilleure saison", "Le printemps"]]),
+  L("l-suzhou", "Est", "Suzhou", "苏州", "Humble Administrator's Garden",
+    "On l'appelle la Venise de l'Orient : des canaux, des ponts de pierre, des maisons blanches aux toits noirs et les plus beaux jardins classiques de Chine.",
+    ["Le jardin de l'Administrateur humble", "Le jardin du Maître des filets", "La rue Pingjiang, au bord du canal", "Une promenade en barque", "Le musée de Suzhou, très moderne"],
+    [["Combien de jours", "1"], ["Depuis Shanghai", "Environ 30 min de train"], ["Ambiance", "Très calme"]]),
+  L("l-chongqing", "Sud-ouest", "Chongqing", "重庆", "Hongyadong",
+    "Une ville géante construite sur des collines, au bord du Yangtsé. Des immeubles empilés, des ponts et des néons partout : on se croirait dans un film de science-fiction.",
+    ["Hongyadong, illuminé la nuit", "Le métro qui traverse un immeuble", "Le téléphérique au-dessus du fleuve", "Une croisière de nuit sur le Yangtsé", "Les ponts naturels de Wulong, à quelques heures"],
+    [["Combien de jours", "2"], ["Bon à savoir", "Beaucoup d'escaliers, et très chaud en été"], ["Cuisine", "La fondue la plus pimentée de Chine"]]),
+  L("l-yunnan", "Sud-ouest", "Lijiang et Dali", "丽江", "Old Town of Lijiang",
+    "Des vieilles villes en bois avec des canaux, au pied de montagnes enneigées. Les peuples naxi et bai y vivent avec leurs costumes colorés. Le rythme est très doux.",
+    ["La vieille ville de Lijiang le soir", "La montagne du Dragon de jade", "Le village de Shuhe, plus calme", "Le tour du lac Erhai à vélo, à Dali", "Les trois pagodes de Dali", "Les gorges du Saut du tigre"],
+    [["Combien de jours", "4 à 5 pour les deux villes"], ["Bon à savoir", "En altitude, autour de 2 000 m : il fait frais"], ["Ambiance", "Très calme"]]),
+  L("l-huangshan", "Anhui", "Huangshan, la Montagne Jaune", "黄山", "Huangshan",
+    "La montagne la plus célèbre de Chine : des pics de granit, des pins tordus et une mer de nuages. Au pied, des villages anciens qui ressemblent à des peintures à l'encre.",
+    ["Le lever de soleil sur la mer de nuages", "Une nuit dans un hôtel au sommet", "Les téléphériques entre les pics", "Les villages anciens de Hongcun et Xidi"],
+    [["Combien de jours", "2 à 3"], ["Bon à savoir", "Des milliers de marches"], ["Foule", "À éviter pendant les vacances chinoises"]]),
+  L("l-hongkong", "Sud", "Hong Kong", "香港", "Victoria Harbour",
+    "Des gratte-ciel collés aux montagnes et à la mer, un mélange de Chine et d'Angleterre, et une ville qui ne dort jamais.",
+    ["Victoria Peak et la vue sur la baie", "La traversée de la baie en ferry", "Les dauphins roses sauvages de Lantau", "Le Grand Bouddha en téléphérique", "Le village de pêcheurs de Tai O", "Le marché de nuit de Temple Street"],
+    [["Combien de jours", "3"], ["Bon à savoir", "On passe une frontière avec le passeport, et on paie en dollars de Hong Kong"], ["Internet", "Google et WhatsApp y marchent"]]),
+  L("l-jiuzhaigou", "Sichuan", "Jiuzhaigou", "九寨沟", "Jiuzhaigou",
+    "Une vallée de montagne protégée, avec des lacs turquoise si clairs qu'on voit les arbres au fond, des cascades et des villages tibétains.",
+    ["Le lac des Cinq fleurs", "Les grandes cascades de Nuorilang", "Les villages tibétains et leurs drapeaux de prière", "Les bassins colorés de Huanglong, tout près"],
+    [["Combien de jours", "2"], ["Meilleure saison", "L'automne, pour les couleurs"], ["Accès", "Depuis Chengdu"]]),
+  L("l-dunhuang", "Gansu", "Dunhuang", "敦煌", "Crescent Lake (Dunhuang)",
+    "Une oasis au milieu du désert, sur l'ancienne Route de la soie : des dunes dorées, un lac en forme de croissant et des grottes couvertes de peintures anciennes.",
+    ["Les dunes et le lac du Croissant", "Le chameau au coucher du soleil", "Les grottes de Mogao et leurs peintures bouddhistes", "Le marché de nuit"],
+    [["Combien de jours", "2 à 3"], ["Accès", "Loin : plutôt en avion"], ["Bon à savoir", "Très chaud en été, froid en hiver"]]),
+  L("l-zhangye", "Gansu", "Les montagnes arc-en-ciel de Zhangye", "张掖", "Zhangye National Geopark",
+    "Un paysage irréel : des collines rayées de rouge, d'orange, de jaune et de vert, surtout magnifiques au coucher du soleil.",
+    ["Le géoparc Danxia au coucher du soleil", "Le temple du Grand Bouddha couché", "Les temples creusés dans la falaise de Mati"],
+    [["Combien de jours", "1 à 2"], ["Bon à savoir", "Souvent combiné avec Dunhuang"], ["Accès", "Loin"]]),
+  L("l-kashgar", "Xinjiang", "Kashgar", "喀什", "Kashgar",
+    "Une ville de la Route de la soie qui ressemble plus à l'Asie centrale qu'à la Chine : des bazars, des mosquées, et une cuisine ouïghoure entièrement halal.",
+    ["La vieille ville et ses ruelles", "Le grand bazar", "La mosquée Id Kah", "Le marché aux bestiaux du dimanche", "Le lac Karakul, au pied des montagnes"],
+    [["Accès", "Très loin : plusieurs heures d'avion"], ["Bon à savoir", "Beaucoup de contrôles de sécurité dans la région"], ["Halal", "Tout est halal"]]),
+  L("l-guizhou", "Guizhou", "Guizhou", "贵州", "Huangguoshu Waterfall",
+    "Une province verte et montagneuse, avec des cascades géantes et des villages en bois des peuples miao et dong. Très peu de touristes étrangers.",
+    ["La grande cascade de Huangguoshu", "Le village miao de Xijiang, aux mille maisons", "Les villages dong et leurs ponts couverts", "Les collines de Wanfenglin"],
+    [["Combien de jours", "3 à 4"], ["Bon à savoir", "Peu de gens parlent anglais"], ["Foule", "Très peu de monde"]]),
+  L("l-xishuangbanna", "Yunnan", "Xishuangbanna", "西双版纳", "Xishuangbanna Dai Autonomous Prefecture",
+    "La Chine tropicale, près du Laos : la jungle, des temples bouddhistes dorés, la culture dai et des éléphants sauvages.",
+    ["La vallée des éléphants sauvages", "Le jardin botanique tropical", "Les temples bouddhistes", "Le grand marché de nuit", "La fête de l'eau, à la mi-avril"],
+    [["Combien de jours", "3"], ["Bon à savoir", "Chaud toute l'année"], ["Accès", "Depuis Kunming, en train ou en avion"]]),
+  L("l-mongolie", "Mongolie-Intérieure", "Les prairies de Mongolie", "草原", "Hulunbuir",
+    "La steppe à perte de vue, des troupeaux de chevaux, des yourtes et un ciel immense, rempli d'étoiles la nuit.",
+    ["Une nuit en yourte", "Une balade à cheval", "Le ciel étoilé", "Le festival mongol de juillet, avec courses de chevaux et lutte"],
+    [["Meilleure saison", "De juin à septembre seulement"], ["Bon à savoir", "Hiver glacial"], ["Combien de jours", "2 à 3"]]),
+  L("l-tulou", "Fujian", "Les maisons rondes du Fujian", "土楼", "Fujian tulou",
+    "Dans la campagne, d'immenses maisons rondes en terre, construites comme des forteresses, où vivent encore des villages entiers.",
+    ["Le groupe de Tianluokeng, vu d'en haut", "Le village de Yunshuiyao, au bord de la rivière", "Une nuit dans une maison ronde", "L'île de Gulangyu, à Xiamen, tout près"],
+    [["Combien de jours", "1 à 2"], ["Accès", "Depuis Xiamen"], ["Ambiance", "Très calme"]]),
+  L("l-harbin", "Nord-est", "Harbin et son festival de glace", "冰雪", "Harbin International Ice and Snow Sculpture Festival",
+    "Une ville du nord à l'architecture russe qui, en hiver, se transforme en conte de fées : des châteaux entiers sculptés dans la glace et illuminés.",
+    ["La ville de glace illuminée le soir", "Les sculptures de neige géantes", "La rue Centrale et ses façades russes", "La cathédrale Sainte-Sophie"],
+    [["Quand", "De janvier à février seulement"], ["Bon à savoir", "Entre -20 et -30 °C"], ["Combien de jours", "2"]]),
+  L("l-datong", "Shanxi", "Datong et le temple suspendu", "悬空寺", "Hanging Temple",
+    "La Chine ancienne, loin de la foule : un temple de 1 500 ans accroché à une falaise et des grottes remplies de dizaines de milliers de bouddhas sculptés.",
+    ["Le temple suspendu", "Les grottes de Yungang", "Les remparts de la vieille ville", "Des parties sauvages de la Grande Muraille"],
+    [["Combien de jours", "1 à 2"], ["Depuis Pékin", "Environ 2 h de train"], ["Foule", "Peu de monde"]]),
 
   C("pk-muraille", "pekin", "Pékin", "La Grande Muraille à Mutianyu", "Une partie restaurée et moins bondée. On monte en télécabine et on peut redescendre en luge.", "Mutianyu", "长城"),
   C("pk-nuit-muraille", "pekin", "Près de Pékin", "Dormir près de la Grande Muraille", "Une nuit dans un village au pied de la muraille, pour la voir au lever du soleil sans personne.", "Jinshanling", "长城"),
@@ -296,10 +372,24 @@ function photo(title) {
     .catch(() => null);
   return pending[title];
 }
+/* Les images envoyées par Louis (img/<id>.jpg) passent avant Wikipédia. */
+const locales = {};
+function imageLocale(id) {
+  if (locales[id] !== undefined) return Promise.resolve(locales[id]);
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => { locales[id] = im.src; res(im.src); };
+    im.onerror = () => { locales[id] = null; res(null); };
+    im.src = "img/" + id + ".jpg";
+  });
+}
+function imageDe(q) {
+  return imageLocale(q.id).then((u) => u ? { u, wiki: false } : photo(q.w).then((w) => ({ u: w, wiki: true })));
+}
 function prechargerSuivantes(i) {
   for (let k = i + 1; k <= i + 3 && k < Q.length; k++) {
     const q = Q[k];
-    if (q.type === "card") photo(q.w).then((u) => { if (u) { const im = new Image(); im.src = u; } });
+    if (q.type === "card") imageDe(q).then(({ u, wiki }) => { if (u && wiki) { const im = new Image(); im.src = u; } });
   }
 }
 
@@ -354,7 +444,7 @@ function introSection(i) {
   $("#prev").addEventListener("click", () => ouvrirEtape(i - 1, false));
   $("#next").addEventListener("click", () => etape(i));
   window.scrollTo(0, 0);
-  if (q.type === "card") photo(q.w);
+  if (q.type === "card") imageDe(q);
 }
 
 function etape(i) {
@@ -363,7 +453,12 @@ function etape(i) {
   if (q.type === "card") {
     const v = st.a[q.id];
     app.innerHTML = h + '<article class="card"><div class="ph"><span class="fb" lang="zh-CN" aria-hidden="true">' + esc(q.zh) + '</span><img alt="" id="img"><span class="cr" id="cr" hidden>Photo : Wikipédia</span></div>' +
-      '<div class="in"><span class="where">' + esc(q.where) + "</span><h2>" + esc(q.t) + "</h2><p>" + esc(q.d) + "</p>" +
+      '<div class="in"><span class="where">' + esc(q.where) + "</span><h2>" + esc(q.t) + "</h2>" +
+      (q.inc
+        ? '<p class="lbl">L\'ambiance</p><p>' + esc(q.d) + "</p>" +
+          '<p class="lbl">Les incontournables</p><ul class="inc">' + q.inc.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+          '<div class="infos">' + q.info.map(([k, v]) => '<div><span>' + esc(k) + "</span><b>" + esc(v) + "</b></div>").join("") + "</div>"
+        : "<p>" + esc(q.d) + "</p>") +
       (q.tags.length ? '<div class="tags">' + q.tags.map((t) => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>" : "") +
       "</div></article>" + '<p class="ask">Ça te fait envie ?</p>';
     setBar('<div class="vote" role="group" aria-label="Ta réponse">' + VOTES.slice().map((o) =>
@@ -376,9 +471,9 @@ function etape(i) {
     }));
     $("#skip").addEventListener("click", () => { delete st.a[q.id]; save(); ouvrirEtape(i + 1); });
     const img = $("#img");
-    photo(q.w).then((u) => {
+    imageDe(q).then(({ u, wiki }) => {
       if (!u || !document.body.contains(img)) return;
-      img.onload = () => { img.classList.add("ok"); const cr = $("#cr"); if (cr) cr.hidden = false; };
+      img.onload = () => { img.classList.add("ok"); const cr = $("#cr"); if (cr) cr.hidden = !wiki; };
       img.onerror = () => { img.remove(); };
       img.src = u;
     });
@@ -387,7 +482,8 @@ function etape(i) {
     const multi = q.type === "multi";
     let cur = st.a[q.id];
     if (multi && !Array.isArray(cur)) cur = [];
-    app.innerHTML = h + "<h2>" + esc(q.t) + "</h2>" + (q.hint ? '<p class="muted small">' + esc(q.hint) + "</p>" : "") +
+    app.innerHTML = h + "<h2>" + esc(q.t) + "</h2>" +
+      (multi ? '<p class="pill multi">✓✓ Plusieurs réponses possibles : coche tout ce qui te plaît</p>' : '<p class="pill">Une seule réponse</p>') +
       '<div class="opts" role="group">' + q.opts.map((o, k) => {
         const on = multi ? cur.includes(k) : cur === k;
         return '<button type="button" class="opt' + (multi ? "" : " round") + '" data-k="' + k + '" aria-pressed="' + on + '"><span class="box" aria-hidden="true">✓</span><span>' + esc(o) + "</span></button>";
@@ -401,7 +497,6 @@ function etape(i) {
         const peuImporte = q.opts[k] === "Peu importe";
         if (a.includes(k)) a = a.filter((x) => x !== k);
         else {
-          if (q.max && a.length >= q.max) { err.textContent = "Tu as déjà choisi " + q.max + " réponses. Retire-en une pour en choisir une autre."; err.hidden = false; return; }
           if (peuImporte) a = [k]; else a = a.filter((x) => q.opts[x] !== "Peu importe").concat(k);
         }
         err.hidden = true;
