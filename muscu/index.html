@@ -420,6 +420,15 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .duo-pulse{width:10px;height:10px;border-radius:50%;background:#ff7a28;flex:none;box-shadow:0 0 0 0 rgba(255,122,40,.6);animation:duoP 1.6s infinite}
 .duo-pulse.on{background:#3ddc97;box-shadow:0 0 0 0 rgba(61,220,151,.6)}
 @keyframes duoP{0%{box-shadow:0 0 0 0 rgba(255,122,40,.55)}70%{box-shadow:0 0 0 9px rgba(255,122,40,0)}100%{box-shadow:0 0 0 0 rgba(255,122,40,0)}}
+.duo-actb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}.duo-actb span{color:var(--mute);font-size:20px;line-height:1}
+.act-day{margin-bottom:18px}.act-dt{font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);margin:0 2px 8px}
+.act-s{padding:12px 14px;border-radius:16px;background:rgba(127,127,127,.08);margin-bottom:10px}
+.act-h{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.act-h b{font-size:15px}
+.act-st{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(127,127,127,.12)}.act-st.ok{color:var(--ok)}.act-st.mid{color:#ff9f1a}.act-st.ko{color:var(--mute)}.act-st.live{color:#ff7a28}
+.act-sum{font-size:12.5px;color:var(--mute);margin:3px 0 10px}
+.act-tl{border-left:2px solid rgba(139,109,255,.35);margin-left:4px;padding-left:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.act-tl span,.act-end span{display:inline-block;width:44px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}.act-tl em{font-style:normal;color:var(--mute);font-size:12px}
+.act-end{margin-top:8px;font-size:13.5px;font-weight:700}
 
 </style>
 </head>
@@ -1654,7 +1663,7 @@ function openCart(){const items=cartItems(),chk=S.cartChk;
   try{if(navigator.share){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(txt);toast('Liste copiée');}catch(e){toast('Impossible de partager ici');}};}
 
 /* À deux : ce que l'appli de Louis partage avec Kira (séances seulement : dates, noms, durées) */
-const DUO_CFG={testCopy:true,off:()=>DEMO_ON,me:'louis',myName:'Louis',otTg:3,pushLabel:'🔔 Recevoir les messages de Kira et le défi en notification',ot:'kira',otName:'Kira',fem:true,
+const DUO_CFG={viewAct:true,testCopy:true,off:()=>DEMO_ON,me:'louis',myName:'Louis',otTg:3,pushLabel:'🔔 Recevoir les messages de Kira et le défi en notification',ot:'kira',otName:'Kira',fem:true,
  mine(){const k=todayKey(),ws=weekStart(k),W=weekProj(k),from=addDays(ws,-56),d={};
   const st0=(S.profile&&S.profile.start)||'';
   S.logs.forEach(l=>{if(l.date>=from&&l.date<=k&&l.date>=st0&&DAYS[l.day])(d[l.date]=d[l.date]||[]).push({t:DAYS[l.day].t,m:Math.round((l.dur||0)/60)});});
@@ -1787,6 +1796,36 @@ function duoLiveHTML(){const L=DUO_LIVE,N=esc(DUO_CFG.otName);if(!L||!L.ts)retur
  if(fresh)return `<span class="duo-pulse on"></span><div class="duo-lt"><b>${N} est sur l’appli</b></div>`;
  return `<span class="duo-dot"></span><div class="duo-lt"><small>${N} vu${DUO_CFG.fem?'e':''} ${duoAgo(L.ts)}</small></div>`;}
 function duoLiveShow(){const e=document.getElementById('duoLive');if(!e)return;const h=duoLiveHTML();e.innerHTML=h;e.style.display=h?'':'none';}
+
+/* ---------- Journal détaillé des séances (écrit par l'appli de Kira, lu dans celle de Louis) ---------- */
+function duoAct(ev){
+ if(!DUO_CFG.logAct||!duoOn()||duoPrev())return;const k=todayKey();
+ const ts=Math.max(Date.now(),(duoAct.last||0)+1);duoAct.last=ts;
+ fetch(DUO_URL+'/duo/'+DUO_CODE+'/act/'+DUO_CFG.me+'/'+k+'.json',{method:'POST',body:JSON.stringify(Object.assign({},ev,{ts})),keepalive:true}).catch(()=>{});
+ if(ev.e==='start'&&DUO.actClean!==k){DUO.actClean=k;duoSave();
+  fetch(DUO_URL+'/duo/'+DUO_CODE+'/act/'+DUO_CFG.me+'.json?shallow=true').then(r=>r.json()).then(o=>{const cut=addDays(k,-14);Object.keys(o||{}).forEach(d=>{if(d<cut)fetch(DUO_URL+'/duo/'+DUO_CODE+'/act/'+DUO_CFG.me+'/'+d+'.json',{method:'DELETE'}).catch(()=>{});});}).catch(()=>{});}
+}
+function duoHM(ts,tz){try{return new Intl.DateTimeFormat('fr-FR',{timeZone:tz||undefined,hour:'2-digit',minute:'2-digit'}).format(new Date(ts));}catch(e){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}}
+async function duoOpenAct(){
+ const N=esc(DUO_CFG.otName),tz=DUO.ot&&DUO.ot.tz;
+ openSheet(`<div class="grab"></div><h2>📋 Les séances de ${N} en détail</h2><p class="hint" style="margin:-4px 0 12px">Les 14 derniers jours. Visible seulement dans ton appli.</p><div id="duoActB"><p class="hint">Chargement…</p></div>`);
+ let all=null;try{all=await duoReq('/act/'+DUO_CFG.ot);}catch(e){}
+ const box=el('duoActB');if(!box)return;
+ if(!all){box.innerHTML=`<p class="hint">${navigator.onLine?`Rien pour l’instant : le détail apparaît dès que ${N} commence une séance avec la nouvelle version de son appli.`:'Pas de connexion.'}</p>`;return;}
+ const k=todayKey(),live=DUO_LIVE&&Date.now()-(DUO_LIVE.ts||0)<75000&&DUO_LIVE.a==='s';
+ const days=Object.keys(all).sort().reverse();
+ box.innerHTML=days.map(d=>{const evs=Object.values(all[d]||{}).filter(x=>x&&x.ts).sort((a,b)=>a.ts-b.ts);
+  const ss=[];evs.forEach(x=>{if(x.e==='start'||!ss.length)ss.push({st:x,ev:[]});const c=ss[ss.length-1];if(x.e!=='start')c.ev.push(x);});
+  const lbl=d===k?'Aujourd’hui':d===addDays(k,-1)?'Hier':(()=>{try{const t=new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1);}catch(e){return d;}})();
+  return `<div class="act-day"><div class="act-dt">${esc(lbl)}</div>${ss.map((S0,si)=>{const st=S0.st,end=S0.ev.find(x=>['end','part','stop'].includes(x.e));const last=S0.ev.length?S0.ev[S0.ev.length-1]:st;
+   const isLast=d===k&&si===ss.length-1;const sec=end?end.sec:Math.round(((last.ts||st.ts)-st.ts)/1000);
+   const status=end?(end.e==='end'?['ok','✅ Terminée']:end.e==='part'?(end.tot&&end.ex>=end.tot?['ok','✅ Exercices finis (sans le retour au calme)']:['mid','⏸️ Arrêtée en cours']):['ko','✋ Arrêtée sans exercice compté']):isLast&&live?['live','🟠 En cours']:['ko','📴 Appli fermée pendant la séance'];
+   const exs=S0.ev.filter(x=>x.e==='ex');
+   return `<div class="act-s"><div class="act-h"><b>${esc(st.k||'Séance')}</b><span class="act-st ${status[0]}">${status[1]}</span></div>
+    <div class="act-sum">${duoHM(st.ts,tz)}${end||!live?' – '+duoHM((end||last).ts,tz):''} · ${Math.max(1,Math.round(sec/60))} min${end&&end.tot?` · ${end.ex}/${end.tot} exercices`:''}</div>
+    <div class="act-tl">${exs.map(x=>`<div><span>${duoHM(x.ts,tz)}</span>${esc(x.n||'')}${x.ph?` <em>${esc(x.ph)}</em>`:''}</div>`).join('')||'<div><span></span>Aucun exercice commencé</div>'}
+    ${end?`<div class="act-end"><span>${duoHM(end.ts,tz)}</span>${end.e==='end'?'Séance terminée':'Séance arrêtée'}</div>`:''}</div></div>`;}).join('')}</div>`;}).join('');
+}
 /* ---------- calculs du défi ---------- */
 function duoWeekCount(u,ws){if(!u||!u.d)return 0;let n=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(u.d[d]&&u.d[d].length)n++;}return n;}
 function duoStreak(me,ot,k){
@@ -1829,7 +1868,7 @@ function duoCard(){
   <div class="duo-tr"><div class="duo-who"><span class="duo-av ot sm">${OI}</span>${N}<em>${b}/${ot.tg}</em></div><div class="duo-segs">${segs(b,ot.tg,'ot')}</div></div>
   <p class="duo-ml">${msg}</p>${sr?`<span class="duo-sr">🔥 ${sr} semaine${sr>1?'s':''} réussie${sr>1?'s':''} d’affilée</span>`:''}
  </div>
- <button class="btn ghost small duo-btn" data-duo="cheer">💬 Encourager ${N}</button>${duoPushRow()}</div>`;
+ <button class="btn ghost small duo-btn" data-duo="cheer">💬 Encourager ${N}</button>${DUO_CFG.viewAct?`<button class="duo-actb" data-duo="act">📋 Ses séances en détail <span>›</span></button>`:''}${duoPushRow()}</div>`;
  return h;}
 /* ---------- encouragements ---------- */
 function duoCheer(){
@@ -1858,6 +1897,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(
  else if(duoPrev()&&act==='link'){act='push';if(typeof closeSheet==='function'&&document.getElementById('sheetBg'))closeSheet();}
  if(act==='cheer')duoCheer();
  else if(act==='push')duoEnablePush();
+ else if(act==='act')duoOpenAct();
  else if(act==='link'){DUO.linked=1;DUO.hideLink=0;duoSave();duoStart();if(document.getElementById('sheetBg')&&typeof closeSheet==='function')closeSheet();if(duoPushState()==='off')duoEnablePush();DUO_CFG.rerender();setTimeout(()=>duoSync(true),400);}
  else if(act==='unlink'){DUO.linked=0;DUO.hideLink=1;DUO.push=0;duoSave();duoReq('/push/'+DUO_CFG.me,{method:'DELETE'}).catch(()=>{});if(typeof closeSheet==='function')closeSheet();DUO_CFG.rerender();toast('Appli déliée : plus rien n’est partagé');}
  else if(act==='nolink'){e.preventDefault();DUO.hideLink=1;duoSave();duoStart();DUO_CFG.rerender();setTimeout(()=>duoSync(true),300);}
