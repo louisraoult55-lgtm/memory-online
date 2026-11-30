@@ -414,6 +414,12 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .duo-tl{display:block;margin-top:12px;font-size:12.5px;color:var(--mute);font-weight:700}.duo-tl input{display:block;width:100%;margin-top:5px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600}
 .duo-tst{color:var(--acc);font-weight:700;text-decoration:none}.duo-nh{margin-top:10px}
 .duo-chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;line-height:1.35;color:var(--mute)}.duo-chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.duo-live{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(61,220,151,.10)}
+.duo-live:has(.duo-dot){background:transparent;padding:0 2px;margin-top:-6px}
+.duo-lt{display:flex;flex-direction:column;min-width:0}.duo-lt b{font-size:14px}.duo-lt small{font-size:12.5px;color:var(--mute);margin-top:1px}
+.duo-pulse{width:10px;height:10px;border-radius:50%;background:#ff7a28;flex:none;box-shadow:0 0 0 0 rgba(255,122,40,.6);animation:duoP 1.6s infinite}
+.duo-pulse.on{background:#3ddc97;box-shadow:0 0 0 0 rgba(61,220,151,.6)}
+@keyframes duoP{0%{box-shadow:0 0 0 0 rgba(255,122,40,.55)}70%{box-shadow:0 0 0 9px rgba(255,122,40,0)}100%{box-shadow:0 0 0 0 rgba(255,122,40,0)}}
 
 </style>
 </head>
@@ -1656,6 +1662,11 @@ const DUO_CFG={testCopy:true,off:()=>DEMO_ON,me:'louis',myName:'Louis',otTg:3,pu
   return {tz,n:(S.profile&&S.profile.prenom)||'Louis',tg:Object.values(weekPlan()).filter(Boolean).length||6,st:(S.profile&&S.profile.start)||k,wk,wk_ws:ws,d};},
  home(){const v=el('v-home');return !!v&&v.classList.contains('on')&&!el('lg');},
  rerender(){if(typeof render==='function')render();}};
+/* En direct : ce que Louis fait en ce moment */
+DUO_CFG.notifyStart=true;
+DUO_CFG.live=function(){const C=S.cur;if(!C||!el('lg'))return {a:'on'};const i=curPos(),it=C.items[i];if(!it)return {a:'s',k:DAYS[C.day].t};
+ const j=it.sets.findIndex(s=>!s.done),n=it.sets.length;
+ return {a:'s',k:DAYS[C.day].t,ex:EXI[it.id]?EXI[it.id].n:'',set:'série '+(j<0?n:j+1)+'/'+n,rest:C.restEnd>Date.now()?1:0};};
 
 /* ================= À deux : Louis (Ma muscu) ⇄ Kira (Ma coach sportive) =================
    Même fichier dans les deux applis. Chaque appli définit DUO_CFG avant ce fichier :
@@ -1721,12 +1732,59 @@ function duoPushRow(){const st=duoPushState(),N=esc(DUO_CFG.otName),pv=duoPrev()
 function duoMaybePush(){if(!duoOn()||duoPrev())return;try{const m=JSON.stringify(Object.assign({},DUO_CFG.mine(),{up:0}));if(m!==DUO.last)setTimeout(()=>duoSync(true),50);}catch(e){}}
 let duoStarted=false;
 function duoStart(){if(duoStarted||!duoOn())return;duoStarted=true;
+ setInterval(()=>duoLiveTick(),3000);setInterval(duoLiveShow,15000);duoLiveListen();
+ document.addEventListener('visibilitychange',()=>{duoLiveTick(true);if(document.visibilityState==='visible')duoLiveListen();else duoLiveStop();});
+ window.addEventListener('pagehide',()=>{duoLiveTick(true);});
  setTimeout(()=>duoSync(true),300);
  setInterval(()=>{if(document.visibilityState==='visible')duoSync();},30000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')duoSync(true);});
  window.addEventListener('online',()=>duoSync(true));
 }
-duoStart();
+
+/* ---------- En direct : qui est sur l'appli, et que fait-il ---------- */
+let duoLiveLast='',duoLiveSent=0,DUO_LIVE=null,duoES=null,duoLiveFirst=true,duoPollT=null;
+const duoLiveUrl=w=>DUO_URL+'/duo/'+DUO_CODE+'/live/'+w+'.json';
+function duoLiveTick(force){
+ if(!duoOn()||duoPrev()||!DUO_CFG.live)return;
+ const vis=document.visibilityState==='visible';let st;try{st=vis?DUO_CFG.live():{a:'off'};}catch(e){return;}
+ const j=JSON.stringify(st),now=Date.now();
+ if(!force&&j===duoLiveLast&&now-duoLiveSent<25000)return;
+ let was=null;try{was=duoLiveLast?JSON.parse(duoLiveLast).a:null;}catch(e){}
+ if(st.a==='s'&&was!=='s')duoOnStart(st);
+ duoLiveLast=j;duoLiveSent=now;
+ fetch(duoLiveUrl(DUO_CFG.me),{method:'PUT',body:JSON.stringify(Object.assign({},st,{ts:now})),keepalive:true}).catch(()=>{});
+}
+/* séance lancée : prévenir l'autre si sa séance du jour n'est pas encore faite (une fois par jour) */
+function duoOtDue(ot){if(!ot||!Array.isArray(ot.days))return false;
+ const l=duoLoc(ot.tz),st=ot.st||'',isPl=k=>ot.days.map(Number).includes(new Date(k+'T12:00:00Z').getUTCDay())&&k>=st,dn=k=>!!(ot.d&&ot.d[k]&&ot.d[k].length);
+ if(dn(l.date))return false;if(isPl(l.date))return true;
+ for(let i=1;i<=2;i++){const d=addDays(l.date,-i);if(d<st||dn(d))return false;if(isPl(d))return true;}return false;}
+function duoLoc(tz){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz||'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>(p.find(x=>x.type===t)||{}).value;return {date:g('year')+'-'+g('month')+'-'+g('day'),min:(+g('hour'))*60+(+g('minute'))};}catch(e){return {date:todayKey(),min:new Date().getHours()*60};}}
+function duoOnStart(st){
+ if(!DUO_CFG.notifyStart||!duoPushOn())return;const ot=DUO.ot,k=todayKey();
+ if(DUO.startN===k||!duoOtDue(ot))return;const l=duoLoc(ot.tz);if(l.min<11*60||l.min>=22*60)return;
+ DUO.startN=k;duoSave();
+ duoNotify('🏋️ '+DUO_CFG.myName+' s’entraîne',`${DUO_CFG.myName} vient de commencer sa séance${st.k?' '+st.k:''}. Tu fais la tienne en même temps ? 💪`);
+}
+function duoLiveSet(v){const old=DUO_LIVE;DUO_LIVE=v;
+ if(!duoLiveFirst&&v&&v.a==='s'&&(!old||old.a!=='s')&&Date.now()-(v.ts||0)<90000)toast('🏋️ '+DUO_CFG.otName+' vient de commencer sa séance');
+ duoLiveFirst=false;duoLiveShow();
+ if(v&&v.ts&&(!DUO.ot||v.ts>(DUO.ot.up||0)+45000||(old&&old.a==='s'&&v.a!=='s')))setTimeout(()=>duoSync(!DUO.ot||(old&&old.a==='s'&&v.a!=='s')),300);}
+function duoLiveListen(){
+ if(!duoOn()||duoES||document.visibilityState!=='visible')return;
+ if(typeof EventSource==='function'){
+  duoES=new EventSource(duoLiveUrl(DUO_CFG.ot));
+  const on=e=>{try{const m=JSON.parse(e.data);if(m.path==='/')duoLiveSet(e.type==='patch'?Object.assign({},DUO_LIVE,m.data):m.data);else{const v=Object.assign({},DUO_LIVE);v[m.path.replace(/^\//,'')]=m.data;duoLiveSet(v);}}catch(x){}};
+  duoES.addEventListener('put',on);duoES.addEventListener('patch',on);
+ }else{const poll=()=>fetch(duoLiveUrl(DUO_CFG.ot),{cache:'no-store'}).then(r=>r.json()).then(duoLiveSet).catch(()=>{});poll();duoPollT=setInterval(poll,8000);}
+}
+function duoLiveStop(){if(duoES){duoES.close();duoES=null;}if(duoPollT){clearInterval(duoPollT);duoPollT=null;}}
+function duoLiveHTML(){const L=DUO_LIVE,N=esc(DUO_CFG.otName);if(!L||!L.ts)return '';
+ const fresh=Date.now()-L.ts<75000&&L.a!=='off';
+ if(fresh&&L.a==='s')return `<span class="duo-pulse"></span><div class="duo-lt"><b>${N} fait sa séance en ce moment</b><small>${[L.k,L.ex,L.set,L.rest?'en pause':''].filter(Boolean).map(esc).join(' · ')}</small></div>`;
+ if(fresh)return `<span class="duo-pulse on"></span><div class="duo-lt"><b>${N} est sur l’appli</b></div>`;
+ return `<span class="duo-dot"></span><div class="duo-lt"><small>${N} vu${DUO_CFG.fem?'e':''} ${duoAgo(L.ts)}</small></div>`;}
+function duoLiveShow(){const e=document.getElementById('duoLive');if(!e)return;const h=duoLiveHTML();e.innerHTML=h;e.style.display=h?'':'none';}
 /* ---------- calculs du défi ---------- */
 function duoWeekCount(u,ws){if(!u||!u.d)return 0;let n=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(u.d[d]&&u.d[d].length)n++;}return n;}
 function duoStreak(me,ot,k){
@@ -1760,6 +1818,7 @@ function duoCard(){
  const st=duoPrev()?'👁 aperçu':wait?'en attente':'à jour '+duoAgo(ot.up||DUO.at);
  h+=`<div class="card duo${done?' win':''}">
  <div class="duo-h"><div class="duo-avs"><span class="duo-av me">${MI}</span><span class="duo-av ot">${OI}</span></div><div class="duo-ht"><b>Avec ${N}</b><small>${st}</small></div></div>
+ <div id="duoLive" class="duo-live"${duoLiveHTML()?'':' style="display:none"'}>${duoLiveHTML()}</div>
  <div class="duo-today">${wait?`<span class="duo-dot"></span><span>${N} n’a pas encore ouvert la nouvelle version de son appli : sa partie s’affichera dès qu’${DUO_CFG.fem?'elle':'il'} l’ouvrira.${navigator.onLine?'':' (Tu es hors connexion.)'}</span>`:today}</div>
  <div class="duo-week">${strip}</div>
  <div class="duo-ch">
@@ -1803,6 +1862,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(
  else if(act==='test'){e.preventDefault();(async()=>{try{const r=await fetch(DUO_PUSH+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:duoPushKey(),title:'🔔 Test',body:duoPrev()?'Notification de test reçue sur ta copie (aperçu). Kira ne reçoit rien.':'Les notifications marchent ! Tu recevras ici les messages de '+DUO_CFG.otName+' et le défi à deux.'})});const j=await r.json();
   if(j.ok)toast('Notification envoyée : elle arrive dans quelques secondes');else if(j.why==='nosub'||j.why==='gone'){DUO.push=0;duoSave();DUO_CFG.rerender();toast('Ton téléphone n’est plus inscrit : réactive les notifications');}else toast('Le service n’a pas pu l’envoyer ('+(j.why||j.status||'erreur')+')');}catch(x){toast('Pas de connexion au service de notifications');}})();}
  else if(act==='read'){DUO.inbox=DUO.inbox.filter(m=>m.id!==b.dataset.id);duoSave();DUO_CFG.rerender();}},true);
+/* démarrage (en dernier : tout doit être déclaré avant) */
+duoStart();
 
 /* ================= Accueil, réglages, rappels ================= */
 function startOnboarding(edit){const P=S.profile||{};const ob=document.createElement('div');ob.id='ob';ob.className='ob';
