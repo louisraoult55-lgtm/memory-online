@@ -171,6 +171,12 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .opts.multi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .opts.multi .opt{padding:13px 12px;font-size:15px;border-radius:14px}
 .opts.multi .opt:last-child{grid-column:1/-1}
+.fg{margin-bottom:16px}.fg-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);margin:0 2px 8px}.fg-t span{font-size:17px}
+.fg-c{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font:inherit;font-size:15px;font-weight:600;color:inherit;line-height:1.2;text-align:left;transition:border-color .15s,background .15s}
+.fchip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.fchip.on::before{content:'✓ ';font-weight:800}
+.fg-none{display:block;margin:6px auto 0}
 .fiche-cta{border-color:#f3c3cc}
 .fiche{position:fixed;inset:0;z-index:55;background:#fff;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
 .fi-in{max-width:560px;margin:0 auto}
@@ -535,7 +541,7 @@ function computeStats(months){
     reveilsMoy:avg(wk),nuitsReveils:wk.filter(x=>x>=2).length,nuitsWk:wk.length,endormLong:en.filter(d=>d.sl.endorm==='60'||d.sl.endorm==='90').length,nuitsEn:en.length,
     mauvaises:days.filter(d=>d.sl&&d.sl.qual==='mauvais').length};
   const pasD=days.filter(d=>d.pas!=null);const pas={n:pasD.length,moy:avg(pasD.map(d=>d.pas))};
-  const fdD=days.filter(d=>Array.isArray(d.aliments));const food={n:fdD.length,c:{}};fdD.forEach(d=>d.aliments.forEach(x=>food.c[x]=(food.c[x]||0)+1));
+  const fdD=days.filter(d=>Array.isArray(d.aliments));const food={n:fdD.length,c:{},s:{}};fdD.forEach(d=>{foodCats(d.aliments).forEach(x=>food.c[x]=(food.c[x]||0)+1);d.aliments.forEach(x=>{if(FOODL[x])food.s[x]=(food.s[x]||0)+1;});});
   const egD=days.filter(d=>d.energie!=null),hmD=days.filter(d=>d.humeur!=null);
   const moral={eN:egD.length,eMoy:avg(egD.map(d=>d.energie)),eBas:egD.filter(d=>d.energie<=3).length,hN:hmD.length,hMoy:avg(hmD.map(d=>d.humeur)),hBas:hmD.filter(d=>d.humeur<=3).length};
   // traitement
@@ -564,7 +570,7 @@ function computeStats(months){
   cmp('Pas et énergie',d=>d.pas==null?null:d.pas>=7000,'energie','Jours à 7 000 pas ou plus','Jours à moins de 7 000 pas',M('énergie moyenne'));
   cmp('Sommeil et énergie',d=>d.sommeil==null?null:d.sommeil<6,'energie','Après une nuit de moins de 6 h','Après une nuit de 6 h ou plus',M('énergie moyenne'));
   cmp('Douleurs et moral',d=>(d.ventre==null&&d.tete==null)?null:Math.max(d.ventre||0,d.tete||0)>=6,'humeur','Jours avec une douleur à 6/10 ou plus','Autres jours',M('moral moyen'));
-  Object.keys(FOOD).forEach(f=>{const has=d=>Array.isArray(d.aliments)?d.aliments.includes(f):null;const lab=FOOD[f];cmp(lab+' et mal au ventre',has,'ventre','Jours avec : '+lab.toLowerCase(),'Jours sans',{minDiff:1});if(['alcool','cafe','sucre','saute'].includes(f))cmp(lab+' et mal de tête',has,'tete','Jours avec : '+lab.toLowerCase(),'Jours sans',{minDiff:1});});
+  Object.keys(FOOD).forEach(f=>{const has=d=>Array.isArray(d.aliments)?foodCats(d.aliments).has(f):null;const lab=FOOD[f];cmp(lab+' et mal au ventre',has,'ventre','Jours avec : '+lab.toLowerCase(),'Jours sans',{minDiff:1});if(['alcool','cafe','sucre','saute'].includes(f))cmp(lab+' et mal de tête',has,'tete','Jours avec : '+lab.toLowerCase(),'Jours sans',{minDiff:1});});
   links.sort((a,b)=>Math.abs(b.mA-b.mB)-Math.abs(a.mA-a.mB));
   const notes=days.filter(d=>d.b&&d.b.note).map(d=>({k:d.k,note:d.b.note}));
   return {start,end,nb,days,bilans,hasData:days.some(d=>!d.none),ventre:painStat('ventre'),tete:painStat('tete'),autres,meds:Object.values(meds).sort((a,b)=>b.n-a.n),eps,transit,sommeil,moral,food,pas,trs,cyc,lengths,durees,links,notes};
@@ -620,7 +626,7 @@ function dayLines(k){
     p.push(`<div class="kv"><span>Règles :</span> ${(REGLES[b.regles]||'Non').toLowerCase()}</div>`);
     if(b.activite)p.push(`<div class="kv"><span>Activité :</span> ${ACT[b.activite].toLowerCase()}</div>`);
     if(typeof b.pas==='number')p.push(`<div class="kv"><span>Pas :</span> ${b.pas.toLocaleString('fr-FR')}</div>`);
-    if(Array.isArray(b.aliments))p.push(`<div class="kv"><span>Repas :</span> ${b.aliments.length?esc(b.aliments.map(x=>FOOD[x]||x).join(', ').toLowerCase()):'rien de particulier'}</div>`);
+    if(Array.isArray(b.aliments))p.push(`<div class="kv"><span>Repas :</span> ${b.aliments.length?esc(b.aliments.map(foodLbl).join(', ').toLowerCase()):'rien de particulier'}</div>`);
   }
   if(b&&b.flux&&fluxText(b.flux))p.push(`<div class="kv"><span>Abondance :</span> ${esc(fluxText(b.flux))}</div>`);
   if(b&&Array.isArray(b.cycle)&&b.cycle.length)p.push(`<div class="kv"><span>Signes du cycle :</span> ${esc(cycSymText(b.cycle))}</div>`);
@@ -722,7 +728,20 @@ const STRESS_LBL=v=>v<=2?'Calme':v<=4?'Un peu tendue':v<=6?'Stressée':v<=8?'Tr�
 const stressEnum=v=>v==null?null:v<=3?'faible':v<=6?'moyen':'eleve';
 const STRESS_N={faible:2,moyen:5,eleve:8};
 const DRAFT=KEY+'.draft';
-const FOOD={laitiers:'Produits laitiers',gluten:'Pain, pâtes, gluten',gras:'Gras ou frit',epice:'Épicé',sucre:'Très sucré',alcool:'Alcool',cafe:'Café ou boisson énergisante',legumes:'Fruits et légumes',saute:'Repas sauté'};
+const FOOD={laitiers:'Produits laitiers',gluten:'Gluten (pain, pâtes…)',viande:'Viande rouge',legsec:'Légumineuses',crudites:'Crudités',gras:'Gras ou frit',epice:'Épicé',sucre:'Très sucré',alcool:'Alcool',cafe:'Café ou boisson énergisante',legumes:'Fruits et légumes',saute:'Repas sauté'};
+/* Ce qu'elle coche : de vrais aliments, rangés par famille. Chacun est relié aux familles du Résumé (FOOD) */
+const FOODG=[
+ ['🍗','Protéines',{poulet:['Poulet'],dinde:['Dinde'],boeuf:['Bœuf, steak, viande hachée',['viande']],agneau:['Agneau, mouton',['viande']],merguez:['Merguez, saucisses',['viande','gras']],poisson:['Poisson'],frmer:['Fruits de mer'],oeufs:['Œufs'],legsecs:['Lentilles, pois chiches, haricots',['legsec']]}],
+ ['🍚','Glucides',{pain:['Pain',['gluten']],pates:['Pâtes',['gluten']],riz:['Riz'],semoule:['Semoule, couscous, boulgour',['gluten']],pdt:['Pommes de terre'],frites:['Frites',['gras']],cereales:['Céréales, flocons d’avoine',['gluten']]}],
+ ['🥦','Légumes et fruits',{legverts:['Légumes verts',['legumes']],crud:['Crudités, salade composée',['legumes','crudites']],legcuits:['Autres légumes cuits, soupe',['legumes']],fruits:['Fruits',['legumes']]}],
+ ['🧀','Produits laitiers',{lait:['Lait',['laitiers']],fromage:['Fromage',['laitiers']],yaourt:['Yaourt, fromage blanc',['laitiers']]}],
+ ['🍟','Gras et sucré',{friture:['Friture, fast-food',['gras']],sauces:['Sauces, mayonnaise, crème',['gras']],gateaux:['Gâteaux, viennoiseries, biscuits',['sucre','gluten']],bonbons:['Chocolat, bonbons',['sucre']],sodas:['Sodas, jus sucrés',['sucre']]}],
+ ['☕','Boissons et autres',{cafe:['Café',['cafe']],the:['Thé'],energ:['Boisson énergisante',['cafe']],epice:['Plat épicé',['epice']],alcool:['Alcool',['alcool']],saute:['J’ai sauté un repas',['saute']]}]
+];
+const FOODL={},FOODC={};FOODG.forEach(([,,m])=>Object.entries(m).forEach(([k,[l,c]])=>{FOODL[k]=l;FOODC[k]=c||[];}));
+/* familles d'une journée (marche aussi avec les anciens bilans, qui stockaient directement les familles) */
+function foodCats(arr){const r=new Set();(arr||[]).forEach(x=>{if(FOODC[x])FOODC[x].forEach(c=>r.add(c));else if(FOOD[x])r.add(x);});return r;}
+const foodLbl=x=>FOODL[x]||FOOD[x]||x;
 const STEPS={
   slT:{ic:'sommeil',emo:'🌙',q:'Ta nuit dernière',sub:'À quelle heure tu t’es couchée, et réveillée ?',type:'sleep'},
   slE:{ic:'endormissement',emo:'⏳',q:'Combien de temps pour t’endormir ?',type:'choice',map:ENDORM},
@@ -746,7 +765,7 @@ const STEPS={
   humeur:{ic:'humeur',emo:'🌤️',q:'Ton moral aujourd’hui',sub:'0 = très mal · 10 = très bien',type:'gauge',lbl:HUMEUR_LBL,inv:true},
   pas:{ic:'pas',emo:'👣',q:'Combien de pas aujourd’hui ?',sub:'Le chiffre est dans l’app Santé de ton iPhone (onglet Résumé, « Pas »)',type:'number'},
   act:{ic:'sport',emo:'👟',q:'Tu as bougé aujourd’hui ?',type:'choice',map:{aucune:'Non, pas vraiment',marche:'Oui, de la marche',sport:'Oui, du sport'}},
-  food:{ic:'repas',emo:'🍽️',q:'Qu’as-tu mangé aujourd’hui ?',sub:'Coche ce qui correspond, plusieurs choix possibles',type:'multi',map:FOOD,none:'Rien de particulier'},
+  food:{ic:'repas',emo:'🍽️',q:'Qu’as-tu mangé aujourd’hui ?',sub:'Coche tout ce que tu as mangé ou bu dans la journée',type:'foods',none:'Je ne sais plus'},
   note:{ic:'note',emo:'✏️',q:'Quelque chose à ajouter ?',sub:'Un repas inhabituel, une soirée, un autre symptôme… (facultatif)',type:'note'},
   slEnd:{ic:'qualite',emo:'✨',q:'Ta nuit',sub:'Vérifie et enregistre',type:'sleepEnd'},
   recap:{ic:'bravo',emo:'✅',q:'C’est presque fini',sub:'Vérifie, touche une ligne pour la modifier',type:'recap'}
@@ -825,7 +844,7 @@ function recapHTML(){
   if(BLEED.includes(a.regles))rows.push(['Abondance',esc(fluxText({plein:a.rFlux,caillots:a.rCaill,nuit:a.rNuit}))||'—','rFlux']);
   rows.push(['Signes du cycle',Array.isArray(a.cyc)?esc(cap(cycSymText(a.cyc))):'—','cyc']);
   traitements().forEach(t=>{const v=a['tr:'+t.id];rows.push([esc(t.nom),v==='oui'?'Pris ✓':v==='non'?'Oublié':'—','tr:'+t.id]);});
-  rows.push(['Stress',a.stress==null?'—':a.stress+'/10 · '+STRESS_LBL(a.stress).toLowerCase(),'stress'],['Énergie',a.energie==null?'—':`<b style="color:${gc(a.energie,true)}">${a.energie}/10</b> · `+ENERGIE_LBL(a.energie).toLowerCase(),'energie'],['Moral',a.humeur==null?'—':`<b style="color:${gc(a.humeur,true)}">${a.humeur}/10</b> · `+HUMEUR_LBL(a.humeur).toLowerCase(),'humeur'],['Activité',a.act?ACT[a.act]:'—','act'],['Pas',a.pas==null?'—':a.pas.toLocaleString('fr-FR')+' pas','pas'],['Repas',a.food==null?'—':a.food.length?esc(a.food.map(x=>FOOD[x]).join(', ')):'Rien de particulier','food'],['Note',a.note&&a.note.trim()?esc(a.note.trim()):'—','note']);
+  rows.push(['Stress',a.stress==null?'—':a.stress+'/10 · '+STRESS_LBL(a.stress).toLowerCase(),'stress'],['Énergie',a.energie==null?'—':`<b style="color:${gc(a.energie,true)}">${a.energie}/10</b> · `+ENERGIE_LBL(a.energie).toLowerCase(),'energie'],['Moral',a.humeur==null?'—':`<b style="color:${gc(a.humeur,true)}">${a.humeur}/10</b> · `+HUMEUR_LBL(a.humeur).toLowerCase(),'humeur'],['Activité',a.act?ACT[a.act]:'—','act'],['Pas',a.pas==null?'—':a.pas.toLocaleString('fr-FR')+' pas','pas'],['Repas',a.food==null?'—':a.food.length?esc(a.food.map(foodLbl).join(', ')):'Rien de particulier','food'],['Note',a.note&&a.note.trim()?esc(a.note.trim()):'—','note']);
   return rows.map(([l,v,s])=>{const ok=s==='slT'||steps.includes(s);return `<button class="rc-row"${ok?` data-w="goto" data-s="${s}"`:' disabled'}><span>${l}</span><b class="rc-v">${v}</b>${ok?'<i>›</i>':''}</button>`;}).join('');
 }
 function drawStep(dir){
@@ -842,6 +861,10 @@ function drawStep(dir){
     foot=`<button class="wz-skip" data-w="skip">${cur!=null?'Suivant':'Passer cette question'}</button>`;}
   else if(st.type==='number'){body=`<div class="num-wrap"><input type="number" id="wzNum" inputmode="numeric" min="0" max="100000" step="1" placeholder="Ex. 6500" value="${a[id]==null?'':a[id]}"><span>pas</span></div>`;
     foot=`<button class="btn" data-w="next">Suivant</button><button class="wz-skip" data-w="numSkip">Je ne sais pas</button>`;}
+  else if(st.type==='foods'){const cur=Array.isArray(a[id])?a[id]:null;
+    body=FOODG.map(([ic,t,m])=>`<div class="fg"><div class="fg-t"><span>${ic}</span>${t}</div><div class="fg-c">${Object.entries(m).map(([v,[l]])=>`<button class="fchip${cur&&cur.includes(v)?' on':''}" data-w="mopt" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`).join('')
+      +`<button class="wz-skip fg-none" data-w="fnone">${st.none}</button>`;
+    foot=`<button class="btn" data-w="next">${cur==null?'Passer':cur.length?'Suivant ('+cur.length+')':'Suivant'}</button>`;}
   else if(st.type==='multi'){const cur=Array.isArray(a[id])?a[id]:null;
     body=`<div class="opts multi">${Object.entries(st.map).map(([v,l])=>`<button class="opt${cur&&cur.includes(v)?' on':''}" data-w="mopt" data-v="${v}"><span>${l}</span><i class="chk"></i></button>`).join('')}<button class="opt${cur&&!cur.length?' on':''}" data-w="mopt" data-v="__none"><span>${st.none}</span><i class="chk"></i></button></div>`;
     foot=`<button class="btn" data-w="next">${cur==null?'Passer':'Suivant'}</button>`;}
@@ -886,6 +909,7 @@ function wizClick(e){
     case 'mopt':{const v=b.dataset.v;if(v==='__none')a[id]=[];else{const arr=Array.isArray(a[id])?a[id].slice():[];const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);a[id]=arr.length?arr:null;}saveDraft();drawStep();break;}
     case 'skip':goNext();break;
     case 'numSkip':a[id]=null;goNext();break;
+    case 'fnone':a[id]=null;saveDraft();goNext();break;
     case 'next':if(stepMeta(id).type==='gauge'&&a[id]==null)a[id]=0;if(id==='slT')a.slSkip=false;goNext();break;
     case 'slSkip':if(W.mode==='sleep'){closeWizard(false);break;}a.slSkip=true;W.fromRecap=false;W.i=wSteps().indexOf('ventre');saveDraft();drawStep('fwd');break;
     case 'goto':{const t=b.dataset.s;if(t==='slT'){W.slForce=true;a.slSkip=false;}W.fromRecap=true;W.i=wSteps().indexOf(t);drawStep('fwd');break;}
@@ -1825,7 +1849,7 @@ function summaryBody(st,print){
   const Mo=st.moral;
   if(Mo.eN||Mo.hN){h+=`<h3>Énergie et moral</h3>`;if(Mo.eN)h+=`<div class="kv">Énergie moyenne : <b>${fr(Mo.eMoy)}/10</b> sur ${Mo.eN} jours · jours très fatiguée (3/10 ou moins) : <b>${Mo.eBas}</b></div>`;if(Mo.hN)h+=`<div class="kv">Moral moyen : <b>${fr(Mo.hMoy)}/10</b> sur ${Mo.hN} jours · jours de moral bas (3/10 ou moins) : <b>${Mo.hBas}</b></div>`;}
   if(st.pas&&st.pas.n)h+=`<h3>Activité</h3><div class="kv">Pas par jour en moyenne : <b>${Math.round(st.pas.moy).toLocaleString('fr-FR')}</b> sur ${st.pas.n} jours renseignés</div>`;
-  if(st.food.n){const fc=Object.entries(FOOD).filter(([v])=>st.food.c[v]).map(([v,l])=>l+' : <b>'+st.food.c[v]+'</b> j');h+=`<h3>Alimentation</h3><div class="kv">${fc.join(' · ')||'Rien de particulier noté'}</div><div class="hint">Sur ${st.food.n} jours renseignés</div>`;}
+  if(st.food.n){const fc=Object.entries(FOOD).filter(([v])=>st.food.c[v]).map(([v,l])=>l+' : <b>'+st.food.c[v]+'</b> j');const top=Object.entries(st.food.s).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([v,n])=>esc(FOODL[v])+' : <b>'+n+'</b> j');h+=`<h3>Alimentation</h3><div class="kv">${fc.join(' · ')||'Rien de particulier noté'}</div>${top.length?`<div class="kv"><span>Le plus souvent :</span> ${top.join(' · ')}</div>`:''}<div class="hint">Sur ${st.food.n} jours renseignés</div>`;}
   h+=`<h3>Cycles</h3>`;
   if(!st.cyc.length)h+=`<p class="hint">Aucun début de règles noté sur cette période.</p>`;
   else{
@@ -1925,7 +1949,7 @@ function dayCompact(k){
   if(b){const m=[];if(typeof b.energie==='number')m.push('énergie '+b.energie+'/10');if(typeof b.humeur==='number')m.push('moral '+b.humeur+'/10');if(b.stress)m.push('stress '+(typeof b.stressN==='number'?b.stressN+'/10':STRESS[b.stress].toLowerCase()));kv('Forme',m.join(' · '));
     const a=['règles '+(REGLES[b.regles]||'Non').toLowerCase()];if(b.activite)a.push('activité : '+ACT[b.activite].toLowerCase());if(typeof b.pas==='number')a.push(b.pas.toLocaleString('fr-FR')+' pas');kv('Corps',a.join(' · '));
     if(b.flux&&fluxText(b.flux))kv('Abondance',esc(fluxText(b.flux)));if(Array.isArray(b.cycle))kv('Signes du cycle',esc(cycSymText(b.cycle)));
-    if(Array.isArray(b.aliments))kv('Repas',b.aliments.length?esc(b.aliments.map(x=>FOOD[x]||x).join(', ').toLowerCase()):'rien de particulier');}
+    if(Array.isArray(b.aliments))kv('Repas',b.aliments.length?esc(b.aliments.map(foodLbl).join(', ').toLowerCase()):'rien de particulier');}
   const tr=traitements().filter(t=>pr[t.id]!=null);if(tr.length)kv('Traitement',tr.map(t=>esc(t.nom)+(pr[t.id]?' pris ✓':' oublié')).join(', '));
   if(b&&b.note)kv('Note',esc(b.note));
   return L.join('');
@@ -2199,13 +2223,13 @@ function demoDb(){
   const TS=(n,h,m)=>{const x=new Date(t0);x.setDate(x.getDate()-n);x.setHours(h,m||0,0,0);return x.getTime();};
   // 7 jours, d’il y a 6 jours jusqu’à aujourd’hui
   const J=[
-    {n:6,ventre:3,tete:0,sel:{n:1,consistance:'billes',taille:'petit',difficulte:'effort',sang:'non',douleur:'non'},regles:'non',energie:5,humeur:6,stressN:4,al:['laitiers'],pas:4200,sl:['23:40','07:10','30','1','moyen'],pris:true,note:''},
-    {n:5,ventre:6,tete:4,sel:{n:0},regles:'non',energie:4,humeur:5,stressN:6,al:['laitiers','sucre'],pas:3100,sl:['00:30','07:10','60','2','mauvais'],pris:true,note:'Ballonnée tout l’après-midi après le fromage.'},
-    {n:4,ventre:7,tete:6,sel:{n:0},regles:'non',energie:3,humeur:4,stressN:7,al:['gras','cafe'],pas:2600,sl:['01:15','07:15','90','3','mauvais'],pris:false,note:''},
-    {n:3,ventre:8,tete:3,sel:{n:1,consistance:'billes',taille:'petit',difficulte:'tres',sang:'papier',douleur:'oui'},regles:'abondantes',energie:2,humeur:3,stressN:6,al:['sucre'],pas:1800,sl:['00:10','07:10','60','2','mauvais'],pris:true,note:'Début des règles, très mal le matin.'},
-    {n:2,ventre:7,tete:5,sel:{n:0},regles:'abondantes',energie:2,humeur:3,stressN:5,al:['sucre','cafe'],pas:2200,sl:['23:50','07:10','60','2','moyen'],pris:true,note:''},
-    {n:1,ventre:4,tete:2,sel:{n:1,consistance:'dure',taille:'moyen',difficulte:'effort',sang:'non',douleur:'non'},regles:'moyennes',energie:4,humeur:5,stressN:4,al:['legumes'],pas:5300,sl:['23:20','07:10','30','1','moyen'],pris:true,note:''},
-    {n:0,ventre:2,tete:0,sel:{n:1,consistance:'normale',taille:'moyen',difficulte:'facile',sang:'non',douleur:'non'},regles:'legeres',energie:6,humeur:7,stressN:3,al:['legumes'],pas:7400,sl:['23:00','07:10','15','1','bon'],pris:true,note:'Meilleure journée de la semaine, petite marche.'},
+    {n:6,ventre:3,tete:0,sel:{n:1,consistance:'billes',taille:'petit',difficulte:'effort',sang:'non',douleur:'non'},regles:'non',energie:5,humeur:6,stressN:4,al:['boeuf','semoule','fromage','yaourt'],pas:4200,sl:['23:40','07:10','30','1','moyen'],pris:true,note:''},
+    {n:5,ventre:6,tete:4,sel:{n:0},regles:'non',energie:4,humeur:5,stressN:6,al:['poulet','riz','fromage','yaourt','gateaux'],pas:3100,sl:['00:30','07:10','60','2','mauvais'],pris:true,note:'Ballonnée tout l’après-midi après le fromage.'},
+    {n:4,ventre:7,tete:6,sel:{n:0},regles:'non',energie:3,humeur:4,stressN:7,al:['boeuf','semoule','friture','cafe'],pas:2600,sl:['01:15','07:15','90','3','mauvais'],pris:false,note:''},
+    {n:3,ventre:8,tete:3,sel:{n:1,consistance:'billes',taille:'petit',difficulte:'tres',sang:'papier',douleur:'oui'},regles:'abondantes',energie:2,humeur:3,stressN:6,al:['poulet','riz','gateaux'],pas:1800,sl:['00:10','07:10','60','2','mauvais'],pris:true,note:'Début des règles, très mal le matin.'},
+    {n:2,ventre:7,tete:5,sel:{n:0},regles:'abondantes',energie:2,humeur:3,stressN:5,al:['boeuf','semoule','gateaux','cafe'],pas:2200,sl:['23:50','07:10','60','2','moyen'],pris:true,note:''},
+    {n:1,ventre:4,tete:2,sel:{n:1,consistance:'dure',taille:'moyen',difficulte:'effort',sang:'non',douleur:'non'},regles:'moyennes',energie:4,humeur:5,stressN:4,al:['poulet','riz','legverts','fruits'],pas:5300,sl:['23:20','07:10','30','1','moyen'],pris:true,note:''},
+    {n:0,ventre:2,tete:0,sel:{n:1,consistance:'normale',taille:'moyen',difficulte:'facile',sang:'non',douleur:'non'},regles:'legeres',energie:6,humeur:7,stressN:3,al:['boeuf','semoule','legverts','fruits'],pas:7400,sl:['23:00','07:10','15','1','bon'],pris:true,note:'Meilleure journée de la semaine, petite marche.'},
   ];
   J.forEach(j=>{const k=K(j.n);
     d.days[k]={ventre:j.ventre,tete:j.tete,selles:j.sel,stressN:j.stressN,stress:j.stressN>=6?'eleve':j.stressN>=4?'moyen':'faible',regles:j.regles,activite:j.pas>5000?'marche':'aucune',pas:j.pas,energie:j.energie,humeur:j.humeur,aliments:j.al,note:j.note};

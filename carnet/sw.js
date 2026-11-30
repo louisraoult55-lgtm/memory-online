@@ -1,4 +1,4 @@
-const CACHE = 'carnet-sante-v21';
+const CACHE = 'carnet-sante-v22';
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
