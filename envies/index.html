@@ -135,7 +135,7 @@ const L = (id, where, t, zh, w, d, inc, info) => ({ id, type: "card", sec: "lieu
 
 const SECTIONS = {
   voyage: { t: "Notre voyage", zh: "旅行", intro: "D'abord, quelques questions pour savoir comment tu imagines le voyage." },
-  lieux: { t: "Les endroits", zh: "地方", intro: "Voici 38 régions de Chine. Pour chacune, tu verras l'ambiance, ce qu'il y a à faire et combien de jours il faut. Dis-moi si elle te fait envie : il n'y a pas de mauvaise réponse." },
+  lieux: { t: "Les endroits", zh: "地方", intro: "Voici 39 régions de Chine. Pour chacune, tu verras l'ambiance, ce qu'il y a à faire et combien de jours il faut. Dis-moi si elle te fait envie : il n'y a pas de mauvaise réponse." },
   pekin: { t: "Pékin", zh: "北京", intro: "La capitale : la Grande Muraille, les palais des empereurs et les vieilles ruelles." },
   xian: { t: "Xi'an", zh: "西安", intro: "L'ancienne capitale impériale, avec un grand quartier musulman où tout est halal." },
   guilin: { t: "Guilin et Yangshuo", zh: "桂林", intro: "Les montagnes en pain de sucre, les rivières et les rizières du sud." },
@@ -143,6 +143,7 @@ const SECTIONS = {
   chengdu: { t: "Chengdu et le Sichuan", zh: "成都", intro: "Le pays des pandas, des salons de thé et des montagnes sacrées." },
   ailleurs: { t: "Encore ailleurs", zh: "远方", intro: "Des choses à faire dans les autres régions que tu n'as pas refusées." },
   exp: { t: "Les expériences", zh: "体验", intro: "Des choses à vivre ensemble, où qu'on soit." },
+  tech: { t: "Technologie et futur", zh: "科技", intro: "La Chine, c'est aussi un voyage dans le futur : robots, taxis sans chauffeur, trains qui flottent. Dis-moi ce qui t'amuserait." },
   food: { t: "À goûter", zh: "美食", intro: "Ce qu'on peut manger en Chine. La plupart des plats existent en version halal : il suffit de chercher 清真." },
   fin: { t: "Pour finir", zh: "最后", intro: "Les dernières questions, et c'est fini." }
 };
@@ -161,7 +162,7 @@ const Q = [
   S("hauteur", "voyage", "Les hauteurs et le vertige ?", ["J'ai le vertige, pas de ponts en verre", "Ça va, sans exagérer", "J'adore, plus c'est haut, mieux c'est"]),
   M("transport", "voyage", "Comment tu veux voyager entre les villes ?", ["En train à grande vitesse", "En avion", "En train de nuit, avec une couchette", "En voiture avec chauffeur"]),
   M("dodo", "voyage", "Où tu aimerais dormir ?", ["Dans de beaux hôtels modernes", "Dans des hôtels de charme traditionnels, avec une cour", "Dans des maisons d'hôtes à la campagne", "Une nuit insolite : yourte, maison ronde en terre, temple", "Peu importe"]),
-  M("reve", "voyage", "Ce qui te fait le plus rêver en Chine ?", ["Les paysages et la nature", "L'histoire et les monuments", "Les animaux", "Les spectacles", "La nourriture", "Les villes modernes et leurs lumières", "Les traditions et la culture", "Le shopping", "Me détendre et me faire chouchouter"]),
+  M("reve", "voyage", "Ce qui te fait le plus rêver en Chine ?", ["Les paysages et la nature", "L'histoire et les monuments", "Les animaux", "Les spectacles", "La nourriture", "Les villes modernes et leurs lumières", "Les traditions et la culture", "La technologie et les choses du futur", "Le shopping", "Me détendre et me faire chouchouter"]),
 
   L("l-pekin", "Nord", "Pékin", "北京", "Forbidden City",
     "La capitale impériale et une très grande ville moderne : des avenues immenses, des palais rouges et dorés, et de vieilles ruelles où l'on vit encore comme avant.",
@@ -304,6 +305,10 @@ const Q = [
     "Des montagnes entières sculptées en milliers de rizières en terrasses. En hiver, elles sont pleines d'eau et reflètent le ciel au lever et au coucher du soleil.",
     ["Le lever du soleil sur les rizières de Duoyishu", "Le coucher du soleil à Laohuzui", "Les villages hani et leurs maisons champignons", "Les marchés de village"],
     [["Meilleure saison", "De décembre à mars"], ["Combien de jours", "2"], ["Accès", "Loin, depuis Kunming"]]),
+  L("l-shenzhen", "Sud", "Shenzhen, la ville du futur", "深圳", "Shenzhen",
+    "Un village de pêcheurs devenu en 40 ans la capitale chinoise de la technologie : gratte-ciel, voitures électriques partout, drones et robots dans la vie de tous les jours.",
+    ["Le marché d'électronique géant de Huaqiangbei", "Le grand magasin officiel des drones DJI", "Les spectacles de drones au-dessus de la baie", "Les quartiers modernes au bord de la baie de Shenzhen"],
+    [["Combien de jours", "1 à 2"], ["Bonus", "Moins d'une demi-heure de train depuis Hong Kong"], ["Idéal pour", "Les fans de technologie"]]),
   L("l-tibet", "Tibet", "Lhassa et le Tibet", "拉萨", "Potala Palace",
     "Le Toit du monde : le palais du Potala, des monastères où les moines débattent, des pèlerins, et des lacs turquoise au milieu des plus hautes montagnes du monde.",
     ["Le palais du Potala", "Le temple du Jokhang et le tour des pèlerins", "Les débats des moines au monastère de Sera", "Le lac turquoise de Yamdrok"],
@@ -339,6 +344,7 @@ const Q = [
   C("gl-rizieres", "guilin", "Longsheng", "Les rizières en terrasses de Longji", "Des collines entières sculptées en escaliers de riz. On peut dormir dans un village.", "Longji Rice Terraces", "梯田"),
   C("gl-impression", "guilin", "Yangshuo", "Le spectacle Impression Liu Sanjie", "Un spectacle de nuit sur la rivière, avec les vraies montagnes illuminées en décor.", "Impression, Sanjie Liu", "印象"),
   C("gl-grotte", "guilin", "Guilin", "La grotte de la Flûte de roseau", "Une grotte pleine de stalactites éclairées de toutes les couleurs.", "Reed Flute Cave", "芦笛岩"),
+  C("gl-cormorans", "guilin", "Yangshuo", "Les pêcheurs aux cormorans", "Le soir, sur la rivière, de vieux pêcheurs pêchent avec des oiseaux dressés, à la lueur d'une lanterne. Une tradition de plus de 1 000 ans.", "Cormorant fishing", "鸬鹚"),
   C("gl-lever", "guilin", "Xingping", "Le lever de soleil sur les montagnes", "Monter tôt sur une colline pour voir le soleil se lever sur les pics et la brume.", "Xingping", "日出", ["Réveil très tôt"]),
 
   C("sh-bund", "shanghai", "Shanghai", "Le Bund illuminé la nuit", "La promenade au bord du fleuve, face aux gratte-ciel tout illuminés.", "The Bund", "外滩"),
@@ -384,6 +390,20 @@ const Q = [
   C("ex-shopping", "exp", "Partout", "Les marchés de soie et de perles", "Marchander des foulards en soie, des perles et des souvenirs.", "Silk", "丝绸"),
   C("ex-pandas-roux", "exp", "Chengdu", "Les pandas roux", "De petits pandas roux qui ressemblent à des peluches, souvent en liberté dans les parcs.", "Red panda", "小熊猫"),
 
+  C("ex-jubensha", "exp", "Grandes villes", "Une enquête grandeur nature", "Le jeu préféré des jeunes Chinois : on se déguise en personnages et on résout un mystère, comme un escape game géant. À trouver en anglais.", "Murder mystery game", "剧本杀"),
+  C("ex-oreilles", "exp", "Chengdu", "Le nettoyage d'oreilles au salon de thé", "Une tradition de Chengdu : un artisan passe de table en table avec ses petits outils et un diapason. Très étrange et très relaxant.", "Ear cleaning", "采耳"),
+  C("ex-sceau", "exp", "Partout", "Un sceau gravé à nos deux prénoms", "Un artisan grave nos prénoms en chinois sur un petit tampon en pierre, devant nous. Un souvenir unique.", "Seal (East Asia)", "印章"),
+  C("ex-cerisiers", "exp", "Wuhan", "Les cerisiers en fleurs de Wuhan", "Des allées entières de cerisiers roses, aussi belles qu'au Japon, et beaucoup moins connues des touristes.", "Wuhan University", "樱花", ["En mars seulement"]),
+  C("tc-robotaxi", "tech", "Pékin, Shanghai, Wuhan", "Un taxi sans chauffeur", "On le commande avec une appli, il arrive tout seul, et il n'y a personne au volant.", "Apollo Go", "无人驾驶", ["Dans certains quartiers"]),
+  C("tc-maglev", "tech", "Shanghai", "Le train qui flotte sur des aimants", "Le Maglev relie l'aéroport à la ville en environ 8 minutes, à 300 km/h, sans toucher les rails.", "Shanghai maglev train", "磁悬浮"),
+  C("tc-drones", "tech", "Selon les villes", "Un spectacle de drones", "Des milliers de drones lumineux qui dessinent des images géantes dans le ciel, la nuit.", "Drone light show", "无人机", ["Selon les dates"]),
+  C("tc-robot-hotel", "tech", "Partout", "Le robot livreur de l'hôtel", "On commande une serviette ou un repas, et un petit robot prend l'ascenseur tout seul pour l'apporter à la porte.", "Delivery robot", "机器人"),
+  C("tc-robot-resto", "tech", "Grandes villes", "Un restaurant avec des robots", "Des robots qui apportent les plats aux tables, et parfois des robots cuisiniers qui font sauter le wok.", "Robotic restaurant", "餐厅"),
+  C("tc-humanoides", "tech", "Pékin, Shanghai, Shenzhen", "Les boutiques de robots humanoïdes", "Des robots qui marchent, dansent et parlent, et des chiens robots qui font des acrobaties.", "Humanoid robot", "人形机器人"),
+  C("tc-huaqiangbei", "tech", "Shenzhen", "Le plus grand marché d'électronique du monde", "Des immeubles entiers remplis de gadgets, de drones et d'accessoires, souvent bien moins chers qu'en France.", "Huaqiangbei", "华强北"),
+  C("tc-paume", "tech", "Pékin et ailleurs", "Payer avec la paume de la main", "On pose la main au-dessus d'un lecteur et c'est payé. À essayer sur place, sans garantie que ça marche pour les touristes.", "Palm vein", "刷掌"),
+  C("tc-magasin", "tech", "Grandes villes", "Un magasin sans vendeur", "On entre, on prend ce qu'on veut, et tout se paie tout seul en sortant.", "Automated retail", "无人店"),
+  C("tc-salon", "tech", "Selon les dates", "Un grand salon de technologie", "Les nouveautés de l'année : robots, voitures électriques, écrans, intelligence artificielle.", "Trade fair", "展会", ["Selon les dates"]),
   C("fd-brochettes", "food", "Partout, surtout Xi'an", "Les brochettes d'agneau au cumin", "La street food préférée des Chinois, grillée au charbon.", "Chuan (food)", "羊肉串", ["Halal"]),
   C("fd-lanzhou", "food", "Partout", "Les nouilles de Lanzhou", "Des nouilles tirées à la main devant toi, dans un bouillon de bœuf.", "Lanzhou beef noodle soup", "拉面", ["Halal"]),
   C("fd-raviolis", "food", "Partout", "Les raviolis vapeur", "Des petits raviolis farcis au bœuf ou à l'agneau, servis dans des paniers en bambou.", "Jiaozi", "饺子", ["À trouver en halal"]),
@@ -406,7 +426,7 @@ const Q = [
 ];
 const ORDRE_LIEUX = ["l-pekin", "l-datong", "l-pingyao", "l-harbin", "l-changbaishan", "l-mongolie", "l-xian", "l-luoyang",
   "l-shanghai", "l-suzhou", "l-wuzhen", "l-hangzhou", "l-huangshan", "l-wuyuan", "l-tulou",
-  "l-guilin", "l-detian", "l-hongkong", "l-macao", "l-hainan", "l-zhangjiajie", "l-fenghuang",
+  "l-guilin", "l-detian", "l-hongkong", "l-shenzhen", "l-macao", "l-hainan", "l-zhangjiajie", "l-fenghuang",
   "l-chengdu", "l-jiuzhaigou", "l-daocheng", "l-chongqing", "l-yangtse", "l-yunnan", "l-shangrila", "l-yuanyang", "l-xishuangbanna", "l-guizhou",
   "l-tibet", "l-qinghai", "l-dunhuang", "l-zhangye", "l-kashgar", "l-kanas"];
 (function () {
@@ -426,6 +446,8 @@ Q.forEach((q) => {
   if (REG_SEC[q.sec]) q.reg = REG_SEC[q.sec];
   if (q.sec === "ailleurs") { const k = Object.keys(REG_AILLEURS).find((p) => q.id.startsWith(p)); if (k) q.reg = REG_AILLEURS[k]; }
   if (q.id === "ex-pandas-roux") q.reg = "l-chengdu";
+  if (q.id === "ex-oreilles") q.reg = "l-chengdu";
+  if (q.id === "tc-huaqiangbei") q.reg = "l-shenzhen";
 });
 const ORDER = Q.map((q) => q.id);
 const BYID = Object.fromEntries(Q.map((q) => [q.id, q]));
