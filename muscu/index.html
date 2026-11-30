@@ -1656,7 +1656,9 @@ function openCart(){const items=cartItems(),chk=S.cartChk;
 /* À deux : ce que l'appli de Louis partage avec Kira (séances seulement : dates, noms, durées) */
 const DUO_CFG={testCopy:true,off:()=>DEMO_ON,me:'louis',myName:'Louis',otTg:3,pushLabel:'🔔 Recevoir les messages de Kira et le défi en notification',ot:'kira',otName:'Kira',fem:true,
  mine(){const k=todayKey(),ws=weekStart(k),W=weekProj(k),from=addDays(ws,-56),d={};
-  S.logs.forEach(l=>{if(l.date>=from&&l.date<=k&&DAYS[l.day])(d[l.date]=d[l.date]||[]).push({t:DAYS[l.day].t,m:Math.round((l.dur||0)/60)});});
+  const st0=(S.profile&&S.profile.start)||'';
+  S.logs.forEach(l=>{if(l.date>=from&&l.date<=k&&l.date>=st0&&DAYS[l.day])(d[l.date]=d[l.date]||[]).push({t:DAYS[l.day].t,m:Math.round((l.dur||0)/60)});});
+  Object.entries(S.duoBonus||{}).forEach(([dt,t])=>{if(dt>=from&&dt<=k&&!d[dt])d[dt]=[{t,m:0}];});
   let wk='';for(let i=0;i<7;i++){const x=addDays(ws,i),y=W.days[x]||{};wk+=y.done&&y.done.length?'d':y.miss?'m':y.skip?'s':y.plan?'p':'r';}
   let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
   return {tz,n:(S.profile&&S.profile.prenom)||'Louis',tg:Object.values(weekPlan()).filter(Boolean).length||6,st:(S.profile&&S.profile.start)||k,wk,wk_ws:ws,d};},
@@ -1940,7 +1942,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  else if(a==='kcal'){S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}});
 /* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
 function genDemo(){const real=S;const st=emptyState();st.profile=JSON.parse(JSON.stringify(real.profile));st.settings=JSON.parse(JSON.stringify(real.settings));st.swap=JSON.parse(JSON.stringify(real.swap||{}));
- st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
+ st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.mig6=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
  const k=todayKey(),ws=weekStart(k),start=addDays(ws,-7);st.profile.start=start;
  const W0={squat:60,'di-barre':45,rdl:70,'dc-barre':60,'row-barre':50,'dm-halteres':16,'dc-halteres':22,'curl-incline':10,'curl-barre':25,'curl-marteau':14,'ecarte-incline':10,'el-halteres':7,'cou-extension':5,bulgare:12,
   'leg-ext-poulie':15,'leg-curl-poulie':12,'mollets-barre':60,'el-poulie':6,'ext-tri-poulie':15,'tirage-genou':35,'row-halt':24,'pullover-poulie':15,'curl-poulie':12,'face-pull':15,'squat-talons':50,'adducteurs-poulie':12,'mollets-halt':20,'ext-tri-couche':10,'pushdown':17,'row-poulie':30,'oiseau-poulie':5,'shrugs-halt':26};
@@ -1965,6 +1967,10 @@ if(!S.mig3){if(S.profile)S.profile.rest=6;S.mig3=1;save();}
 if(!S.mig4){const fix=x=>{const e=EXI[x.id];const B=e?baseOf(e):0;if(B)x.sets.forEach(st=>{if(st.w!==''&&st.w!=null)st.w=Math.max(0,Math.round((+st.w-B)*100)/100);});};S.logs.forEach(l=>l.ex.forEach(fix));if(S.cur)S.cur.items.forEach(it=>{fix(it);if(it.sg&&it.sg.w!=null&&baseOf(EXI[it.id]))it.sg.w=Math.max(0,it.sg.w-baseOf(EXI[it.id]));});S.mig4=1;save();}
 /* Louis commence le lundi 30 novembre 2026 : rien avant ne compte */
 if(!S.mig5&&!DEMO_ON){const D0='2026-11-30';if(S.profile){S.profile.start=D0;}S.logs=S.logs.filter(l=>l.date>=D0);if(S.cur&&S.cur.date<D0)S.cur=null;if(S.skip)Object.keys(S.skip).forEach(d=>{if(d<D0)delete S.skip[d];});S.mig5=1;save();}
+/* Louis commence finalement le mardi 1er décembre : lundi 30 ne compte pas pour la muscu,
+   mais compte exceptionnellement comme une séance faite dans le défi à deux */
+if(!S.mig6&&!DEMO_ON){const D1='2026-12-01',D0='2026-11-30';if(S.profile)S.profile.start=D1;S.logs=S.logs.filter(l=>l.date>=D1);if(S.cur&&S.cur.date<D1)S.cur=null;if(S.skip)Object.keys(S.skip).forEach(d=>{if(d<D1)delete S.skip[d];});
+ S.duoBonus={[D0]:'Jambes A'};S.mig6=1;save();}
 if(S.profile)autoCloseStale();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&autoCloseStale())render();});
 if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cours : touche la carte pour la reprendre'),600);}else startOnboarding();
