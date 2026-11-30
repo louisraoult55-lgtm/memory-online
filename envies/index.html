@@ -402,7 +402,7 @@ const Q = [
   T("t-reve", "fin", "Le moment dont tu rêves le plus pendant ce voyage ?", "Écris ce que tu veux…"),
   T("t-photo", "fin", "Un endroit que tu as vu en photo et que tu rêves de voir en vrai ?", "Même si tu ne connais pas son nom, décris-le…"),
   T("t-non", "fin", "Une chose que tu ne veux surtout pas faire ?", "Par exemple : trop marcher, les endroits bondés…"),
-  T("t-libre", "fin", "Autre chose à dire à Louis ?", "Une envie, une idée, un endroit que tu as vu sur internet…")
+  T("t-libre", "fin", "Autre chose à me dire ?", "Une envie, une idée, un endroit que tu as vu sur internet…")
 ];
 const ORDRE_LIEUX = ["l-pekin", "l-datong", "l-pingyao", "l-harbin", "l-changbaishan", "l-mongolie", "l-xian", "l-luoyang",
   "l-shanghai", "l-suzhou", "l-wuzhen", "l-hangzhou", "l-huangshan", "l-wuyuan", "l-tulou",
@@ -468,7 +468,7 @@ function photo(title) {
     .catch(() => null);
   return pending[title];
 }
-/* Les images envoyées par Louis (img/<id>.jpg) passent avant Wikipédia. */
+/* Les images locales (img/<id>.jpg) passent avant Wikipédia. */
 const locales = {};
 function imageLocale(id) {
   if (locales[id] !== undefined) return Promise.resolve(locales[id]);
@@ -501,7 +501,7 @@ function accueil() {
     "<p>Coucou bitch ! Je prépare notre voyage en Chine, et je veux qu'il soit exactement comme tu en rêves.</p>" +
     "<p>Je vais te montrer des endroits, des activités et des choses à goûter. Pour chacun, dis-moi si ça te fait envie. À la fin, tu m'envoies tes réponses d'un seul bouton.</p>" +
     '<p class="muted small">Ça prend environ 20 à 30 minutes. Tu peux t\'arrêter quand tu veux et reprendre plus tard : tes réponses sont gardées.</p>' +
-    "<p>Louis</p></section>";
+    "</section>";
   setBar(deja && !st.done
     ? '<button type="button" class="btn" id="go">Reprendre où je m\'étais arrêtée</button><button type="button" class="skip" id="restart">Recommencer depuis le début</button>'
     : st.done
@@ -514,7 +514,7 @@ function accueil() {
 }
 
 let introVue = {};
-const toi = (t) => /\s*\?$/.test(t) ? t.replace(/\s*\?$/, ", bitch ?") : t + ", bitch";
+const toi = (t) => /\s*\?$/.test(t) ? t.replace(/\s*\?$/, " bitch ?") : t + " bitch";
 function candidatsRang() {
   const lieux = Q.filter((q) => q.sec === "lieux");
   let c = lieux.filter((q) => st.a[q.id] === 2);
@@ -554,7 +554,7 @@ function introSection(i) {
   introVue[q.sec] = true;
   const nb = Q.filter((x, k) => x.sec === q.sec && vis(k)).length;
   app.innerHTML = header(i) + '<section class="sec-intro"><div class="zh" lang="zh-CN" aria-hidden="true">' + esc(sec.zh) + "</div><h2>" + esc(sec.t) + "</h2><p>" + esc(sec.intro) + '</p><p class="muted small">' + nb + (nb > 1 ? " questions" : " question") + "</p></section>";
-  setBar('<button type="button" class="btn" id="next">On continue, bitch</button>');
+  setBar('<button type="button" class="btn" id="next">On continue bitch</button>');
   $("#prev").addEventListener("click", () => ouvrirEtape(i - 1, false, -1));
   $("#next").addEventListener("click", () => etape(i));
   window.scrollTo(0, 0);
@@ -574,7 +574,7 @@ function etape(i) {
           '<div class="infos">' + q.info.map(([k, v]) => '<div><span>' + esc(k) + "</span><b>" + esc(v) + "</b></div>").join("") + "</div>"
         : "<p>" + esc(q.d) + "</p>") +
       (q.tags.length ? '<div class="tags">' + q.tags.map((t) => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>" : "") +
-      "</div></article>" + '<p class="ask">Ça te fait envie, bitch ?</p>';
+      "</div></article>" + '<p class="ask">Ça te fait envie bitch ?</p>';
     setBar('<div class="vote" role="group" aria-label="Ta réponse">' + VOTES.slice().map((o) =>
       '<button type="button" class="v' + o.v + '" data-v="' + o.v + '" aria-pressed="' + (v === o.v) + '"><span aria-hidden="true">' + o.e + "</span>" + esc(o.t) + "</button>").join("") + "</div>" +
       '<button type="button" class="skip" id="skip">Je ne sais pas, passer</button>');
@@ -687,9 +687,9 @@ function recap(msg) {
   const cards = Q.filter((q, k) => q.type === "card" && vis(k));
   const n = [0, 1, 2].map((v) => cards.filter((q) => st.a[q.id] === v).length);
   let html = '<div class="top"><button type="button" class="back" id="prev">‹ Dernière question</button><span class="sec">Récapitulatif</span></div>' +
-    "<h1>Tes réponses, bitch</h1>" +
+    "<h1>Tes réponses bitch</h1>" +
     '<div class="stats"><div><b>' + n[2] + '</b><span>J\'adore</span></div><div><b>' + n[1] + '</b><span>Pourquoi pas</span></div><div><b>' + n[0] + "</b><span>Non merci</span></div></div>" +
-    '<p class="muted small">Tu peux encore changer une réponse en touchant ♥, ~ ou ✕. Quand c\'est bon, envoie-les à Louis.</p>' +
+    '<p class="muted small">Tu peux encore changer une réponse en touchant ♥, ~ ou ✕. Quand c\'est bon, envoie-les-moi.</p>' +
     (msg ? '<p class="okmsg" role="status">' + esc(msg) + "</p>" : "");
   const secs = [...new Set(Q.filter((q, k) => vis(k)).map((q) => q.sec))];
   secs.forEach((s) => {
@@ -706,7 +706,7 @@ function recap(msg) {
     }).join("") + "</section>";
   });
   app.innerHTML = html;
-  setBar('<button type="button" class="btn" id="send">Envoyer mes réponses à Louis</button><p class="err" id="sendErr" hidden></p>');
+  setBar('<button type="button" class="btn" id="send">Envoyer mes réponses</button><p class="err" id="sendErr" hidden></p>');
   $("#prev").addEventListener("click", () => ouvrirEtape(Q.length - 1, false, -1));
   app.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.q, v = +b.dataset.v;
@@ -752,12 +752,12 @@ async function envoyer() {
   const err = $("#sendErr");
   const data = { title: "Mes envies de Chine", text: "Voici mes réponses pour notre voyage en Chine :", url };
   if (navigator.share) {
-    try { await navigator.share(data); recap("C'est envoyé ! Merci, bitch."); return; }
+    try { await navigator.share(data); recap("C'est envoyé ! Merci bitch."); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
-  try { await navigator.clipboard.writeText(data.text + " " + url); recap("Le lien est copié, bitch. Colle-le dans un message à Louis."); return; }
+  try { await navigator.clipboard.writeText(data.text + " " + url); recap("Le lien est copié bitch. Colle-le dans un message et envoie-le-moi."); return; }
   catch (e) {}
-  app.insertAdjacentHTML("beforeend", '<section class="card"><div class="in"><b>Copie ce lien et envoie-le à Louis :</b><div class="linkbox">' + esc(url) + "</div></div></section>");
+  app.insertAdjacentHTML("beforeend", '<section class="card"><div class="in"><b>Copie ce lien et envoie-le-moi :</b><div class="linkbox">' + esc(url) + "</div></div></section>");
   err.textContent = "Le partage automatique ne marche pas sur cet appareil : copie le lien ci-dessus.";
   err.hidden = false;
   window.scrollTo(0, document.body.scrollHeight);
