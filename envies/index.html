@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B3261E">
+<title>Mes envies de Chine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Une question à la fois, en colonne, avec une barre d'action fixe en bas. */
+:root{
+  --paper:#FBF5EE; --surface:#FFFFFF; --ink:#24170F; --muted:#76665B; --line:#EBDDD0;
+  --red:#B3261E; --red-ink:#FFFFFF; --red-soft:#F9E3DE; --gold:#9A6A00; --gold-soft:#F7EBCF; --ok:#2E7D5B; --ok-soft:#E1F1E8;
+  --display:"Fraunces","Songti SC",Georgia,serif;
+  --body:"Figtree",-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#16110E; --surface:#221A16; --ink:#F4EAE2; --muted:#B8A79B; --line:#3B2F28;
+  --red:#E3675C; --red-ink:#1B0F0C; --red-soft:#3C201C; --gold:#E2B24D; --gold-soft:#352914; --ok:#6DC69B; --ok-soft:#18302A;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(130px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+.top .back{background:none;border:0;color:var(--red);font-weight:700;padding:6px 0;cursor:pointer}
+.top .sec{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:right}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .25s}
+h1,h2{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.08}
+h2{font-size:clamp(22px,6vw,28px);line-height:1.15}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.hero{display:grid;gap:14px;padding-top:12px}
+.seal{font-family:var(--display);font-size:56px;line-height:1;color:var(--red)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.card .in{padding:16px;display:grid;gap:8px}
+.ph{position:relative;aspect-ratio:4/3;background:var(--red-soft);display:grid;place-items:center;overflow:hidden}
+.ph .fb{font-family:var(--display);font-size:clamp(44px,14vw,72px);color:var(--red);opacity:.85}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.ph img.ok{opacity:1}
+.ph .cr{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
+.where{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.04em}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold)}
+.ask{font-family:var(--display);font-size:20px;text-align:center;margin-top:2px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;min-height:56px;font-weight:600}
+.opt .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;color:transparent}
+.opt.round .box{border-radius:99px}
+.opt[aria-pressed="true"]{border-color:var(--red);background:var(--red-soft)}
+.opt[aria-pressed="true"] .box{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.opt:focus-visible,.btn:focus-visible,.vote button:focus-visible,.mini button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+textarea{width:100%;min-height:140px;resize:vertical;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;font:inherit;color:var(--ink)}
+textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar-in{max-width:560px;margin:0 auto;display:grid;gap:8px}
+.vote{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.vote button{border-radius:16px;border:1.5px solid var(--line);background:var(--surface);padding:12px 6px;font-weight:700;cursor:pointer;min-height:58px;display:grid;justify-items:center;gap:2px;line-height:1.15}
+.vote button span{font-size:22px;line-height:1}
+.vote .v0[aria-pressed="true"]{border-color:var(--muted);background:var(--line)}
+.vote .v1[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.vote .v2{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.vote .v2[aria-pressed="true"]{box-shadow:0 0 0 3px var(--red-soft)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px 18px;font-weight:700;font-size:17px;cursor:pointer;background:var(--red);color:var(--red-ink);min-height:56px;text-decoration:none}
+.btn.alt{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.skip{background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;padding:4px;cursor:pointer;justify-self:center}
+.err{color:var(--red);font-weight:600;font-size:14px;text-align:center}
+.okmsg{color:var(--ok);font-weight:600;font-size:15px;text-align:center}
+.sec-intro{display:grid;gap:12px;padding:28px 0 8px;text-align:center;justify-items:center}
+.sec-intro .zh{font-family:var(--display);font-size:64px;color:var(--red);line-height:1}
+.list{display:grid}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li b{display:block;font-weight:600}
+.li span.w{font-size:13px;color:var(--muted)}
+.mini{display:flex;gap:4px}
+.mini button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-size:17px;line-height:1}
+.mini button[aria-pressed="true"].m2{background:var(--red);border-color:var(--red)}
+.mini button[aria-pressed="true"].m1{background:var(--gold-soft);border-color:var(--gold)}
+.mini button[aria-pressed="true"].m0{background:var(--line);border-color:var(--muted)}
+.grp-t{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--red);margin:8px 2px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 6px;display:grid;gap:2px}
+.stats b{font-family:var(--display);font-size:30px;line-height:1}
+.stats span{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px}
+.chip{font-size:14px;padding:6px 11px;border-radius:99px;background:var(--red-soft);color:var(--ink)}
+.chip.maybe{background:var(--gold-soft)}
+.chip.no{background:var(--line);color:var(--muted)}
+.qa{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:2px}
+.qa:first-child{border-top:0}
+.qa span{font-size:13px;color:var(--muted)}
+.linkbox{word-break:break-all;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;user-select:all}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+<div class="bar" id="bar"><div class="bar-in" id="barIn"></div></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== Les questions ===================== */
+const C = (id, sec, where, t, d, w, zh, tags) => ({ id, type: "card", sec, where, t, d, w, zh, tags: tags || [] });
+const S = (id, sec, t, opts, o) => Object.assign({ id, type: "single", sec, t, opts }, o || {});
+const M = (id, sec, t, opts, o) => Object.assign({ id, type: "multi", sec, t, opts }, o || {});
+const T = (id, sec, t, ph) => ({ id, type: "text", sec, t, ph });
+
+const SECTIONS = {
+  voyage: { t: "Notre voyage", zh: "旅行", intro: "D'abord, quelques questions pour savoir comment tu imagines le voyage." },
+  lieux: { t: "Les endroits", zh: "地方", intro: "Voici des régions de Chine. Pour chacune, dis-moi si elle te fait envie. Il n'y a pas de mauvaise réponse." },
+  pekin: { t: "Pékin", zh: "北京", intro: "La capitale : la Grande Muraille, les palais des empereurs et les vieilles ruelles." },
+  xian: { t: "Xi'an", zh: "西安", intro: "L'ancienne capitale impériale, avec un grand quartier musulman où tout est halal." },
+  guilin: { t: "Guilin et Yangshuo", zh: "桂林", intro: "Les montagnes en pain de sucre, les rivières et les rizières du sud." },
+  shanghai: { t: "Shanghai", zh: "上海", intro: "La ville moderne, ses lumières, et ses vieux villages sur l'eau tout autour." },
+  chengdu: { t: "Chengdu et le Sichuan", zh: "成都", intro: "Le pays des pandas, des salons de thé et des montagnes sacrées." },
+  ailleurs: { t: "Encore ailleurs", zh: "远方", intro: "D'autres endroits magnifiques, un peu plus loin." },
+  exp: { t: "Les expériences", zh: "体验", intro: "Des choses à vivre ensemble, où qu'on soit." },
+  food: { t: "À goûter", zh: "美食", intro: "Ce qu'on peut manger en Chine. La plupart des plats existent en version halal : il suffit de chercher 清真." },
+  fin: { t: "Pour finir", zh: "最后", intro: "Trois dernières questions, et c'est fini." }
+};
+
+const Q = [
+  S("duree", "voyage", "Combien de temps tu aimerais partir ?", ["10 jours", "2 semaines", "3 semaines", "Je ne sais pas encore"]),
+  M("saison", "voyage", "À quelle saison tu préférerais partir ?", ["Au printemps, en avril ou mai", "En été, de juin à août", "En automne, de septembre à novembre", "En hiver, de décembre à février", "Peu importe"], { hint: "Tu peux en choisir plusieurs." }),
+  S("rythme", "voyage", "Quel rythme tu préfères ?", ["Très tranquille, on prend notre temps", "Équilibré, des visites et du repos", "Plein, on veut tout voir"]),
+  S("matin", "voyage", "Et le matin ?", ["Je veux me lever tranquillement tous les jours", "Un réveil tôt de temps en temps, pour un lever de soleil", "Ça ne me dérange pas de me lever tôt"]),
+  S("villes", "voyage", "Combien d'endroits différents ?", ["2 ou 3, en restant plusieurs jours à chaque fois", "4 ou 5", "Le plus possible"]),
+  S("foule", "voyage", "La foule, pour toi, c'est…", ["À éviter à tout prix", "Acceptable si l'endroit vaut vraiment le coup", "Pas un problème"]),
+  S("marche", "voyage", "Combien tu veux marcher ?", ["Un peu, sans me fatiguer", "Pas mal, des balades de quelques heures", "Beaucoup, même des randonnées"]),
+  S("hauteur", "voyage", "Les hauteurs et le vertige ?", ["J'ai le vertige, pas de ponts en verre", "Ça va, sans exagérer", "J'adore, plus c'est haut, mieux c'est"]),
+  M("transport", "voyage", "Comment tu veux voyager entre les villes ?", ["En train à grande vitesse", "En avion", "En train de nuit, avec une couchette", "En voiture avec chauffeur"], { hint: "Tu peux en choisir plusieurs." }),
+  M("dodo", "voyage", "Où tu aimerais dormir ?", ["Dans de beaux hôtels modernes", "Dans des hôtels de charme traditionnels, avec une cour", "Dans des maisons d'hôtes à la campagne", "Une nuit insolite : yourte, maison ronde en terre, temple", "Peu importe"], { hint: "Tu peux en choisir plusieurs." }),
+  M("reve", "voyage", "Ce qui te fait le plus rêver en Chine ?", ["Les paysages et la nature", "L'histoire et les monuments", "Les animaux", "Les spectacles", "La nourriture", "Les villes modernes et leurs lumières", "Les traditions et la culture", "Le shopping", "Me détendre et me faire chouchouter"], { max: 3, hint: "Choisis jusqu'à 3 réponses." }),
+
+  C("l-pekin", "lieux", "Nord", "Pékin", "La Cité interdite, la Grande Muraille, les palais et les ruelles anciennes. La capitale incontournable.", "Forbidden City", "北京"),
+  C("l-xian", "lieux", "Centre", "Xi'an", "L'armée de terre cuite, les remparts et un grand quartier musulman plein de street food halal.", "Terracotta Army", "西安"),
+  C("l-guilin", "lieux", "Sud", "Guilin et Yangshuo", "Des centaines de montagnes en pain de sucre au bord de la rivière. Les paysages des peintures chinoises.", "Yangshuo County", "桂林"),
+  C("l-shanghai", "lieux", "Est", "Shanghai", "La ville futuriste, le Bund illuminé et les villages sur l'eau tout autour.", "The Bund", "上海"),
+  C("l-chengdu", "lieux", "Sud-ouest", "Chengdu", "La ville des pandas géants, des salons de thé et de la vie tranquille.", "Chengdu Research Base of Giant Panda Breeding", "熊猫"),
+  C("l-zhangjiajie", "lieux", "Hunan", "Zhangjiajie", "Des milliers de piliers de pierre dans la brume. Ils ont inspiré les montagnes du film Avatar.", "Zhangjiajie National Forest Park", "张家界"),
+  C("l-hangzhou", "lieux", "Est", "Hangzhou", "Le lac de l'Ouest, ses jardins et ses plantations de thé. Très calme et très beau.", "West Lake", "杭州"),
+  C("l-suzhou", "lieux", "Est", "Suzhou", "Les plus beaux jardins classiques de Chine, avec des canaux et des maisons blanches.", "Humble Administrator's Garden", "苏州"),
+  C("l-chongqing", "lieux", "Sud-ouest", "Chongqing", "Une ville géante sur les collines, avec des néons partout et un métro qui traverse un immeuble.", "Hongyadong", "重庆"),
+  C("l-yunnan", "lieux", "Sud-ouest", "Lijiang et Dali", "Des vieilles villes en bois au pied de montagnes enneigées, et des peuples aux costumes colorés.", "Old Town of Lijiang", "丽江"),
+  C("l-huangshan", "lieux", "Anhui", "Huangshan, la Montagne Jaune", "Des pics de granit au-dessus d'une mer de nuages, et des villages anciens comme des peintures.", "Huangshan", "黄山"),
+  C("l-hongkong", "lieux", "Sud", "Hong Kong", "Les gratte-ciel, les îles, les dauphins roses et une ambiance très différente du reste de la Chine.", "Victoria Harbour", "香港"),
+  C("l-jiuzhaigou", "lieux", "Sichuan", "Jiuzhaigou", "Une vallée de lacs turquoise et de cascades, encore plus belle en automne.", "Jiuzhaigou", "九寨沟", ["Plus beau en automne"]),
+  C("l-dunhuang", "lieux", "Gansu", "Dunhuang", "Le désert de la Route de la soie : dunes de sable, oasis en croissant et balade à dos de chameau.", "Crescent Lake (Dunhuang)", "敦煌", ["Loin"]),
+  C("l-zhangye", "lieux", "Gansu", "Les montagnes arc-en-ciel de Zhangye", "Des collines rayées de rouge, d'orange et de jaune, comme peintes à la main.", "Zhangye National Geopark", "张掖", ["Loin"]),
+  C("l-kashgar", "lieux", "Xinjiang", "Kashgar", "Une ville de la Route de la soie, musulmane, avec des bazars et une cuisine ouïghoure entièrement halal.", "Kashgar", "喀什", ["Très loin"]),
+  C("l-guizhou", "lieux", "Guizhou", "Guizhou", "Des cascades immenses et des villages miao en bois accrochés aux collines. Peu de touristes.", "Huangguoshu Waterfall", "贵州", ["Peu de monde"]),
+  C("l-xishuangbanna", "lieux", "Yunnan", "Xishuangbanna", "La jungle tropicale, des temples bouddhistes dorés et des éléphants sauvages.", "Xishuangbanna Dai Autonomous Prefecture", "西双版纳"),
+  C("l-mongolie", "lieux", "Mongolie-Intérieure", "Les prairies de Mongolie", "Dormir sous une yourte, monter à cheval et voir l'herbe à perte de vue.", "Hulunbuir", "草原", ["En été"]),
+  C("l-tulou", "lieux", "Fujian", "Les maisons rondes du Fujian", "D'immenses maisons rondes en terre où vivent des villages entiers. On peut y dormir.", "Fujian tulou", "土楼"),
+  C("l-harbin", "lieux", "Nord-est", "Harbin et son festival de glace", "Des châteaux entiers sculptés dans la glace et illuminés la nuit. Il fait jusqu'à -25 °C.", "Harbin International Ice and Snow Sculpture Festival", "冰雪", ["En hiver seulement"]),
+  C("l-datong", "lieux", "Shanxi", "Le temple suspendu", "Un temple de 1 500 ans accroché à une falaise, près de grottes remplies de bouddhas sculptés.", "Hanging Temple", "悬空寺", ["Peu de monde"]),
+
+  C("pk-muraille", "pekin", "Pékin", "La Grande Muraille à Mutianyu", "Une partie restaurée et moins bondée. On monte en télécabine et on peut redescendre en luge.", "Mutianyu", "长城"),
+  C("pk-nuit-muraille", "pekin", "Près de Pékin", "Dormir près de la Grande Muraille", "Une nuit dans un village au pied de la muraille, pour la voir au lever du soleil sans personne.", "Jinshanling", "长城"),
+  C("pk-cite", "pekin", "Pékin", "La Cité interdite", "Le palais des empereurs : 9 000 pièces, des toits dorés et des cours immenses.", "Forbidden City", "故宫", ["Très fréquenté"]),
+  C("pk-temple-ciel", "pekin", "Pékin", "Le Temple du Ciel le matin", "Un temple rond magnifique. Le matin, les habitants y dansent, chantent et font du tai-chi.", "Temple of Heaven", "天坛"),
+  C("pk-palais-ete", "pekin", "Pékin", "Le Palais d'été", "Les jardins des impératrices autour d'un grand lac, à visiter en barque.", "Summer Palace", "颐和园"),
+  C("pk-hutongs", "pekin", "Pékin", "Les vieilles ruelles en pousse-pousse", "Se balader dans les hutongs, les ruelles anciennes avec leurs maisons à cour.", "Hutong", "胡同"),
+  C("pk-niujie", "pekin", "Pékin", "La mosquée Niujie et son quartier", "La plus vieille mosquée de Pékin, dans un quartier musulman avec boucheries et pâtisseries halal.", "Niujie Mosque", "牛街"),
+  C("pk-opera", "pekin", "Pékin", "Un opéra de Pékin", "Des costumes et des maquillages incroyables, du chant et des acrobaties.", "Peking opera", "京剧"),
+  C("pk-kungfu", "pekin", "Pékin", "Un spectacle de kung-fu", "Un spectacle raconté comme une histoire, avec des moines combattants.", "Chinese martial arts", "功夫"),
+
+  C("xa-terre-cuite", "xian", "Xi'an", "L'armée de terre cuite", "Huit mille soldats en argile, tous différents, enterrés depuis plus de 2 000 ans.", "Terracotta Army", "兵马俑"),
+  C("xa-remparts", "xian", "Xi'an", "Les remparts à vélo", "Faire le tour de la vieille ville à vélo, sur une muraille de 14 km, au coucher du soleil.", "Fortifications of Xi'an", "城墙"),
+  C("xa-quartier", "xian", "Xi'an", "Le quartier musulman le soir", "Des rues entières de street food halal : brochettes, pain fourré à l'agneau, nougat, jus de grenade.", "Muslim Quarter, Xi'an", "回民街"),
+  C("xa-mosquee", "xian", "Xi'an", "La Grande Mosquée de Xi'an", "Une mosquée très ancienne construite comme un temple chinois, avec des jardins très calmes.", "Great Mosque of Xi'an", "清真寺"),
+  C("xa-spectacle", "xian", "Xi'an", "Le spectacle de la dynastie Tang", "Un grand spectacle en plein air, au pied d'une montagne, sur une histoire d'amour impériale.", "Huaqing Palace", "长恨歌"),
+  C("xa-pagode", "xian", "Xi'an", "La Grande Pagode de l'oie sauvage", "Une pagode de 1 300 ans, avec une grande fontaine musicale le soir.", "Giant Wild Goose Pagoda", "大雁塔"),
+
+  C("gl-croisiere", "guilin", "Guilin", "La croisière sur la rivière Li", "Quatre heures de bateau entre les montagnes, le paysage du billet de 20 yuans.", "Li River", "漓江"),
+  C("gl-radeau", "guilin", "Yangshuo", "Le radeau de bambou", "Descendre tranquillement la rivière Yulong sur un radeau, à deux, avec un batelier.", "Yulong River", "竹筏"),
+  C("gl-velo", "guilin", "Yangshuo", "Le vélo dans la campagne", "Rouler entre les rizières, les buffles et les montagnes, en s'arrêtant dans les villages.", "Yangshuo County", "骑行"),
+  C("gl-rizieres", "guilin", "Longsheng", "Les rizières en terrasses de Longji", "Des collines entières sculptées en escaliers de riz. On peut dormir dans un village.", "Longji Rice Terraces", "梯田"),
+  C("gl-impression", "guilin", "Yangshuo", "Le spectacle Impression Liu Sanjie", "Un spectacle de nuit sur la rivière, avec les vraies montagnes illuminées en décor.", "Impression, Sanjie Liu", "印象"),
+  C("gl-grotte", "guilin", "Guilin", "La grotte de la Flûte de roseau", "Une grotte pleine de stalactites éclairées de toutes les couleurs.", "Reed Flute Cave", "芦笛岩"),
+  C("gl-lever", "guilin", "Xingping", "Le lever de soleil sur les montagnes", "Monter tôt sur une colline pour voir le soleil se lever sur les pics et la brume.", "Xingping", "日出", ["Réveil très tôt"]),
+
+  C("sh-bund", "shanghai", "Shanghai", "Le Bund illuminé la nuit", "La promenade au bord du fleuve, face aux gratte-ciel tout illuminés.", "The Bund", "外滩"),
+  C("sh-yu", "shanghai", "Shanghai", "Le jardin Yu", "Un jardin classique avec des bassins, des rochers et des pavillons, dans la vieille ville.", "Yu Garden", "豫园"),
+  C("sh-zhujiajiao", "shanghai", "Près de Shanghai", "Un village sur l'eau", "Des canaux, des ponts de pierre et des barques, comme une petite Venise chinoise.", "Zhujiajiao", "朱家角"),
+  C("sh-tour", "shanghai", "Shanghai", "Le sommet de la Shanghai Tower", "La vue depuis l'une des plus hautes tours du monde, à plus de 500 mètres.", "Shanghai Tower", "上海中心"),
+  C("sh-acro", "shanghai", "Shanghai", "Un spectacle d'acrobaties", "Des acrobates qui font des choses impossibles, avec des motos dans une sphère à la fin.", "Chinese acrobatics", "杂技"),
+  C("sh-disney", "shanghai", "Shanghai", "Disneyland Shanghai", "Le plus grand château Disney du monde, et des attractions qui n'existent pas ailleurs.", "Shanghai Disneyland", "迪士尼"),
+  C("sh-concession", "shanghai", "Shanghai", "Les rues de l'ancienne concession française", "Des rues bordées de platanes, des cafés et des petites boutiques.", "Shanghai French Concession", "法租界"),
+
+  C("cd-pandas", "chengdu", "Chengdu", "Voir les pandas au réveil", "Le matin, les pandas mangent leur bambou et jouent. Les bébés pandas sont dans une maison à part.", "Chengdu Research Base of Giant Panda Breeding", "熊猫"),
+  C("cd-soigneuse", "chengdu", "Dujiangyan", "Soigneuse de pandas pour une journée", "Nettoyer l'enclos, préparer leurs repas et les nourrir, avec les vrais soigneurs. À réserver à l'avance.", "Dujiangyan Panda Base", "饲养员", ["À réserver tôt"]),
+  C("cd-visages", "chengdu", "Chengdu", "L'opéra du Sichuan et ses changements de visage", "Les acteurs changent de masque en une fraction de seconde, sans qu'on voie comment.", "Bian lian", "变脸"),
+  C("cd-bouddha", "chengdu", "Leshan", "Le Grand Bouddha de Leshan", "Un bouddha de 71 mètres sculpté dans la falaise, à voir en bateau.", "Leshan Giant Buddha", "乐山大佛"),
+  C("cd-qingcheng", "chengdu", "Près de Chengdu", "Le mont Qingcheng", "Une montagne taoïste avec des temples dans la forêt et des sentiers très calmes.", "Mount Qingcheng", "青城山", ["Peu de monde"]),
+  C("cd-the", "chengdu", "Chengdu", "Un après-midi dans un salon de thé", "Boire du thé au parc avec les habitants, qui jouent aux cartes et au mahjong.", "People's Park (Chengdu)", "茶馆"),
+
+  C("ai-hk-dauphins", "ailleurs", "Hong Kong", "Les dauphins roses de Lantau", "Une sortie en bateau pour voir des dauphins roses sauvages, une espèce rare qui vit près de Hong Kong.", "Chinese white dolphin", "海豚"),
+  C("ai-hk-peak", "ailleurs", "Hong Kong", "Victoria Peak la nuit", "Monter en vieux tramway et voir toute la baie illuminée.", "Victoria Peak", "太平山"),
+  C("ai-hk-bouddha", "ailleurs", "Hong Kong", "Le Grand Bouddha en téléphérique", "Un téléphérique au-dessus de la mer et des montagnes, jusqu'à un bouddha géant.", "Tian Tan Buddha", "天坛大佛"),
+  C("ai-zj-pont", "ailleurs", "Zhangjiajie", "Le pont de verre de Zhangjiajie", "Un pont transparent à 300 mètres au-dessus d'un canyon.", "Zhangjiajie Glass Bridge", "玻璃桥", ["Vertige"]),
+  C("ai-zj-tianmen", "ailleurs", "Zhangjiajie", "La porte du ciel de Tianmen", "Un trou géant dans la montagne, des falaises et un téléphérique très long.", "Tianmen Mountain", "天门山"),
+  C("ai-hz-lac", "ailleurs", "Hangzhou", "La barque sur le lac de l'Ouest", "Se promener en barque entre les saules, les ponts et les pagodes.", "West Lake", "西湖"),
+  C("ai-hz-the", "ailleurs", "Hangzhou", "Les plantations de thé Longjing", "Marcher entre les théiers et goûter le thé dans la maison des cultivateurs.", "Longjing tea", "龙井"),
+  C("ai-cq-nuit", "ailleurs", "Chongqing", "Chongqing de nuit", "Les bâtiments illuminés à flanc de colline, comme dans un film de science-fiction.", "Hongyadong", "洪崖洞"),
+  C("ai-huangshan-lever", "ailleurs", "Huangshan", "Dormir en haut de la Montagne Jaune", "Passer la nuit au sommet pour voir la mer de nuages au lever du soleil.", "Huangshan", "黄山", ["Réveil très tôt"]),
+  C("ai-chameau", "ailleurs", "Dunhuang", "Les dunes à dos de chameau", "Une balade sur les dunes chantantes jusqu'à une oasis en forme de croissant de lune.", "Mingsha Shan", "骆驼"),
+
+  C("ex-hanfu", "exp", "Partout", "Une séance photo en costume traditionnel", "Se faire coiffer et maquiller, porter un hanfu, et être photographiée dans un beau jardin ou un palais.", "Hanfu", "汉服"),
+  C("ex-the", "exp", "Partout", "Une cérémonie du thé", "Apprendre à préparer et à goûter le thé chinois avec un maître de thé.", "Chinese tea culture", "茶艺"),
+  C("ex-calligraphie", "exp", "Partout", "Un cours de calligraphie", "Apprendre à écrire nos prénoms en chinois au pinceau.", "Chinese calligraphy", "书法"),
+  C("ex-raviolis", "exp", "Partout", "Un cours de cuisine de raviolis", "Préparer et plier des raviolis avec une famille chinoise, puis les manger.", "Jiaozi", "饺子"),
+  C("ex-massage", "exp", "Partout", "Un massage des pieds traditionnel", "Une heure de massage des pieds et du dos avec un thé, très courant et pas cher.", "Reflexology", "足疗"),
+  C("ex-sources", "exp", "Partout", "Des sources chaudes", "Se baigner dans des bassins d'eau chaude naturelle, en pleine nature.", "Hot spring", "温泉"),
+  C("ex-croisiere-nuit", "exp", "Pékin, Shanghai, Chongqing", "Une croisière de nuit", "Voir la ville illuminée depuis un bateau, au calme.", "Huangpu River", "夜游"),
+  C("ex-lanternes", "exp", "Partout", "Les rues de lanternes et les marchés de nuit", "Des rues entières décorées de lanternes rouges, avec de la street food.", "Chinese lantern", "灯笼"),
+  C("ex-chats", "exp", "Partout", "Un café à chats", "Boire un thé au lait entourés de chats.", "Cat café", "猫咖"),
+  C("ex-karaoke", "exp", "Partout", "Un karaoké en cabine privée", "Une salle rien que pour nous deux, avec des chansons françaises aussi.", "Karaoke box", "KTV"),
+  C("ex-taichi", "exp", "Partout", "Du tai-chi au parc le matin", "Se joindre aux habitants qui font du tai-chi au lever du jour.", "Tai chi", "太极"),
+  C("ex-train-nuit", "exp", "Entre deux villes", "Une nuit en train couchette", "Dormir dans une petite cabine pendant que le train traverse la Chine.", "Fuxing Hao", "卧铺"),
+  C("ex-qipao", "exp", "Shanghai, Hangzhou", "Une robe chinoise sur mesure", "Choisir le tissu et se faire faire un qipao à ses mesures en quelques jours.", "Cheongsam", "旗袍"),
+  C("ex-yourte", "exp", "Mongolie, Fujian", "Une nuit insolite", "Dormir dans une yourte, une maison ronde en terre ou une maison d'hôtes dans un temple.", "Yurt", "住宿"),
+  C("ex-shopping", "exp", "Partout", "Les marchés de soie et de perles", "Marchander des foulards en soie, des perles et des souvenirs.", "Silk", "丝绸"),
+  C("ex-pandas-roux", "exp", "Chengdu", "Les pandas roux", "De petits pandas roux qui ressemblent à des peluches, souvent en liberté dans les parcs.", "Red panda", "小熊猫"),
+
+  C("fd-brochettes", "food", "Partout, surtout Xi'an", "Les brochettes d'agneau au cumin", "La street food préférée des Chinois, grillée au charbon.", "Chuan (food)", "羊肉串", ["Halal"]),
+  C("fd-lanzhou", "food", "Partout", "Les nouilles de Lanzhou", "Des nouilles tirées à la main devant toi, dans un bouillon de bœuf.", "Lanzhou beef noodle soup", "拉面", ["Halal"]),
+  C("fd-raviolis", "food", "Partout", "Les raviolis vapeur", "Des petits raviolis farcis au bœuf ou à l'agneau, servis dans des paniers en bambou.", "Jiaozi", "饺子", ["À trouver en halal"]),
+  C("fd-fondue", "food", "Pékin", "La fondue chinoise à l'agneau", "On fait cuire de fines tranches d'agneau dans un bouillon. À Pékin, une célèbre chaîne de fondue est halal.", "Hot pot", "火锅", ["Halal"]),
+  C("fd-canard", "food", "Pékin", "Le canard laqué", "Du canard rôti croustillant, roulé dans des crêpes fines. Certains restaurants musulmans le font.", "Peking duck", "烤鸭", ["À trouver en halal"]),
+  C("fd-roujiamo", "food", "Xi'an", "Le pain fourré à l'agneau", "Un petit pain grillé rempli de viande mijotée. Le « burger » de Xi'an.", "Roujiamo", "肉夹馍", ["Halal"]),
+  C("fd-paomo", "food", "Xi'an", "La soupe d'agneau au pain", "On émiette soi-même le pain dans le bol avant qu'on y verse la soupe.", "Paomo", "泡馍", ["Halal"]),
+  C("fd-polo", "food", "Xinjiang, Xi'an", "Le riz pilaf ouïghour", "Du riz à l'agneau, aux carottes et aux raisins secs.", "Plov", "抓饭", ["Halal"]),
+  C("fd-dimsum", "food", "Hong Kong, Shanghai", "Les dim sum", "Plein de petites bouchées vapeur à partager.", "Dim sum", "点心", ["À trouver en halal"]),
+  C("fd-bubble", "food", "Partout", "Le thé au lait à bulles", "Du thé au lait avec des perles de tapioca, à toutes les saveurs.", "Bubble tea", "奶茶"),
+  C("fd-tanghulu", "food", "Pékin", "Les fruits caramélisés en brochette", "Des fraises ou des petites pommes enrobées de sucre croquant.", "Tanghulu", "糖葫芦"),
+  C("fd-fruits", "food", "Sud", "Les fruits exotiques", "Litchis, fruits du dragon, longanes, mangoustans : des fruits qu'on trouve rarement en Europe.", "Lychee", "水果"),
+  C("fd-the", "food", "Partout", "Goûter des thés chinois", "Thé vert, thé au jasmin, oolong : chaque région a le sien.", "Chinese tea", "茶"),
+
+  T("t-reve", "fin", "Le moment dont tu rêves le plus pendant ce voyage ?", "Écris ce que tu veux…"),
+  T("t-non", "fin", "Une chose que tu ne veux surtout pas faire ?", "Par exemple : trop marcher, les endroits bondés…"),
+  T("t-libre", "fin", "Autre chose à dire à Louis ?", "Une envie, une idée, un endroit que tu as vu sur internet…")
+];
+const ORDER = Q.map((q) => q.id);
+const BYID = Object.fromEntries(Q.map((q) => [q.id, q]));
+
+/* ===================== Petits outils ===================== */
+const $ = (s) => document.querySelector(s);
+const app = $("#app"), bar = $("#bar"), barIn = $("#barIn");
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KEY = "envies-chine-v1";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let S0 = store.get(KEY, null);
+let st = S0 && typeof S0 === "object" ? S0 : {};
+st.a = st.a || {}; if (typeof st.i !== "number") st.i = -1; st.done = !!st.done;
+const save = () => store.set(KEY, st);
+const VOTES = [
+  { v: 0, t: "Non merci", e: "✕" },
+  { v: 1, t: "Pourquoi pas", e: "~" },
+  { v: 2, t: "J'adore", e: "♥" }
+];
+
+/* Photos : résumé Wikipédia (anglais), mises en cache. */
+const PKEY = "envies-photos-v1";
+let photos = store.get(PKEY, {});
+const pending = {};
+function photo(title) {
+  if (!title) return Promise.resolve(null);
+  if (Object.prototype.hasOwnProperty.call(photos, title)) return Promise.resolve(photos[title]);
+  if (pending[title]) return pending[title];
+  pending[title] = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")), { headers: { Accept: "application/json" } })
+    .then((r) => r.ok ? r.json() : null)
+    .then((j) => {
+      const src = j && (j.originalimage && j.originalimage.width <= 1600 ? j.originalimage.source : (j.thumbnail && j.thumbnail.source));
+      let u = src || null;
+      if (u && j.thumbnail && j.thumbnail.source && (!j.originalimage || j.originalimage.width > 1600)) u = j.thumbnail.source.replace(/\/(\d+)px-/, "/1000px-");
+      photos[title] = u; store.set(PKEY, photos); return u;
+    })
+    .catch(() => null);
+  return pending[title];
+}
+function prechargerSuivantes(i) {
+  for (let k = i + 1; k <= i + 3 && k < Q.length; k++) {
+    const q = Q[k];
+    if (q.type === "card") photo(q.w).then((u) => { if (u) { const im = new Image(); im.src = u; } });
+  }
+}
+
+/* ===================== Écrans ===================== */
+function setBar(html) { if (html) { barIn.innerHTML = html; bar.hidden = false; } else { barIn.innerHTML = ""; bar.hidden = true; } }
+function nbRepondu() { return ORDER.filter((id) => st.a[id] !== undefined && st.a[id] !== "" && !(Array.isArray(st.a[id]) && !st.a[id].length)).length; }
+
+function accueil() {
+  const deja = nbRepondu();
+  app.innerHTML = '<section class="hero">' +
+    '<div class="seal" lang="zh-CN" aria-hidden="true">中国</div>' +
+    "<h1>Mes envies de Chine</h1>" +
+    "<p>Je prépare notre voyage en Chine, et je veux qu'il soit exactement comme tu en rêves.</p>" +
+    "<p>Je vais te montrer des endroits, des activités et des choses à goûter. Pour chacun, dis-moi si ça te fait envie. À la fin, tu m'envoies tes réponses d'un seul bouton.</p>" +
+    '<p class="muted small">Ça prend environ 15 minutes. Tu peux t\'arrêter quand tu veux et reprendre plus tard : tes réponses sont gardées.</p>' +
+    "<p>Louis</p></section>";
+  setBar(deja && !st.done
+    ? '<button type="button" class="btn" id="go">Reprendre où je m\'étais arrêtée</button><button type="button" class="skip" id="restart">Recommencer depuis le début</button>'
+    : st.done
+      ? '<button type="button" class="btn" id="recap">Revoir mes réponses</button>'
+      : '<button type="button" class="btn" id="go">C\'est parti</button>');
+  const go = $("#go"); if (go) go.addEventListener("click", () => { if (st.i < 0) st.i = 0; ouvrirEtape(st.i, true); });
+  const rs = $("#restart"); if (rs) rs.addEventListener("click", () => { st.i = 0; save(); ouvrirEtape(0, true); });
+  const rc = $("#recap"); if (rc) rc.addEventListener("click", recap);
+  window.scrollTo(0, 0);
+}
+
+let introVue = {};
+let retour = false;
+function suite(i) { if (retour) { retour = false; recap(); } else ouvrirEtape(i + 1); }
+function ouvrirEtape(i, avecIntro) {
+  if (i >= Q.length) { st.done = true; save(); return recap(); }
+  if (i < 0) return accueil();
+  st.i = i; save();
+  const q = Q[i];
+  const premier = i === 0 || Q[i - 1].sec !== q.sec;
+  if (premier && avecIntro !== false && !introVue[q.sec]) return introSection(i);
+  etape(i);
+}
+function header(i) {
+  const q = Q[i], sec = SECTIONS[q.sec];
+  const pct = Math.round((i / Q.length) * 100);
+  return '<div class="top"><button type="button" class="back" id="prev">‹ Retour</button><span class="sec">' + esc(sec.t) + " · " + (i + 1) + " / " + Q.length + "</span></div>" +
+    '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
+}
+function introSection(i) {
+  const q = Q[i], sec = SECTIONS[q.sec];
+  introVue[q.sec] = true;
+  const nb = Q.filter((x) => x.sec === q.sec).length;
+  app.innerHTML = header(i) + '<section class="sec-intro"><div class="zh" lang="zh-CN" aria-hidden="true">' + esc(sec.zh) + "</div><h2>" + esc(sec.t) + "</h2><p>" + esc(sec.intro) + '</p><p class="muted small">' + nb + (nb > 1 ? " questions" : " question") + "</p></section>";
+  setBar('<button type="button" class="btn" id="next">Continuer</button>');
+  $("#prev").addEventListener("click", () => ouvrirEtape(i - 1, false));
+  $("#next").addEventListener("click", () => etape(i));
+  window.scrollTo(0, 0);
+  if (q.type === "card") photo(q.w);
+}
+
+function etape(i) {
+  const q = Q[i];
+  const h = header(i);
+  if (q.type === "card") {
+    const v = st.a[q.id];
+    app.innerHTML = h + '<article class="card"><div class="ph"><span class="fb" lang="zh-CN" aria-hidden="true">' + esc(q.zh) + '</span><img alt="" id="img"><span class="cr" id="cr" hidden>Photo : Wikipédia</span></div>' +
+      '<div class="in"><span class="where">' + esc(q.where) + "</span><h2>" + esc(q.t) + "</h2><p>" + esc(q.d) + "</p>" +
+      (q.tags.length ? '<div class="tags">' + q.tags.map((t) => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>" : "") +
+      "</div></article>" + '<p class="ask">Ça te fait envie ?</p>';
+    setBar('<div class="vote" role="group" aria-label="Ta réponse">' + VOTES.slice().map((o) =>
+      '<button type="button" class="v' + o.v + '" data-v="' + o.v + '" aria-pressed="' + (v === o.v) + '"><span aria-hidden="true">' + o.e + "</span>" + esc(o.t) + "</button>").join("") + "</div>" +
+      '<button type="button" class="skip" id="skip">Je ne sais pas, passer</button>');
+    barIn.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
+      st.a[q.id] = +b.dataset.v; save();
+      barIn.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      setTimeout(() => suite(i), 160);
+    }));
+    $("#skip").addEventListener("click", () => { delete st.a[q.id]; save(); ouvrirEtape(i + 1); });
+    const img = $("#img");
+    photo(q.w).then((u) => {
+      if (!u || !document.body.contains(img)) return;
+      img.onload = () => { img.classList.add("ok"); const cr = $("#cr"); if (cr) cr.hidden = false; };
+      img.onerror = () => { img.remove(); };
+      img.src = u;
+    });
+    prechargerSuivantes(i);
+  } else if (q.type === "single" || q.type === "multi") {
+    const multi = q.type === "multi";
+    let cur = st.a[q.id];
+    if (multi && !Array.isArray(cur)) cur = [];
+    app.innerHTML = h + "<h2>" + esc(q.t) + "</h2>" + (q.hint ? '<p class="muted small">' + esc(q.hint) + "</p>" : "") +
+      '<div class="opts" role="group">' + q.opts.map((o, k) => {
+        const on = multi ? cur.includes(k) : cur === k;
+        return '<button type="button" class="opt' + (multi ? "" : " round") + '" data-k="' + k + '" aria-pressed="' + on + '"><span class="box" aria-hidden="true">✓</span><span>' + esc(o) + "</span></button>";
+      }).join("") + "</div>" + '<p class="err" id="err" hidden></p>';
+    setBar('<button type="button" class="btn" id="next"' + (multi ? (cur.length ? "" : " disabled") : (cur === undefined ? " disabled" : "")) + ">Suivant</button>" +
+      '<button type="button" class="skip" id="skip">Passer cette question</button>');
+    app.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
+      const k = +b.dataset.k, err = $("#err");
+      if (multi) {
+        let a = Array.isArray(st.a[q.id]) ? st.a[q.id].slice() : [];
+        const peuImporte = q.opts[k] === "Peu importe";
+        if (a.includes(k)) a = a.filter((x) => x !== k);
+        else {
+          if (q.max && a.length >= q.max) { err.textContent = "Tu as déjà choisi " + q.max + " réponses. Retire-en une pour en choisir une autre."; err.hidden = false; return; }
+          if (peuImporte) a = [k]; else a = a.filter((x) => q.opts[x] !== "Peu importe").concat(k);
+        }
+        err.hidden = true;
+        st.a[q.id] = a; save();
+        app.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", String(a.includes(+x.dataset.k))));
+        $("#next").disabled = !a.length;
+      } else {
+        st.a[q.id] = k; save();
+        app.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.k === k)));
+        $("#next").disabled = false;
+        setTimeout(() => suite(i), 220);
+      }
+    }));
+    $("#next").addEventListener("click", () => suite(i));
+    $("#skip").addEventListener("click", () => { delete st.a[q.id]; save(); suite(i); });
+  } else if (q.type === "text") {
+    app.innerHTML = h + "<h2>" + esc(q.t) + "</h2>" + '<textarea id="txt" maxlength="600" placeholder="' + esc(q.ph) + '">' + esc(st.a[q.id] || "") + "</textarea>";
+    const last = i === Q.length - 1;
+    setBar('<button type="button" class="btn" id="next">' + (last ? "Voir mes réponses" : "Suivant") + "</button>" + '<button type="button" class="skip" id="skip">Passer</button>');
+    const t = $("#txt");
+    t.addEventListener("input", () => { st.a[q.id] = t.value.slice(0, 600); save(); });
+    $("#next").addEventListener("click", () => { st.a[q.id] = t.value.trim().slice(0, 600); save(); suite(i); });
+    $("#skip").addEventListener("click", () => suite(i));
+  }
+  $("#prev").addEventListener("click", () => { if (retour) { retour = false; recap(); } else ouvrirEtape(i - 1, false); });
+  if (retour) {
+    $("#prev").textContent = "‹ Récapitulatif";
+    const sk = $("#skip"); if (sk) sk.hidden = true;
+    const nx = $("#next"); if (nx) nx.textContent = "Enregistrer";
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ===================== Récapitulatif ===================== */
+function libelle(q, v) {
+  if (q.type === "single") return v === undefined ? null : q.opts[v];
+  if (q.type === "multi") return Array.isArray(v) && v.length ? v.map((k) => q.opts[k]).join(", ") : null;
+  if (q.type === "text") return v ? v : null;
+  return null;
+}
+function recap(msg) {
+  st.done = true; save();
+  const cards = Q.filter((q) => q.type === "card");
+  const n = [0, 1, 2].map((v) => cards.filter((q) => st.a[q.id] === v).length);
+  let html = '<div class="top"><button type="button" class="back" id="prev">‹ Dernière question</button><span class="sec">Récapitulatif</span></div>' +
+    "<h1>Tes réponses</h1>" +
+    '<div class="stats"><div><b>' + n[2] + '</b><span>J\'adore</span></div><div><b>' + n[1] + '</b><span>Pourquoi pas</span></div><div><b>' + n[0] + "</b><span>Non merci</span></div></div>" +
+    '<p class="muted small">Tu peux encore changer une réponse en touchant ♥, ~ ou ✕. Quand c\'est bon, envoie-les à Louis.</p>' +
+    (msg ? '<p class="okmsg" role="status">' + esc(msg) + "</p>" : "");
+  const secs = [...new Set(Q.map((q) => q.sec))];
+  secs.forEach((s) => {
+    const qs = Q.filter((q) => q.sec === s);
+    html += '<h3 class="grp-t">' + esc(SECTIONS[s].t) + '</h3><section class="card list">' + qs.map((q) => {
+      if (q.type === "card") {
+        const v = st.a[q.id];
+        return '<div class="li"><div><b>' + esc(q.t) + '</b><span class="w">' + esc(q.where) + '</span></div><div class="mini" role="group" aria-label="' + esc(q.t) + '">' +
+          [0, 1, 2].map((k) => '<button type="button" class="m' + k + '" data-q="' + q.id + '" data-v="' + k + '" aria-pressed="' + (v === k) + '" aria-label="' + VOTES[k].t + '">' + VOTES[k].e + "</button>").join("") + "</div></div>";
+      }
+      const l = libelle(q, st.a[q.id]);
+      return '<div class="li"><div><span class="w">' + esc(q.t) + "</span><b>" + (l ? esc(l) : '<span class="muted">Pas de réponse</span>') + '</b></div><button type="button" class="skip" data-edit="' + q.id + '">Changer</button></div>';
+    }).join("") + "</section>";
+  });
+  app.innerHTML = html;
+  setBar('<button type="button" class="btn" id="send">Envoyer mes réponses à Louis</button><p class="err" id="sendErr" hidden></p>');
+  $("#prev").addEventListener("click", () => ouvrirEtape(Q.length - 1, false));
+  app.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.q, v = +b.dataset.v;
+    if (st.a[id] === v) delete st.a[id]; else st.a[id] = v;
+    save();
+    b.parentNode.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(st.a[id] === +x.dataset.v)));
+    const c2 = [0, 1, 2].map((k) => cards.filter((q) => st.a[q.id] === k).length);
+    const bs = app.querySelectorAll(".stats b"); bs[0].textContent = c2[2]; bs[1].textContent = c2[1]; bs[2].textContent = c2[0];
+  }));
+  app.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => etapeDepuisRecap(ORDER.indexOf(b.dataset.edit))));
+  $("#send").addEventListener("click", envoyer);
+  window.scrollTo(0, 0);
+}
+function etapeDepuisRecap(i) { retour = true; etape(i); }
+
+/* ===================== Envoi ===================== */
+const CARD_IDS = Q.filter((q) => q.type === "card").map((q) => q.id);
+function encoder() {
+  const c = CARD_IDS.map((id) => (st.a[id] === 0 || st.a[id] === 1 || st.a[id] === 2) ? String(st.a[id]) : "-").join("");
+  const r = {};
+  Q.forEach((q) => { if (q.type !== "card" && st.a[q.id] !== undefined && st.a[q.id] !== "" && !(Array.isArray(st.a[q.id]) && !st.a[q.id].length)) r[q.id] = st.a[q.id]; });
+  const o = { v: 2, c, r };
+  const bytes = new TextEncoder().encode(JSON.stringify(o));
+  let bin = ""; bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decoder(s) {
+  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  const o = JSON.parse(new TextDecoder().decode(u));
+  if (o && o.v === 2) {
+    const a = Object.assign({}, o.r || {});
+    String(o.c || "").split("").forEach((ch, k) => { if (CARD_IDS[k] && /[012]/.test(ch)) a[CARD_IDS[k]] = +ch; });
+    return { a };
+  }
+  if (o && o.a) return o;
+  throw new Error("format");
+}
+function lienResultats() { return location.origin + location.pathname + "#r=" + encoder(); }
+async function envoyer() {
+  const url = lienResultats();
+  const err = $("#sendErr");
+  const data = { title: "Mes envies de Chine", text: "Voici mes réponses pour notre voyage en Chine :", url };
+  if (navigator.share) {
+    try { await navigator.share(data); recap("C'est envoyé ! Merci."); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(data.text + " " + url); recap("Le lien est copié. Colle-le dans un message à Louis."); return; }
+  catch (e) {}
+  app.insertAdjacentHTML("beforeend", '<section class="card"><div class="in"><b>Copie ce lien et envoie-le à Louis :</b><div class="linkbox">' + esc(url) + "</div></div></section>");
+  err.textContent = "Le partage automatique ne marche pas sur cet appareil : copie le lien ci-dessus.";
+  err.hidden = false;
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+/* ===================== Vue de Louis ===================== */
+function vueLouis(data) {
+  const a = (data && data.a) || {};
+  const cards = Q.filter((q) => q.type === "card");
+  const grp = (v) => cards.filter((q) => a[q.id] === v);
+  const parSec = (list) => {
+    const secs = [...new Set(list.map((q) => q.sec))];
+    return secs.map((s) => '<div class="qa"><span>' + esc(SECTIONS[s].t) + "</span><b>" + list.filter((q) => q.sec === s).map((q) => esc(q.t)).join(" · ") + "</b></div>").join("");
+  };
+  const ad = grp(2), pp = grp(1), no = grp(0);
+  const prefs = Q.filter((q) => q.type !== "card");
+  let html = '<section class="hero"><div class="seal" lang="zh-CN" aria-hidden="true">中国</div><h1>Les envies de Kira</h1><p class="muted">Ses réponses pour le voyage en Chine.</p></section>' +
+    '<div class="stats"><div><b>' + ad.length + '</b><span>Elle adore</span></div><div><b>' + pp.length + '</b><span>Pourquoi pas</span></div><div><b>' + no.length + "</b><span>Non merci</span></div></div>" +
+    '<h3 class="grp-t">Elle adore</h3><section class="card list">' + (ad.length ? parSec(ad) : '<div class="qa"><b class="muted">Rien</b></div>') + "</section>" +
+    '<h3 class="grp-t">Comment elle voit le voyage</h3><section class="card list">' + prefs.map((q) => { const l = libelle(q, a[q.id]); return '<div class="qa"><span>' + esc(q.t) + "</span><b>" + (l ? esc(l) : '<span class="muted">Pas de réponse</span>') + "</b></div>"; }).join("") + "</section>" +
+    '<h3 class="grp-t">Pourquoi pas</h3><section class="card list">' + (pp.length ? parSec(pp) : '<div class="qa"><b class="muted">Rien</b></div>') + "</section>" +
+    '<h3 class="grp-t">Non merci</h3><section class="card list">' + (no.length ? parSec(no) : '<div class="qa"><b class="muted">Rien</b></div>') + "</section>";
+  app.innerHTML = html;
+  const texte = () => {
+    const l = (list) => list.map((q) => "- " + q.t + " (" + q.where + ")").join("\n") || "- rien";
+    return "Réponses de Kira pour la Chine\n\nELLE ADORE :\n" + l(ad) + "\n\nPOURQUOI PAS :\n" + l(pp) + "\n\nNON MERCI :\n" + l(no) +
+      "\n\nCOMMENT ELLE VOIT LE VOYAGE :\n" + prefs.map((q) => "- " + q.t + " " + (libelle(q, a[q.id]) || "pas de réponse")).join("\n");
+  };
+  setBar('<button type="button" class="btn" id="copy">Copier pour Claude</button><p class="okmsg" id="cmsg" hidden></p>');
+  $("#copy").addEventListener("click", async () => {
+    const m = $("#cmsg");
+    try { await navigator.clipboard.writeText(texte()); m.textContent = "Copié. Colle-le dans la conversation avec Claude."; m.hidden = false; }
+    catch (e) {
+      if (!$("#ctxt")) app.insertAdjacentHTML("beforeend", '<textarea id="ctxt" readonly aria-label="Texte à copier"></textarea>');
+      const t = $("#ctxt"); t.value = texte(); t.focus(); t.select();
+      m.textContent = "Sélectionne le texte ci-dessus et copie-le."; m.hidden = false;
+    }
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ===================== Démarrage ===================== */
+window.addEventListener("hashchange", () => location.reload());
+const m = /#r=([A-Za-z0-9_-]+)/.exec(location.hash);
+if (m) {
+  try { vueLouis(decoder(m[1])); }
+  catch (e) { app.innerHTML = '<section class="hero"><h1>Lien incomplet</h1><p>Ce lien de réponses est abîmé. Demande à Kira de te le renvoyer.</p></section>'; setBar(""); }
+} else {
+  accueil();
+}
+})();
+</script>
+</body>
+</html>
