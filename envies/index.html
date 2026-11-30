@@ -131,20 +131,21 @@ const L = (id, where, t, zh, w, d, inc, info) => ({ id, type: "card", sec: "lieu
 
 const SECTIONS = {
   voyage: { t: "Notre voyage", zh: "旅行", intro: "D'abord, quelques questions pour savoir comment tu imagines le voyage." },
-  lieux: { t: "Les endroits", zh: "地方", intro: "Voici 22 régions de Chine. Pour chacune, tu verras l'ambiance, ce qu'il y a à faire et combien de jours il faut. Dis-moi si elle te fait envie : il n'y a pas de mauvaise réponse." },
+  lieux: { t: "Les endroits", zh: "地方", intro: "Voici 38 régions de Chine. Pour chacune, tu verras l'ambiance, ce qu'il y a à faire et combien de jours il faut. Dis-moi si elle te fait envie : il n'y a pas de mauvaise réponse." },
   pekin: { t: "Pékin", zh: "北京", intro: "La capitale : la Grande Muraille, les palais des empereurs et les vieilles ruelles." },
   xian: { t: "Xi'an", zh: "西安", intro: "L'ancienne capitale impériale, avec un grand quartier musulman où tout est halal." },
   guilin: { t: "Guilin et Yangshuo", zh: "桂林", intro: "Les montagnes en pain de sucre, les rivières et les rizières du sud." },
   shanghai: { t: "Shanghai", zh: "上海", intro: "La ville moderne, ses lumières, et ses vieux villages sur l'eau tout autour." },
   chengdu: { t: "Chengdu et le Sichuan", zh: "成都", intro: "Le pays des pandas, des salons de thé et des montagnes sacrées." },
-  ailleurs: { t: "Encore ailleurs", zh: "远方", intro: "D'autres endroits magnifiques, un peu plus loin." },
+  ailleurs: { t: "Encore ailleurs", zh: "远方", intro: "Des choses à faire dans les autres régions que tu n'as pas refusées." },
   exp: { t: "Les expériences", zh: "体验", intro: "Des choses à vivre ensemble, où qu'on soit." },
   food: { t: "À goûter", zh: "美食", intro: "Ce qu'on peut manger en Chine. La plupart des plats existent en version halal : il suffit de chercher 清真." },
-  fin: { t: "Pour finir", zh: "最后", intro: "Trois dernières questions, et c'est fini." }
+  fin: { t: "Pour finir", zh: "最后", intro: "Quatre dernières questions, et c'est fini." }
 };
 
 const Q = [
-  S("duree", "voyage", "Combien de temps tu aimerais partir ?", ["10 jours", "2 semaines", "3 semaines", "Je ne sais pas encore"]),
+  S("duree", "voyage", "Combien de temps tu aimerais partir ?", ["10 jours", "2 semaines", "3 semaines", "Un mois", "Je ne sais pas encore"]),
+  S("climat", "voyage", "Quel temps tu préfères en voyage ?", ["Quand il fait chaud", "Doux, ni trop chaud ni trop froid", "Le froid ne me dérange pas, même la neige"]),
   M("saison", "voyage", "À quelle saison tu préférerais partir ?", ["Au printemps, en avril ou mai", "En été, de juin à août", "En automne, de septembre à novembre", "En hiver, de décembre à février", "Peu importe"]),
   S("rythme", "voyage", "Quel rythme tu préfères ?", ["Très tranquille, on prend notre temps", "Équilibré, des visites et du repos", "Plein, on veut tout voir"]),
   S("matin", "voyage", "Et le matin ?", ["Je veux me lever tranquillement tous les jours", "Un réveil tôt de temps en temps, pour un lever de soleil", "Ça ne me dérange pas de me lever tôt"]),
@@ -245,6 +246,70 @@ const Q = [
     ["Le temple suspendu", "Les grottes de Yungang", "Les remparts de la vieille ville", "Des parties sauvages de la Grande Muraille"],
     [["Combien de jours", "1 à 2"], ["Depuis Pékin", "Environ 2 h de train"], ["Foule", "Peu de monde"]]),
 
+  L("l-pingyao", "Shanxi", "Pingyao, la ville fortifiée", "平遥", "Pingyao",
+    "Une ville ancienne restée intacte dans ses remparts depuis des siècles : des rues pavées, des enseignes en bois et des maisons à cour où l'on peut dormir.",
+    ["Le tour des remparts", "La rue principale et ses boutiques anciennes", "La toute première banque de Chine", "Une nuit dans une maison à cour traditionnelle", "Un grand spectacle immersif sur l'histoire de la ville"],
+    [["Combien de jours", "1 à 2"], ["Accès", "En train depuis Pékin ou Xi'an"], ["Ambiance", "Calme, surtout le soir"]]),
+  L("l-changbaishan", "Jilin", "Changbaishan et le lac du Paradis", "长白山", "Heaven Lake",
+    "Un ancien volcan couvert de forêts, avec un lac bleu profond dans son cratère, à la frontière de la Corée du Nord.",
+    ["Le lac du Paradis, au sommet", "La grande cascade de Changbai", "Les sources chaudes où l'on cuit des œufs", "Les forêts immenses, dorées à l'automne"],
+    [["Meilleure saison", "De juin à septembre"], ["Combien de jours", "2"], ["Accès", "Loin, dans le nord-est"]]),
+  L("l-luoyang", "Henan", "Luoyang et le temple Shaolin", "少林", "Longmen Grottoes",
+    "Le cœur historique de la Chine : des falaises sculptées de milliers de bouddhas, et le temple où est né le kung-fu, avec ses moines qui s'entraînent.",
+    ["Les grottes de Longmen et leurs 100 000 statues", "Le temple Shaolin et une démonstration des moines", "La forêt de pagodes de Shaolin", "Le festival des pivoines, en avril"],
+    [["Combien de jours", "2"], ["Accès", "Entre Pékin et Xi'an, en train à grande vitesse"], ["Meilleure saison", "Avril, pour les pivoines"]]),
+  L("l-wuzhen", "Zhejiang", "Wuzhen, le village sur l'eau", "乌镇", "Wuzhen",
+    "Un village ancien traversé de canaux, avec des maisons en bois au bord de l'eau. Le soir, tout s'illumine et se reflète dans les canaux.",
+    ["Le quartier de Xizha illuminé la nuit", "Une balade en barque sur les canaux", "Les ateliers de teinture bleue indigo", "Une nuit dans une maison au bord du canal"],
+    [["Combien de jours", "1 à 2"], ["Accès", "Entre Shanghai et Hangzhou"], ["Ambiance", "Romantique, surtout le soir"]]),
+  L("l-wuyuan", "Jiangxi", "Wuyuan, les villages en fleurs", "婺源", "Wuyuan County",
+    "On le dit le plus beau village de Chine : des maisons blanches aux toits noirs au milieu de champs de colza jaunes au printemps.",
+    ["Les champs de colza en fleurs, en mars", "Le village de Huangling et ses récoltes séchées sur les toits", "Le village ancien de Likeng", "La vallée de Wangxian, illuminée la nuit"],
+    [["Meilleure saison", "Mars, ou l'automne"], ["Combien de jours", "2"], ["Bonus", "Près de Huangshan"]]),
+  L("l-detian", "Guangxi", "La cascade de Detian", "德天瀑布", "Detian – Ban Gioc Falls",
+    "Une immense cascade à plusieurs étages, à la frontière du Vietnam, au milieu de rizières et de montagnes en pain de sucre. Comme Guilin, en beaucoup plus calme.",
+    ["La cascade, vue en radeau de bambou", "La campagne de Mingshi et sa rivière", "Les rizières au pied des montagnes"],
+    [["Combien de jours", "1 à 2"], ["Accès", "Depuis Nanning"], ["Foule", "Peu de monde"]]),
+  L("l-macao", "Sud", "Macao", "澳门", "Ruins of St. Paul's",
+    "Un mélange unique de Chine et de Portugal : des places pavées, des églises baroques, des petites rues colorées et des pâtisseries portugaises.",
+    ["Les ruines de Saint-Paul", "La place du Senado et ses pavés en vagues", "Le village de Coloane", "Les ruelles de Taipa", "Les tartelettes portugaises"],
+    [["Combien de jours", "1 à 2"], ["Accès", "Moins d'une heure depuis Hong Kong"], ["Bon à savoir", "On passe une frontière avec le passeport"]]),
+  L("l-hainan", "Hainan", "Hainan, les plages tropicales", "三亚", "Yalong Bay",
+    "L'île tropicale de la Chine : des plages de sable blanc, des cocotiers et une mer chaude. Parfait pour finir le voyage en se reposant.",
+    ["La plage de Yalong Bay", "L'île de Wuzhizhou et son eau transparente", "La forêt tropicale de Yanoda", "La statue de Guanyin de 108 m dans la mer"],
+    [["Combien de jours", "3 à 4"], ["Bon à savoir", "Chaud toute l'année"], ["Idéal pour", "Se détendre après les visites"]]),
+  L("l-fenghuang", "Hunan", "Fenghuang, la ville du Phénix", "凤凰", "Fenghuang County",
+    "Une vieille ville de maisons sur pilotis au bord d'une rivière, avec des ponts et des lanternes, très belle la nuit quand tout s'illumine.",
+    ["Les maisons sur pilotis au bord de la rivière", "La rivière en barque", "La ville illuminée la nuit", "Les remparts et les ponts couverts"],
+    [["Combien de jours", "1 à 2"], ["Bonus", "Souvent combiné avec Zhangjiajie"], ["Foule", "Animé le soir"]]),
+  L("l-daocheng", "Sichuan", "Daocheng Yading", "稻城亚丁", "Yading",
+    "On l'appelle le dernier Shangri-La : trois montagnes sacrées enneigées, des lacs glaciaires turquoise et des prairies au milieu du monde tibétain.",
+    ["Le lac du Lait et le lac des Cinq couleurs", "Les trois montagnes sacrées", "Le monastère de Chonggu", "Les villages tibétains"],
+    [["Meilleure saison", "Septembre et octobre"], ["Bon à savoir", "Au-dessus de 4 000 m d'altitude"], ["Accès", "Très loin, en avion depuis Chengdu"]]),
+  L("l-yangtse", "Chongqing - Hubei", "La croisière des Trois Gorges", "长江三峡", "Three Gorges",
+    "Plusieurs jours en bateau sur le Yangtsé, le plus long fleuve d'Asie, entre des falaises immenses. On dort à bord et on fait des excursions.",
+    ["Les Trois Gorges et leurs falaises", "Les petites gorges en barque", "Le barrage des Trois-Gorges", "Les villages au bord du fleuve"],
+    [["Durée", "3 à 4 nuits à bord"], ["Accès", "Départ de Chongqing"], ["Ambiance", "Très reposant"]]),
+  L("l-shangrila", "Yunnan", "Shangri-La", "香格里拉", "Ganden Sumtseling Monastery",
+    "Une petite ville tibétaine en altitude, avec un grand monastère doré, des prairies, des yaks et des lacs dans les forêts.",
+    ["Le monastère de Songzanlin, le petit Potala", "La vieille ville et sa roue de prière géante", "Le parc de Pudacuo, ses lacs et ses forêts", "Les prairies et les yaks"],
+    [["Combien de jours", "2 à 3"], ["Bon à savoir", "Environ 3 300 m d'altitude"], ["Bonus", "Souvent combiné avec Lijiang"]]),
+  L("l-yuanyang", "Yunnan", "Les rizières de Yuanyang", "元阳梯田", "Honghe Hani Rice Terraces",
+    "Des montagnes entières sculptées en milliers de rizières en terrasses. En hiver, elles sont pleines d'eau et reflètent le ciel au lever et au coucher du soleil.",
+    ["Le lever du soleil sur les rizières de Duoyishu", "Le coucher du soleil à Laohuzui", "Les villages hani et leurs maisons champignons", "Les marchés de village"],
+    [["Meilleure saison", "De décembre à mars"], ["Combien de jours", "2"], ["Accès", "Loin, depuis Kunming"]]),
+  L("l-tibet", "Tibet", "Lhassa et le Tibet", "拉萨", "Potala Palace",
+    "Le Toit du monde : le palais du Potala, des monastères où les moines débattent, des pèlerins, et des lacs turquoise au milieu des plus hautes montagnes du monde.",
+    ["Le palais du Potala", "Le temple du Jokhang et le tour des pèlerins", "Les débats des moines au monastère de Sera", "Le lac turquoise de Yamdrok"],
+    [["Bon à savoir", "Permis spécial obligatoire, et voyage avec un guide agréé"], ["Altitude", "3 650 m à Lhassa : il faut s'habituer"], ["Combien de jours", "4 à 6"]]),
+  L("l-qinghai", "Qinghai", "Le lac Qinghai et le miroir du ciel", "青海湖", "Qinghai Lake",
+    "Le plus grand lac de Chine sur un haut plateau, entouré de champs de colza en été, et un lac salé si lisse qu'il reflète le ciel comme un miroir.",
+    ["Le lac Qinghai et ses champs de colza", "Le lac salé de Chaka, le miroir du ciel", "Le monastère de Kumbum", "Xining et son grand quartier musulman"],
+    [["Meilleure saison", "De juin à août"], ["Altitude", "Environ 3 000 m"], ["Halal", "Beaucoup, à Xining"]]),
+  L("l-kanas", "Xinjiang", "Le lac Kanas et le village de Hemu", "喀纳斯", "Kanas Lake",
+    "Tout au nord, dans les montagnes de l'Altaï : un lac turquoise dans des forêts qui deviennent dorées à l'automne, et un village en bois dans la brume du matin.",
+    ["Le lac Kanas et ses couleurs", "Le village de Hemu au lever du soleil", "Les prairies et les chevaux", "Les forêts dorées en septembre"],
+    [["Meilleure saison", "Septembre"], ["Accès", "Très loin"], ["Combien de jours", "3"]]),
   C("pk-muraille", "pekin", "Pékin", "La Grande Muraille à Mutianyu", "Une partie restaurée et moins bondée. On monte en télécabine et on peut redescendre en luge.", "Mutianyu", "长城"),
   C("pk-nuit-muraille", "pekin", "Près de Pékin", "Dormir près de la Grande Muraille", "Une nuit dans un village au pied de la muraille, pour la voir au lever du soleil sans personne.", "Jinshanling", "长城"),
   C("pk-cite", "pekin", "Pékin", "La Cité interdite", "Le palais des empereurs : 9 000 pièces, des toits dorés et des cours immenses.", "Forbidden City", "故宫", ["Très fréquenté"]),
@@ -328,9 +393,33 @@ const Q = [
   C("fd-the", "food", "Partout", "Goûter des thés chinois", "Thé vert, thé au jasmin, oolong : chaque région a le sien.", "Chinese tea", "茶"),
 
   T("t-reve", "fin", "Le moment dont tu rêves le plus pendant ce voyage ?", "Écris ce que tu veux…"),
+  T("t-photo", "fin", "Un endroit que tu as vu en photo et que tu rêves de voir en vrai ?", "Même si tu ne connais pas son nom, décris-le…"),
   T("t-non", "fin", "Une chose que tu ne veux surtout pas faire ?", "Par exemple : trop marcher, les endroits bondés…"),
   T("t-libre", "fin", "Autre chose à dire à Louis ?", "Une envie, une idée, un endroit que tu as vu sur internet…")
 ];
+const ORDRE_LIEUX = ["l-pekin", "l-datong", "l-pingyao", "l-harbin", "l-changbaishan", "l-mongolie", "l-xian", "l-luoyang",
+  "l-shanghai", "l-suzhou", "l-wuzhen", "l-hangzhou", "l-huangshan", "l-wuyuan", "l-tulou",
+  "l-guilin", "l-detian", "l-hongkong", "l-macao", "l-hainan", "l-zhangjiajie", "l-fenghuang",
+  "l-chengdu", "l-jiuzhaigou", "l-daocheng", "l-chongqing", "l-yangtse", "l-yunnan", "l-shangrila", "l-yuanyang", "l-xishuangbanna", "l-guizhou",
+  "l-tibet", "l-qinghai", "l-dunhuang", "l-zhangye", "l-kashgar", "l-kanas"];
+(function () {
+  const lieux = Q.filter((q) => q.sec === "lieux");
+  if (lieux.length !== ORDRE_LIEUX.length || !ORDRE_LIEUX.every((id) => lieux.some((q) => q.id === id))) throw new Error("ordre des lieux incomplet");
+  const debut = Q.findIndex((q) => q.sec === "lieux");
+  const tries = ORDRE_LIEUX.map((id) => lieux.find((q) => q.id === id));
+  const reste = Q.filter((q) => q.sec !== "lieux");
+  Q.length = 0;
+  reste.slice(0, debut).forEach((q) => Q.push(q));
+  tries.forEach((q) => Q.push(q));
+  reste.slice(debut).forEach((q) => Q.push(q));
+})();
+const REG_SEC = { pekin: "l-pekin", xian: "l-xian", guilin: "l-guilin", shanghai: "l-shanghai", chengdu: "l-chengdu" };
+const REG_AILLEURS = { "ai-hk": "l-hongkong", "ai-zj": "l-zhangjiajie", "ai-hz": "l-hangzhou", "ai-cq": "l-chongqing", "ai-huangshan": "l-huangshan", "ai-chameau": "l-dunhuang" };
+Q.forEach((q) => {
+  if (REG_SEC[q.sec]) q.reg = REG_SEC[q.sec];
+  if (q.sec === "ailleurs") { const k = Object.keys(REG_AILLEURS).find((p) => q.id.startsWith(p)); if (k) q.reg = REG_AILLEURS[k]; }
+  if (q.id === "ex-pandas-roux") q.reg = "l-chengdu";
+});
 const ORDER = Q.map((q) => q.id);
 const BYID = Object.fromEntries(Q.map((q) => [q.id, q]));
 
@@ -404,7 +493,7 @@ function accueil() {
     "<h1>Mes envies de Chine</h1>" +
     "<p>Je prépare notre voyage en Chine, et je veux qu'il soit exactement comme tu en rêves.</p>" +
     "<p>Je vais te montrer des endroits, des activités et des choses à goûter. Pour chacun, dis-moi si ça te fait envie. À la fin, tu m'envoies tes réponses d'un seul bouton.</p>" +
-    '<p class="muted small">Ça prend environ 15 minutes. Tu peux t\'arrêter quand tu veux et reprendre plus tard : tes réponses sont gardées.</p>' +
+    '<p class="muted small">Ça prend environ 20 à 30 minutes. Tu peux t\'arrêter quand tu veux et reprendre plus tard : tes réponses sont gardées.</p>' +
     "<p>Louis</p></section>";
   setBar(deja && !st.done
     ? '<button type="button" class="btn" id="go">Reprendre où je m\'étais arrêtée</button><button type="button" class="skip" id="restart">Recommencer depuis le début</button>'
@@ -418,30 +507,36 @@ function accueil() {
 }
 
 let introVue = {};
+function vis(i) { const q = Q[i]; return !!q && (!q.reg || st.a[q.reg] !== 0); }
+function versVisible(i, dir) { while (i >= 0 && i < Q.length && !vis(i)) i += dir; return i; }
+function visibles() { return Q.map((_, k) => k).filter(vis); }
 let retour = false;
 function suite(i) { if (retour) { retour = false; recap(); } else ouvrirEtape(i + 1); }
-function ouvrirEtape(i, avecIntro) {
+function ouvrirEtape(i, avecIntro, dir) {
+  i = versVisible(i, dir || 1);
   if (i >= Q.length) { st.done = true; save(); return recap(); }
   if (i < 0) return accueil();
   st.i = i; save();
   const q = Q[i];
-  const premier = i === 0 || Q[i - 1].sec !== q.sec;
+  const avant = versVisible(i - 1, -1);
+  const premier = avant < 0 || Q[avant].sec !== q.sec;
   if (premier && avecIntro !== false && !introVue[q.sec]) return introSection(i);
   etape(i);
 }
 function header(i) {
   const q = Q[i], sec = SECTIONS[q.sec];
-  const pct = Math.round((i / Q.length) * 100);
-  return '<div class="top"><button type="button" class="back" id="prev">‹ Retour</button><span class="sec">' + esc(sec.t) + " · " + (i + 1) + " / " + Q.length + "</span></div>" +
+  const v = visibles(), pos = Math.max(0, v.indexOf(i));
+  const pct = Math.round((pos / v.length) * 100);
+  return '<div class="top"><button type="button" class="back" id="prev">‹ Retour</button><span class="sec">' + esc(sec.t) + " · " + (pos + 1) + " / " + v.length + "</span></div>" +
     '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
 }
 function introSection(i) {
   const q = Q[i], sec = SECTIONS[q.sec];
   introVue[q.sec] = true;
-  const nb = Q.filter((x) => x.sec === q.sec).length;
+  const nb = Q.filter((x, k) => x.sec === q.sec && vis(k)).length;
   app.innerHTML = header(i) + '<section class="sec-intro"><div class="zh" lang="zh-CN" aria-hidden="true">' + esc(sec.zh) + "</div><h2>" + esc(sec.t) + "</h2><p>" + esc(sec.intro) + '</p><p class="muted small">' + nb + (nb > 1 ? " questions" : " question") + "</p></section>";
   setBar('<button type="button" class="btn" id="next">Continuer</button>');
-  $("#prev").addEventListener("click", () => ouvrirEtape(i - 1, false));
+  $("#prev").addEventListener("click", () => ouvrirEtape(i - 1, false, -1));
   $("#next").addEventListener("click", () => etape(i));
   window.scrollTo(0, 0);
   if (q.type === "card") imageDe(q);
@@ -521,7 +616,7 @@ function etape(i) {
     $("#next").addEventListener("click", () => { st.a[q.id] = t.value.trim().slice(0, 600); save(); suite(i); });
     $("#skip").addEventListener("click", () => suite(i));
   }
-  $("#prev").addEventListener("click", () => { if (retour) { retour = false; recap(); } else ouvrirEtape(i - 1, false); });
+  $("#prev").addEventListener("click", () => { if (retour) { retour = false; recap(); } else ouvrirEtape(i - 1, false, -1); });
   if (retour) {
     $("#prev").textContent = "‹ Récapitulatif";
     const sk = $("#skip"); if (sk) sk.hidden = true;
@@ -539,16 +634,17 @@ function libelle(q, v) {
 }
 function recap(msg) {
   st.done = true; save();
-  const cards = Q.filter((q) => q.type === "card");
+  const cards = Q.filter((q, k) => q.type === "card" && vis(k));
   const n = [0, 1, 2].map((v) => cards.filter((q) => st.a[q.id] === v).length);
   let html = '<div class="top"><button type="button" class="back" id="prev">‹ Dernière question</button><span class="sec">Récapitulatif</span></div>' +
     "<h1>Tes réponses</h1>" +
     '<div class="stats"><div><b>' + n[2] + '</b><span>J\'adore</span></div><div><b>' + n[1] + '</b><span>Pourquoi pas</span></div><div><b>' + n[0] + "</b><span>Non merci</span></div></div>" +
     '<p class="muted small">Tu peux encore changer une réponse en touchant ♥, ~ ou ✕. Quand c\'est bon, envoie-les à Louis.</p>' +
     (msg ? '<p class="okmsg" role="status">' + esc(msg) + "</p>" : "");
-  const secs = [...new Set(Q.map((q) => q.sec))];
+  const secs = [...new Set(Q.filter((q, k) => vis(k)).map((q) => q.sec))];
   secs.forEach((s) => {
-    const qs = Q.filter((q) => q.sec === s);
+    const qs = Q.filter((q, k) => q.sec === s && vis(k));
+    if (!qs.length) return;
     html += '<h3 class="grp-t">' + esc(SECTIONS[s].t) + '</h3><section class="card list">' + qs.map((q) => {
       if (q.type === "card") {
         const v = st.a[q.id];
@@ -561,11 +657,12 @@ function recap(msg) {
   });
   app.innerHTML = html;
   setBar('<button type="button" class="btn" id="send">Envoyer mes réponses à Louis</button><p class="err" id="sendErr" hidden></p>');
-  $("#prev").addEventListener("click", () => ouvrirEtape(Q.length - 1, false));
+  $("#prev").addEventListener("click", () => ouvrirEtape(Q.length - 1, false, -1));
   app.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.q, v = +b.dataset.v;
     if (st.a[id] === v) delete st.a[id]; else st.a[id] = v;
     save();
+    if (id.startsWith("l-")) { const y = window.scrollY; recap(); window.scrollTo(0, y); return; }
     b.parentNode.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(st.a[id] === +x.dataset.v)));
     const c2 = [0, 1, 2].map((k) => cards.filter((q) => st.a[q.id] === k).length);
     const bs = app.querySelectorAll(".stats b"); bs[0].textContent = c2[2]; bs[1].textContent = c2[1]; bs[2].textContent = c2[0];
@@ -579,7 +676,7 @@ function etapeDepuisRecap(i) { retour = true; etape(i); }
 /* ===================== Envoi ===================== */
 const CARD_IDS = Q.filter((q) => q.type === "card").map((q) => q.id);
 function encoder() {
-  const c = CARD_IDS.map((id) => (st.a[id] === 0 || st.a[id] === 1 || st.a[id] === 2) ? String(st.a[id]) : "-").join("");
+  const c = CARD_IDS.map((id) => { const k = ORDER.indexOf(id); return vis(k) && (st.a[id] === 0 || st.a[id] === 1 || st.a[id] === 2) ? String(st.a[id]) : "-"; }).join("");
   const r = {};
   Q.forEach((q) => { if (q.type !== "card" && st.a[q.id] !== undefined && st.a[q.id] !== "" && !(Array.isArray(st.a[q.id]) && !st.a[q.id].length)) r[q.id] = st.a[q.id]; });
   const o = { v: 2, c, r };
