@@ -57,6 +57,10 @@ p{margin:0}
 .infos div{display:grid;gap:1px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .infos span{font-size:12px;font-weight:700;color:var(--muted)}
 .infos b{font-weight:600;font-size:15px}
+.rk{gap:10px}
+.rk .num{flex:none;width:32px;height:32px;border-radius:99px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:16px}
+.rk[aria-pressed="true"] .num{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.rk img{flex:none;width:56px;height:42px;object-fit:cover;border-radius:8px}
 .pill{justify-self:start;font-weight:700;font-size:16px;padding:8px 14px;border-radius:12px;background:var(--line);color:var(--ink)}
 .pill.multi{background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold)}
 .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold)}
@@ -140,7 +144,7 @@ const SECTIONS = {
   ailleurs: { t: "Encore ailleurs", zh: "远方", intro: "Des choses à faire dans les autres régions que tu n'as pas refusées." },
   exp: { t: "Les expériences", zh: "体验", intro: "Des choses à vivre ensemble, où qu'on soit." },
   food: { t: "À goûter", zh: "美食", intro: "Ce qu'on peut manger en Chine. La plupart des plats existent en version halal : il suffit de chercher 清真." },
-  fin: { t: "Pour finir", zh: "最后", intro: "Quatre dernières questions, et c'est fini." }
+  fin: { t: "Pour finir", zh: "最后", intro: "Les dernières questions, et c'est fini." }
 };
 
 const Q = [
@@ -152,6 +156,8 @@ const Q = [
   S("villes", "voyage", "Combien d'endroits différents ?", ["2 ou 3, en restant plusieurs jours à chaque fois", "4 ou 5", "Le plus possible"]),
   S("foule", "voyage", "La foule, pour toi, c'est…", ["À éviter à tout prix", "Acceptable si l'endroit vaut vraiment le coup", "Pas un problème"]),
   S("marche", "voyage", "Combien tu veux marcher ?", ["Un peu, sans me fatiguer", "Pas mal, des balades de quelques heures", "Beaucoup, même des randonnées"]),
+  S("halal", "voyage", "Pour manger, tu préfères…", ["Seulement dans des restaurants halal", "Halal de préférence, sinon des plats sans viande ou du poisson", "Peu importe, je trouverai toujours quelque chose"]),
+  T("t-dates", "voyage", "Y a-t-il des périodes où tu ne peux pas partir ?", "Travail, examens, fêtes, événements de famille…"),
   S("hauteur", "voyage", "Les hauteurs et le vertige ?", ["J'ai le vertige, pas de ponts en verre", "Ça va, sans exagérer", "J'adore, plus c'est haut, mieux c'est"]),
   M("transport", "voyage", "Comment tu veux voyager entre les villes ?", ["En train à grande vitesse", "En avion", "En train de nuit, avec une couchette", "En voiture avec chauffeur"]),
   M("dodo", "voyage", "Où tu aimerais dormir ?", ["Dans de beaux hôtels modernes", "Dans des hôtels de charme traditionnels, avec une cour", "Dans des maisons d'hôtes à la campagne", "Une nuit insolite : yourte, maison ronde en terre, temple", "Peu importe"]),
@@ -392,6 +398,7 @@ const Q = [
   C("fd-fruits", "food", "Sud", "Les fruits exotiques", "Litchis, fruits du dragon, longanes, mangoustans : des fruits qu'on trouve rarement en Europe.", "Lychee", "水果"),
   C("fd-the", "food", "Partout", "Goûter des thés chinois", "Thé vert, thé au jasmin, oolong : chaque région a le sien.", "Chinese tea", "茶"),
 
+  { id: "rang", type: "rank", sec: "fin", t: "Classe tes régions préférées" },
   T("t-reve", "fin", "Le moment dont tu rêves le plus pendant ce voyage ?", "Écris ce que tu veux…"),
   T("t-photo", "fin", "Un endroit que tu as vu en photo et que tu rêves de voir en vrai ?", "Même si tu ne connais pas son nom, décris-le…"),
   T("t-non", "fin", "Une chose que tu ne veux surtout pas faire ?", "Par exemple : trop marcher, les endroits bondés…"),
@@ -507,7 +514,18 @@ function accueil() {
 }
 
 let introVue = {};
-function vis(i) { const q = Q[i]; return !!q && (!q.reg || st.a[q.reg] !== 0); }
+function candidatsRang() {
+  const lieux = Q.filter((q) => q.sec === "lieux");
+  let c = lieux.filter((q) => st.a[q.id] === 2);
+  if (c.length < 2) c = c.concat(lieux.filter((q) => st.a[q.id] === 1));
+  return c;
+}
+function vis(i) {
+  const q = Q[i];
+  if (!q) return false;
+  if (q.type === "rank") return candidatsRang().length >= 2;
+  return !q.reg || st.a[q.reg] !== 0;
+}
 function versVisible(i, dir) { while (i >= 0 && i < Q.length && !vis(i)) i += dir; return i; }
 function visibles() { return Q.map((_, k) => k).filter(vis); }
 let retour = false;
@@ -607,6 +625,36 @@ function etape(i) {
     }));
     $("#next").addEventListener("click", () => suite(i));
     $("#skip").addEventListener("click", () => { delete st.a[q.id]; save(); suite(i); });
+  } else if (q.type === "rank") {
+    const cands = candidatsRang();
+    const ids = cands.map((c) => c.id);
+    let rang = (Array.isArray(st.a[q.id]) ? st.a[q.id] : []).filter((id) => ids.includes(id));
+    st.a[q.id] = rang; save();
+    const adore = cands.every((c) => st.a[c.id] === 2);
+    app.innerHTML = h + "<h2>Classe tes régions préférées</h2>" +
+      '<p class="pill multi">Touche-les dans l\'ordre : ta préférée en premier. Tu peux en classer autant que tu veux.</p>' +
+      '<p class="muted small">' + (adore ? "Voici les régions où tu as mis « J'adore »." : "Voici les régions où tu as mis « J'adore » ou « Pourquoi pas ».") + " Touche une région déjà classée pour l'enlever.</p>" +
+      '<div class="opts" id="rk">' + cands.map((c) =>
+        '<button type="button" class="opt rk" data-id="' + c.id + '"><span class="num" aria-hidden="true"></span><img alt="" src="img/' + c.id + '.jpg" onerror="this.remove()"><span>' + esc(c.t) + "<small>" + esc(c.where) + "</small></span></button>").join("") + "</div>" +
+      '<button type="button" class="skip" id="rkClear">Tout effacer</button>';
+    const maj = () => {
+      app.querySelectorAll(".rk").forEach((b) => {
+        const k = rang.indexOf(b.dataset.id);
+        b.setAttribute("aria-pressed", String(k >= 0));
+        b.querySelector(".num").textContent = k >= 0 ? String(k + 1) : "";
+      });
+      const nx = $("#next"); if (nx) nx.disabled = !rang.length;
+    };
+    setBar('<button type="button" class="btn" id="next">' + (retour ? "Enregistrer" : "Suivant") + "</button>" + '<button type="button" class="skip" id="skip">Passer</button>');
+    app.querySelectorAll(".rk").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.id;
+      rang = rang.includes(id) ? rang.filter((x) => x !== id) : rang.concat(id);
+      st.a[q.id] = rang; save(); maj();
+    }));
+    $("#rkClear").addEventListener("click", () => { rang = []; st.a[q.id] = rang; save(); maj(); });
+    $("#next").addEventListener("click", () => suite(i));
+    $("#skip").addEventListener("click", () => suite(i));
+    maj();
   } else if (q.type === "text") {
     app.innerHTML = h + "<h2>" + esc(q.t) + "</h2>" + '<textarea id="txt" maxlength="600" placeholder="' + esc(q.ph) + '">' + esc(st.a[q.id] || "") + "</textarea>";
     const last = i === Q.length - 1;
@@ -630,6 +678,7 @@ function libelle(q, v) {
   if (q.type === "single") return v === undefined ? null : q.opts[v];
   if (q.type === "multi") return Array.isArray(v) && v.length ? v.map((k) => q.opts[k]).join(", ") : null;
   if (q.type === "text") return v ? v : null;
+  if (q.type === "rank") return Array.isArray(v) && v.length ? v.filter((id) => BYID[id]).map((id, k) => (k + 1) + ". " + BYID[id].t).join(" · ") : null;
   return null;
 }
 function recap(msg) {
@@ -723,9 +772,10 @@ function vueLouis(data) {
     return secs.map((s) => '<div class="qa"><span>' + esc(SECTIONS[s].t) + "</span><b>" + list.filter((q) => q.sec === s).map((q) => esc(q.t)).join(" · ") + "</b></div>").join("");
   };
   const ad = grp(2), pp = grp(1), no = grp(0);
-  const prefs = Q.filter((q) => q.type !== "card");
+  const prefs = Q.filter((q) => q.type !== "card" && q.type !== "rank");
   let html = '<section class="hero"><div class="seal" lang="zh-CN" aria-hidden="true">中国</div><h1>Les envies de Kira</h1><p class="muted">Ses réponses pour le voyage en Chine.</p></section>' +
     '<div class="stats"><div><b>' + ad.length + '</b><span>Elle adore</span></div><div><b>' + pp.length + '</b><span>Pourquoi pas</span></div><div><b>' + no.length + "</b><span>Non merci</span></div></div>" +
+    (libelle(BYID.rang, a.rang) ? '<h3 class="grp-t">Son classement</h3><section class="card list">' + a.rang.filter((id) => BYID[id]).map((id, k) => '<div class="qa"><span>' + (k + 1) + (k === 0 ? "re place" : "e place") + "</span><b>" + esc(BYID[id].t) + "</b></div>").join("") + "</section>" : "") +
     '<h3 class="grp-t">Elle adore</h3><section class="card list">' + (ad.length ? parSec(ad) : '<div class="qa"><b class="muted">Rien</b></div>') + "</section>" +
     '<h3 class="grp-t">Comment elle voit le voyage</h3><section class="card list">' + prefs.map((q) => { const l = libelle(q, a[q.id]); return '<div class="qa"><span>' + esc(q.t) + "</span><b>" + (l ? esc(l) : '<span class="muted">Pas de réponse</span>') + "</b></div>"; }).join("") + "</section>" +
     '<h3 class="grp-t">Pourquoi pas</h3><section class="card list">' + (pp.length ? parSec(pp) : '<div class="qa"><b class="muted">Rien</b></div>') + "</section>" +
@@ -733,7 +783,7 @@ function vueLouis(data) {
   app.innerHTML = html;
   const texte = () => {
     const l = (list) => list.map((q) => "- " + q.t + " (" + q.where + ")").join("\n") || "- rien";
-    return "Réponses de Kira pour la Chine\n\nELLE ADORE :\n" + l(ad) + "\n\nPOURQUOI PAS :\n" + l(pp) + "\n\nNON MERCI :\n" + l(no) +
+    return "Réponses de Kira pour la Chine\n\nSON CLASSEMENT :\n" + (libelle(BYID.rang, a.rang) || "pas de classement") + "\n\nELLE ADORE :\n" + l(ad) + "\n\nPOURQUOI PAS :\n" + l(pp) + "\n\nNON MERCI :\n" + l(no) +
       "\n\nCOMMENT ELLE VOIT LE VOYAGE :\n" + prefs.map((q) => "- " + q.t + " " + (libelle(q, a[q.id]) || "pas de réponse")).join("\n");
   };
   setBar('<button type="button" class="btn" id="copy">Copier pour Claude</button><p class="okmsg" id="cmsg" hidden></p>');
