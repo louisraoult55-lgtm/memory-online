@@ -154,9 +154,9 @@ const Q = [
   S("rythme", "voyage", "Quel rythme tu préfères ?", ["Très tranquille, on prend notre temps", "Équilibré, des visites et du repos", "Plein, on veut tout voir"]),
   S("matin", "voyage", "Et le matin ?", ["Je veux me lever tranquillement tous les jours", "Un réveil tôt de temps en temps, pour un lever de soleil", "Ça ne me dérange pas de me lever tôt"]),
   S("villes", "voyage", "Combien d'endroits différents ?", ["2 ou 3, en restant plusieurs jours à chaque fois", "4 ou 5", "Le plus possible"]),
-  S("foule", "voyage", "La foule, pour toi, c'est…", ["À éviter à tout prix", "Acceptable si l'endroit vaut vraiment le coup", "Pas un problème"]),
+  S("foule", "voyage", "La foule, tu la vis comment ?", ["À éviter à tout prix", "Acceptable si l'endroit vaut vraiment le coup", "Pas un problème"]),
   S("marche", "voyage", "Combien tu veux marcher ?", ["Un peu, sans me fatiguer", "Pas mal, des balades de quelques heures", "Beaucoup, même des randonnées"]),
-  S("halal", "voyage", "Pour manger, tu préfères…", ["Seulement dans des restaurants halal", "Halal de préférence, sinon des plats sans viande ou du poisson", "Peu importe, je trouverai toujours quelque chose"]),
+  S("halal", "voyage", "Pour manger, tu préfères quoi ?", ["Seulement dans des restaurants halal", "Halal de préférence, sinon des plats sans viande ou du poisson", "Peu importe, je trouverai toujours quelque chose"]),
   T("t-dates", "voyage", "Y a-t-il des périodes où tu ne peux pas partir ?", "Travail, examens, fêtes, événements de famille…"),
   S("hauteur", "voyage", "Les hauteurs et le vertige ?", ["J'ai le vertige, pas de ponts en verre", "Ça va, sans exagérer", "J'adore, plus c'est haut, mieux c'est"]),
   M("transport", "voyage", "Comment tu veux voyager entre les villes ?", ["En train à grande vitesse", "En avion", "En train de nuit, avec une couchette", "En voiture avec chauffeur"]),
@@ -498,7 +498,7 @@ function accueil() {
   app.innerHTML = '<section class="hero">' +
     '<div class="seal" lang="zh-CN" aria-hidden="true">中国</div>' +
     "<h1>Mes envies de Chine</h1>" +
-    "<p>Je prépare notre voyage en Chine, et je veux qu'il soit exactement comme tu en rêves.</p>" +
+    "<p>Coucou bitch ! Je prépare notre voyage en Chine, et je veux qu'il soit exactement comme tu en rêves.</p>" +
     "<p>Je vais te montrer des endroits, des activités et des choses à goûter. Pour chacun, dis-moi si ça te fait envie. À la fin, tu m'envoies tes réponses d'un seul bouton.</p>" +
     '<p class="muted small">Ça prend environ 20 à 30 minutes. Tu peux t\'arrêter quand tu veux et reprendre plus tard : tes réponses sont gardées.</p>' +
     "<p>Louis</p></section>";
@@ -514,6 +514,7 @@ function accueil() {
 }
 
 let introVue = {};
+const toi = (t) => /\s*\?$/.test(t) ? t.replace(/\s*\?$/, ", bitch ?") : t + ", bitch";
 function candidatsRang() {
   const lieux = Q.filter((q) => q.sec === "lieux");
   let c = lieux.filter((q) => st.a[q.id] === 2);
@@ -553,7 +554,7 @@ function introSection(i) {
   introVue[q.sec] = true;
   const nb = Q.filter((x, k) => x.sec === q.sec && vis(k)).length;
   app.innerHTML = header(i) + '<section class="sec-intro"><div class="zh" lang="zh-CN" aria-hidden="true">' + esc(sec.zh) + "</div><h2>" + esc(sec.t) + "</h2><p>" + esc(sec.intro) + '</p><p class="muted small">' + nb + (nb > 1 ? " questions" : " question") + "</p></section>";
-  setBar('<button type="button" class="btn" id="next">Continuer</button>');
+  setBar('<button type="button" class="btn" id="next">On continue, bitch</button>');
   $("#prev").addEventListener("click", () => ouvrirEtape(i - 1, false, -1));
   $("#next").addEventListener("click", () => etape(i));
   window.scrollTo(0, 0);
@@ -573,7 +574,7 @@ function etape(i) {
           '<div class="infos">' + q.info.map(([k, v]) => '<div><span>' + esc(k) + "</span><b>" + esc(v) + "</b></div>").join("") + "</div>"
         : "<p>" + esc(q.d) + "</p>") +
       (q.tags.length ? '<div class="tags">' + q.tags.map((t) => '<span class="tag">' + esc(t) + "</span>").join("") + "</div>" : "") +
-      "</div></article>" + '<p class="ask">Ça te fait envie ?</p>';
+      "</div></article>" + '<p class="ask">Ça te fait envie, bitch ?</p>';
     setBar('<div class="vote" role="group" aria-label="Ta réponse">' + VOTES.slice().map((o) =>
       '<button type="button" class="v' + o.v + '" data-v="' + o.v + '" aria-pressed="' + (v === o.v) + '"><span aria-hidden="true">' + o.e + "</span>" + esc(o.t) + "</button>").join("") + "</div>" +
       '<button type="button" class="skip" id="skip">Je ne sais pas, passer</button>');
@@ -595,7 +596,7 @@ function etape(i) {
     const multi = q.type === "multi";
     let cur = st.a[q.id];
     if (multi && !Array.isArray(cur)) cur = [];
-    app.innerHTML = h + "<h2>" + esc(q.t) + "</h2>" +
+    app.innerHTML = h + "<h2>" + esc(toi(q.t)) + "</h2>" +
       (multi ? '<p class="pill multi">✓✓ Plusieurs réponses possibles : coche tout ce qui te plaît</p>' : '<p class="pill">Une seule réponse</p>') +
       '<div class="opts" role="group">' + q.opts.map((o, k) => {
         const on = multi ? cur.includes(k) : cur === k;
@@ -631,7 +632,7 @@ function etape(i) {
     let rang = (Array.isArray(st.a[q.id]) ? st.a[q.id] : []).filter((id) => ids.includes(id));
     st.a[q.id] = rang; save();
     const adore = cands.every((c) => st.a[c.id] === 2);
-    app.innerHTML = h + "<h2>Classe tes régions préférées</h2>" +
+    app.innerHTML = h + "<h2>" + esc(toi(q.t)) + "</h2>" +
       '<p class="pill multi">Touche-les dans l\'ordre : ta préférée en premier. Tu peux en classer autant que tu veux.</p>' +
       '<p class="muted small">' + (adore ? "Voici les régions où tu as mis « J'adore »." : "Voici les régions où tu as mis « J'adore » ou « Pourquoi pas ».") + " Touche une région déjà classée pour l'enlever.</p>" +
       '<div class="opts" id="rk">' + cands.map((c) =>
@@ -656,7 +657,7 @@ function etape(i) {
     $("#skip").addEventListener("click", () => suite(i));
     maj();
   } else if (q.type === "text") {
-    app.innerHTML = h + "<h2>" + esc(q.t) + "</h2>" + '<textarea id="txt" maxlength="600" placeholder="' + esc(q.ph) + '">' + esc(st.a[q.id] || "") + "</textarea>";
+    app.innerHTML = h + "<h2>" + esc(toi(q.t)) + "</h2>" + '<textarea id="txt" maxlength="600" placeholder="' + esc(q.ph) + '">' + esc(st.a[q.id] || "") + "</textarea>";
     const last = i === Q.length - 1;
     setBar('<button type="button" class="btn" id="next">' + (last ? "Voir mes réponses" : "Suivant") + "</button>" + '<button type="button" class="skip" id="skip">Passer</button>');
     const t = $("#txt");
@@ -686,7 +687,7 @@ function recap(msg) {
   const cards = Q.filter((q, k) => q.type === "card" && vis(k));
   const n = [0, 1, 2].map((v) => cards.filter((q) => st.a[q.id] === v).length);
   let html = '<div class="top"><button type="button" class="back" id="prev">‹ Dernière question</button><span class="sec">Récapitulatif</span></div>' +
-    "<h1>Tes réponses</h1>" +
+    "<h1>Tes réponses, bitch</h1>" +
     '<div class="stats"><div><b>' + n[2] + '</b><span>J\'adore</span></div><div><b>' + n[1] + '</b><span>Pourquoi pas</span></div><div><b>' + n[0] + "</b><span>Non merci</span></div></div>" +
     '<p class="muted small">Tu peux encore changer une réponse en touchant ♥, ~ ou ✕. Quand c\'est bon, envoie-les à Louis.</p>' +
     (msg ? '<p class="okmsg" role="status">' + esc(msg) + "</p>" : "");
@@ -751,10 +752,10 @@ async function envoyer() {
   const err = $("#sendErr");
   const data = { title: "Mes envies de Chine", text: "Voici mes réponses pour notre voyage en Chine :", url };
   if (navigator.share) {
-    try { await navigator.share(data); recap("C'est envoyé ! Merci."); return; }
+    try { await navigator.share(data); recap("C'est envoyé ! Merci, bitch."); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
-  try { await navigator.clipboard.writeText(data.text + " " + url); recap("Le lien est copié. Colle-le dans un message à Louis."); return; }
+  try { await navigator.clipboard.writeText(data.text + " " + url); recap("Le lien est copié, bitch. Colle-le dans un message à Louis."); return; }
   catch (e) {}
   app.insertAdjacentHTML("beforeend", '<section class="card"><div class="in"><b>Copie ce lien et envoie-le à Louis :</b><div class="linkbox">' + esc(url) + "</div></div></section>");
   err.textContent = "Le partage automatique ne marche pas sur cet appareil : copie le lien ci-dessus.";
