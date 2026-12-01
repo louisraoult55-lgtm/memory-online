@@ -369,6 +369,12 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .sp-in i{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
 .sp-in i:after{content:'';position:absolute;inset:0;width:40%;border-radius:2px;background:#ff7a28;animation:spl 1s ease-in-out infinite}
 @keyframes spl{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+/* Mon rack */
+.rk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.rk-row:first-child{border-top:0;padding-top:0}
+.rk-n{flex:1;display:flex;align-items:center;gap:10px;min-width:0}.rk-n img{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none}.rk-n b{font-size:14.5px;line-height:1.25}
+.rk-in{display:flex;gap:8px;flex:none}.rk-in label{display:flex;flex-direction:column;align-items:center;font-size:11.5px;opacity:.75;gap:3px}
+.rk-in input{width:58px;text-align:center;font-size:18px;font-weight:800;padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.14);outline:none}.rk-in input:focus{border-color:var(--acc,#ff7a3d)}.rk-in input::placeholder{color:rgba(255,255,255,.35)}
+.rirq .rq-t{display:block;margin-bottom:6px;font-size:13px;opacity:.85}.rirq .rq-t b{font-variant-numeric:tabular-nums}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -968,7 +974,7 @@ const SETUP={'leg-ext-poulie':'Poulie basse · sangle de cheville · banc dos à
  'dm-halteres':'Banc réglé à 80–90°','dc-halteres':'Banc plat','di-halteres':'Banc incliné à 30°','ecarte-incline':'Banc incliné à 30°','curl-incline':'Banc incliné à 45–60°','ext-tri-couche':'Banc plat','row-halt':'Banc plat · un genou et une main dessus',
  bulgare:'Banc plat derrière toi','mollets-halt':'Marche ou disque épais sous l’avant du pied','pullover-halt':'Banc plat','ext-tri-halt':'Banc réglé à 90°','tractions-pro':'Barre de traction · prise large, paumes vers l’avant',
  'tractions-sup':'Barre de traction · prise serrée, paumes vers toi','dips':'Barres de dips','nordic':'Chevilles bloquées sous la barre du rack','sissy':'Une main sur le rack','cou-extension':'Banc · disque sur l’arrière de la tête'};
-const setupTxt=e=>SETUP[e.id]||'';
+const setupTxt=e=>[SETUP[e.id]||'',typeof rackTxt==='function'?rackTxt(e):''].filter(Boolean).join(' · ');
 /* Disques sur la poulie : elle se charge comme un haltère, des deux côtés (charge notée = disques seuls) */
 function pulleyTxt(e,w){if(e.eq!=='poulie'||!(+w>0))return '';const L=plates().pb.slice().sort((a,b)=>b-a);const out=[];let r=Math.round(+w/2*100)/100;L.forEach(pl=>{let n=0;while(r>=pl-0.001&&n<6){r=Math.round((r-pl)*100)/100;n++;out.push(pl);}});return (r<0.01?'':'≈ ')+'Par côté de la poulie : '+(out.length?out.map(fmtKg).join(' + '):'rien')+(r<0.01?'':' · pas faisable pile avec tes disques');}
 const loadTxt=(e,w)=>platesTxt(e,w)||pulleyTxt(e,w);
@@ -1064,6 +1070,29 @@ function warmupFor(it,w,first){const e=EXI[it.id];if(w==null||e.bw||e.band||!['b
 function weekVolume(endK){const from=addDays(endK||todayKey(),-6),to=endK||todayKey();const V={};Object.keys(MU).forEach(m=>V[m]=0);
  S.logs.filter(l=>l.date>=from&&l.date<=to).forEach(l=>l.ex.forEach(x=>{const e=EXI[x.id];if(!e)return;const n=x.sets.filter(s=>s.done).length;e.m.forEach(m=>V[m]+=n);e.s.forEach(m=>V[m]+=n/2);}));return V;}
 function plannedVolume(){const V={};Object.keys(MU).forEach(m=>V[m]=0);ORDER.forEach(d=>dayItems(d).forEach(it=>{const e=EXI[it.id];e.m.forEach(m=>V[m]+=it.sets);e.s.forEach(m=>V[m]+=it.sets/2);}));return V;}
+
+/* ================= Mon rack : numéros des supports et des sécurités =================
+   Pour chaque exercice pris dans le rack, Louis note une fois le numéro du trou des supports
+   (et des sécurités pour le squat et le développé). Il s'affiche dans « Prépare le prochain exercice ». */
+const RACK=[['squat',1],['squat-talons',1],['mollets-barre',0],['di-barre',1],['dc-barre',1],['rdl',0],['row-barre',0],['curl-barre',0],['dm-barre',0],['shrugs-barre',0],['reverse-curl',0]];
+const RACK_IDS=new Set(RACK.map(r=>r[0]));
+const rackOf=id=>(S.rack||{})[id]||{};
+function rackTxt(e){if(!e||!RACK_IDS.has(e.id))return '';const r=rackOf(e.id);
+ if(!r.s&&!r.p)return 'Rack : note le n° de tes supports dans Réglages › Mon rack';
+ return 'Rack : supports n°'+(r.s||'?')+(r.p?' · sécurités n°'+r.p:'');}
+/* exercices de MON programme qui passent par le rack (en tenant compte des remplacements) */
+function rackList(){const used=new Set();ORDER.forEach(d=>dayItems(d).forEach(it=>{if(RACK_IDS.has(it.id))used.add(it.id);}));return RACK.filter(r=>used.has(r[0]));}
+function rackRow(){const L=rackList();if(!L.length)return '';const n=L.filter(r=>rackOf(r[0]).s).length;
+ return `<button class="exrow" data-rk="open"><span class="sico">${E('equipement')}</span><div class="tx"><b>Mon rack</b><span>${n===L.length?'Numéros notés pour tes '+L.length+' exercices':n+' exercice'+(n>1?'s':'')+' sur '+L.length+' avec le n° des supports'}</span></div><span class="go">›</span></button>`;}
+function openRack(){const L=rackList();
+ openSheet(`<div class="grab"></div><h2>Mon rack</h2><p class="lead">Note le numéro du trou où tu mets tes supports de barre. Il s’affichera quand tu prépares l’exercice.</p>
+  <div class="card">${L.map(([id,sec])=>{const e=EXI[id],r=rackOf(id);return `<div class="rk-row"><div class="rk-n">${exImg(e,'th')}<b>${esc(e.n)}</b></div><div class="rk-in"><label>Supports<input inputmode="numeric" maxlength="3" data-rks="${id}" value="${esc(r.s||'')}" placeholder="n°"></label>${sec?`<label>Sécurités<input inputmode="numeric" maxlength="3" data-rkp="${id}" value="${esc(r.p||'')}" placeholder="n°"></label>`:''}</div></div>`;}).join('')}</div>
+  <p class="hint">Sécurités : les barres qui retiennent la barre si tu bloques (squat et développé). Laisse vide si tu n’en mets pas.</p>
+  <button class="btn" onclick="closeSheet();if(typeof openSettings==='function')openSettings()">C’est noté</button>`);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;e.preventDefault();if(b.dataset.rk==='open')openRack();});
+document.addEventListener('input',e=>{const t=e.target;const id=t.dataset&&(t.dataset.rks||t.dataset.rkp);if(!id)return;
+ S.rack=S.rack||{};const r=S.rack[id]=S.rack[id]||{};const v=t.value.replace(/[^0-9A-Za-z]/g,'').slice(0,3);if(t.value!==v)t.value=v;
+ if(t.dataset.rks)r.s=v;else r.p=v;if(!r.s&&!r.p)delete S.rack[id];save();});
 
 /* ================= Écrans ================= */
 let tab='home';
@@ -1185,7 +1214,7 @@ function closeWorkout(){const ov=el('lg');if(ov)ov.remove();clearInterval(restTi
 function curPos(){const C=S.cur;if(C.pos==null||!C.items[C.pos]){const nx=nextSet(0);C.pos=nx?nx.i:C.items.length-1;}return C.pos;}
 const unitOf=e=>e.band?'élastique n°':e.bw?'lest (kg)':loadKind(e)?(e.per==='h'?'disques / haltère':'kg de disques'):e.eq==='poulie'?'kg de disques':e.per==='h'?'kg par haltère':'kg';
 function drawWorkout(){const C=S.cur,ov=el('lg');if(!C||!ov)return;const i=curPos();
- const resting=C.restEnd&&C.restEnd>Date.now();
+ const resting=C.restEnd&&C.restEnd>Date.now()&&!(C.items[i]&&C.items[i].pq!=null);
  const prog=`<div class="fx-prog">${C.items.map((it,k)=>{const d=it.sets.every(s=>s.done),p=it.sets.some(s=>s.done);return `<button data-l="goto" data-i="${k}" class="${d?'d':''} ${k===i&&!resting?'c':''} ${!d&&p?'p':''}" aria-label="Exercice ${k+1}"></button>`;}).join('')}</div>`;
  ov.innerHTML=`<div class="lg-top"><button class="lg-x" data-l="min" aria-label="Réduire">‹</button><div class="lg-tt"><b>${esc(DAYS[C.day].t)}${C.dl?' · allégée':''}</b><small id="lgClock">${fmtClock((Date.now()-C.start)/1000)}</small></div><button class="btn small" data-l="finish">Terminer</button></div>${prog}
  <div class="fx" id="fx">${resting?restView():exView(i)}</div>`;
@@ -1196,7 +1225,8 @@ function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it
  const cw=s?num(s.w):null;const pt=cw!=null?platesTxt(e,cw):'';const note=(S.notes||{})[it.id];const adv=it.adv;
  const start=!C.items.some(x=>x.sets.some(y=>y.done));
  const tr=s?(sg.tg&&sg.tg[j]!=null?String(sg.tg[j]):it.min+'–'+it.max):'';
- const sugH=`<div class="sug ${sg.up?'up':sg.down?'down':''}">${E(sg.up?'courbe':'objectifs')} ${sg.w!=null&&sg.w!==''?`<b>${wLabel(e,sg.w)}</b> × ${sg.reps}`:`<b>${sg.reps} reps</b>`}${sg.up?' <em class="arrow">↑</em>':sg.down?' <em class="arrow dn">↓</em>':''}<small>${esc(sg.why)}</small></div>`;
+ const dn0=it.sets.filter(x=>x.done),pw0=dn0.length?+dn0[dn0.length-1].w:null;const sgB=(pw0!=null&&sg.w!=null&&sg.w!==''&&pw0!==+sg.w&&!e.band)?{w:pw0,reps:sg.reps,why:'La charge de ta série précédente (au départ : '+wLabel(e,sg.w)+')'}:sg;
+ const sugH=`<div class="sug ${sgB.up?'up':sgB.down?'down':''}">${E(sgB.up?'courbe':'objectifs')} ${sgB.w!=null&&sgB.w!==''?`<b>${wLabel(e,sgB.w)}</b> × ${sgB.reps}`:`<b>${sgB.reps} reps</b>`}${sgB.up?' <em class="arrow">↑</em>':sgB.down?' <em class="arrow dn">↓</em>':''}<small>${esc(sgB.why)}</small></div>`;
  let h=`<div class="fx-phase">Exercice ${i+1}/${n} · ${j>=0?`Série ${j+1} sur ${it.sets.length}`:'Terminé'}</div>
  ${exImg(e,'fx-pic')}
  <div class="fx-h"><h2>${esc(e.n)}</h2><button class="fx-sw" data-l="swap" data-i="${i}">${E('remplacer')} Changer</button><button class="iconbtn" data-l="menu" data-i="${i}" aria-label="Options">⋯</button></div>
@@ -1205,7 +1235,7 @@ function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it
  <div class="fx-sets">${it.sets.map((x,k)=>x.done?`<button class="fs d" data-l="undo" data-i="${i}" data-j="${k}"><small>Série ${k+1}</small><b>${fmtKg(x.w)}×${x.r}</b>${x.rir!=null?`<i>R${x.rir}</i>`:''}</button>`:`<div class="fs ${k===j?'c':''}"><small>Série ${k+1}</small><b>${k===j?'en cours':x.w!==''&&x.w!=null?fmtKg(x.w)+' kg':'–'}</b></div>`).join('')}</div>
  ${adv&&j>=0?`<div class="adv ${adv.k}"><span>${esc(adv.txt)}</span>${adv.w!=null?`<button data-l="advok" data-i="${i}">Appliquer</button>`:''}<button class="x" data-l="advx" data-i="${i}" aria-label="Ignorer">×</button></div>`:''}`;
  if(s){h+=`<div class="fx-in"><label><span>${unitOf(e)}</span><input inputmode="decimal" autocomplete="off" data-w="${i}:${j}" value="${s.w===''||s.w==null?'':fmtKg(s.w)}" placeholder="${sg.w!=null?fmtKg(sg.w):'kg'}"></label><label><span>reps</span><input inputmode="numeric" autocomplete="off" data-r="${i}:${j}" value="${s.r||''}" placeholder="${tr}"></label></div>
-  ${it.pq===j?`<div class="rirq big" id="rirq"><span>Combien de reps tu aurais encore pu faire ?</span><div>${[0,1,2,3,4].map(v=>`<button data-l="rirset" data-i="${i}" data-j="${j}" data-v="${v}">${v===4?'4+':v}</button>`).join('')}</div><small>0 = tu ne pouvais plus en faire une seule · <button class="lnk" data-l="rircancel" data-i="${i}">corriger</button></small></div>`
+  ${it.pq===j?`<div class="rirq big" id="rirq">${C.restEnd>Date.now()?`<small class="rq-t">⏱ Repos lancé : <b id="rqT">${fmtClock((C.restEnd-Date.now())/1000)}</b></small>`:''}<span>Combien de reps tu aurais encore pu faire ?</span><div>${[0,1,2,3,4].map(v=>`<button data-l="rirset" data-i="${i}" data-j="${j}" data-v="${v}">${v===4?'4+':v}</button>`).join('')}</div><small>0 = tu ne pouvais plus en faire une seule · <button class="lnk" data-l="rircancel" data-i="${i}">corriger</button></small></div>`
    :`<button class="btn fx-go" data-l="tick" data-i="${i}" data-j="${j}">✓ Série ${j+1} faite</button>`}`;}
  else if(allDone)h+=`<div class="fx-end">${E('bravo')}<b>Toutes les séries sont faites</b></div><button class="btn fx-go" data-l="finish">Enregistrer la séance</button>`;
  else{const nx=nextSet(i);h+=`<div class="fx-end">${E('fait')}<b>Exercice terminé</b></div>${nx?`<button class="btn fx-go" data-l="goto" data-i="${nx.i}">Exercice suivant : ${esc(EXI[nx.it.id].n)}</button>`:''}`;}
@@ -1228,7 +1258,7 @@ function restView(){const C=S.cur,left=(C.restEnd-Date.now())/1000;const nx=next
  ${adv?`<div class="adv ${adv.k}"><span>${esc(adv.txt)}</span>${adv.w!=null?`<button data-l="advok" data-i="${C.last.i}">Appliquer</button>`:''}<button class="x" data-l="advx" data-i="${C.last.i}" aria-label="Ignorer">×</button></div>`:''}
  ${nx?prepCard(nx.it,nx.j,true):''}`;}
 function lgInput(ev){const t=ev.target;if(!S.cur)return;
- if(t.dataset.w){const [i,j]=t.dataset.w.split(':').map(Number);S.cur.items[i].sets[j].w=t.value===''?'':num(t.value);save();const it=S.cur.items[i];const p=document.querySelector('#fx .plates');const w=num(t.value);if(p&&w!=null){const tx=platesTxt(EXI[it.id],w);if(tx)p.lastChild.textContent=' '+tx;}}
+ if(t.dataset.w){const [i,j]=t.dataset.w.split(':').map(Number);S.cur.items[i].sets[j].w=t.value===''?'':num(t.value);S.cur.items[i].sets[j].wEd=1;save();const it=S.cur.items[i];const p=document.querySelector('#fx .plates');const w=num(t.value);if(p&&w!=null){const tx=platesTxt(EXI[it.id],w);if(tx)p.lastChild.textContent=' '+tx;}}
  if(t.dataset.r){const [i,j]=t.dataset.r.split(':').map(Number);const v=parseInt(t.value,10);S.cur.items[i].sets[j].r=isNaN(v)?'':v;save();}}
 /* Prochaine série à faire (à partir de l’exercice i) */
 function nextSet(from){const C=S.cur;for(let k=0;k<C.items.length;k++){const i=(from+k)%C.items.length,it=C.items[i];const j=it.sets.findIndex(s=>!s.done);if(j>=0)return {i,j,it};}return null;}
@@ -1244,8 +1274,8 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b||b.disabled)ret
   if(!(r>0)){toast('Entre le nombre de répétitions');box.querySelector('[data-r]').focus();return;}
   s.w=w;s.r=r;if(document.activeElement)document.activeElement.blur();
   if(C.dl){completeSet(i,j);return;}
-  it.pq=j;save();drawWorkout();beep(520,.05);const q=el('rirq');if(q)setTimeout(()=>q.scrollIntoView({behavior:'smooth',block:'center'}),30);}
- else if(a==='rircancel'){C.items[i].pq=null;save();drawWorkout();}
+  it.pq=j;const allLast=C.items.every((x,ii)=>x.sets.every((y,k)=>y.done||(ii===i&&k===j)));if(!allLast){startRest(it.rest);C.preRest={i,j};}save();drawWorkout();beep(520,.05);const q=el('rirq');if(q)setTimeout(()=>q.scrollIntoView({behavior:'smooth',block:'center'}),30);}
+ else if(a==='rircancel'){C.items[i].pq=null;if(C.preRest&&C.preRest.i===i){C.restEnd=0;C.preRest=null;}save();drawWorkout();}
  else if(a==='rirset'){const j=+b.dataset.j,it=C.items[i],s=it.sets[j];if(!s||s.done)return;s.rir=+b.dataset.v;it.pq=null;completeSet(i,j);}
  else if(a==='undo'){const j=+b.dataset.j,it=C.items[i],s=it.sets[j];openSheet(`<div class="grab"></div><h2>Corriger la série ${j+1} ?</h2><p class="lead">${esc(EXI[it.id].n)} : ${wLabel(EXI[it.id],s.w)} × ${s.r}${s.rir!=null?', '+s.rir+' en réserve':''}. Elle redevient à faire, avec ces valeurs déjà remplies.</p><button class="btn" id="undoOk">Corriger</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);el('sheetBg').style.zIndex=80;
   el('undoOk').onclick=()=>{s.done=false;delete s.rir;it.adv=null;it.pq=null;C.pos=i;C.restEnd=0;if(C.last&&C.last.i===i)C.last=null;save();closeSheet();drawWorkout();};}
@@ -1265,11 +1295,11 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b||b.disabled)ret
  else if(a==='abandon'){openSheet(`<div class="grab"></div><h2>Abandonner la séance ?</h2><p class="lead">Les séries notées seront effacées.</p><button class="btn" style="background:#e5484d" onclick="closeSheet();S.cur=null;save();closeWorkout();toast('Séance abandonnée')">Oui, abandonner</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Non, continuer</button>`);el('sheetBg').style.zIndex=80;}
 }
 function completeSet(i,j){const C=S.cur,it=C.items[i],s=it.sets[j],w=s.w;
- s.done=true;s.t=Date.now();C.act=Date.now();it.sets.forEach((x,k)=>{if(k>j&&!x.done&&(x.w===''||x.w==null))x.w=w;});
+ s.done=true;s.t=Date.now();C.act=Date.now();it.sets.forEach((x,k)=>{if(k>j&&!x.done&&!x.wEd)x.w=w;});
  const isLast=it.sets.every(x=>x.done);const lastEx=C.items.every(x=>x.sets.every(y=>y.done));
  it.adv=liveAdv(it,j);if(it.adv)it.adv.j=j;C.last={i,j};
- if(!lastEx){const nx=nextSet(i);if(isLast&&nx){C.pos=nx.i;}const rs=isLast&&nx?Math.max(it.rest,nx.it.rest):it.rest;startRest(rs);say(isLast?'Repos. Ensuite : '+EXI[nx.it.id].n:'Repos.');}else{C.restEnd=0;}
- save();drawWorkout();beep(660,.08);
+ if(!lastEx){const nx=nextSet(i);if(isLast&&nx){C.pos=nx.i;}const rs=isLast&&nx?Math.max(it.rest,nx.it.rest):it.rest;if(C.preRest&&C.preRest.i===i&&C.preRest.j===j&&C.restEnd>Date.now()){const ex=rs-it.rest;if(ex>0){C.restEnd+=ex*1000;C.restTot+=ex;}}else startRest(rs);say(isLast?'Repos. Ensuite : '+EXI[nx.it.id].n:'Repos.');}else{C.restEnd=0;}
+ C.preRest=null;save();drawWorkout();beep(660,.08);
  if(lastEx)setTimeout(()=>{toast('Dernière série faite : enregistre ta séance');},300);}
 function openSwap(i){const C=S.cur,it=C.items[i],e=EXI[it.id];const L=similarEx(it);const done=it.sets.filter(x=>x.done).length;
  openSheet(`<div class="grab"></div><h2>${E('remplacer')} Changer d’exercice</h2><p class="lead">Exercices qui travaillent les mêmes muscles que <b>${esc(e.n)}</b>, le plus proche en premier, faisables avec ton matériel.${done===1?` Ta série déjà faite reste enregistrée sur ${esc(e.n)}.`:done>1?` Tes ${done} séries déjà faites restent enregistrées sur ${esc(e.n)}.`:''}</p>
@@ -1285,6 +1315,7 @@ function openSwap(i){const C=S.cur,it=C.items[i],e=EXI[it.id];const L=similarEx(
 function swapList(it){const base=EXI[it.base];const L=[it.base].concat(base.alt||[]).concat((EXI[it.id].alt||[]));(base.alt||[]).forEach(a=>(EXI[a]&&EXI[a].alt||[]).forEach(b=>L.push(b)));return L.filter((x,k,a)=>a.indexOf(x)===k&&x!==it.id&&EXI[x]&&avail(x));}
 function lgTick(){const C=S.cur;if(!C)return;const ck=el('lgClock');if(ck)ck.textContent=fmtClock((Date.now()-C.start)/1000);
  if(!C.restEnd)return;const left=(C.restEnd-Date.now())/1000;const t=el('rbT'),f=el('rgFg');
+ {const ci=C.items[curPos()];if(ci&&ci.pq!=null&&left>0){const q=el('rqT');if(q)q.textContent=fmtClock(left);return;}}
  if(left>0&&(!t||!f)){drawWorkout();return;}
  if(t)t.textContent=fmtClock(Math.max(0,left));if(f){const c=+f.getAttribute('stroke-dasharray');f.setAttribute('stroke-dashoffset',(c*Math.max(0,Math.min(1,1-left/C.restTot))).toFixed(1));}
  if(left<=10.05&&left>9.5&&!C.half&&C.restTot>=60){C.half=true;beep(520,.12);}
@@ -2004,7 +2035,7 @@ function openSettings(){const st=S.settings;openSheet(`<div class="grab"></div><
  <div class="card bg-reglages"><button class="exrow" data-x="profile"><span class="sico">${E('modifier')}</span><div class="tx"><b>Mon profil</b><span>Poids, taille, âge, jour de repos, heure</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="equip"><span class="sico">${E('equipement')}</span><div class="tx"><b>Mon matériel</b><span>${myEq().length} élément${myEq().length>1?'s':''} · le programme s’adapte</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="remind"><span class="sico">${E('rappels')}</span><div class="tx"><b>Rappels de séance</b><span>${S.remind?'Activés · '+esc(remindLabel()):'Pas encore activés'}</span></div><span class="go">›</span></button></div>
- <div class="card bg-reglages"><button class="exrow" data-x="plates"><span class="sico">${E('poids')}</span><div class="tx"><b>Ma barre et mes disques</b><span>Barre ${fmtKg(plates().bar)} kg · poignée ${fmtKg(plates().handle)} kg · charges proposées faisables</span></div><span class="go">›</span></button>
+ <div class="card bg-reglages"><button class="exrow" data-x="plates"><span class="sico">${E('poids')}</span><div class="tx"><b>Ma barre et mes disques</b><span>Barre ${fmtKg(plates().bar)} kg · poignée ${fmtKg(plates().handle)} kg · charges proposées faisables</span></div><span class="go">›</span></button>${rackRow()}
  <button class="exrow" data-x="deload"><span class="sico">${E('repos')}</span><div class="tx"><b>Semaine allégée</b><span>${deloadOn()?'En cours jusqu’au '+fmtShort(S.deload.until)+' · touche pour arrêter':'Moitié des séries pendant 7 jours'}</span></div><span class="go">›</span></button></div>
  <div class="card bg-reglages"><div class="switch"><span><b>Sons</b><div class="hint">Bip 10 s avant la fin, 3 bips, puis signal de reprise</div></span><button class="tog ${st.sound?'on':''}" data-s="sound"></button></div><div class="switch"><span><b>Voix</b><div class="hint">« C’est reparti » à la fin du repos</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div></div>
  <div class="card bg-reglages"><button class="exrow" data-x="demo"><span class="sico">${E('semaine')}</span><div class="tx"><b>${DEMO_ON?'Quitter la semaine d’exemple':'Voir une semaine d’exemple'}</b><span>${DEMO_ON?'Retour à tes vraies données':'Une semaine remplie pour voir l’appli en action, sans toucher à tes données'}</span></div><span class="go">›</span></button></div>
