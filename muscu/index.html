@@ -332,10 +332,20 @@ body{margin:0;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
 .co-k{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2);display:flex;align-items:center;gap:6px;margin-bottom:6px}.co-k .ico{width:18px;height:18px}
 .co-h{display:flex;align-items:center;gap:8px}.co-h .ico{width:24px;height:24px;flex:none}.co-h b{font-size:15.5px;line-height:1.25}
 .card.coach .sub{margin:6px 0 0}.co-more{display:block;margin-top:8px;font-size:13.5px;font-weight:800;color:var(--acc2)}
-.co-it{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc2);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-.co-it.warn{border-left-color:#ff8a7a}.co-it.good{border-left-color:var(--ok)}.co-it.info{border-left-color:#7aa7ff}.co-it.today{border-left-color:var(--acc);background:rgba(255,106,61,.08)}
-.co-it p{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:#dfe3ea}.co-it .co-a{color:#fff;font-weight:600;display:flex;gap:6px;align-items:flex-start}.co-it .co-a .ico{width:18px;height:18px;flex:none;margin-top:1px}
-.co-it small{display:block;margin-top:8px;font-size:11.5px;color:var(--mute);line-height:1.4}
+.co-it{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc2);border-radius:16px;padding:14px;margin-bottom:10px}
+.co-it.co-warn{border-left-color:#ff8a7a}.co-it.co-good{border-left-color:var(--ok)}.co-it.co-info{border-left-color:#7aa7ff}.co-it.co-today{border-left-color:var(--acc);background:rgba(255,106,61,.08)}
+.co-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,176,58,.12);display:grid;place-items:center;flex:none}
+.co-warn .co-ic{background:rgba(255,138,122,.14)}.co-good .co-ic{background:var(--ok-soft)}.co-info .co-ic{background:rgba(122,167,255,.14)}.co-today .co-ic{background:rgba(255,106,61,.16)}
+.co-ic .ico,.co-ic img{width:26px;height:26px}
+.co-bd{flex:1;min-width:0}.co-t{display:block;font-size:15.5px;line-height:1.3;color:#fff}
+.co-bd p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#dfe3ea}
+.co-a{display:flex;gap:8px;align-items:flex-start;margin-top:10px;background:rgba(255,106,61,.1);border-radius:12px;padding:9px 11px;font-size:14px;font-weight:600;color:#fff;line-height:1.4}
+.co-a .ico,.co-a img{width:18px;height:18px;flex:none;margin-top:1px}
+.co-src{margin-top:8px}.co-src summary{font-size:12.5px;font-weight:700;color:var(--acc2);cursor:pointer;list-style:none}.co-src summary::-webkit-details-marker{display:none}.co-src summary:before{content:"📖 "}
+.co-src span{display:block;margin-top:4px;font-size:12.5px;color:var(--mute);line-height:1.4}
+.co-ul{margin:6px 0 0;padding-left:18px}.co-ul li{font-size:14.5px;line-height:1.45;color:#dfe3ea;margin:4px 0}
+.co-needs .co-need{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}.co-needs .co-need:first-of-type{border-top:0}
+.co-need b{color:#fff;font-weight:700;flex:none}.co-need span{color:var(--mute);text-align:right}
 .stats3.four{grid-template-columns:repeat(4,1fr)}
 .sl-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sl-ch button{padding:16px 6px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:16px}
 /* Fonds : appli, séance et une image par type de carte */
@@ -1120,7 +1130,7 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
   html+=`<div class="card today done ban" ${bgBan('banniere-'+l.day)}><div class="tag ok">${E('fait')} Séance faite</div><h2>${esc(DAYS[l.day].t)}</h2><p class="sub">${sets} séries · ${fmtDur(l.dur)}</p>${nextHint(k)}</div>`;}
  else if(sd){const its=dayItems(sd);
   html+=`<div class="card today ban" ${bgBan('banniere-'+sd)}>${catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
-  ${catchUp?`<p class="hint" style="margin:-4px 0 8px">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:-4px 0 8px">Tu as raté une séance : le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
+  ${catchUp?`<p class="hint" style="margin:6px 0 10px;max-width:68%">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:6px 0 10px;max-width:68%">Tu as raté une séance : le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
 
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
@@ -1356,7 +1366,7 @@ function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.se
  closeWorkout();
  openSheet(`<div class="grab"></div><div class="sheetban tall"><img src="${sImg('fin-seance')}" alt=""></div><h2 style="text-align:center">Séance terminée !</h2>
  <div class="stats3"><div><b>${fmtDur(log.dur)}</b><small>durée</small></div><div><b>${sets}</b><small>séries</small></div><div><b>${ton>=1000?(Math.round(ton/100)/10+' t').replace('.',','):Math.round(ton)+' kg'}</b><small>soulevés</small></div></div>
- ${(()=>{const n=coSession(log);return n.length?`<div class="co-it tip" style="margin-top:14px"><div class="co-h">${E('astuce')}<b>Le mot du coach</b></div>${n.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:'';})()}${prs.length?`<div class="recbanner"><img src="${sImg('record')}" alt=""><div><b>${prs.length} nouveau${prs.length>1?'x':''} record${prs.length>1?'s':''} !</b><small>Ta force estimée n’a jamais été aussi haute sur ${prs.length>1?'ces exercices':'cet exercice'}.</small></div></div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${wLabel(p.e,p.best.w)} × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
+ ${(()=>{const n=coSession(log);return n.length?`<div class="co-it co-tip" style="margin-top:14px"><span class="co-ic">${E('astuce')}</span><div class="co-bd"><b class="co-t">Le mot du coach</b><ul class="co-ul">${n.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`:'';})()}${prs.length?`<div class="recbanner"><img src="${sImg('record')}" alt=""><div><b>${prs.length} nouveau${prs.length>1?'x':''} record${prs.length>1?'s':''} !</b><small>Ta force estimée n’a jamais été aussi haute sur ${prs.length>1?'ces exercices':'cet exercice'}.</small></div></div><div class="card">${prs.map(p=>`<div class="prrow"><b>${esc(p.e.n)}</b><span>${wLabel(p.e,p.best.w)} × ${p.best.r} · force estimée ${fmtKg(Math.round(p.best.v*10)/10)} kg</span></div>`).join('')}</div>`:''}
  ${ups.length?`<div class="sec-t">${E('courbe')} La charge monte la prochaine fois</div><div class="card">${ups.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  ${downs.length?`<div class="sec-t">${E('recycler')} On recule pour mieux repartir</div><div class="card">${downs.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  <button class="btn" onclick="closeSheet()" style="margin-top:12px">Super</button>`);
@@ -1573,18 +1583,20 @@ function coSession(log){const out=[];const P=l=>coPlan(log.day,l);const R=coRest
  return out.slice(0,3);}
 /* ---------- Affichage ---------- */
 const CO_LV={warn:['À corriger','warn'],tip:['Conseils','tip'],good:['Ce qui marche','good'],info:['À savoir','info']};
-function coItem(x){return `<div class="co-it ${x.lvl}"><div class="co-h">${E(x.ico||'astuce')}<b>${esc(x.t)}</b></div><p>${esc(x.d)}</p>${x.a?`<p class="co-a">${E('objectifs')} ${esc(x.a)}</p>`:''}${x.src?`<small>${esc(x.src)}</small>`:''}</div>`;}
+/* une carte du coach : icône à gauche, texte à droite, action mise en avant, source repliée */
+function coItem(x){return `<div class="co-it co-${x.lvl}"><span class="co-ic">${E(x.ico||'astuce')}</span><div class="co-bd"><b class="co-t">${esc(x.t)}</b>${x.d?`<p>${esc(x.d)}</p>`:''}${x.a?`<div class="co-a">${E('objectifs')}<span>${esc(x.a)}</span></div>`:''}${x.src?`<details class="co-src"><summary>Source</summary><span>${esc(x.src)}</span></details>`:''}</div></div>`;}
+function coNeed(n){const k=n.indexOf(' : ');return `<div class="co-need"><b>${esc(k>0?n.slice(0,k):n)}</b>${k>0?`<span>${esc(n.slice(k+3))}</span>`:''}</div>`;}
 function coachCard(){if(!S.profile)return '';const {I}=coachData();const td=coToday();const top=I.find(x=>x.lvl==='warn'||x.lvl==='tip')||I[0];
  if(!top&&!td)return `<button class="card coach bg-coach" data-a="coach"><div class="co-h">${E('astuce')}<b>Ton coach</b></div><p class="sub">Il analysera tes séances, tes repos, tes reps en réserve et ton poids dès tes premières séances.</p></button>`;
  const x=top||{lvl:'info',ico:'objectifs',t:td.t,d:td.d};
  return `<button class="card coach bg-coach co-${x.lvl}" data-a="coach"><div class="co-k">${E('astuce')} Ton coach</div><div class="co-h">${E(x.ico||'astuce')}<b>${esc(x.t)}</b></div><p class="sub">${esc(x.a||x.d)}</p><span class="co-more">${I.length>1?`Voir les ${I.length} analyses`:'Voir l’analyse'} ›</span></button>`;}
 function openCoach(){const {I,need}=coachData(),td=coToday(),wk=coWeek();
  let h=`<div class="grab"></div><h2>${E('astuce')} Ton coach</h2><p class="hint" style="margin-bottom:10px">Il croise tes séances, tes repos réels, tes reps en réserve, ton sommeil, ton poids, tes mensurations, l’heure et l’enchaînement de tes séances. Tout est calculé dans ton téléphone, même hors ligne.</p>`;
- if(td)h+=`<div class="co-it today"><div class="co-h">${E('objectifs')}<b>${esc(td.t)}</b></div><p>${esc(td.d)}</p></div>`;
+ if(td)h+=coItem({lvl:'today',ico:'objectifs',t:td.t,d:td.d});
  if(wk)h+=`<div class="sec-t">${E('semaine')} Bilan de la semaine du ${fmtShort(wk.from)}</div><div class="stats3 four"><div><b>${wk.n}/6</b><small>séances</small></div><div><b>${wk.sets}</b><small>séries</small></div><div><b>${wk.ton>=1000?(Math.round(wk.ton/100)/10+' t').replace('.',','):Math.round(wk.ton)+' kg'}</b><small>soulevés</small></div><div><b>${wk.dw==null?'–':(wk.dw>0?'+':'')+fmtKg(Math.round(wk.dw*10)/10)+' kg'}</b><small>poids</small></div></div>${wk.pr||wk.sln?`<p class="hint" style="margin-top:6px">${wk.pr?`${wk.pr} record${wk.pr>1?'s':''} battu${wk.pr>1?'s':''}. `:''}${wk.sln?`${wk.short} nuit${wk.short>1?'s':''} de moins de 7 h sur ${wk.sln} séances.`:''}</p>`:''}`;
  ['warn','tip','good','info'].forEach(l=>{const L=I.filter(x=>x.lvl===l);if(L.length)h+=`<div class="sec-t">${CO_LV[l][0]}</div>`+L.map(coItem).join('');});
  if(!I.length&&!td)h+=`<div class="card"><p class="sub">Pas encore assez de données. Fais quelques séances en notant tes reps en réserve, et pèse-toi 3 à 4 fois par semaine.</p></div>`;
- if(need.length)h+=`<div class="sec-t">Le coach apprend encore</div><div class="card">${need.map(n=>`<div class="prrow"><span>${esc(n)}</span></div>`).join('')}</div>`;
+ if(need.length)h+=`<div class="sec-t">Le coach apprend encore</div><div class="card co-needs"><p class="hint" style="margin:0 0 6px">Ces analyses arrivent dès qu’il y a assez de données pour être fiables :</p>${need.map(coNeed).join('')}</div>`;
  openSheet(h);}
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
