@@ -856,9 +856,9 @@ function wSteps(){
   return s;
 }
 /* Mira en tenue de tous les jours pour le bilan (mira-sante-*.webp) ; sinon ses images de sport */
-const MIRA_FB={coucou:'coucou',nuit:'repos',regles:'regles',repas:'nutrition',ecoute:'coucou',zen:'repos',moral:'coucou',bouge:'sport',bravo:'fier'};
-function miraPose(id){if(/^sl/.test(id))return 'nuit';if(/^(regles|rFlux|rCaill|rNuit|cyc)$/.test(id))return 'regles';if(id==='food')return 'repas';if(id==='act'||id==='pas')return 'bouge';if(id==='recap'||id==='slEnd')return 'bravo';
-  if(id==='stress')return 'zen';if(id==='humeur'||id==='energie')return 'moral';if(/^(ventre|tete|s[A-Z]|sN)/.test(id)||id.startsWith('tr:'))return 'ecoute';if(id==='note')return 'coucou';return 'coucou';}
+const MIRA_FB={coucou:'coucou',nuit:'repos',regles:'regles',repas:'nutrition',ecoute:'coucou',zen:'repos',moral:'coucou',bouge:'sport',bravo:'fier',ventre:'coucou',tete:'repos',traitement:'coucou',note:'coucou',energie:'sport',pas:'sport'};
+function miraPose(id){if(/^sl/.test(id))return 'nuit';if(/^(regles|rFlux|rCaill|rNuit|cyc)$/.test(id))return 'regles';if(id==='food')return 'repas';if(id==='act')return 'bouge';if(id==='pas')return 'pas';if(id==='recap'||id==='slEnd')return 'bravo';
+  if(id==='stress')return 'zen';if(id==='humeur')return 'moral';if(id==='energie')return 'energie';if(id==='ventre')return 'ventre';if(id==='tete')return 'tete';if(id.startsWith('tr:'))return 'traitement';if(id==='note')return 'note';if(/^s[A-Z]|^sN$/.test(id))return 'ecoute';return 'coucou';}
 function miraSrc(p){return EMB_IMG+'mira-sante-'+p+'.webp';}
 function stepMeta(id){
   if(id.startsWith('tr:')){const t=traitements().find(x=>'tr:'+x.id===id)||{nom:'ton traitement'};return {ic:'traitement',emo:'💊',q:`Tu as pris ${esc(t.nom)} aujourd’hui ?`,sub:t.heure?'Prévu à '+t.heure:'',type:'choice',map:{oui:'Oui, je l’ai pris',non:'Non, je l’ai oublié'}};}
