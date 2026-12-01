@@ -1551,6 +1551,7 @@ function openCoach(){const {I,need}=coachData(),td=coToday(),wk=coWeek();
  if(need.length)h+=`<div class="sec-t">Le coach apprend encore</div><div class="card">${need.map(n=>`<div class="prrow"><span>${esc(n)}</span></div>`).join('')}</div>`;
  openSheet(h);}
 
+const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Nutrition (prise de masse) ================= */
 const NUT=[
 {id:'surplus',ic:'calories',t:'Manger un peu plus que ce que tu dépenses',
@@ -1648,7 +1649,7 @@ const PLU={'boîte':'boîtes','petite boîte':'petites boîtes'};
 const fmtQ=(q,u)=>{const v=Math.round(q*10)/10;return String(v).replace('.',',')+(u?' '+(v>1&&PLU[u]?PLU[u]:u):'');};
 function openRec(id){const r=RECI[id],inC=S.cart.includes(id);
  openSheet(`<div class="grab"></div>${recImg(r,'exhero')}<h2>${esc(r.t)}</h2><div class="zones"><span class="pill">${E('portions')} 1 grosse portion</span><span class="pill">${E('chrono')} ${r.min} min</span><span class="pill acc">${E('calories')} environ ${r.k} kcal</span><span class="pill ok">${E('nut-proteines')} ${r.p} g de protéines</span></div>
- <div class="sec-t">Ingrédients</div><div class="card"><ul class="nlist">${r.ing.map(i=>`<li>${fmtQ(i.q,i.u)} ${esc(i.n)}</li>`).join('')}<li>Sel, poivre</li></ul></div>
+ <div class="sec-t">Ingrédients</div><div class="card"><ul class="nlist">${r.ing.map(i=>`<li>${fmtQ(i.q,i.u)} ${esc(i.n)}</li>`).join('')}${sucre(r)?'':'<li>Sel, poivre</li>'}</ul></div>
  <div class="sec-t">Préparation</div><ol class="steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
  <button class="btn ${inC?'ghost':''}" id="recCart" style="margin-top:14px">${inC?'✓ Dans ma liste · retirer':E('panier')+' Ajouter à ma liste de courses'}</button><div class="hint" style="margin-top:10px">${E('science')} Valeurs estimées avec la table Ciqual (Anses).</div>`);
  el('recCart').onclick=()=>{if(inC)S.cart=S.cart.filter(x=>x!==id);else S.cart.push(id);save();toast(inC?'Retirée de la liste':'Ajoutée à ta liste');openRec(id);if(tab==='nut')renderNut();};}

@@ -1522,6 +1522,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PL)rpSave();else if(document.visibilityState==='visible'&&!PL&&S.plSave&&S.plSave.date!==todayKey()){rpCheck();render();}});
 setTimeout(()=>{if(S.plSave&&S.plSave.date!==todayKey()&&!PL){rpCheck();render();}},0);
 
+const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Recettes halal riches en protéines + liste de courses =================
  Quantités pour 2 portions. Protéines par portion : estimation à partir des tables nutritionnelles (Ciqual). */
 const RAYT={fl:'Fruits et légumes',vp:'Viande et poisson',fr:'Frais',ep:'Épicerie',su:'Surgelés',bo:'Boulangerie',pl:'Placard (à vérifier)'};
@@ -1585,7 +1586,7 @@ const fmtQ=(q,u)=>{const v=Math.round(q*10)/10;return String(v).replace('.',',')
 function openRec(id){const r=RECI[id],inC=(S.cart||[]).includes(id);
  openSheet(`<div class="grab"></div>${recImg(r,'exhero')}<h2>${esc(r.t)}</h2>
  <div class="zones" style="margin:6px 0 12px"><span class="pill">${E('chrono')} ${r.min} min</span><span class="pill">${E('portions')} 2 portions</span><span class="pill ok">${E('nut-proteines')} ${r.p} g de protéines par portion</span></div>
- <div class="sec-t">Ingrédients</div><div class="card"><ul class="nlist">${r.ing.map(i=>`<li>${i.u||i.q!==1?fmtQ(i.q,i.u)+' ':'1 '}${esc(i.n)}</li>`).join('')}<li>Sel, poivre</li></ul></div>
+ <div class="sec-t">Ingrédients</div><div class="card"><ul class="nlist">${r.ing.map(i=>`<li>${i.u||i.q!==1?fmtQ(i.q,i.u)+' ':'1 '}${esc(i.n)}</li>`).join('')}${sucre(r)?'':'<li>Sel, poivre</li>'}</ul></div>
  <div class="sec-t">Préparation</div><ol class="steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
  <button class="btn ${inC?'ghost':''}" id="recCart" style="margin-top:14px">${inC?'✓ Dans ma liste · retirer':E('panier')+' Ajouter à ma liste de courses'}</button>
  <div class="hint" style="margin-top:10px">${E('science')} Protéines estimées avec la table Ciqual (Anses). Choisis une viande halal certifiée.</div>`);
