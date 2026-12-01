@@ -1649,8 +1649,8 @@ function healthTip(k){const c=carnetDb();if(!c)return null;const D=c.days||{},SL
  /* 2. douleurs fortes notées hier soir ou aujourd'hui */
  const pain=t=>{let v=D[y]&&typeof D[y][t]==='number'?D[y][t]:0;if(D[k]&&typeof D[k][t]==='number')v=Math.max(v,D[k][t]);eps.forEach(e=>{if(e.type===t&&typeof e.intensite==='number')v=Math.max(v,e.intensite);});return v;};
  const pv=pain('ventre'),pt=pain('tete');
- if(pv>=6)return {lvl:2,kind:'doux',pose:'regles',t:`Tu as eu mal au ventre (${pv}/10). Si c’est encore là, prends la séance douce : bouger en douceur aide souvent.`};
- if(pt>=6)return {lvl:2,kind:'doux',pose:'repos',t:`Tu as eu mal à la tête (${pt}/10). Si ça persiste, la séance douce est plus adaptée aujourd’hui, et bois bien de l’eau.`};
+ if(pv>=6)return {lvl:2,kind:'doux',pose:'regles',t:`Tu as eu mal au ventre (${pv}/10). Si c’est encore là, la séance douce est plus adaptée aujourd’hui.`};
+ if(pt>=6)return {lvl:2,kind:'doux',pose:'repos',t:`Tu as eu mal à la tête (${pt}/10). Si ça persiste, la séance douce est plus adaptée aujourd’hui.`};
  if(eps.some(e=>e.type==='dos'&&e.intensite>=5))return {lvl:2,kind:'doux',pose:'repos',t:'Tu as eu mal au dos. La séance douce mobilise le dos sans forcer.'};
  /* 3. petite nuit */
  const sl=SL[k]&&typeof SL[k].sommeil==='number'?SL[k].sommeil:null;
@@ -1753,7 +1753,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    « Bientôt », avec ce qui manque.
    ===================================================================== */
 const SRC={
- craven:'Craven et al., Sports Medicine 2022 : méta-analyse de 227 résultats. Dormir 6 h ou moins fait baisser la performance de 7,6 % en moyenne, surtout pour un effort l’après-midi ou le soir.',
+ craven:'Craven et al., Sports Medicine 2022 (méta-analyse) : dormir 6 h ou moins fait baisser la performance de 7,6 % en moyenne, surtout pour un effort l’après-midi ou le soir.',
  aasm:'Académie américaine de médecine du sommeil, 2015 : un adulte devrait dormir 7 h ou plus par nuit, régulièrement.',
  windred:'Windred et al., Sleep 2024 (60 977 personnes) : la régularité des horaires de sommeil prédit la santé encore mieux que sa durée.',
  weinstein:'Weinstein et al., Psychosomatic Medicine 2024 (103 études) : une seule séance de sport améliore l’humeur et diminue l’anxiété.',
@@ -1763,7 +1763,7 @@ const SRC={
  mcnulty:'McNulty et al., Sports Medicine 2020 (78 études) : pendant les règles, la performance baisse au plus d’un tout petit peu, et chaque femme réagit différemment.',
  armour:'Armour et al., Cochrane 2019 (12 essais) : le sport régulier peut fortement réduire les douleurs de règles. Les preuves sont encore de qualité faible.',
  who:'OMS 2020 : 150 à 300 minutes d’activité modérée par semaine, et du renforcement musculaire au moins 2 jours par semaine.',
- ding:'Ding et al., Lancet Public Health 2025 (57 études) : vers 7 000 pas par jour, les bénéfices pour la santé sont presque les mêmes qu’à 10 000.',
+ ding:'Ding et al., Lancet Public Health 2025 (57 études) : vers 7 000 pas par jour, on a déjà l’essentiel des bénéfices pour la santé (risque de décès réduit presque autant qu’à 10 000 pas).',
  morton:'Morton et al., British Journal of Sports Medicine 2018 (49 essais) : avec la musculation, les protéines aident les muscles jusqu’à environ 1,6 g par kilo et par jour. Au-delà, plus de gain.',
  lally:'Lally et al., European Journal of Social Psychology 2010 : il faut en moyenne 66 jours pour qu’une habitude devienne automatique. Rater un jour ne la casse pas.',
  schumacher:'Schumacher et al., Obesity 2019 : les personnes qui font leur sport à heure fixe en font plus, quelle que soit l’heure.',
@@ -1937,7 +1937,7 @@ function anFood(C,month){
   :{lvl:'tip',t:'Pas assez de protéines',x:`Seulement ${pc(pr)} % de tes journées ont une source de protéines (viande, poisson, œufs, légumineuses, laitages). Tes muscles en ont besoin pour se reconstruire.${kg?` Le repère : jusqu’à environ ${Math.round(kg*1.6)} g par jour pour toi.`:''}`,src:SRC.morton,prio:6,obj:'Mets une source de protéines à chaque repas (œufs, poulet, lentilles, yaourt…).'});
  f.push(fl>=0.85?{lvl:'good',t:'Des fruits et légumes chaque jour',x:`${pc(fl)} % de tes journées en ont. Continue !`,src:SRC.oms_fl,prio:1}
   :{lvl:'tip',t:'Pas assez de fruits et légumes',x:`Seulement ${pc(fl)} % de tes journées en ont. L’OMS conseille au moins 400 g par jour.`,src:SRC.oms_fl,prio:5,obj:'Mange des fruits ou des légumes chaque jour (une portion à chaque repas).'});
- if(sk>=2)f.push({lvl:'tip',t:`${sk} repas sautés`,x:'Sauter un repas avant une séance peut te laisser sans énergie. Une petite collation 1 à 2 h avant suffit.',prio:4});
+ if(sk>=2)f.push({lvl:'tip',t:`${sk} repas sautés`,x:'Les jours où tu sautes un repas, pense à manger un petit quelque chose avant ta séance pour ne pas manquer d’énergie.',prio:4});
  return {id:'food',t:'Ce que tu manges',f};}
 
 /* rapprochements aliments ↔ mal de ventre / mal de tête (8 dernières semaines) */
@@ -1957,7 +1957,7 @@ function anGut(C){
  if(days.length<5)return null;
  const none=days.filter(b=>b.selles.n===0).length,hard=days.filter(b=>b.selles.n>0&&['billes','dure'].includes(b.selles.consistance)).length;
  const fl=days.filter(b=>Array.isArray(b.aliments)&&b.aliments.some(x=>FLEG.has(x)||x==='legsecs'||x==='cereales')).length/days.length;
- if(none+hard>=Math.max(3,days.length*0.4))return {id:'gut',t:'Ton transit',f:[{lvl:'tip',t:'Transit un peu lent',x:`${none} jour${none>1?'s':''} sans selles et ${hard} jour${hard>1?'s':''} avec des selles dures sur ${days.length}.${fl<0.85?' Les fibres (fruits, légumes, légumineuses, flocons d’avoine) et l’eau aident.':''} Si ça dure ou que ça fait mal, parles-en à ton médecin.`,src:SRC.fibres,prio:4}]};
+ if(none+hard>=Math.max(3,days.length*0.4))return {id:'gut',t:'Ton transit',f:[{lvl:'tip',t:'Transit un peu lent',x:`${none} jour${none>1?'s':''} sans selles et ${hard} jour${hard>1?'s':''} avec des selles dures sur ${days.length}.${fl<0.85?' Les fibres (fruits, légumes, légumineuses, flocons d’avoine) peuvent aider.':''} Si ça dure ou que ça fait mal, parles-en à ton médecin.`,src:SRC.fibres,prio:4}]};
  return null;}
 
 /* points forts / points faibles par zone du corps */
