@@ -322,6 +322,8 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 @media (max-height:720px){.pl-pic{max-height:30vh}.pl h2{font-size:23px}.pl .tgt{font-size:34px}.pl .cue{min-height:0;font-size:14px}.pl-ring{width:170px;height:170px}.pl-ring svg{width:170px;height:170px}}
 
 .card.rp{border:2px solid var(--acc)}.rp-h{display:flex;gap:12px;align-items:center}.rp-i{font-size:26px}.rp-h b{display:block;font-size:16px}.rp-h small{color:var(--mute);font-size:13px}
+.mira-msg{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:left}.mira-msg .bubble.mm-b{font-size:17px;line-height:1.45;max-width:100%}
+.mira-msg .pic{width:150px!important;height:150px!important;border-radius:50%;overflow:hidden;flex:none}.mira-msg .pic img{width:100%;height:100%;object-fit:cover}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1521,6 +1523,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='rpgo'){e.stopPropagation();rpResume();}else if(a==='rpend'||a==='rpdel'){e.stopPropagation();rpEnd();}},true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PL)rpSave();else if(document.visibilityState==='visible'&&!PL&&S.plSave&&S.plSave.date!==todayKey()){rpCheck();render();}});
 setTimeout(()=>{if(S.plSave&&S.plSave.date!==todayKey()&&!PL){rpCheck();render();}},0);
+/* Message unique de Mira (demandé par Louis), affiché à la première ouverture du 1er décembre 2026 */
+setTimeout(()=>{try{if(S.miraMsg1||!S.profile||PL||todayKey()!=='2026-12-01'||document.getElementById('sheetBg'))return;
+ S.miraMsg1=1;save();
+ openSheet(`<div class="grab"></div><div class="mira-msg">${canImg('sport','can-big')}<div class="bubble mm-b"><b style="display:block;font-size:13px;margin-bottom:4px">Mira</b>Hier tu m’as lâchée en pleine séance, bitch 😤<br><br>J’ai décalé la séance d’hier à aujourd’hui : t’as intérêt à te bouger cette fois ! 💪</div></div><button class="btn" id="mmOk" style="margin-top:18px">OK Mira, j’y vais 😅</button>`,s=>{s.querySelector('#mmOk').onclick=()=>closeSheet();});
+ say('Hier tu m’as lâchée en pleine séance ! J’ai décalé la séance d’hier à aujourd’hui : t’as intérêt à te bouger cette fois !');}catch(e){}},900);
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Recettes halal riches en protéines + liste de courses =================
