@@ -929,7 +929,7 @@ function lastOf(id){const H=histOf(id);return H[H.length-1]||null;}
 const e1rm=(w,r)=>w*(1+r/30);
 function bestOf(id){let b=null;const e=EXI[id];histOf(id).forEach(h=>h.sets.forEach(s=>{const v=e1rm(e?realW(e,s.w):(+s.w||0),s.r);if(!b||v>b.v)b={v,w:s.w,r:s.r,date:h.date};}));return b;}
 const r25=(x,step)=>Math.round(x/step)*step;
-const wLabel=(e,w)=>e.band?'élastique n°'+fmtKg(w):e.bw?(+w?fmtKg(w)+' kg de lest':'poids du corps'):loadKind(e)?(+w===0?(loadKind(e)==='b'?'barre seule':'poignées seules'):fmtKg(w)+' kg de disques'):e.eq==='poulie'?(+w===0?'sans disques':fmtKg(w)+' kg de disques'):(+w===0?'sans charge':fmtKg(w)+' kg');
+const wLabel=(e,w)=>e.band?'élastique n°'+fmtKg(w):e.bw?(+w?fmtKg(w)+' kg de lest':'poids du corps'):loadKind(e)?(+w===0?(loadKind(e)==='b'?'barre seule':'poignées seules'):fmtKg(w)+' kg de disques'+(loadKind(e)==='h'?' par haltère':'')):e.eq==='poulie'?(+w===0?'sans disques':fmtKg(w)+' kg de disques'):(+w===0?'sans charge':fmtKg(w)+' kg');
 const fmtKg=w=>w==null||w===''?'–':String(Math.round(w*100)/100).replace('.',',');
 /* ---------- Disques : charges réellement faisables ---------- */
 const PLATE_OPTS=[25,20,15,10,5,2.5,2,1.25,1,0.5];
