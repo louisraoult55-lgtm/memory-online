@@ -1780,15 +1780,9 @@ function nightToday(){
 /* Déménagement : l'ancienne appli envoie ses données, « Ma coach » les récupère */
 function dbEmpty(){return !Object.keys(db.days).length&&!db.episodes.length&&!Object.keys(db.sleep).length&&!db.docs.length;}
 function moveCard(){
-  if(demoOn())return '';
-  if(EMBED){if(!dbEmpty()||db.settings.impDismiss)return '';
-    return `<div class="card mv"><div class="mv-h">${EMB_IMG?`<img src="${miraSrc('coucou')}" alt="" onerror="this.onerror=null;this.src='${EMB_IMG}mira-coucou.webp'">`:''}<div><b>Ton carnet santé est maintenant ici</b><span>Tu avais déjà l’appli « Mon carnet santé » ? Récupère tes anciens bilans en 2 étapes.</span></div></div>
-      <ol class="mv-st"><li>Ouvre l’ancienne appli <b>Mon carnet santé</b>, appuie sur <b>« Envoyer vers Ma coach »</b>, puis sur <b>« Enregistrer dans Fichiers »</b>.</li><li>Reviens ici, appuie sur <b>« Choisir mon fichier »</b> et prends le fichier <b>carnet-sante</b>.</li></ol>
-      <button class="btn" data-action="mvImport">Choisir mon fichier</button><button class="btn ghost" data-action="mvNo">Je n’avais pas de carnet</button></div>`;}
-  const sent=db.settings.mvSent;
-  return `<div class="card mv"><div class="mv-h"><span class="mv-e">🎉</span><div><b>Ton carnet a déménagé dans « Ma coach »</b><span>Tout est maintenant dans l’onglet <b>Santé</b> de ton appli de sport. Mira te pose les questions du bilan.</span></div></div>
-    ${sent?`<p class="mv-ok">✓ Données envoyées le ${fmtShort(keyOf(new Date(sent)))}. Dans <b>Ma coach › Santé</b>, appuie sur <b>« Choisir mon fichier »</b>. Ensuite, tu pourras supprimer cette appli-ci.</p><button class="btn ghost" data-action="mvSend">Envoyer à nouveau</button>`
-    :`<ol class="mv-st"><li>Appuie sur <b>« Envoyer vers Ma coach »</b>, puis sur <b>« Enregistrer dans Fichiers »</b>.</li><li>Ouvre <b>Ma coach › Santé</b> et appuie sur <b>« Choisir mon fichier »</b>.</li></ol><button class="btn" data-action="mvSend">Envoyer vers Ma coach</button>`}</div>`;
+  /* on repart de zéro dans Ma coach : pas de transfert des anciens bilans */
+  if(demoOn()||EMBED)return '';
+  return `<div class="card mv"><div class="mv-h"><span class="mv-e">🎉</span><div><b>Ton carnet a déménagé dans « Ma coach »</b><span>Ton bilan du soir se fait maintenant dans l’onglet <b>Santé</b> de ton appli de sport, avec Mira. Tu peux supprimer cette appli-ci.</span></div></div></div>`;
 }
 function renderToday(){
   if(isSleeping()){el('view-today').innerHTML=nightToday();iconFallback(el('view-today'));return;}
