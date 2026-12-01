@@ -429,6 +429,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .act-tl{border-left:2px solid rgba(139,109,255,.35);margin-left:4px;padding-left:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .act-tl span,.act-end span{display:inline-block;width:44px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}.act-tl em{font-style:normal;color:var(--mute);font-size:12px}
 .act-end{margin-top:8px;font-size:13.5px;font-weight:700}
+.act-rs{color:#ff9f1a;font-weight:700}
 
 </style>
 </head>
@@ -1799,7 +1800,7 @@ function duoLiveShow(){const e=document.getElementById('duoLive');if(!e)return;c
 
 /* ---------- Journal détaillé des séances (écrit par l'appli de Kira, lu dans celle de Louis) ---------- */
 function duoAct(ev){
- if(!DUO_CFG.logAct||!duoOn()||duoPrev())return;const k=todayKey();
+ if(!DUO_CFG.logAct||!duoOn()||duoPrev())return;const k=ev.d||todayKey();ev=Object.assign({},ev);delete ev.d;
  const ts=Math.max(Date.now(),(duoAct.last||0)+1);duoAct.last=ts;
  fetch(DUO_URL+'/duo/'+DUO_CODE+'/act/'+DUO_CFG.me+'/'+k+'.json',{method:'POST',body:JSON.stringify(Object.assign({},ev,{ts})),keepalive:true}).catch(()=>{});
  if(ev.e==='start'&&DUO.actClean!==k){DUO.actClean=k;duoSave();
@@ -1820,11 +1821,11 @@ async function duoOpenAct(){
   return `<div class="act-day"><div class="act-dt">${esc(lbl)}</div>${ss.map((S0,si)=>{const st=S0.st,end=S0.ev.find(x=>['end','part','stop'].includes(x.e));const last=S0.ev.length?S0.ev[S0.ev.length-1]:st;
    const isLast=d===k&&si===ss.length-1;const sec=end?end.sec:Math.round(((last.ts||st.ts)-st.ts)/1000);
    const status=end?(end.e==='end'?['ok','✅ Terminée']:end.e==='part'?(end.tot&&end.ex>=end.tot?['ok','✅ Exercices finis (sans le retour au calme)']:['mid','⏸️ Arrêtée en cours']):['ko','✋ Arrêtée sans exercice compté']):isLast&&live?['live','🟠 En cours']:['ko','📴 Appli fermée pendant la séance'];
-   const exs=S0.ev.filter(x=>x.e==='ex');
+   const exs=S0.ev.filter(x=>x.e==='ex'||x.e==='resume');
    return `<div class="act-s"><div class="act-h"><b>${esc(st.k||'Séance')}</b><span class="act-st ${status[0]}">${status[1]}</span></div>
     <div class="act-sum">${duoHM(st.ts,tz)}${end||!live?' – '+duoHM((end||last).ts,tz):''} · ${Math.max(1,Math.round(sec/60))} min${end&&end.tot?` · ${end.ex}/${end.tot} exercices`:''}</div>
-    <div class="act-tl">${exs.map(x=>`<div><span>${duoHM(x.ts,tz)}</span>${esc(x.n||'')}${x.ph?` <em>${esc(x.ph)}</em>`:''}</div>`).join('')||'<div><span></span>Aucun exercice commencé</div>'}
-    ${end?`<div class="act-end"><span>${duoHM(end.ts,tz)}</span>${end.e==='end'?'Séance terminée':'Séance arrêtée'}</div>`:''}</div></div>`;}).join('')}</div>`;}).join('');
+    <div class="act-tl">${exs.map(x=>x.e==='resume'?`<div class="act-rs"><span>${duoHM(x.ts,tz)}</span>↩︎ Reprise de la séance${x.warm?' (avec un nouvel échauffement)':''}</div>`:`<div><span>${duoHM(x.ts,tz)}</span>${esc(x.n||'')}${x.ph?` <em>${esc(x.ph)}</em>`:''}</div>`).join('')||'<div><span></span>Aucun exercice commencé</div>'}
+    ${end?`<div class="act-end"><span>${duoHM(end.ts,tz)}</span>${end.e==='end'?'Séance terminée':end.auto?'Pas reprise : enregistrée automatiquement le lendemain':'Séance arrêtée'}</div>`:''}</div></div>`;}).join('')}</div>`;}).join('');
 }
 /* ---------- calculs du défi ---------- */
 function duoWeekCount(u,ws){if(!u||!u.d)return 0;let n=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(u.d[d]&&u.d[d].length)n++;}return n;}

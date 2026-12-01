@@ -320,6 +320,8 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 .pl-acts img.ico{width:20px;height:20px}
 .cntbox .cnt{justify-content:center}
 @media (max-height:720px){.pl-pic{max-height:30vh}.pl h2{font-size:23px}.pl .tgt{font-size:34px}.pl .cue{min-height:0;font-size:14px}.pl-ring{width:170px;height:170px}.pl-ring svg{width:170px;height:170px}}
+
+.card.rp{border:2px solid var(--acc)}.rp-h{display:flex;gap:12px;align-items:center}.rp-i{font-size:26px}.rp-h b{display:block;font-size:16px}.rp-h small{color:var(--mute);font-size:13px}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -380,6 +382,7 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 .act-tl{border-left:2px solid rgba(139,109,255,.35);margin-left:4px;padding-left:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .act-tl span,.act-end span{display:inline-block;width:44px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}.act-tl em{font-style:normal;color:var(--mute);font-size:12px}
 .act-end{margin-top:8px;font-size:13.5px;font-weight:700}
+.act-rs{color:#ff9f1a;font-weight:700}
 
 </style>
 </head>
@@ -933,12 +936,15 @@ function renderHome(){
  const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(isPlanned(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
  const pd=periodDay(k),np=nextPeriod(),soon=np&&!pd&&diffDays(k,np.d)>=0&&diffDays(k,np.d)<=2;
  if(checkChallenges())setTimeout(()=>{confetti();toast('Tous tes défis du mois sont réussis !');},500);
- let bub=done?msg('fait'):pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
+ let bub=S.plSave&&S.plSave.date===k&&!PL?'Tu t’es arrêtée en cours de séance : on la reprend quand tu veux, rien n’est perdu.':done?msg('fait'):pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?E('soleil'):E('repos')}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div>
  <div class="cannelle">${canImg(done?'bravo':pd?'regles':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
+ html+=resumeCard();
  if(pd&&!done)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Jour ${pd} de tes règles</b><div class="hint">${kind?'Mira te propose la séance douce aujourd’hui. Si tu te sens bien, ta séance normale reste possible.':'Une marche douce ou la séance douce peuvent soulager les douleurs.'}</div><div class="row" style="margin-top:10px"><button class="btn small" data-a="preview" data-k="doux">🌸 Séance douce</button><button class="btn ghost small" data-a="cycle">Mes règles</button></div></div></div>`;
  else if(soon)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Tes règles arrivent bientôt</b><div class="hint">Estimation : vers le ${fmtLong(np.d)}. Quand elles commencent, note-le pour que Mira adapte tes séances.</div><button class="btn ghost small" data-a="cycle" style="margin-top:10px">Mes règles ont commencé</button></div></div>`;
- if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
+ const paused=!!(S.plSave&&S.plSave.date===k&&!PL);
+ if(paused){}
+ else if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
   html+=`<div class="today"><div class="k">${cu?'Rattrapage · séance de '+JOURS[parseKey(cu.day).getDay()]:'Séance du jour'}</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
   <div class="meta"><span>${E('chrono')} ${fmtMin(sessionSeconds(sess))}</span><span>${E('tours')} ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>${EQ.halteres.e} ${n} exercices</span></div>
   <button class="btn" data-a="preview" data-k="${kind}">Voir et commencer</button></div>`;}
@@ -1190,7 +1196,7 @@ function finishSession(complete,partial){
  const ov=el('pl');if(ov)ov.remove();
  if(!complete&&!partial){PL=null;document.body.style.overflow='';toast('Séance arrêtée. Pas grave, on se retrouve la prochaine fois.');render();return;}
  const rec={id:'s'+Date.now(),date:todayKey(),kind:sess.kind,secs,rounds:sess.rounds,items:sess.main.map(m=>({id:m.id,slot:m.slot,n:PL.doneMain[m.id]||0})),done:true,complete:!!complete};
- PL=null;if(complete){ding();say(msg('bravo'));}
+ PL=null;if(!S.startDate)S.startDate=todayKey();S.sessions.push(rec);save();if(complete){ding();say(msg('bravo'));}
  const fbList=sess.kind==='doux'?[]:rec.items.filter(x=>x.n>0&&EXI[x.id].cat!=='cardio');
  let html=`<div class="grab"></div><div class="fin">${canImg('bravo','can-big')}<h2 style="font-size:28px">${complete?'Séance terminée !':'Bien joué quand même !'}</h2><p class="hint" style="margin:4px 0 0">${esc(msg('fait'))}</p>
  <div class="stats3"><div><b>${fmtMin(secs)}</b><small>de sport</small></div><div><b>${doneIds.length}</b><small>exercices</small></div><div><b>${S.sessions.filter(s=>s.done).length+1}</b><small>séances en tout</small></div></div></div>`;
@@ -1202,7 +1208,7 @@ function finishSession(complete,partial){
   s.querySelector('#finOk').onclick=()=>{
    const msgs=[];rec.fb={};
    s.querySelectorAll('.fbrow').forEach(r=>{const v=(r.querySelector('.chip.on')||{}).dataset;const fb=v?v.v:'ok';rec.fb[r.dataset.id]=fb;const m=applyFeedback(r.dataset.id,fb,r.dataset.slot);if(m)msgs.push(m);});
-   if(!S.startDate)S.startDate=todayKey();S.sessions.push(rec);save();closeSheet();render();
+   save();closeSheet();render();
    if(msgs.length)setTimeout(()=>openSheet(`<div class="grab"></div><div class="cannelle">${canImg('fier')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>J’ai adapté ta prochaine séance !</div></div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div><button class="btn" onclick="closeSheet()">Super</button>`),250);
    else toast('Séance enregistrée ✓');
   };
@@ -1475,6 +1481,47 @@ function chalCard(){const mk=monthKey(),C=challenges(mk);const ok=C.filter(c=>c.
 function checkChallenges(){const mk=monthKey();S.chal=S.chal||{};if(S.chal[mk])return false;if(challenges(mk).every(c=>c.v>=c.g)){S.chal[mk]=todayKey();save();return true;}return false;}
 function chalWon(){return Object.keys(S.chal||{}).length;}
 
+/* ================= Séance en pause : reprise dans la journée, sauvegarde automatique le lendemain =================
+   Science : couper une séance en deux le même jour ne fait rien perdre (le volume total compte),
+   mais l'effet de l'échauffement disparaît vite après l'arrêt → au-delà de 20 min de pause, on le refait. */
+const RP_REWARM=20*60*1000;
+function rpSave(){if(!PL||PL.noSave)return;const now=Date.now();
+ S.plSave={date:PL.date||todayKey(),kind:PL.kind,sess:PL.sess,i:PL.i,doneMain:PL.doneMain,acc:Math.round((PL.acc||0)+(now-PL.start)/1000),last:now,resumes:PL.resumes||0};save();}
+function rpClear(){if(S.plSave){delete S.plSave;save();}}
+const rpDone=sv=>Object.keys(sv.doneMain||{}).length,rpTot=sv=>new Set((sv.sess.main||[]).map(m=>m.id)).size;
+/* enregistre une séance en pause comme « arrêtée en cours » */
+function rpRecord(sv){const n=rpDone(sv);if(!n)return false;
+ S.sessions.push({id:'s'+(sv.last||Date.now()),date:sv.date,kind:sv.sess.kind,secs:sv.acc||0,rounds:sv.sess.rounds,items:sv.sess.main.map(m=>({id:m.id,slot:m.slot,n:sv.doneMain[m.id]||0})),done:true,complete:false});return true;}
+/* au démarrage : une séance d'un jour passé est enregistrée telle quelle */
+function rpCheck(){const sv=S.plSave;if(!sv||PL)return;if(sv.date===todayKey())return;
+ const ok=rpRecord(sv);delete S.plSave;save();
+ if(ok){if(typeof duoAct==='function')duoAct({d:sv.date,e:'part',sec:sv.acc||0,ex:rpDone(sv),tot:rpTot(sv),auto:1});setTimeout(()=>toast('Ta séance d’hier a été enregistrée : '+rpDone(sv)+' exercice'+(rpDone(sv)>1?'s':'')+' fait'+(rpDone(sv)>1?'s':'')),600);}}
+function resumeCard(){const sv=S.plSave;if(!sv||PL||sv.date!==todayKey())return '';
+ const n=rpDone(sv),t=rpTot(sv),min=Math.round((Date.now()-sv.last)/60000),warm=Date.now()-sv.last>RP_REWARM;
+ return `<div class="card rp"><div class="rp-h"><span class="rp-i">⏸️</span><div><b>Ta séance est en pause</b><small>${esc((KIND[sv.kind]||{}).t||'Séance')} · ${n} exercice${n>1?'s':''} sur ${t} · arrêtée il y a ${min<60?min+' min':Math.round(min/60)+' h'}</small></div></div>
+ <p class="hint" style="margin:8px 0 12px">${warm?'Tu peux la reprendre là où tu t’es arrêtée. Comme tes muscles ont refroidi, on refait d’abord un petit échauffement.':'Tu peux la reprendre là où tu t’es arrêtée.'}</p>
+ <button class="btn" data-a="rpgo">▶︎ Reprendre ma séance</button>${n?`<button class="btn ghost" data-a="rpend" style="margin-top:8px">Terminer ici (${n} exercice${n>1?'s':''} compté${n>1?'s':''})</button>`:`<button class="btn ghost" data-a="rpdel" style="margin-top:8px">Abandonner cette séance</button>`}</div>`;}
+function rpResume(){const sv=S.plSave;if(!sv)return;closeSheet();audioInit();
+ let steps=buildSteps(sv.sess),i=Math.min(sv.i,steps.length-1);
+ const warm=Date.now()-sv.last>RP_REWARM&&!(steps[i]&&steps[i].warm);
+ if(warm){const wu=steps.filter(s=>s.warm).map(s=>Object.assign({},s,{rewarm:true}));steps=wu.concat(steps.slice(i));i=0;}
+ PL={sess:sv.sess,steps,i,start:Date.now(),acc:sv.acc||0,paused:false,left:0,endAt:0,readyUntil:0,doneMain:Object.assign({},sv.doneMain),kind:sv.kind,date:sv.date,resumes:(sv.resumes||0)+1};
+ const ov=document.createElement('div');ov.id='pl';ov.className='pl';ov.addEventListener('click',plClick);document.body.appendChild(ov);document.body.style.overflow='hidden';
+ keepAwake(true);if(typeof duoAct==='function')duoAct({e:'resume',warm:warm?1:0});
+ say(warm?'On reprend ! Petit échauffement d’abord, tes muscles ont refroidi.':'On reprend là où tu t’étais arrêtée !');enterStep();}
+function rpEnd(){const sv=S.plSave;if(!sv)return;const ok=rpRecord(sv);delete S.plSave;save();
+ if(ok&&typeof duoAct==='function')duoAct({d:sv.date,e:'part',sec:sv.acc||0,ex:rpDone(sv),tot:rpTot(sv)});
+ toast(ok?'Séance enregistrée, bravo pour ce que tu as fait !':'Séance abandonnée');render();}
+/* branchements : sauvegarde à chaque étape, effacée à la fin */
+{const _es=enterStep;enterStep=function(){_es();if(PL)rpSave();};
+ const _fs=finishSession;finishSession=function(c,p){if(PL&&PL.acc){const a=PL.acc;PL.start-=a*1000;PL.acc=0;}const d=PL&&PL.date;rpClear();_fs(c,p);
+  if(d&&d!==todayKey()){const r=S.sessions[S.sessions.length-1];if(r&&r.date===todayKey()){r.date=d;save();}}};
+ const _st=startSession;startSession=function(k,d){rpClear();_st(k,d);};}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='rpgo'){e.stopPropagation();rpResume();}else if(a==='rpend'||a==='rpdel'){e.stopPropagation();rpEnd();}},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&PL)rpSave();else if(document.visibilityState==='visible'&&!PL&&S.plSave&&S.plSave.date!==todayKey()){rpCheck();render();}});
+setTimeout(()=>{if(S.plSave&&S.plSave.date!==todayKey()&&!PL){rpCheck();render();}},0);
+
 /* ================= Recettes halal riches en protéines + liste de courses =================
  Quantités pour 2 portions. Protéines par portion : estimation à partir des tables nutritionnelles (Ciqual). */
 const RAYT={fl:'Fruits et légumes',vp:'Viande et poisson',fr:'Frais',ep:'Épicerie',su:'Surgelés',bo:'Boulangerie',pl:'Placard (à vérifier)'};
@@ -1716,7 +1763,7 @@ function duoLiveShow(){const e=document.getElementById('duoLive');if(!e)return;c
 
 /* ---------- Journal détaillé des séances (écrit par l'appli de Kira, lu dans celle de Louis) ---------- */
 function duoAct(ev){
- if(!DUO_CFG.logAct||!duoOn()||duoPrev())return;const k=todayKey();
+ if(!DUO_CFG.logAct||!duoOn()||duoPrev())return;const k=ev.d||todayKey();ev=Object.assign({},ev);delete ev.d;
  const ts=Math.max(Date.now(),(duoAct.last||0)+1);duoAct.last=ts;
  fetch(DUO_URL+'/duo/'+DUO_CODE+'/act/'+DUO_CFG.me+'/'+k+'.json',{method:'POST',body:JSON.stringify(Object.assign({},ev,{ts})),keepalive:true}).catch(()=>{});
  if(ev.e==='start'&&DUO.actClean!==k){DUO.actClean=k;duoSave();
@@ -1737,11 +1784,11 @@ async function duoOpenAct(){
   return `<div class="act-day"><div class="act-dt">${esc(lbl)}</div>${ss.map((S0,si)=>{const st=S0.st,end=S0.ev.find(x=>['end','part','stop'].includes(x.e));const last=S0.ev.length?S0.ev[S0.ev.length-1]:st;
    const isLast=d===k&&si===ss.length-1;const sec=end?end.sec:Math.round(((last.ts||st.ts)-st.ts)/1000);
    const status=end?(end.e==='end'?['ok','✅ Terminée']:end.e==='part'?(end.tot&&end.ex>=end.tot?['ok','✅ Exercices finis (sans le retour au calme)']:['mid','⏸️ Arrêtée en cours']):['ko','✋ Arrêtée sans exercice compté']):isLast&&live?['live','🟠 En cours']:['ko','📴 Appli fermée pendant la séance'];
-   const exs=S0.ev.filter(x=>x.e==='ex');
+   const exs=S0.ev.filter(x=>x.e==='ex'||x.e==='resume');
    return `<div class="act-s"><div class="act-h"><b>${esc(st.k||'Séance')}</b><span class="act-st ${status[0]}">${status[1]}</span></div>
     <div class="act-sum">${duoHM(st.ts,tz)}${end||!live?' – '+duoHM((end||last).ts,tz):''} · ${Math.max(1,Math.round(sec/60))} min${end&&end.tot?` · ${end.ex}/${end.tot} exercices`:''}</div>
-    <div class="act-tl">${exs.map(x=>`<div><span>${duoHM(x.ts,tz)}</span>${esc(x.n||'')}${x.ph?` <em>${esc(x.ph)}</em>`:''}</div>`).join('')||'<div><span></span>Aucun exercice commencé</div>'}
-    ${end?`<div class="act-end"><span>${duoHM(end.ts,tz)}</span>${end.e==='end'?'Séance terminée':'Séance arrêtée'}</div>`:''}</div></div>`;}).join('')}</div>`;}).join('');
+    <div class="act-tl">${exs.map(x=>x.e==='resume'?`<div class="act-rs"><span>${duoHM(x.ts,tz)}</span>↩︎ Reprise de la séance${x.warm?' (avec un nouvel échauffement)':''}</div>`:`<div><span>${duoHM(x.ts,tz)}</span>${esc(x.n||'')}${x.ph?` <em>${esc(x.ph)}</em>`:''}</div>`).join('')||'<div><span></span>Aucun exercice commencé</div>'}
+    ${end?`<div class="act-end"><span>${duoHM(end.ts,tz)}</span>${end.e==='end'?'Séance terminée':end.auto?'Pas reprise : enregistrée automatiquement le lendemain':'Séance arrêtée'}</div>`:''}</div></div>`;}).join('')}</div>`;}).join('');
 }
 /* ---------- calculs du défi ---------- */
 function duoWeekCount(u,ws){if(!u||!u.d)return 0;let n=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(u.d[d]&&u.d[d].length)n++;}return n;}
