@@ -1909,6 +1909,68 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-duo]');if(
 /* démarrage (en dernier : tout doit être déclaré avant) */
 duoStart();
 
+/* ================= Sauvegarde en ligne (gratuite, dans la base « À deux ») =================
+   - Après chaque enregistrement : copie de toutes les données dans duo/<code>/full/louis (3 s après, une seule fois).
+   - Une fois par jour : une copie de secours datée dans duo/<code>/bak/louis/<date> (on garde 10 jours).
+   - Jamais d'envoi en mode exemple, ni d'une appli vide (pour ne jamais écraser une bonne sauvegarde).
+   - Nouveau téléphone / appli effacée : proposition de récupérer la sauvegarde avant de recommencer à zéro. */
+const CL_URL=p=>DUO_URL+'/duo/'+DUO_CODE+p+'.json';
+let clT=null,clLast='';
+/* Téléphone neuf / appli effacée : rien n'est envoyé tant qu'on n'a pas vérifié s'il existe déjà une sauvegarde en ligne */
+let CL_FRESH=(()=>{try{return !localStorage.getItem(KEY_REAL);}catch(e){return false;}})();
+const clInfo=()=>{try{return JSON.parse(localStorage.getItem('maMuscu.cloud'))||{};}catch(e){return {};}};
+const clSetInfo=o=>{try{localStorage.setItem('maMuscu.cloud',JSON.stringify(Object.assign(clInfo(),o)));}catch(e){}};
+function clOk(){return !DEMO_ON&&!CL_FRESH&&!!S.profile&&!/A-REMPLIR/.test(DUO_URL);}
+function clUp(now){if(!clOk())return;clearTimeout(clT);clT=setTimeout(clSend,now?50:3000);}
+async function clSend(){if(!clOk()||!navigator.onLine)return;let j;try{j=JSON.stringify(S);}catch(e){return;}
+ const k=todayKey(),inf=clInfo();if(j===clLast&&inf.bak===k)return;
+ const ts=Date.now(),body=JSON.stringify({s:j,ts,n:S.logs.length});
+ try{const r=await fetch(CL_URL('/full/louis'),{method:'PUT',body,keepalive:j.length<60000});if(!r.ok)return;clLast=j;clSetInfo({ts});
+  if(inf.bak!==k){const ex=await fetch(CL_URL('/bak/louis/'+k)+'?shallow=true',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+   if(!ex)await fetch(CL_URL('/bak/louis/'+k),{method:'PUT',body});clSetInfo({bak:k});
+   fetch(CL_URL('/bak/louis')+'?shallow=true').then(r=>r.json()).then(o=>{const cut=addDays(k,-10);Object.keys(o||{}).forEach(d=>{if(d<cut)fetch(CL_URL('/bak/louis/'+d),{method:'DELETE'}).catch(()=>{});});}).catch(()=>{});}
+ }catch(e){}}
+const _clSave=save;
+save=function(){const ok=_clSave();if(ok)clUp();return ok;};
+async function clGet(path){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+ try{const r=await fetch(CL_URL(path||'/full/louis'),{cache:'no-store',signal:c.signal});if(!r.ok)return 'err';const f=await r.json();if(!f||!f.s)return null;const o=JSON.parse(f.s);return o&&Array.isArray(o.logs)?{o,ts:f.ts,n:o.logs.length}:null;}catch(e){return 'err';}finally{clearTimeout(t);}}
+function clApply(o){S=Object.assign(emptyState(),o,{settings:Object.assign(emptyState().settings,o.settings||{})});_clSave();clLast=JSON.stringify(S);clSetInfo({ts:Date.now()});}
+const clWhen=ts=>{const d=new Date(ts);return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});};
+/* Au premier démarrage sur ce téléphone : y a-t-il une sauvegarde en ligne ? */
+let clAsking=false;
+async function clFirst(){if(!CL_FRESH||DEMO_ON||clAsking)return;if(!navigator.onLine)return;clAsking=true;const f=await clGet();clAsking=false;
+ if(f==='err')return;/* pas de réseau : on réessaiera, et on n'envoie rien en attendant */
+ const done=()=>{CL_FRESH=false;clUp(true);};
+ if(!f||!f.o.profile)return done();
+ const ob=el('ob');
+ openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px;margin:4px 0">☁️</div><h2 style="text-align:center">Ta sauvegarde en ligne</h2>
+  <p class="lead" style="text-align:center;margin-bottom:14px">On a retrouvé tes données : <b>${f.n} séance${f.n>1?'s':''}</b>, enregistrées ${esc(clWhen(f.ts))}.</p>
+  <button class="btn" id="clYes">Récupérer mes données</button>
+  <button class="btn ghost" id="clNo" style="margin-top:8px">Non, recommencer à zéro</button>
+  <p class="hint" style="text-align:center;margin-top:10px">Si tu recommences à zéro, la sauvegarde en ligne sera remplacée (une copie de secours reste gardée 10 jours).</p>`);
+ if(ob)ob.style.display='none';
+ el('clYes').onclick=()=>{clApply(f.o);CL_FRESH=false;if(ob)ob.remove();document.body.style.overflow='';closeSheet();show('home');toast('☁️ Données récupérées');};
+ el('clNo').onclick=()=>{if(ob)ob.style.display='';closeSheet();done();};}
+/* Réglages : la ligne « Sauvegarde en ligne » */
+function clRow(){if(DEMO_ON)return '';const ts=clInfo().ts;
+ return `<button class="exrow" data-cl="info"><span class="sico">☁️</span><div class="tx"><b>Sauvegarde en ligne</b><span>${ts?'Automatique · à jour '+duoAgo(ts):'Automatique · se fait à ta prochaine action'}</span></div><span class="go">›</span></button>`;}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cl]');if(!b)return;e.preventDefault();const a=b.dataset.cl;
+ if(a==='info'){const ts=clInfo().ts;
+  openSheet(`<div class="grab"></div><div style="text-align:center;font-size:48px;margin:4px 0">☁️</div><h2 style="text-align:center">Sauvegarde en ligne</h2>
+   <p class="lead" style="text-align:center;margin-bottom:12px">Tes séances, poids, mesures et réglages sont copiés en ligne <b>automatiquement</b> après chaque changement. Gratuit, rien à faire.</p>
+   <div class="card"><b>Dernière sauvegarde</b><p class="hint" style="margin-top:6px">${ts?esc(clWhen(ts)):'Pas encore faite'}</p><p class="hint">Une copie de secours est aussi gardée chaque jour pendant 10 jours.</p></div>
+   <button class="btn" data-cl="now">Sauvegarder maintenant</button>
+   <button class="btn ghost" data-cl="get" style="margin-top:8px">Récupérer la sauvegarde en ligne</button>
+   <p class="hint" style="text-align:center;margin-top:10px">Récupérer sert si tu changes de téléphone ou si tu as effacé l’appli.</p>`);}
+ else if(a==='now'){if(!navigator.onLine){toast('Pas de connexion');return;}clLast='';await clSend();const ok=Date.now()-(clInfo().ts||0)<10000;closeSheet();toast(ok?'☁️ Sauvegardé en ligne':'Sauvegarde impossible pour le moment');}
+ else if(a==='get'){const f=await clGet();if(f==='err'){toast('Pas de connexion pour le moment');return;}if(!f){toast('Aucune sauvegarde en ligne trouvée');return;}
+  if(!b.dataset.c){b.dataset.c=1;b.textContent=`Remplacer par la sauvegarde (${f.n} séance${f.n>1?'s':''}) ? Appuie encore`;return;}
+  clApply(f.o);closeSheet();render();toast('☁️ Sauvegarde récupérée');}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&clT){clearTimeout(clT);clSend();}});
+window.addEventListener('online',()=>{clFirst();clUp(true);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')clFirst();});
+setTimeout(()=>clUp(true),1500);
+
 /* ================= Accueil, réglages, rappels ================= */
 function startOnboarding(edit){const P=S.profile||{};const ob=document.createElement('div');ob.id='ob';ob.className='ob';
  ob.innerHTML=`<div class="ob-in"><div class="ob-logo">${E('haltere')}</div><h1>${edit?'Mon profil':'Ma muscu'}</h1><p class="lead">${edit?'Modifie tes informations.':'Ton programme de prise de masse, ton carnet de séance et ta nutrition. Quelques infos pour commencer :'}</p>
@@ -1943,7 +2005,7 @@ function openSettings(){const st=S.settings;openSheet(`<div class="grab"></div><
  <button class="exrow" data-x="deload"><span class="sico">${E('repos')}</span><div class="tx"><b>Semaine allégée</b><span>${deloadOn()?'En cours jusqu’au '+fmtShort(S.deload.until)+' · touche pour arrêter':'Moitié des séries pendant 7 jours'}</span></div><span class="go">›</span></button></div>
  <div class="card bg-reglages"><div class="switch"><span><b>Sons</b><div class="hint">Bip 10 s avant la fin, 3 bips, puis signal de reprise</div></span><button class="tog ${st.sound?'on':''}" data-s="sound"></button></div><div class="switch"><span><b>Voix</b><div class="hint">« C’est reparti » à la fin du repos</div></span><button class="tog ${st.voice?'on':''}" data-s="voice"></button></div></div>
  <div class="card bg-reglages"><button class="exrow" data-x="demo"><span class="sico">${E('semaine')}</span><div class="tx"><b>${DEMO_ON?'Quitter la semaine d’exemple':'Voir une semaine d’exemple'}</b><span>${DEMO_ON?'Retour à tes vraies données':'Une semaine remplie pour voir l’appli en action, sans toucher à tes données'}</span></div><span class="go">›</span></button></div>
- ${DEMO_ON?'':`<div class="card bg-reglages"><button class="exrow" data-x="export"><span class="sico">${E('sauvegarder')}</span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder (changement de téléphone)</span></div></button>
+ ${DEMO_ON?'':`<div class="card bg-reglages">${clRow()}<button class="exrow" data-x="export"><span class="sico">${E('sauvegarder')}</span><div class="tx"><b>Sauvegarder mes données</b><span>Un fichier à garder (changement de téléphone)</span></div></button>
  <button class="exrow" data-x="import"><span class="sico">${E('restaurer')}</span><div class="tx"><b>Restaurer une sauvegarde</b><span>Remplace les données actuelles</span></div></button>
  ${Object.keys(S.swap||{}).length?`<button class="exrow" data-x="unswap"><span class="sico">${E('recycler')}</span><div class="tx"><b>Remettre les exercices d’origine</b><span>${Object.keys(S.swap).length} remplacement${Object.keys(S.swap).length>1?'s':''} en cours</span></div></button>`:''}
  <button class="exrow" data-x="reset"><span class="sico">${E('supprimer')}</span><div class="tx"><b style="color:#ff8a7a">Tout effacer</b><span>Profil, séances, poids, mesures</span></div></button></div>`}<input type="file" id="impIn" accept="application/json,.json" style="display:none">`);
@@ -2016,6 +2078,7 @@ if(!S.mig6&&!DEMO_ON){const D1='2026-12-01',D0='2026-11-30';if(S.profile)S.profi
 if(S.profile)autoCloseStale();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&autoCloseStale())render();});
 if(S.profile){show('home');if(S.cur)setTimeout(()=>toast('Une séance est en cours : touche la carte pour la reprendre'),600);}else startOnboarding();
+clFirst();
 
 /* ---------- Ma barre et mes disques ---------- */
 function openPlates(){const P=plates();const st={bar:P.bar,handle:P.handle,pb:new Set(P.pb),ph:new Set(P.ph)};
