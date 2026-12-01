@@ -1650,6 +1650,32 @@ DUO_CFG.logAct=true;
    duoAct({e:'ex',n:EXI[s.id]?EXI[s.id].n:s.id,ph:s.round!=null&&R>1?'tour '+(s.round+1)+'/'+R:(s.phase||'')});}}};
  const _fs=finishSession;finishSession=function(complete,partial){if(PL){const secs=Math.round((Date.now()-PL.start)/1000),done=Object.keys(PL.doneMain).length,tot=new Set(PL.sess.main.map(m=>m.id)).size;lastEx='';
    duoAct({e:complete?'end':partial?'part':'stop',sec:secs,ex:done,tot});}_fs(complete,partial);};}
+/* ---------- Miroir : la copie de Louis (mode aperçu) affiche exactement la sauvegarde de Kira ----------
+   Téléphone de Kira (reliée) : envoie sa sauvegarde dans duo/<code>/full/kira après chaque enregistrement.
+   Cycle et mesures : seulement si Kira coche « Partager aussi mon cycle et mes mesures ». Photos : jamais (restent sur son téléphone).
+   Copie (aperçu) : télécharge cette sauvegarde et remplace la sienne. Elle n'envoie jamais rien. */
+const MIR_URL=()=>DUO_URL+'/duo/'+DUO_CODE+'/full/kira.json';
+let mirT=null,mirLast='',mirTs=0;
+function mirPack(){const o=JSON.parse(JSON.stringify(S));const all=!!(S.settings&&S.settings.shareAll);if(!all){delete o.cycle;delete o.meas;}o.shareAll=all;return o;}
+function mirUp(now){if(typeof duoOn!=='function'||!duoOn()||duoPrev()||DUO.linked!==1)return;if(DUO.src!==1){DUO.src=1;duoSave();}clearTimeout(mirT);
+ mirT=setTimeout(()=>{let j;try{j=JSON.stringify(mirPack());}catch(e){return;}if(j===mirLast)return;
+  fetch(MIR_URL(),{method:'PUT',body:JSON.stringify({s:j,ts:Date.now()}),keepalive:true}).then(r=>{if(r.ok)mirLast=j;}).catch(()=>{});},now?50:3000);}
+/* DUO.src=1 : ce téléphone a déjà été la vraie appli de Kira → il ne se fait jamais écraser */
+async function mirDown(){if(typeof duoPrev!=='function'||!duoPrev()||DUO.src===1||!navigator.onLine)return;
+ if(PL)return;
+ try{const r=await fetch(MIR_URL(),{cache:'no-store'});if(!r.ok)return;const f=await r.json();if(!f||!f.s||f.ts===mirTs)return;
+  const k=JSON.parse(f.s),mine=S.settings||{};
+  const n=Object.assign(emptyState(),k,{settings:Object.assign(emptyState().settings,k.settings||{},{sound:mine.sound,voice:mine.voice})});
+  if(!k.shareAll){delete n.cycle;delete n.meas;}
+  S=n;mirTs=f.ts;_mirSave();if(S.profile){const ob=el('ob');if(ob){ob.remove();document.body.style.overflow='';}}if(typeof render==='function')render();}catch(e){}}
+const _mirSave=save;
+save=function(){const ok=_mirSave();mirUp();return ok;};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-duo=nolink],[data-duo=link]');if(d)setTimeout(()=>{mirDown();mirUp(true);},800);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mir=share]');if(!b)return;e.preventDefault();
+ S.settings.shareAll=!S.settings.shareAll;save();mirUp(true);b.classList.toggle('on',S.settings.shareAll);
+ toast(S.settings.shareAll?'Louis voit aussi ton cycle et tes mesures':'Ton cycle et tes mesures restent sur ton téléphone');});
+setTimeout(()=>{mirUp(true);mirDown();setInterval(()=>{if(document.visibilityState==='visible')mirDown();},20000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){mirDown();mirUp(true);}});},600);
 
 /* ================= À deux : Louis (Ma muscu) ⇄ Kira (Ma coach sportive) =================
    Même fichier dans les deux applis. Chaque appli définit DUO_CFG avant ce fichier :
@@ -1925,7 +1951,7 @@ function openSettings(){
  <div class="card"><b>Repos entre deux exercices</b><div class="seg" style="margin:8px 0 14px">${[20,30,45,60].map(v=>`<button class="${st.restEx===v?'on':''}" data-r="restEx" data-v="${v}">${v} s</button>`).join('')}</div>
  <b>Repos entre deux tours</b><div class="seg" style="margin-top:8px">${[60,75,90,120].map(v=>`<button class="${st.restRound===v?'on':''}" data-r="restRound" data-v="${v}">${v} s</button>`).join('')}</div>
  <div class="hint" style="margin-top:10px">Les exercices s’enchaînent en changeant de muscle, donc chaque muscle se repose déjà plusieurs minutes entre deux séries.</div></div>
- ${typeof duoBase==='function'&&duoBase()?`<div class="card"><div class="switch"><span><b>🤝 Reliée avec Louis</b><div class="hint">${DUO.linked===1?'Séances, défi à deux et notifications partagés avec son appli':duoPrev()?'👁 Mode aperçu : tu vois tout, mais rien n’est envoyé. À activer seulement sur le téléphone de Kira.':'Pas reliée : rien n’est partagé'}</div></span><button class="tog ${DUO.linked===1?'on':''}" data-duo="${DUO.linked===1?'unlink':'linkreal'}"></button></div></div>`:''}
+ ${typeof duoBase==='function'&&duoBase()?`<div class="card"><div class="switch"><span><b>🤝 Reliée avec Louis</b><div class="hint">${DUO.linked===1?'Séances, défi à deux et notifications partagés avec son appli':duoPrev()?'👁 Mode aperçu : tu vois tout, mais rien n’est envoyé. À activer seulement sur le téléphone de Kira.':'Pas reliée : rien n’est partagé'}</div></span><button class="tog ${DUO.linked===1?'on':''}" data-duo="${DUO.linked===1?'unlink':'linkreal'}"></button></div></div>${DUO.linked===1?`<div class="card"><div class="switch"><span><b>🔒 Partager aussi mon cycle et mes mesures</b><div class="hint">Louis voit déjà tes séances et ton programme. Coche ici seulement si tu veux qu’il voie aussi ton cycle et tes mensurations. Tes photos restent toujours sur ton téléphone.</div></span><button class="tog ${S.settings.shareAll?'on':''}" data-mir="share"></button></div></div>`:''}`:''}
  <div class="card"><button class="exrow" data-x="remind"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('rappels')}</span></span><div class="tx"><b>Rappels de séance</b><span>${typeof duoPushState==='function'&&DUO.linked===1&&duoPushState()==='on'?'Notifications activées · '+esc(remindLabel(S.profile)):{on:'Activés · '+esc(remindLabel(S.profile)),off:'Pas encore activés',changed:'À mettre à jour',none:''}[remindState()]}</span></div><span class="go">›</span></button></div>
  <div class="card"><button class="exrow" data-x="profile"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('modifier')}</span></span><div class="tx"><b>Modifier mon programme</b><span>Matériel, objectifs, jours, durée</span></div><span class="go">›</span></button>
  <button class="exrow" data-x="why"><span class="pic noimg" style="width:44px;height:44px;border-radius:14px"><span class="pic-emo" style="font-size:22px">${E('science')}</span></span><div class="tx"><b>Pourquoi ça marche</b><span>Les études derrière le programme</span></div><span class="go">›</span></button>
