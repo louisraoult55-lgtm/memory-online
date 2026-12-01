@@ -397,6 +397,51 @@ button.card.doccard,button.card.libcard{display:flex;align-items:center;gap:12px
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  tr,.link{page-break-inside:avoid}
 }
+/* ===== Déménagement vers Ma coach ===== */
+.card.mv{border:0;background:linear-gradient(150deg,#fff 0%,#fff3ee 100%);box-shadow:0 10px 30px -14px rgba(90,40,30,.28)}
+.mv-h{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.mv-h img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:linear-gradient(140deg,#ff8f6b,#ff6a4d);flex:none}
+.mv-h .mv-e{font-size:34px;flex:none}
+.mv-h>div>b{display:block;font-size:16.5px}.mv-h>div>span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.mv-st{margin:6px 0 4px;padding-left:20px;font-size:14.5px}.mv-st li{margin:6px 0}
+.mv-ok{font-size:14.5px;color:var(--ok);margin:6px 0}
+/* ===== Mode intégré dans Ma coach ===== */
+html.embed{--bg:#fff7f1;--line:#f0e6df;--ink:#1f1a2e;--mute:#7a7088;--accent:#ff6a4d;--accent-soft:#ffe9e2;--r:22px}
+html.embed body:not(.sleeping){background:var(--bg)}
+html.embed #app{padding-bottom:28px}
+html.embed .top{padding:18px 18px 8px}
+html.embed .top h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+html.embed .tabs{position:sticky;top:0;bottom:auto;left:auto;right:auto;background:rgba(255,247,241,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0;padding:6px 0 10px;z-index:6}
+html.embed body.sleeping .tabs{background:rgba(16,14,34,.85)}
+html.embed .tabs .in{gap:7px;overflow-x:auto;padding:0 16px;scrollbar-width:none;justify-content:flex-start}
+html.embed .tabs .in::-webkit-scrollbar{display:none}
+html.embed .tabs button{flex:0 0 auto;flex-direction:row;gap:6px;padding:8px 13px;border-radius:999px;background:#fff;box-shadow:0 6px 16px -10px rgba(90,40,30,.35);font-size:13.5px;font-weight:700;white-space:nowrap}
+html.embed .tabs button .i{font-size:15px;line-height:1}
+html.embed .tabs button.on{background:linear-gradient(135deg,#ff6a4d,#ff8f6b);color:#fff;box-shadow:0 8px 18px -10px rgba(255,90,60,.9)}
+html.embed body.sleeping .tabs button{background:#1c1936;color:#a9a3d6}
+html.embed body.sleeping .tabs button.on{background:#a89cf5;color:#100e22}
+html.embed .card{border:0;box-shadow:0 10px 30px -12px rgba(90,40,30,.2)}
+html.embed body.sleeping .card{box-shadow:none;border:1px solid var(--line)}
+html.embed .btn{border-radius:16px;padding:14px 16px;font-weight:700;background:linear-gradient(135deg,#ff6a4d,#ff8f6b)}
+html.embed .btn.ghost{background:var(--accent-soft);color:var(--accent)}
+html.embed .btn.ok{background:var(--ok-soft);color:var(--ok)}
+html.embed .btn.danger{background:var(--danger)}
+html.embed .hero{background:linear-gradient(150deg,#ff6a4d 0%,#ff8f6b 55%,#ffb38a 100%);box-shadow:0 18px 40px -18px rgba(255,90,60,.9);border-radius:26px}
+html.embed .hero.soft{background:#fff;color:var(--ink);box-shadow:0 10px 30px -12px rgba(90,40,30,.2);border:0}
+html.embed .wiz{background:linear-gradient(180deg,#ffe9e2 0%,#fff7f1 42%,#fff 100%);padding-top:14px}
+html.embed .wz-prog{background:#f6e3db}
+html.embed .wz-ico{background:rgba(255,106,77,.12);color:var(--accent)}
+html.embed .wm{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 10px}
+html.embed .wm-av{position:relative;width:96px;height:96px;border-radius:50%;background:linear-gradient(140deg,#ff8f6b,#ff6a4d);box-shadow:0 14px 30px -14px rgba(255,90,60,.9)}
+html.embed .wm-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+html.embed .wm-q{position:absolute;right:-6px;bottom:-2px;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 6px 14px -6px rgba(90,40,30,.4)}
+html.embed .wm-n{font-weight:800;color:var(--accent);font-size:13.5px}
+html.embed .wm-n span{color:var(--mute);font-weight:500}
+html.embed .wm-bub{position:relative;background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 10px 26px -14px rgba(90,40,30,.35);margin:4px 0 6px}
+html.embed .wm-bub:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:#fff}
+html.embed .wm-bub h2{font-size:22px;margin:0}
+html.embed .wm-bub p{margin:6px 0 0;color:var(--mute);font-size:14.5px}
+html.embed .opt.on,html.embed .fchip.on{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -422,6 +467,12 @@ button.card.doccard,button.card.libcard{display:flex;align-items:center;gap:12px
 <div id="toast"></div>
 <script>
 'use strict';
+/* ===== Mode intégré : le carnet vit dans l'onglet Santé de « Ma coach » ===== */
+const EMBED=(()=>{try{return new URLSearchParams(location.search).has('embed')&&window.parent!==window;}catch(e){return false;}})();
+const EMB_IMG=(()=>{try{return new URLSearchParams(location.search).get('img')||'';}catch(e){return '';}})();
+let EMB_VIS=!EMBED;
+if(EMBED)document.documentElement.classList.add('embed');
+function embPost(m){if(EMBED)try{parent.postMessage(Object.assign({carnet:1},m),'*');}catch(e){}}
 /* ================= Données ================= */
 const KEY='carnetSante.v1';
 function emptyDb(){return {days:{},episodes:[],meds:[],sleep:{},prises:{},rdv:[],examens:[],folders:[],docs:[],settings:{}};}
@@ -429,7 +480,7 @@ function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}
 function normalize(d){d=obj(d);const s=obj(d.settings);if(!Array.isArray(s.traitements))s.traitements=[];return {days:obj(d.days),episodes:Array.isArray(d.episodes)?d.episodes:[],meds:Array.isArray(d.meds)?d.meds:[],sleep:obj(d.sleep),prises:obj(d.prises),rdv:Array.isArray(d.rdv)?d.rdv:[],examens:Array.isArray(d.examens)?d.examens:[],folders:Array.isArray(d.folders)?d.folders:[],docs:Array.isArray(d.docs)?d.docs:[],settings:s};}
 function load(){try{const r=localStorage.getItem(KEY);if(r)return normalize(JSON.parse(r));}catch(e){}return normalize(emptyDb());}
 let db=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true;}catch(e){toast('⚠️ Impossible d’enregistrer sur cet appareil');return false;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));embPost({saved:1});return true;}catch(e){toast('⚠️ Impossible d’enregistrer sur cet appareil');return false;}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
 
 const TYPES={ventre:'Mal au ventre',tete:'Mal de tête',nausee:'Nausées',ballonnements:'Ballonnements',diarrhee:'Diarrhée',reflux:'Brûlures d’estomac',anus:'Douleur ou sang à l’anus',vertiges:'Vertiges',vagin:'Gêne vaginale',urine:'Pipi anormal',fievre:'Fièvre',dos:'Mal de dos',anxiete:'Stress, angoisse',fatigue:'Grosse fatigue',spm:'Syndrome prémenstruel',spotting:'Saignement hors règles',ovulation:'Douleur d’ovulation',fringales:'Fringales',rhume:'Rhume, mal de gorge',autre:'Autre'};
@@ -685,7 +736,7 @@ function openSleep(k,pre,fromWake){
   W={mode:'sleep',k,fromWake:!!fromWake,i:0,edit:false,slPre:false,slForce:false,trPre:{},fromRecap:false,
     ans:{slC:sl.coucher||dt[0],slR:sl.reveil||dt[1],slE:sl.endorm||null,slW:sl.reveils!=null?String(sl.reveils):null,slQ:sl.qual||null,slSkip:false}};
   let ov=el('wiz');if(!ov){ov=document.createElement('div');ov.id='wiz';ov.className='wiz';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.addEventListener('click',wizClick);document.body.appendChild(ov);}
-  document.body.style.overflow='hidden';drawStep('fwd');
+  document.body.style.overflow='hidden';embPost({full:1});drawStep('fwd');
 }
 
 /* --- respiration pour s'endormir (4-7-8) --- */
@@ -804,6 +855,7 @@ function wSteps(){
   s.push('stress','energie','humeur','act','pas','food','note','recap');
   return s;
 }
+function miraPose(id){if(/^sl/.test(id))return 'repos';if(/^(regles|rFlux|rCaill|rNuit|cyc)$/.test(id))return 'regles';if(id==='food')return 'nutrition';if(id==='act'||id==='pas')return 'sport';if(id==='recap')return 'fier';return 'coucou';}
 function stepMeta(id){
   if(id.startsWith('tr:')){const t=traitements().find(x=>'tr:'+x.id===id)||{nom:'ton traitement'};return {ic:'traitement',emo:'💊',q:`Tu as pris ${esc(t.nom)} aujourd’hui ?`,sub:t.heure?'Prévu à '+t.heure:'',type:'choice',map:{oui:'Oui, je l’ai pris',non:'Non, je l’ai oublié'}};}
   return STEPS[id];
@@ -879,11 +931,11 @@ function drawStep(dir){
     foot=`<button class="btn" data-w="saveSleep">Enregistrer ma nuit</button>`;}
   else{body=recapHTML();foot=`<button class="btn" data-w="save">Enregistrer le bilan</button>${db.days[W.k]?'<button class="wz-skip danger" data-w="del">Supprimer ce bilan</button>':''}`;}
   ov.innerHTML=`<div class="wz-top"><button class="wz-ico" data-w="back" aria-label="Question précédente"${W.i===0?' style="visibility:hidden"':''}>‹</button><div class="wz-prog"><i style="width:${Math.round((W.i+1)/steps.length*100)}%"></i></div><button class="wz-ico" data-w="close" aria-label="Plus tard">✕</button></div>
-    <div class="wz-body${dir?' '+dir:''}"><div class="wz-head"><div class="qicon"><img src="icons/${st.ic}.png" alt=""><span class="emo hidden">${st.emo}</span></div><div class="wz-date">${dateL}</div><h2>${st.q}</h2>${st.sub?`<p>${st.sub}</p>`:''}</div><div class="wz-ctl">${body}</div></div>
+    <div class="wz-body${dir?' '+dir:''}"><div class="wz-head">${EMBED&&EMB_IMG?`<div class="wm"><span class="wm-av"><img src="${EMB_IMG}mira-${miraPose(id)}.webp" alt="" onerror="this.onerror=null;this.src='${EMB_IMG}mira.webp'"><span class="wm-q">${st.emo}</span></span><div class="wm-n">Mira <span>· ${dateL}</span></div></div><div class="wm-bub"><h2>${st.q}</h2>${st.sub?`<p>${st.sub}</p>`:''}</div>`:`<div class="qicon"><img src="icons/${st.ic}.png" alt=""><span class="emo hidden">${st.emo}</span></div><div class="wz-date">${dateL}</div><h2>${st.q}</h2>${st.sub?`<p>${st.sub}</p>`:''}`}</div><div class="wz-ctl">${body}</div></div>
     <div class="wz-foot">${foot}</div>`;
   const img=ov.querySelector('.qicon img'),emo=ov.querySelector('.qicon .emo');
-  const fb=()=>{img.classList.add('hidden');emo.classList.remove('hidden');};
-  img.addEventListener('error',fb);img.addEventListener('load',()=>{img.style.opacity=1;});if(img.complete&&!img.naturalWidth)fb();
+  if(img){const fb=()=>{img.classList.add('hidden');emo.classList.remove('hidden');};
+  img.addEventListener('error',fb);img.addEventListener('load',()=>{img.style.opacity=1;});if(img.complete&&!img.naturalWidth)fb();}
   if(st.type==='gauge')bindGauge(ov.querySelector('.gauge'),id);
   if(st.type==='sleep'){const c=el('wzC'),r=el('wzR'),d=el('wzDur');const upd=()=>{a.slC=c.value;a.slR=r.value;const h=calcSleep(c.value,r.value,a.slE);d.innerHTML=h==null?'':'Environ <b>'+fmtH(h)+'</b> de sommeil';};c.addEventListener('input',upd);r.addEventListener('input',upd);upd();}
   if(st.type==='number'){const ni=el('wzNum');ni.addEventListener('input',()=>{const v=parseInt(ni.value,10);a[id]=isNaN(v)?null:Math.max(0,Math.min(100000,v));});setTimeout(()=>{try{ni.focus();}catch(e){}},300);}
@@ -932,13 +984,14 @@ function openWizard(k,opts){
   opts=opts||{};k=k||bilanTarget();closeSheet();
   W=newWizard(k);if(W.edit)W.i=wSteps().indexOf('recap');
   let ov=el('wiz');if(!ov){ov=document.createElement('div');ov.id='wiz';ov.className='wiz';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.addEventListener('click',wizClick);document.body.appendChild(ov);}
-  document.body.style.overflow='hidden';drawStep('fwd');
+  document.body.style.overflow='hidden';embPost({full:1});drawStep('fwd');
 }
 function closeWizard(later){
   if(later&&W&&!W.edit&&W.mode!=='sleep'){saveDraft();db.settings.bilanSnooze=Date.now()+90*60e3;save();}
-  const ov=el('wiz');if(ov)ov.remove();W=null;document.body.style.overflow='';render();
+  const ov=el('wiz');if(ov)ov.remove();W=null;document.body.style.overflow='';embPost({full:0});render();
 }
 function maybeAutoBilan(){
+  if(EMBED&&!EMB_VIS)return;
   if(tab!=='today'||isSleeping()||el('sheetBg')||el('wiz')||el('breath')||el('night')||el('fiche'))return;
   const h=new Date().getHours();if(!(h>=18||h<4))return;
   const k=bilanTarget();if(db.days[k])return;
@@ -1720,10 +1773,23 @@ function nightToday(){
     ${db.days[bk]?'':'<div class="nt-note">Ton bilan n’est pas fait : tu pourras le remplir demain matin.</div>'}
     <button class="n-lnk" data-action="sleepCancel">Annuler, je ne dors pas encore</button></div>`;
 }
+/* Déménagement : l'ancienne appli envoie ses données, « Ma coach » les récupère */
+function dbEmpty(){return !Object.keys(db.days).length&&!db.episodes.length&&!Object.keys(db.sleep).length&&!db.docs.length;}
+function moveCard(){
+  if(demoOn())return '';
+  if(EMBED){if(!dbEmpty()||db.settings.impDismiss)return '';
+    return `<div class="card mv"><div class="mv-h">${EMB_IMG?`<img src="${EMB_IMG}mira-coucou.webp" alt="">`:''}<div><b>Ton carnet santé est maintenant ici</b><span>Tu avais déjà l’appli « Mon carnet santé » ? Récupère tes anciens bilans en 2 étapes.</span></div></div>
+      <ol class="mv-st"><li>Ouvre l’ancienne appli <b>Mon carnet santé</b>, appuie sur <b>« Envoyer vers Ma coach »</b>, puis sur <b>« Enregistrer dans Fichiers »</b>.</li><li>Reviens ici, appuie sur <b>« Choisir mon fichier »</b> et prends le fichier <b>carnet-sante</b>.</li></ol>
+      <button class="btn" data-action="mvImport">Choisir mon fichier</button><button class="btn ghost" data-action="mvNo">Je n’avais pas de carnet</button></div>`;}
+  const sent=db.settings.mvSent;
+  return `<div class="card mv"><div class="mv-h"><span class="mv-e">🎉</span><div><b>Ton carnet a déménagé dans « Ma coach »</b><span>Tout est maintenant dans l’onglet <b>Santé</b> de ton appli de sport. Mira te pose les questions du bilan.</span></div></div>
+    ${sent?`<p class="mv-ok">✓ Données envoyées le ${fmtShort(keyOf(new Date(sent)))}. Dans <b>Ma coach › Santé</b>, appuie sur <b>« Choisir mon fichier »</b>. Ensuite, tu pourras supprimer cette appli-ci.</p><button class="btn ghost" data-action="mvSend">Envoyer à nouveau</button>`
+    :`<ol class="mv-st"><li>Appuie sur <b>« Envoyer vers Ma coach »</b>, puis sur <b>« Enregistrer dans Fichiers »</b>.</li><li>Ouvre <b>Ma coach › Santé</b> et appuie sur <b>« Choisir mon fichier »</b>.</li></ol><button class="btn" data-action="mvSend">Envoyer vers Ma coach</button>`}</div>`;
+}
 function renderToday(){
   if(isSleeping()){el('view-today').innerHTML=nightToday();iconFallback(el('view-today'));return;}
   const k=todayKey(),bk=bilanTarget(),idx=epIndex(),eps=idx[k]||[],now=Date.now(),hr=new Date().getHours(),b=db.days[bk];
-  let h='';
+  let h=moveCard();
   if(!b){const draft=loadDraft(bk),due=hr>=18||hr<4;
     h+=`<button class="hero${due||draft?'':' soft'}" data-action="bilan" data-k="${bk}"><span class="hero-ic">📝</span><span class="hero-t">${bk!==k?'Bilan d’hier soir':'Bilan du soir'}</span><span class="hero-s">${draft?'Tu t’es arrêtée en cours de route':due?'1 minute, une question à la fois':'Il s’ouvrira tout seul ce soir. Tu peux aussi le faire maintenant.'}</span><span class="hero-go">${draft?'Reprendre':'Commencer'} →</span></button>`;}
   else h+=`<div class="card done"><div class="done-top"><div><div class="done-t">Bilan ${bk!==k?'d’hier':'du jour'} fait ✓</div><div class="hint">Merci, à demain soir</div></div><button class="lnk" data-action="bilan" data-k="${bk}">Voir</button></div><div class="pills">${dayPills(bk)}</div></div>`;
@@ -2299,7 +2365,7 @@ el('importFile').addEventListener('change',ev=>{
 function setTab(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();window.scrollTo(0,0);}
 function render(){
   const sl=isSleeping();document.body.classList.toggle('sleeping',sl);try{document.querySelector('meta[name=theme-color]').content=sl?'#100e22':'#6b5bd2';}catch(e){}
-  el('ttl').textContent={today:isSleeping()?'Mode nuit':greeting(),history:'Historique',summary:'Mes récaps',med:'Médecins',settings:'Réglages'}[tab]||'Mon carnet santé';
+  el('ttl').textContent={today:isSleeping()?'Mode nuit':EMBED?'Ma santé':greeting(),history:'Historique',summary:'Mes récaps',med:'Médecins',settings:'Réglages'}[tab]||'Mon carnet santé';
   el('subDate').textContent=cap(fmtLong(todayKey()));
   if(tab==='today')renderToday();else if(tab==='history')renderHistory();else if(tab==='summary')renderSummary();else if(tab==='med')renderMed();else renderSettings();
 }
@@ -2309,6 +2375,9 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-action]');if(!a)return;
   switch(a.dataset.action){
     case 'tab':setTab(a.dataset.tab);break;
+    case 'mvImport':el('importFile').click();break;
+    case 'mvNo':db.settings.impDismiss=1;save();render();break;
+    case 'mvSend':exportData().then(()=>{db.settings.mvSent=Date.now();save();render();}).catch(()=>{});break;
     case 'newEp':openEp(null,a.dataset.k);break;
     case 'editEp':openEp(a.dataset.id);break;
     case 'bilan':openBilan(a.dataset.k);break;
@@ -2350,6 +2419,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!el('shee
 render();
 setTimeout(maybeAutoBilan,350);
 setInterval(()=>{if(!isSleeping()){if(document.body.classList.contains('sleeping')&&!el('wiz'))render();return;}const c=el('ntClock'),s=el('ntSince');if(!c)return;const d=new Date();c.textContent=pad(d.getHours())+':'+pad(d.getMinutes());const ss=db.settings.sleepStart;if(s)s.innerHTML='Couchée à <b>'+fmtTime(ss)+'</b> · il y a '+fmtDur(Math.max(0,Math.floor((Date.now()-ss)/60000)));},30000);
+if(EMBED){
+  try{const nav=document.querySelector('.tabs'),top=document.querySelector('.top');if(nav&&top)top.after(nav);}catch(e){}
+  window.addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.coach)return;const d=e.data;
+    if('vis' in d){EMB_VIS=!!d.vis;if(EMB_VIS){render();setTimeout(maybeAutoBilan,500);}}
+    if(d.open==='bilan'){EMB_VIS=true;if(el('wiz'))return;closeSheet();if(tab!=='today')setTab('today');if(!isSleeping())openWizard(bilanTarget());}});
+  embPost({ready:1});
+}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}catch(e){}
 </script>
 </body>

@@ -324,6 +324,42 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 .card.rp{border:2px solid var(--acc)}.rp-h{display:flex;gap:12px;align-items:center}.rp-i{font-size:26px}.rp-h b{display:block;font-size:16px}.rp-h small{color:var(--mute);font-size:13px}
 .mira-msg{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:left}.mira-msg .bubble.mm-b{font-size:17px;line-height:1.45;max-width:100%}
 .mira-msg .pic{width:150px!important;height:150px!important;border-radius:50%;overflow:hidden;flex:none}.mira-msg .pic img{width:100%;height:100%;object-fit:cover}
+
+/* ================= Santé : carnet intégré ================= */
+#v-sante.on{position:fixed;left:0;right:0;top:0;bottom:84px;padding:env(safe-area-inset-top) 0 0;max-width:none;margin:0;animation:none;background:var(--bg);z-index:5}
+#v-sante.full{bottom:0 !important;z-index:40;background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+#v-sante iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+body.sante-on{overflow:hidden}
+/* Cartes Mira : bilan du soir, bilan du mois */
+.card.hb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #ffd2c4;background:linear-gradient(135deg,#fff 0%,#fff1ea 100%);cursor:pointer}
+.card.hb.mr{border-color:#e2d9ff;background:linear-gradient(135deg,#fff 0%,#f3efff 100%)}
+.hb-av .pic{width:52px;height:52px;border-radius:50%;box-shadow:var(--sh)}
+.hb-av .pic .pic-emo{font-size:26px}
+.card.hb .tx,.card.mr-card .tx{flex:1;display:flex;flex-direction:column;min-width:0}
+.card.hb small,.card.mr-card small{color:var(--mute);font-size:13.5px;margin-top:2px}
+.hb-go{flex:none;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;font-size:13.5px;padding:8px 13px;border-radius:12px;box-shadow:0 8px 18px -10px rgba(255,90,60,.9)}
+.card.hb.mr .hb-go{background:linear-gradient(135deg,#7c5cff,#a48bff);box-shadow:0 8px 18px -10px rgba(124,92,255,.9)}
+.card.mr-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;background:linear-gradient(135deg,#fff 0%,#f6f2ff 100%)}
+.card.mr-card .go{color:#c9bfb8;font-size:22px}
+/* Mira a lu le carnet (dans la carte séance du jour) */
+.htip{position:relative;z-index:1;display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.2);border-radius:16px;padding:10px 12px;margin:-4px 0 14px;font-size:14px;line-height:1.35}
+.htip>span{font-size:20px;line-height:1.1}.htip b{display:block;font-size:13px;opacity:.92}
+.today .btn.wgh{background:rgba(255,255,255,.22);color:#fff;box-shadow:none}
+.today .row{position:relative;z-index:1}
+/* Bibliothèque rangée dans Programme */
+.card.remind.libgo{border:0;background:#fff}
+.card.remind.libgo .ri{background:#f6f0eb}
+.backt{display:flex;align-items:center;gap:12px}
+.backt .iconbtn{font-size:26px;line-height:1;flex:none}
+/* Bilan du mois */
+.mr-nav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px}.mr-nav b{font-size:18px}
+.mr-nav .iconbtn{width:36px;height:36px;box-shadow:none;background:#f6f0eb;font-size:20px}
+.mr-ch{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.mr-ch:first-of-type{margin-top:8px}
+.mr-ch>span{width:28px;height:28px;border-radius:50%;background:#f3eeea;color:var(--mute);display:grid;place-items:center;font-weight:800;flex:none}
+.mr-ch.ok>span{background:var(--ok-soft);color:var(--ok)}
+.mr-ch small,.mr-up small{display:block;color:var(--mute);font-size:13px}
+.mr-up{display:flex;gap:10px;align-items:center;padding:8px 0}.mr-up .pic{width:46px;height:46px;border-radius:14px;flex:none}
+.mr-next{background:linear-gradient(135deg,#fff,#fff3ee)}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -395,11 +431,12 @@ img.ico{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;display
 <section class="view" id="v-lib"></section>
 <section class="view" id="v-nut"></section>
 <section class="view" id="v-prog"></section>
+<section class="view" id="v-sante"></section>
 </main>
 <nav class="tabs">
 <button data-tab="home" class="on"><i><img class="ico" src="img/ic/tab-accueil.webp" alt="" data-e="🏠" onerror="this.replaceWith(this.dataset.e)"></i>Accueil</button>
 <button data-tab="plan"><i><img class="ico" src="img/ic/tab-programme.webp" alt="" data-e="📅" onerror="this.replaceWith(this.dataset.e)"></i>Programme</button>
-<button data-tab="lib"><i><img class="ico" src="img/ic/tab-exercices.webp" alt="" data-e="📚" onerror="this.replaceWith(this.dataset.e)"></i>Exercices</button>
+<button data-tab="sante"><i><img class="ico" src="img/ic/tab-sante.webp" alt="" data-e="🩺" onerror="this.replaceWith(this.dataset.e)"></i>Santé</button>
 <button data-tab="nut"><i><img class="ico" src="img/ic/tab-nutrition.webp" alt="" data-e="🥗" onerror="this.replaceWith(this.dataset.e)"></i>Nutrition</button>
 <button data-tab="prog"><i><img class="ico" src="img/ic/tab-progres.webp" alt="" data-e="📈" onerror="this.replaceWith(this.dataset.e)"></i>Progrès</button>
 </nav>
@@ -738,7 +775,7 @@ const COACH={coucou:'👋',sport:'💪',bravo:'🎉',repos:'🌙',fier:'🏅',pl
 const MIRA_POSES=new Set(Object.keys(COACH));
 const canImg=(k,cls)=>`<span class="pic ${cls||''} can"><img src="img/mira-${MIRA_POSES.has(k)?k:'coucou'}.webp" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/mira.webp'}else{this.parentNode.classList.add('noimg');this.remove()}"><span class="pic-emo">${COACH[k]||'✨'}</span></span>`;
 /* Icônes : image img/ic/<nom>.webp, et l’emoji en secours tant que l’image n’existe pas */
-const EMO={'tab-accueil':'🏠','tab-programme':'📅','tab-exercices':'📚','tab-nutrition':'🥗','tab-progres':'📈',reglages:'⚙️',modifier:'✏️',son:'🔊',muet:'🔇',
+const EMO={'tab-sante':'🩺','seance-etire':'🧘','tab-accueil':'🏠','tab-programme':'📅','tab-exercices':'📚','tab-nutrition':'🥗','tab-progres':'📈',reglages:'⚙️',modifier:'✏️',son:'🔊',muet:'🔇',
  'seance-a':'💪','seance-b':'🔥','seance-c':'💃','seance-doux':'🌸','seance-express':'⚡',repos:'🌙',soleil:'☀️',marche:'🚶‍♀️',regles:'🌸',
  rappels:'🔔',objectifs:'🎯',mesures:'📏',photos:'📸',defis:'🏅',calendrier:'📅',chrono:'⏱️',tours:'🔁',fait:'✅',
  passe:'⏭️',astuce:'💡',souffle:'🫁',science:'🔬',attention:'⚠️',bravo:'🎉',panier:'🛒',portions:'🍽️',pousse:'🌱',
@@ -855,7 +892,7 @@ function catchup(){
  for(let i=1;i<=2;i++){const d=addDays(t,-i);if(S.startDate&&d<S.startDate)break;if(doneOn(d).length)return null;if(isPlanned(d))return {kind:nextKind(0),day:d};}
  return null;
 }
-const KIND={A:{t:'Force · Corps entier A',e:'💪',d:'Jambes, poussée, fessiers, dos, ventre'},B:{t:'Force · Corps entier B',e:'🔥',d:'Arrière des cuisses, fentes, épaules, posture, gainage'},C:{t:'Cardio doux & ventre',e:'💃',d:'Bouger sans sauter, et renforcer le ventre'},doux:{t:'Séance douce',e:'🌸',d:'Pour les jours de règles ou de fatigue'},express:{t:'Express 10 min',e:'⚡',d:'Quand tu as peu de temps'}};
+const KIND={etire:{t:'Étirements 5 min',e:'🧘',d:'Pour les jours de repos : souplesse et détente, sans fatiguer les muscles'},A:{t:'Force · Corps entier A',e:'💪',d:'Jambes, poussée, fessiers, dos, ventre'},B:{t:'Force · Corps entier B',e:'🔥',d:'Arrière des cuisses, fentes, épaules, posture, gainage'},C:{t:'Cardio doux & ventre',e:'💃',d:'Bouger sans sauter, et renforcer le ventre'},doux:{t:'Séance douce',e:'🌸',d:'Pour les jours de règles ou de fatigue'},express:{t:'Express 10 min',e:'⚡',d:'Quand tu as peu de temps'}};
 Object.entries(KIND).forEach(([k,v])=>{v.e=ic('seance-'+k.toLowerCase(),v.e);});
 
 function makeSession(kind,dur){
@@ -922,7 +959,7 @@ function msg(type){const P=S.profile||{};return rnd(MSG[type]).replace(/\{p\}/g,
 
 /* ================= Navigation ================= */
 let tab='home';
-function show(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();window.scrollTo(0,0);}
+function show(t){tab=t;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(t==='lib'?'plan':t)));document.body.classList.toggle('sante-on',t==='sante');render();window.scrollTo(0,0);}
 function render(){if(!S.profile)return;({home:renderHome,plan:renderPlan,lib:renderLib,nut:renderNut,prog:renderProg}[tab]||renderHome)();}
 
 /* ================= Accueil ================= */
@@ -938,9 +975,11 @@ function renderHome(){
  const missed=(()=>{for(let i=1;i<=3;i++){const d=addDays(k,-i);if(d<(S.startDate||k))break;if(isPlanned(d)&&!doneOn(d).length)return true;if(doneOn(d).length)return false;}return false;})();
  const pd=periodDay(k),np=nextPeriod(),soon=np&&!pd&&diffDays(k,np.d)>=0&&diffDays(k,np.d)<=2;
  if(checkChallenges())setTimeout(()=>{confetti();toast('Tous tes défis du mois sont réussis !');},500);
- let bub=S.plSave&&S.plSave.date===k&&!PL?'Tu t’es arrêtée en cours de séance : on la reprend quand tu veux, rien n’est perdu.':done?msg('fait'):pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
+ const ht=!done&&kind&&!pd?healthTip(k):null,bd=bilanDue();
+ let bub=S.plSave&&S.plSave.date===k&&!PL?'Tu t’es arrêtée en cours de séance : on la reprend quand tu veux, rien n’est perdu.':done?(bd?'Séance faite, bravo ! Il ne reste que ton bilan du soir : 1 minute avec moi.':msg('fait')):ht?ht.t:pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?E('soleil'):E('repos')}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div>
- <div class="cannelle">${canImg(done?'bravo':pd?'regles':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
+ <div class="cannelle">${canImg(done?'bravo':ht?ht.pose:pd?'regles':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
+ html+=monthNews();
  html+=resumeCard();
  if(pd&&!done)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Jour ${pd} de tes règles</b><div class="hint">${kind?'Mira te propose la séance douce aujourd’hui. Si tu te sens bien, ta séance normale reste possible.':'Une marche douce ou la séance douce peuvent soulager les douleurs.'}</div><div class="row" style="margin-top:10px"><button class="btn small" data-a="preview" data-k="doux">🌸 Séance douce</button><button class="btn ghost small" data-a="cycle">Mes règles</button></div></div></div>`;
  else if(soon)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Tes règles arrivent bientôt</b><div class="hint">Estimation : vers le ${fmtLong(np.d)}. Quand elles commencent, note-le pour que Mira adapte tes séances.</div><button class="btn ghost small" data-a="cycle" style="margin-top:10px">Mes règles ont commencé</button></div></div>`;
@@ -949,9 +988,11 @@ function renderHome(){
  else if(kind&&!done){const sess=makeSession(kind);const n=sess.main.length;
   html+=`<div class="today"><div class="k">${cu?'Rattrapage · séance de '+JOURS[parseKey(cu.day).getDay()]:'Séance du jour'}</div><h2>${KIND[kind].e} ${KIND[kind].t}</h2><div class="hint" style="color:#fff;opacity:.9">${KIND[kind].d}</div>
   <div class="meta"><span>${E('chrono')} ${fmtMin(sessionSeconds(sess))}</span><span>${E('tours')} ${sess.rounds} tour${sess.rounds>1?'s':''}</span><span>${EQ.halteres.e} ${n} exercices</span></div>
-  <button class="btn" data-a="preview" data-k="${kind}">Voir et commencer</button></div>`;}
+  ${ht?`<div class="htip"><span>🩺</span><div><b>Mira a lu ton carnet</b>${ht.lvl>=3?'Repos conseillé aujourd’hui.':ht.kind==='doux'?'La séance douce est plus adaptée aujourd’hui.':'L’express de 10 minutes suffit aujourd’hui.'}</div></div>`:''}
+  ${ht&&ht.kind?`<div class="row"><button class="btn" data-a="preview" data-k="${ht.kind}">${KIND[ht.kind].e} ${ht.kind==='doux'?'Séance douce':'Express 10 min'}</button><button class="btn wgh" data-a="preview" data-k="${kind}">Séance normale</button></div>`:ht?`<button class="btn wgh" data-a="preview" data-k="${kind}">Voir la séance quand même</button>`:`<button class="btn" data-a="preview" data-k="${kind}">Voir et commencer</button>`}</div>`;}
  else if(done){const s=doneOn(k)[0];html+=`<div class="today done"><div class="k">Aujourd’hui</div><h2>✓ Séance faite !</h2><div class="hint" style="color:#fff;opacity:.92">${esc(KIND[s.kind]?KIND[s.kind].t:'Séance')} · ${fmtMin(s.secs||0)}</div><div class="meta"></div><button class="btn" data-a="walk">${E('marche')} Ajouter une marche</button></div>`;}
- else{html+=`<div class="today rest"><div class="k">Aujourd’hui</div><h2>${E('repos')} Jour de repos</h2><div class="hint" style="color:#fff;opacity:.92">Tes muscles se renforcent pendant le repos. Une marche de 15 à 30 minutes est idéale aujourd’hui.</div><div class="meta"></div><button class="btn" data-a="walk">${E('marche')} J’ai marché</button></div>`;}
+ else{html+=`<div class="today rest"><div class="k">Aujourd’hui</div><h2>${E('repos')} Jour de repos</h2><div class="hint" style="color:#fff;opacity:.92">Tes muscles se renforcent pendant le repos. Une marche de 15 à 30 minutes est idéale aujourd’hui.</div><div class="meta"></div><div class="row"><button class="btn" data-a="walk">${E('marche')} J’ai marché</button>${stretchDone(k)?`<button class="btn wgh" data-a="preview" data-k="etire">✓ Étirements faits</button>`:`<button class="btn wgh" data-a="preview" data-k="etire">${KIND.etire.e} Étirements 5 min</button>`}</div></div>`;}
+ html+=bilanCard();
  html+=duoCard();
  const rs=remindState();
  if((rs==='off'||rs==='changed')&&!(typeof duoPushState==='function'&&duoPushState()==='on'))html+=`<button class="card remind" data-a="remind"><span class="ri">${E('rappels')}</span><span class="tx"><b>${rs==='changed'?'Mets à jour tes rappels':'Active tes rappels'}</b><small>${rs==='changed'?'Tes jours ou ton heure ont changé':'Une notification à l’heure de chaque séance'}</small></span><span class="go">›</span></button>`;
@@ -972,7 +1013,8 @@ function renderPlan(){
  <div class="card"><b>${E('objectifs')} Mes objectifs</b><div class="zones" style="margin:8px 0 10px">${P.goals.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><div class="row"><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button><button class="btn ghost small" data-a="editProfile">Tout modifier</button></div><div class="hint" style="margin-top:8px">Tu peux changer à tout moment : tes progrès sont gardés.</div></div>`;
  const r=phaseRounds();
  html+=`<div class="card"><b>Où tu en es</b><div class="hint" style="margin:4px 0 10px">${r===1?'Les 4 premières séances servent à apprendre les mouvements : 1 tour seulement, sans forcer.':r===2?'Ton corps s’habitue : on passe à 2 tours.':'Tu es prête pour 3 tours (si ton temps le permet).'}</div>
- <div class="row"><div><span class="pill ${r>=1?'':'gray'}">1. Découverte</span></div><div><span class="pill ${r>=2?'':'gray'}">2. Construction</span></div><div><span class="pill ${r>=3?'':'gray'}">3. Progression</span></div></div></div>`;
+ <div class="row"><div><span class="pill ${r>=1?'':'gray'}">1. Découverte</span></div><div><span class="pill ${r>=2?'':'gray'}">2. Construction</span></div><div><span class="pill ${r>=3?'':'gray'}">3. Progression</span></div></div></div>
+ <button class="card remind libgo" data-a="golib"><span class="ri">${E('tab-exercices')}</span><span class="tx"><b>Tous les exercices</b><small>${EX.filter(okEx).length} exercices avec ton matériel, expliqués pas à pas</small></span><span class="go">›</span></button>`;
  html+=`<div class="sec-t">Cette semaine</div><div class="card">`;
  for(let i=0;i<7;i++){const d=addDays(ws,i),pk=planFor(d),dn=doneOn(d).length>0;
   let pk2=pk;const cu2=d===k&&!pk&&catchup();if(cu2)pk2=cu2.kind;const past=pk==='past',ok=pk2&&!past&&!dn;
@@ -989,7 +1031,7 @@ function lvlDots(l){let s='<span class="lvl">';for(let i=1;i<=5;i++)s+=`<i class
 /* ================= Bibliothèque ================= */
 let libZone='tout',libMine=true;
 function renderLib(){
- let html=`<div class="top"><div><h1>Exercices</h1><div class="sub">${EX.filter(okEx).length} exercices possibles avec ton matériel</div></div></div>`;
+ let html=`<div class="top"><div class="backt"><button class="iconbtn" data-a="goplan" aria-label="Retour au programme">‹</button><div><h1>Exercices</h1><div class="sub">${EX.filter(okEx).length} exercices possibles avec ton matériel</div></div></div></div>`;
  const zs=['tout','fessiers','jambes','abdos','bras','epaules','dos','poitrine','cardio','etirement'];
  html+=`<div class="chips" style="margin-bottom:10px">${zs.map(z=>`<button class="chip ${libZone===z?'on':''}" data-a="libz" data-z="${z}">${z==='tout'?'Tout':ZONES[z]}</button>`).join('')}</div>
  <div class="seg" style="margin-bottom:12px"><button class="${libMine?'on':''}" data-a="libm" data-v="1">Avec mon matériel</button><button class="${libMine?'':'on'}" data-a="libm" data-v="0">Tous</button></div>`;
@@ -1487,7 +1529,7 @@ function chalWon(){return Object.keys(S.chal||{}).length;}
    Science : couper une séance en deux le même jour ne fait rien perdre (le volume total compte),
    mais l'effet de l'échauffement disparaît vite après l'arrêt → au-delà de 20 min de pause, on le refait. */
 const RP_REWARM=20*60*1000;
-function rpSave(){if(!PL||PL.noSave)return;const now=Date.now();
+function rpSave(){if(!PL||PL.noSave||PL.kind==='etire')return;const now=Date.now();
  S.plSave={date:PL.date||todayKey(),kind:PL.kind,sess:PL.sess,i:PL.i,doneMain:PL.doneMain,acc:Math.round((PL.acc||0)+(now-PL.start)/1000),last:now,resumes:PL.resumes||0};save();}
 function rpClear(){if(S.plSave){delete S.plSave;save();}}
 const rpDone=sv=>Object.keys(sv.doneMain||{}).length,rpTot=sv=>new Set((sv.sess.main||[]).map(m=>m.id)).size;
@@ -1528,6 +1570,154 @@ setTimeout(()=>{try{if(S.miraMsg1||!S.profile||PL||todayKey()!=='2026-12-01'||do
  S.miraMsg1=1;save();
  openSheet(`<div class="grab"></div><div class="mira-msg">${canImg('sport','can-big')}<div class="bubble mm-b"><b style="display:block;font-size:13px;margin-bottom:4px">Mira</b>Hier tu m’as lâchée en pleine séance, bitch 😤<br><br>J’ai décalé la séance d’hier à aujourd’hui : t’as intérêt à te bouger cette fois ! 💪</div></div><button class="btn" id="mmOk" style="margin-top:18px">OK Mira, j’y vais 😅</button>`,s=>{s.querySelector('#mmOk').onclick=()=>closeSheet();});
  say('Hier tu m’as lâchée en pleine séance ! J’ai décalé la séance d’hier à aujourd’hui : t’as intérêt à te bouger cette fois !');}catch(e){}},900);
+
+/* =====================================================================
+   SANTÉ : le carnet santé vit maintenant dans « Ma coach » (onglet Santé)
+   - Le carnet est chargé dans un cadre (même site, même stockage) : son code
+     reste intact, seul son style s'adapte (mode « intégré »).
+   - Mira pose les questions du bilan du soir, et lit le carnet pour adapter
+     la séance du jour (fièvre, douleurs, petite nuit, fatigue, moral, règles).
+   - Rien ne quitte le téléphone : le carnet n'est ni envoyé à Louis ni en ligne.
+   ===================================================================== */
+const CARNET_KEY='carnetSante.v1';
+const C_BLEED=['legeres','moyennes','abondantes'];
+function carnetDb(){try{if(localStorage.getItem(CARNET_KEY+'.avantExemple'))return null;const r=localStorage.getItem(CARNET_KEY);if(!r)return null;const d=JSON.parse(r);return d&&typeof d==='object'?d:null;}catch(e){return null;}}
+const bilanKey=()=>new Date().getHours()<4?addDays(todayKey(),-1):todayKey();
+const carnetSleeping=c=>{const ss=c&&c.settings&&c.settings.sleepStart;return !!(ss&&Date.now()-ss<16*3600e3);};
+function bilanDue(){const h=new Date().getHours();if(!(h>=18||h<4))return false;const c=carnetDb()||{};if(carnetSleeping(c))return false;return !(c.days||{})[bilanKey()];}
+
+/* ---------- le cadre du carnet ---------- */
+let carnetReady=false,carnetQ=[];
+function carnetSrc(){const img=new URL('img/',location.href).href;
+ const base=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?'../carnet/':'carnet/index.html';
+ return base+'?embed=1&img='+encodeURIComponent(img);}
+function carnetFrame(){let f=el('carnetF');if(f)return f;const v=el('v-sante');
+ v.innerHTML=`<iframe id="carnetF" title="Ma santé" src="${carnetSrc()}"></iframe>`;f=el('carnetF');return f;}
+function carnetPost(m){const f=el('carnetF');if(!f||!carnetReady){carnetQ.push(m);return;}try{f.contentWindow.postMessage(Object.assign({coach:1},m),'*');}catch(e){}}
+function santeFit(){const v=el('v-sante'),n=document.querySelector('.tabs');if(v&&n&&!v.classList.contains('full'))v.style.bottom=n.offsetHeight+'px';}
+window.addEventListener('resize',santeFit);
+function renderSante(){carnetFrame();santeFit();carnetPost({vis:1});}
+window.addEventListener('message',e=>{const f=el('carnetF');if(!f||e.source!==f.contentWindow||!e.data||!e.data.carnet)return;const d=e.data;
+ if(d.ready){carnetReady=true;const q=carnetQ;carnetQ=[];q.forEach(carnetPost);if(tab==='sante')carnetPost({vis:1});}
+ if('full' in d){el('v-sante').classList.toggle('full',!!d.full);santeFit();}
+ if(d.saved){syncCycle();}});
+function goBilan(){show('sante');carnetPost({open:'bilan'});}
+/* quitter l'onglet Santé : le carnet le sait (il n'ouvre plus le bilan tout seul) */
+{const _show=show;show=function(t){const was=tab;_show(t);if(was==='sante'&&t!=='sante')carnetPost({vis:0});};}
+/* l'onglet Santé n'est pas une page qui défile : pas de remontée en haut, pas de rendu */
+{const _render=render;render=function(){if(tab==='sante'){if(S.profile)renderSante();return;}_render();};}
+
+/* ---------- les règles notées dans le carnet complètent « Mes règles » ---------- */
+function syncCycle(){const c=carnetDb();if(!c||!S.profile)return false;const D=c.days||{};
+ const bleed=Object.keys(D).filter(k=>C_BLEED.includes(D[k]&&D[k].regles)).sort();if(!bleed.length)return false;
+ const per=[];let cur=null;for(const k of bleed){if(!cur||diffDays(cur.e,k)>3){cur={s:k,e:k};per.push(cur);}else cur.e=k;}
+ const C=cyc(),t=todayKey();let ch=false;
+ per.forEach(p=>{let st=C.starts.find(s=>Math.abs(diffDays(s,p.s))<10);
+  if(!st){C.starts.push(p.s);C.starts.sort();st=p.s;ch=true;}
+  /* fin connue : le dernier jour de saignement noté, si les règles sont finies (2 jours sans) */
+  if(!C.ends[st]&&diffDays(p.e,t)>=2&&p.e>=st){C.ends[st]=p.e;ch=true;}});
+ if(ch){save();if(tab==='home'||tab==='prog')render();}return ch;}
+
+/* ---------- Mira lit le carnet pour adapter la séance du jour ---------- */
+function healthTip(k){const c=carnetDb();if(!c)return null;const D=c.days||{},SL=c.sleep||{},y=addDays(k,-1),y2=addDays(k,-2);
+ const eps=(c.episodes||[]).filter(e=>{if(!e||!e.ts)return false;const d=keyOf(new Date(e.ts));return d===k||d===y;});
+ const P=esc((S.profile&&S.profile.prenom)||'');
+ /* 1. fièvre : on se repose (le sport avec de la fièvre est déconseillé) */
+ if(eps.some(e=>e.type==='fievre'))return {lvl:3,kind:null,pose:'repos',t:'Tu as noté de la fièvre. Aujourd’hui, on se repose : le sport attendra que tu ailles mieux.'};
+ /* 2. douleurs fortes notées hier soir ou aujourd'hui */
+ const pain=t=>{let v=D[y]&&typeof D[y][t]==='number'?D[y][t]:0;if(D[k]&&typeof D[k][t]==='number')v=Math.max(v,D[k][t]);eps.forEach(e=>{if(e.type===t&&typeof e.intensite==='number')v=Math.max(v,e.intensite);});return v;};
+ const pv=pain('ventre'),pt=pain('tete');
+ if(pv>=6)return {lvl:2,kind:'doux',pose:'regles',t:`Tu as eu mal au ventre (${pv}/10). Si c’est encore là, prends la séance douce : bouger en douceur aide souvent.`};
+ if(pt>=6)return {lvl:2,kind:'doux',pose:'repos',t:`Tu as eu mal à la tête (${pt}/10). Si ça persiste, la séance douce est plus adaptée aujourd’hui, et bois bien de l’eau.`};
+ if(eps.some(e=>e.type==='dos'&&e.intensite>=5))return {lvl:2,kind:'doux',pose:'repos',t:'Tu as eu mal au dos. La séance douce mobilise le dos sans forcer.'};
+ /* 3. petite nuit */
+ const sl=SL[k]&&typeof SL[k].sommeil==='number'?SL[k].sommeil:null;
+ if(sl!=null&&sl<6){const h=Math.floor(sl),m=Math.round((sl-h)*60);return {lvl:1,kind:'express',pose:'repos',t:`Petite nuit (${h} h${m?' '+pad(m):''}). Fais l’express de 10 minutes si tu es fatiguée : c’est très bien aussi.`};}
+ /* 4. fatigue ou moral bas, deux soirs de suite */
+ const lo=(f)=>[y,y2].every(d=>D[d]&&typeof D[d][f]==='number'&&D[d][f]<=3);
+ if(lo('energie'))return {lvl:1,kind:'doux',pose:'repos',t:'Tu te sens sans énergie depuis deux jours. On lève le pied : la séance douce suffit aujourd’hui.'};
+ if(lo('humeur'))return {lvl:1,kind:'express',pose:'coucou',t:`Le moral est bas ces jours-ci, ${P}. Même 10 minutes de sport aident à aller mieux : on essaie ensemble ?`};
+ return null;}
+
+/* ---------- carte « bilan du soir » (accueil, seulement le soir) ---------- */
+function bilanCard(){if(!bilanDue())return '';const k=bilanKey(),late=k!==todayKey();
+ return `<button class="card hb" data-a="bilan"><span class="hb-av">${canImg('coucou')}</span><span class="tx"><b>${late?'Ton bilan d’hier soir':'Ton bilan du soir'}</b><small>1 minute avec Mira : ta journée, ta nuit, tes douleurs, ton moral.</small></span><span class="hb-go">Commencer</span></button>`;}
+
+/* ---------- étirements de 5 minutes (jours de repos) ---------- */
+const STRETCH=['chat-vache','etirement-psoas','etirement-ischios','etirement-fessier','posture-enfant','respiration'];
+function stretchDone(k){return !!(S.stretch&&S.stretch[k||todayKey()]);}
+{const _mk=makeSession;makeSession=function(kind,dur){if(kind!=='etire')return _mk(kind,dur);
+  let L=STRETCH.filter(id=>EXI[id]&&okEx(EXI[id]));if(!L.includes('chat-vache')&&EXI['cercles-hanches'])L.unshift('cercles-hanches');
+  return {kind:'etire',label:KIND.etire,dur:5,rounds:1,wu:[],main:[],cd:L};};}
+{const _bs=buildSteps;buildSteps=function(sess){if(sess.kind!=='etire')return _bs(sess);const st=[];
+  sess.cd.forEach((id,i)=>{const e=EXI[id],sec=id==='respiration'?45:30;
+   if(e.side){st.push({t:'ex',id,phase:'Étirements',sec,side:'Côté droit',calm:true});st.push({t:'switch',sec:5,id});st.push({t:'ex',id,phase:'Étirements',sec,side:'Côté gauche',second:true,calm:true});}
+   else st.push({t:'ex',id,phase:'Étirements',sec,calm:true});
+   if(i<sess.cd.length-1)st.push({t:'rest',sec:5,label:'Exercice suivant'});});
+  return st;};}
+{const _st=startSession;startSession=function(kind,dur){_st(kind,dur);if(kind==='etire'&&PL)PL.noSave=true;};}
+{const _op=openPreview;openPreview=function(kind){if(kind!=='etire')return _op(kind);
+  const sess=makeSession('etire'),secs=buildSteps(sess).reduce((a,s)=>a+(s.sec||0),0);
+  openSheet(`<div class="grab"></div><h2>${KIND.etire.e} ${KIND.etire.t}</h2><p class="hint" style="margin:0 0 10px">${KIND.etire.d}</p>
+  <div class="zones"><span class="pill">${E('chrono')} environ ${fmtMin(secs)}</span><span class="pill vio">${sess.cd.length} étirements</span></div>
+  <div class="sec-t" style="margin-top:12px">Les étirements</div><div class="card">${sess.cd.map(id=>{const e=EXI[id];return `<button class="exrow" data-a="ex" data-id="${e.id}">${exImg(e)}<div class="tx"><b>${esc(e.n)}</b><span>${id==='respiration'?'45 s':'30 s'}${e.side?' de chaque côté':''}</span></div><span class="go">›</span></button>`;}).join('')}</div>
+  <div class="note-sci">${E('astuce')} Étire-toi sans douleur : une légère tension, jamais un tiraillement. Tenir 30 secondes suffit (recommandations de l’ACSM). Les jours de repos, ça garde l’habitude sans fatiguer les muscles.</div>
+  <button class="btn" data-a="start" data-k="etire">▶︎ Commencer</button>`);};}
+{const _fs=finishSession;finishSession=function(complete,partial){if(!PL||PL.kind!=='etire')return _fs(complete,partial);
+  clearInterval(plTimer);keepAwake(false);if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
+  const secs=Math.round((Date.now()-PL.start)/1000),half=PL.i>=PL.steps.length/2;const ov=el('pl');if(ov)ov.remove();PL=null;document.body.style.overflow='';
+  if(!complete&&!half){toast('Étirements arrêtés. À une prochaine fois !');render();return;}
+  const k=todayKey();S.stretch=S.stretch||{};S.stretch[k]=(S.stretch[k]||0)+secs;save();if(complete){ding();say('Bravo, ton corps te remercie.');}
+  openSheet(`<div class="grab"></div><div class="fin">${canImg('bravo','can-big')}<h2 style="font-size:26px">Étirements faits !</h2><p class="hint" style="margin:4px 0 0">${fmtMin(secs)} rien que pour toi. Ton corps récupère mieux, et l’habitude reste là.</p></div><div style="height:14px"></div><button class="btn" onclick="closeSheet()">Fermer</button>`);render();};}
+
+/* ---------- bilan du mois avec Mira ---------- */
+const prevMonth=mk=>{const [y,m]=mk.split('-').map(Number);const d=new Date(y,m-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1);};
+const nextMonth=mk=>{const [y,m]=mk.split('-').map(Number);const d=new Date(y,m,1);return d.getFullYear()+'-'+pad(d.getMonth()+1);};
+const monthName=mk=>MOIS[+mk.slice(5)-1];
+const deMois=mk=>(/^[aeiouy]/.test(monthName(mk))?'d’':'de ')+monthName(mk);
+function monthData(mk){const inM=d=>d&&d.slice(0,7)===mk;
+ const ses=S.sessions.filter(s=>s.done&&inM(s.date)),secs=ses.reduce((a,s)=>a+(s.secs||0),0);
+ const walk=Object.entries(S.walks||{}).filter(([d])=>inM(d)).reduce((a,[,v])=>a+(+v||0),0);
+ const str=Object.keys(S.stretch||{}).filter(inM).length;
+ const days=new Set([...ses.map(s=>s.date),...Object.keys(S.walks||{}).filter(inM)]).size;
+ const kinds={};ses.forEach(s=>{kinds[s.kind]=(kinds[s.kind]||0)+1;});
+ const up=Object.keys(S.prog).filter(id=>EXI[id]&&(S.prog[id].hist||[]).some(h=>inM(h.d)&&h.fb==='facile'));
+ let ch=null;try{if(S.startDate&&S.startDate.slice(0,7)<=mk)ch=challenges(mk);}catch(e){}
+ return {mk,ses,secs,walk,str,days,kinds,up,ch,any:ses.length+walk+str>0};}
+function monthReportMk(){const p=prevMonth(monthKey());return S.startDate&&S.startDate.slice(0,7)<=p&&monthData(p).any?p:null;}
+function monthCard(){const mk=monthReportMk();if(!mk)return '';const m=monthData(mk);
+ return `<button class="card mr-card" data-a="mrep" data-m="${mk}"><span class="hb-av">${canImg('fier')}</span><span class="tx"><b>Ton bilan ${deMois(mk)}</b><small>${m.ses.length} séance${m.ses.length>1?'s':''} · ${fmtMin(m.secs)} de sport${m.walk?' · '+m.walk+' min de marche':''}</small></span><span class="go">›</span></button>`;}
+/* annonce sur l'accueil : une seule fois, les 7 premiers jours du mois */
+function monthNews(){const mk=monthReportMk();if(!mk||S.mrSeen===mk||+todayKey().slice(8)>7)return '';
+ return `<button class="card hb mr" data-a="mrep" data-m="${mk}"><span class="hb-av">${canImg('fier')}</span><span class="tx"><b>Ton bilan ${deMois(mk)} est prêt</b><small>Mira te montre tout ce que tu as fait ce mois-ci.</small></span><span class="hb-go">Voir</span></button>`;}
+function openMonth(mk){const m=monthData(mk),P=esc((S.profile&&S.profile.prenom)||'');
+ if(S.mrSeen!==mk&&mk===monthReportMk()){S.mrSeen=mk;save();}
+ const n=m.ses.length,ok=m.ch?m.ch.filter(c=>c.v>=c.g).length:0;
+ const said=n>=12?`${P}, quel mois ! ${n} séances, c’est du sérieux : ton corps a vraiment changé de rythme.`:n>=6?`Beau mois, ${P} ! ${n} séances : l’habitude est en train de s’installer.`:n>=1?`${n} séance${n>1?'s':''} ce mois-ci, ${P}. Chaque séance compte : on continue tranquillement.`:`Ce mois-ci, tu as surtout marché${m.str?' et pris soin de toi avec les étirements':''}. C’est déjà bouger !`;
+ const nk=nextMonth(mk),nx=monthKey()===nk?challenges(nk):null;
+ const pk=prevMonth(mk),hasPrev=S.startDate&&S.startDate.slice(0,7)<=pk&&monthData(pk).any,hasNext=nk<monthKey();
+ openSheet(`<div class="grab"></div>
+  <div class="mr-nav"><button class="iconbtn" data-mr="${pk}" ${hasPrev?'':'style="visibility:hidden"'} aria-label="Mois précédent">‹</button><b>${cap(monthName(mk))} ${mk.slice(0,4)}</b><button class="iconbtn" data-mr="${nk}" ${hasNext?'':'style="visibility:hidden"'} aria-label="Mois suivant">›</button></div>
+  <div class="cannelle" style="margin-top:8px">${canImg(n>=6?'fier':'bravo')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${said}</div></div>
+  <div class="stats3"><div><b>${n}</b><small>séance${n>1?'s':''}</small></div><div><b>${fmtMin(m.secs)}</b><small>de sport</small></div><div><b>${m.days}</b><small>jour${m.days>1?'s':''} actif${m.days>1?'s':''}</small></div></div>
+  ${m.walk||m.str?`<div class="card"><b>${E('marche')} En plus des séances</b><div class="hint" style="margin-top:4px">${m.walk?m.walk+' minutes de marche':''}${m.walk&&m.str?' · ':''}${m.str?m.str+' jour'+(m.str>1?'s':'')+' d’étirements':''}</div></div>`:''}
+  ${m.ch?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${E('defis')} Défis du mois</b><span class="pill ${ok===3?'ok':''}">${ok}/3 réussis</span></div>${m.ch.map(c=>`<div class="mr-ch ${c.v>=c.g?'ok':''}"><span>${c.v>=c.g?'✓':'·'}</span><div><b>${c.t}</b><small>${Math.min(c.v,c.g)}${c.u} / ${c.g}${c.u}</small></div></div>`).join('')}</div>`:''}
+  ${m.up.length?`<div class="card"><b>${E('objectifs')} Tu as progressé sur</b>${m.up.slice(0,6).map(id=>`<div class="mr-up">${exImg(EXI[id])}<div><b>${esc(EXI[id].n)}</b><small>maintenant : ${targetTxt(EXI[id],S.prog[id].t)}</small></div></div>`).join('')}</div>`:''}
+  ${nx?`<div class="card mr-next"><b>${E('calendrier')} Pour ${monthName(nk)}</b><div class="hint" style="margin-top:4px">${nx.map(c=>c.t).join(' · ')}. Mira croit en toi !</div></div>`:''}
+  <div style="height:6px"></div><button class="btn" onclick="closeSheet()">Merci Mira</button>`);
+ document.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>openMonth(b.dataset.mr));
+ if(tab==='home')render();}
+
+/* ---------- clics ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='bilan'){e.stopPropagation();goBilan();}
+ else if(a==='mrep'){e.stopPropagation();openMonth(b.dataset.m);}
+ else if(a==='golib'){e.stopPropagation();show('lib');}
+ else if(a==='goplan'){e.stopPropagation();show('plan');}},true);
+
+/* au démarrage et au retour sur l'appli : les règles du carnet complètent le cycle */
+setTimeout(()=>{if(S.profile)syncCycle();},400);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&syncCycle()===false&&tab==='home')render();});
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Recettes halal riches en protéines + liste de courses =================
@@ -1924,6 +2114,7 @@ function renderProg(){
  let html=`<div class="top"><div><h1>Mes progrès</h1><div class="sub">${done.length} séance${done.length>1?'s':''} depuis le début</div></div></div>
  <div class="stats3"><div><b>${done.length}</b><small>séances</small></div><div><b>${fmtMin(totalSec)}</b><small>de sport</small></div><div><b>${streak}</b><small>semaine${streak>1?'s':''} d’affilée*</small></div></div>
  <p class="hint" style="margin:-6px 2px 12px">* semaines avec au moins 2 séances</p>`;
+ html+=monthCard();
  html+=chalCard();
  // minutes par semaine
  let bars='';for(let i=7;i>=0;i--){const ws=addDays(weekStart(k),-7*i);const m=weekMinutes(ws);const d=parseKey(ws);bars+=`<div class="b ${m>=150?'goal':''}"><span style="font-weight:700;color:var(--ink)">${m||''}</span><i style="height:${Math.min(100,m/150*100)}%"></i>${d.getDate()}/${d.getMonth()+1}</div>`;}
