@@ -1920,7 +1920,9 @@ let clT=null,clLast='';
 let CL_FRESH=(()=>{try{return !localStorage.getItem(KEY_REAL);}catch(e){return false;}})();
 const clInfo=()=>{try{return JSON.parse(localStorage.getItem('maMuscu.cloud'))||{};}catch(e){return {};}};
 const clSetInfo=o=>{try{localStorage.setItem('maMuscu.cloud',JSON.stringify(Object.assign(clInfo(),o)));}catch(e){}};
-function clOk(){return !DEMO_ON&&!CL_FRESH&&!!S.profile&&!/A-REMPLIR/.test(DUO_URL);}
+/* Seulement l'appli installée (GitHub Pages) : un autre aperçu ne doit jamais écraser la sauvegarde */
+const CL_HOST=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+function clOk(){return CL_HOST&&!DEMO_ON&&!CL_FRESH&&!!S.profile&&!/A-REMPLIR/.test(DUO_URL);}
 function clUp(now){if(!clOk())return;clearTimeout(clT);clT=setTimeout(clSend,now?50:3000);}
 async function clSend(){if(!clOk()||!navigator.onLine)return;let j;try{j=JSON.stringify(S);}catch(e){return;}
  const k=todayKey(),inf=clInfo();if(j===clLast&&inf.bak===k)return;
@@ -1938,7 +1940,7 @@ function clApply(o){S=Object.assign(emptyState(),o,{settings:Object.assign(empty
 const clWhen=ts=>{const d=new Date(ts);return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});};
 /* Au premier démarrage sur ce téléphone : y a-t-il une sauvegarde en ligne ? */
 let clAsking=false;
-async function clFirst(){if(!CL_FRESH||DEMO_ON||clAsking)return;if(!navigator.onLine)return;clAsking=true;const f=await clGet();clAsking=false;
+async function clFirst(){if(!CL_HOST||!CL_FRESH||DEMO_ON||clAsking)return;if(!navigator.onLine)return;clAsking=true;const f=await clGet();clAsking=false;
  if(f==='err')return;/* pas de réseau : on réessaiera, et on n'envoie rien en attendant */
  const done=()=>{CL_FRESH=false;clUp(true);};
  if(!f||!f.o.profile)return done();
@@ -1952,7 +1954,7 @@ async function clFirst(){if(!CL_FRESH||DEMO_ON||clAsking)return;if(!navigator.on
  el('clYes').onclick=()=>{clApply(f.o);CL_FRESH=false;if(ob)ob.remove();document.body.style.overflow='';closeSheet();show('home');toast('☁️ Données récupérées');};
  el('clNo').onclick=()=>{if(ob)ob.style.display='';closeSheet();done();};}
 /* Réglages : la ligne « Sauvegarde en ligne » */
-function clRow(){if(DEMO_ON)return '';const ts=clInfo().ts;
+function clRow(){if(DEMO_ON||!CL_HOST)return '';const ts=clInfo().ts;
  return `<button class="exrow" data-cl="info"><span class="sico">☁️</span><div class="tx"><b>Sauvegarde en ligne</b><span>${ts?'Automatique · à jour '+duoAgo(ts):'Automatique · se fait à ta prochaine action'}</span></div><span class="go">›</span></button>`;}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cl]');if(!b)return;e.preventDefault();const a=b.dataset.cl;
  if(a==='info'){const ts=clInfo().ts;
