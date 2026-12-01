@@ -855,7 +855,11 @@ function wSteps(){
   s.push('stress','energie','humeur','act','pas','food','note','recap');
   return s;
 }
-function miraPose(id){if(/^sl/.test(id))return 'repos';if(/^(regles|rFlux|rCaill|rNuit|cyc)$/.test(id))return 'regles';if(id==='food')return 'nutrition';if(id==='act'||id==='pas')return 'sport';if(id==='recap')return 'fier';return 'coucou';}
+/* Mira en tenue de tous les jours pour le bilan (mira-sante-*.webp) ; sinon ses images de sport */
+const MIRA_FB={coucou:'coucou',nuit:'repos',regles:'regles',repas:'nutrition',ecoute:'coucou',zen:'repos',moral:'coucou',bouge:'sport',bravo:'fier'};
+function miraPose(id){if(/^sl/.test(id))return 'nuit';if(/^(regles|rFlux|rCaill|rNuit|cyc)$/.test(id))return 'regles';if(id==='food')return 'repas';if(id==='act'||id==='pas')return 'bouge';if(id==='recap'||id==='slEnd')return 'bravo';
+  if(id==='stress')return 'zen';if(id==='humeur'||id==='energie')return 'moral';if(/^(ventre|tete|s[A-Z]|sN)/.test(id)||id.startsWith('tr:'))return 'ecoute';if(id==='note')return 'coucou';return 'coucou';}
+function miraSrc(p){return EMB_IMG+'mira-sante-'+p+'.webp';}
 function stepMeta(id){
   if(id.startsWith('tr:')){const t=traitements().find(x=>'tr:'+x.id===id)||{nom:'ton traitement'};return {ic:'traitement',emo:'💊',q:`Tu as pris ${esc(t.nom)} aujourd’hui ?`,sub:t.heure?'Prévu à '+t.heure:'',type:'choice',map:{oui:'Oui, je l’ai pris',non:'Non, je l’ai oublié'}};}
   return STEPS[id];
@@ -931,7 +935,7 @@ function drawStep(dir){
     foot=`<button class="btn" data-w="saveSleep">Enregistrer ma nuit</button>`;}
   else{body=recapHTML();foot=`<button class="btn" data-w="save">Enregistrer le bilan</button>${db.days[W.k]?'<button class="wz-skip danger" data-w="del">Supprimer ce bilan</button>':''}`;}
   ov.innerHTML=`<div class="wz-top"><button class="wz-ico" data-w="back" aria-label="Question précédente"${W.i===0?' style="visibility:hidden"':''}>‹</button><div class="wz-prog"><i style="width:${Math.round((W.i+1)/steps.length*100)}%"></i></div><button class="wz-ico" data-w="close" aria-label="Plus tard">✕</button></div>
-    <div class="wz-body${dir?' '+dir:''}"><div class="wz-head">${EMBED&&EMB_IMG?`<div class="wm"><span class="wm-av"><img src="${EMB_IMG}mira-${miraPose(id)}.webp" alt="" onerror="this.onerror=null;this.src='${EMB_IMG}mira.webp'"><span class="wm-q">${st.emo}</span></span><div class="wm-n">Mira <span>· ${dateL}</span></div></div><div class="wm-bub"><h2>${st.q}</h2>${st.sub?`<p>${st.sub}</p>`:''}</div>`:`<div class="qicon"><img src="icons/${st.ic}.png" alt=""><span class="emo hidden">${st.emo}</span></div><div class="wz-date">${dateL}</div><h2>${st.q}</h2>${st.sub?`<p>${st.sub}</p>`:''}`}</div><div class="wz-ctl">${body}</div></div>
+    <div class="wz-body${dir?' '+dir:''}"><div class="wz-head">${EMBED&&EMB_IMG?`<div class="wm"><span class="wm-av"><img src="${miraSrc(miraPose(id))}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${EMB_IMG}mira-${MIRA_FB[miraPose(id)]}.webp'}else{this.onerror=null;this.src='${EMB_IMG}mira.webp'}"><span class="wm-q">${st.emo}</span></span><div class="wm-n">Mira <span>· ${dateL}</span></div></div><div class="wm-bub"><h2>${st.q}</h2>${st.sub?`<p>${st.sub}</p>`:''}</div>`:`<div class="qicon"><img src="icons/${st.ic}.png" alt=""><span class="emo hidden">${st.emo}</span></div><div class="wz-date">${dateL}</div><h2>${st.q}</h2>${st.sub?`<p>${st.sub}</p>`:''}`}</div><div class="wz-ctl">${body}</div></div>
     <div class="wz-foot">${foot}</div>`;
   const img=ov.querySelector('.qicon img'),emo=ov.querySelector('.qicon .emo');
   if(img){const fb=()=>{img.classList.add('hidden');emo.classList.remove('hidden');};
@@ -1778,7 +1782,7 @@ function dbEmpty(){return !Object.keys(db.days).length&&!db.episodes.length&&!Ob
 function moveCard(){
   if(demoOn())return '';
   if(EMBED){if(!dbEmpty()||db.settings.impDismiss)return '';
-    return `<div class="card mv"><div class="mv-h">${EMB_IMG?`<img src="${EMB_IMG}mira-coucou.webp" alt="">`:''}<div><b>Ton carnet santé est maintenant ici</b><span>Tu avais déjà l’appli « Mon carnet santé » ? Récupère tes anciens bilans en 2 étapes.</span></div></div>
+    return `<div class="card mv"><div class="mv-h">${EMB_IMG?`<img src="${miraSrc('coucou')}" alt="" onerror="this.onerror=null;this.src='${EMB_IMG}mira-coucou.webp'">`:''}<div><b>Ton carnet santé est maintenant ici</b><span>Tu avais déjà l’appli « Mon carnet santé » ? Récupère tes anciens bilans en 2 étapes.</span></div></div>
       <ol class="mv-st"><li>Ouvre l’ancienne appli <b>Mon carnet santé</b>, appuie sur <b>« Envoyer vers Ma coach »</b>, puis sur <b>« Enregistrer dans Fichiers »</b>.</li><li>Reviens ici, appuie sur <b>« Choisir mon fichier »</b> et prends le fichier <b>carnet-sante</b>.</li></ol>
       <button class="btn" data-action="mvImport">Choisir mon fichier</button><button class="btn ghost" data-action="mvNo">Je n’avais pas de carnet</button></div>`;}
   const sent=db.settings.mvSent;

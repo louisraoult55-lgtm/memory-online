@@ -360,6 +360,28 @@ body.sante-on{overflow:hidden}
 .mr-ch small,.mr-up small{display:block;color:var(--mute);font-size:13px}
 .mr-up{display:flex;gap:10px;align-items:center;padding:8px 0}.mr-up .pic{width:46px;height:46px;border-radius:14px;flex:none}
 .mr-next{background:linear-gradient(135deg,#fff,#fff3ee)}
+/* ================= Analyses de Mira ================= */
+.card.an{display:flex;gap:12px;align-items:flex-start;padding:14px}
+.an-i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:none;background:#f6f0eb}
+.card.an.ok .an-i{background:var(--ok-soft);color:var(--ok);font-weight:800}
+.card.an.tip .an-i{background:#fff3df}
+.card.an.warn{border:1.5px solid #ffc9b8;background:#fff6f2}.card.an.warn .an-i{background:#ffe1d6}
+.card.an.info .an-i{background:var(--vio-soft)}
+.an-b{flex:1;min-width:0}.an-b b{display:block;font-size:15px}.an-b p{margin:3px 0 0;font-size:14px;color:#4a4257;line-height:1.4}
+.an-b .btn{margin-top:10px}.an-b .pill{margin-top:10px}
+.an-src{margin-top:6px}.an-src summary{font-size:12.5px;color:var(--vio);font-weight:700;cursor:pointer;list-style:none}
+.an-src summary::-webkit-details-marker{display:none}.an-src summary:before{content:"📚 "}
+.an-src span{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.35}
+.card.an-obj{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#7c5cff,#a48bff);color:#fff}
+.an-oi{font-size:28px}.an-obj b{display:block;font-size:13px;opacity:.9;text-transform:uppercase;letter-spacing:.04em}.an-obj p{margin:3px 0 0;font-size:15.5px;font-weight:700;line-height:1.35}
+.an-soon .an-s{padding:8px 0;border-top:1px solid var(--line)}.an-soon .an-s:first-child{border-top:0;padding-top:0}
+.an-s b{display:block;font-size:14.5px}.an-s small{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}
+.an-s .bar{height:6px;border-radius:6px;background:#f3eeea;overflow:hidden}.an-s .bar i{display:block;height:100%;background:linear-gradient(90deg,#a48bff,#7c5cff);border-radius:6px}
+.card.an-card{background:linear-gradient(135deg,#fff 0%,#f6f2ff 100%)}
+.an-ch{display:flex;gap:12px;align-items:center;margin-bottom:6px}.an-ch .pic{width:52px;height:52px;border-radius:50%;flex:none;box-shadow:var(--sh)}
+.an-ch b{display:block;font-size:16px}.an-ch small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.focus-row{display:flex;align-items:center;gap:10px;background:var(--vio-soft);border-radius:14px;padding:9px 10px;margin:-2px 0 10px;font-size:13.5px}
+.focus-row span{flex:1}.focus-row .btn{flex:none}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -979,7 +1001,7 @@ function renderHome(){
  let bub=S.plSave&&S.plSave.date===k&&!PL?'Tu t’es arrêtée en cours de séance : on la reprend quand tu veux, rien n’est perdu.':done?(bd?'Séance faite, bravo ! Il ne reste que ton bilan du soir : 1 minute avec moi.':msg('fait')):ht?ht.t:pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
  let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?E('soleil'):E('repos')}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div>
  <div class="cannelle">${canImg(done?'bravo':ht?ht.pose:pd?'regles':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
- html+=monthNews();
+ html+=monthNews()||weekNews();
  html+=resumeCard();
  if(pd&&!done)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Jour ${pd} de tes règles</b><div class="hint">${kind?'Mira te propose la séance douce aujourd’hui. Si tu te sens bien, ta séance normale reste possible.':'Une marche douce ou la séance douce peuvent soulager les douleurs.'}</div><div class="row" style="margin-top:10px"><button class="btn small" data-a="preview" data-k="doux">🌸 Séance douce</button><button class="btn ghost small" data-a="cycle">Mes règles</button></div></div></div>`;
  else if(soon)html+=`<div class="card cyc"><span class="ri">${E('regles')}</span><div style="flex:1"><b>Tes règles arrivent bientôt</b><div class="hint">Estimation : vers le ${fmtLong(np.d)}. Quand elles commencent, note-le pour que Mira adapte tes séances.</div><button class="btn ghost small" data-a="cycle" style="margin-top:10px">Mes règles ont commencé</button></div></div>`;
@@ -1010,7 +1032,7 @@ function renderHome(){
 function renderPlan(){
  const P=S.profile,k=todayKey(),ws=weekStart(k);
  let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${phaseName()} · ${P.days.length} séances par semaine · ${P.dur} min</div></div><button class="iconbtn" data-a="editProfile" aria-label="Modifier">${E('modifier')}</button></div>
- <div class="card"><b>${E('objectifs')} Mes objectifs</b><div class="zones" style="margin:8px 0 10px">${P.goals.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div><div class="row"><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button><button class="btn ghost small" data-a="editProfile">Tout modifier</button></div><div class="hint" style="margin-top:8px">Tu peux changer à tout moment : tes progrès sont gardés.</div></div>`;
+ <div class="card"><b>${E('objectifs')} Mes objectifs</b><div class="zones" style="margin:8px 0 10px">${P.goals.map(g=>`<span class="pill">${GOALS[g].e} ${GOALS[g].t}</span>`).join('')}</div>${focusGoal()?`<div class="focus-row"><span>🎯 Point faible renforcé : <b>${GOALS[focusGoal()].t}</b> jusqu’au ${fmtShort(S.focus.until)}</span><button class="btn ghost small" data-a="unfocus">Arrêter</button></div>`:''}<div class="row"><button class="btn ghost small" data-a="editGoals">Changer mes objectifs</button><button class="btn ghost small" data-a="editProfile">Tout modifier</button></div><div class="hint" style="margin-top:8px">Tu peux changer à tout moment : tes progrès sont gardés.</div></div>`;
  const r=phaseRounds();
  html+=`<div class="card"><b>Où tu en es</b><div class="hint" style="margin:4px 0 10px">${r===1?'Les 4 premières séances servent à apprendre les mouvements : 1 tour seulement, sans forcer.':r===2?'Ton corps s’habitue : on passe à 2 tours.':'Tu es prête pour 3 tours (si ton temps le permet).'}</div>
  <div class="row"><div><span class="pill ${r>=1?'':'gray'}">1. Découverte</span></div><div><span class="pill ${r>=2?'':'gray'}">2. Construction</span></div><div><span class="pill ${r>=3?'':'gray'}">3. Progression</span></div></div></div>
@@ -1279,7 +1301,7 @@ function obDraw(){
  else if(id==='name'){body=`<h2>Comment je t’appelle ?</h2><p class="lead">Pour que je puisse te parler comme il faut.</p><input type="text" id="obName" value="${esc(d.prenom)}" autocomplete="given-name">`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='eq'){body=`<h2>Quel matériel as-tu ?</h2><p class="lead">Coche tout ce que tu as. Une chaise et une table suffisent pour commencer.</p>${Object.entries(EQ).map(([k,v])=>`<button class="opt ${d.eq.includes(k)?'on':''}" data-o="eq" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b><small>${v.d}</small></span><span class="ck"></span></button>`).join('')}
   ${d.eq.includes('halteres')?`<div class="card" style="margin-top:6px"><b>Poids de chaque haltère</b><div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3,4,5].map(k=>`<button class="chip ${d.kg===k?'on':''}" data-o="kg" data-v="${k}">${String(k).replace('.',',')} kg</button>`).join('')}</div></div>`:''}`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
- else if(id==='goals'){canNext=d.goals.length>0;body=`<h2>Qu’est-ce que tu aimerais ?</h2><p class="lead">Choisis jusqu’à 3 objectifs. Le programme s’adapte à ce que tu choisis.</p>${Object.entries(GOALS).map(([k,v])=>`<button class="opt ${d.goals.includes(k)?'on':''}" data-o="goal" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b></span><span class="ck"></span></button>`).join('')}
+ else if(id==='goals'){canNext=d.goals.length>0;body=`<h2>Qu’est-ce que tu aimerais ?</h2><p class="lead">Choisis tous ceux qui te parlent. Le programme s’adapte : les objectifs de zone (fessiers, ventre, bras, dos) prennent la place à tour de rôle d’une séance à l’autre.</p>${Object.entries(GOALS).map(([k,v])=>`<button class="opt ${d.goals.includes(k)?'on':''}" data-o="goal" data-v="${k}"><span class="oe">${v.e}</span><span class="ot"><b>${v.t}</b></span><span class="ck"></span></button>`).join('')}
   ${d.goals.includes('ventre')||d.goals.includes('poids')?`<div class="note-sci">${E('science')} <b>À savoir :</b> on ne peut pas choisir où le corps perd sa graisse. Des études l’ont vérifié : faire beaucoup d’abdos n’affine pas plus le ventre que le reste. Ce qui fait baisser la graisse, c’est l’ensemble des séances, la marche et l’alimentation. Par contre, renforcer le ventre le rend plus ferme et améliore la posture.</div>`:''}`;foot=`<button class="btn" data-o="next" ${canNext?'':'disabled style="opacity:.4"'}>${OB.only==='goals'?'Enregistrer mes objectifs':'Continuer'}</button>`;}
  else if(id==='avoid'){body=`<h2>Une zone fragile ?</h2><p class="lead">Si une zone te fait mal souvent, j’évite les exercices qui la sollicitent.</p>${Object.entries(AVOID).map(([k,v])=>`<button class="opt ${d.avoid.includes(k)?'on':''}" data-o="avoid" data-v="${k}"><span class="oe">${E('zone-'+k)}</span><span class="ot"><b>${v}</b></span><span class="ck"></span></button>`).join('')}<button class="opt ${!d.avoid.length?'on':''}" data-o="avoidNone"><span class="oe">${E('zone-aucune')}</span><span class="ot"><b>Aucune</b></span><span class="ck"></span></button>`;foot=`<button class="btn" data-o="next">Continuer</button>`;}
  else if(id==='days'){const n=d.days.length;canNext=n>=2&&n<=4;const ord=[1,2,3,4,5,6,0];const consec=ord.some((x,i)=>d.days.includes(x)&&d.days.includes(ord[(i+1)%7]));
@@ -1309,7 +1331,7 @@ function obClick(e){
  else if(a==='close'){el('ob').remove();OB=null;document.body.style.overflow='';}
  else if(a==='eq'){tog(d.eq,v);obDraw();}
  else if(a==='kg'){d.kg=+v;obDraw();}
- else if(a==='goal'){if(!d.goals.includes(v)&&d.goals.length>=3){toast('3 objectifs maximum');return;}tog(d.goals,v);obDraw();}
+ else if(a==='goal'){tog(d.goals,v);obDraw();}
  else if(a==='avoid'){tog(d.avoid,v);obDraw();}
  else if(a==='avoidNone'){d.avoid=[];obDraw();}
  else if(a==='day'){const x=+v;if(!d.days.includes(x)&&d.days.length>=4){toast('4 jours maximum');return;}tog(d.days,x);obDraw();}
@@ -1641,7 +1663,7 @@ function healthTip(k){const c=carnetDb();if(!c)return null;const D=c.days||{},SL
 
 /* ---------- carte « bilan du soir » (accueil, seulement le soir) ---------- */
 function bilanCard(){if(!bilanDue())return '';const k=bilanKey(),late=k!==todayKey();
- return `<button class="card hb" data-a="bilan"><span class="hb-av">${canImg('coucou')}</span><span class="tx"><b>${late?'Ton bilan d’hier soir':'Ton bilan du soir'}</b><small>1 minute avec Mira : ta journée, ta nuit, tes douleurs, ton moral.</small></span><span class="hb-go">Commencer</span></button>`;}
+ return `<button class="card hb" data-a="bilan"><span class="hb-av">${miraImg('sante-coucou','coucou')}</span><span class="tx"><b>${late?'Ton bilan d’hier soir':'Ton bilan du soir'}</b><small>1 minute avec Mira : ta journée, ta nuit, tes douleurs, ton moral.</small></span><span class="hb-go">Commencer</span></button>`;}
 
 /* ---------- étirements de 5 minutes (jours de repos) ---------- */
 const STRETCH=['chat-vache','etirement-psoas','etirement-ischios','etirement-fessier','posture-enfant','respiration'];
@@ -1718,6 +1740,322 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 /* au démarrage et au retour sur l'appli : les règles du carnet complètent le cycle */
 setTimeout(()=>{if(S.profile)syncCycle();},400);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&syncCycle()===false&&tab==='home')render();});
+
+/* =====================================================================
+   ANALYSES DE MIRA : point de la semaine (dimanche) et bilan du mois
+   Tout est calculé sur le téléphone, sans IA ni internet.
+   Deux sortes de conclusions :
+   1. des rapprochements dans SES données (ex. « les lendemains de petites
+      nuits, ton énergie est plus basse ») : seulement s'il y a assez de jours
+      de chaque côté ET si l'écart est net (seuil + écart-type) ;
+   2. des repères scientifiques, toujours avec leur source.
+   Chaque analyse a un minimum de données : sinon elle apparaît dans
+   « Bientôt », avec ce qui manque.
+   ===================================================================== */
+const SRC={
+ craven:'Craven et al., Sports Medicine 2022 : méta-analyse de 227 résultats. Dormir 6 h ou moins fait baisser la performance de 7,6 % en moyenne, surtout pour un effort l’après-midi ou le soir.',
+ aasm:'Académie américaine de médecine du sommeil, 2015 : un adulte devrait dormir 7 h ou plus par nuit, régulièrement.',
+ windred:'Windred et al., Sleep 2024 (60 977 personnes) : la régularité des horaires de sommeil prédit la santé encore mieux que sa durée.',
+ weinstein:'Weinstein et al., Psychosomatic Medicine 2024 (103 études) : une seule séance de sport améliore l’humeur et diminue l’anxiété.',
+ singh:'Singh et al., British Journal of Sports Medicine 2023 (1 039 essais) : l’activité physique réduit nettement les symptômes de dépression, d’anxiété et de stress.',
+ kredlow:'Kredlow et al., Journal of Behavioral Medicine 2015 (66 études) : faire du sport régulièrement améliore la qualité du sommeil.',
+ stutz:'Stutz et al., Sports Medicine 2019 (23 études) : le sport le soir ne gêne pas le sommeil, sauf un effort très intense fini moins d’1 h avant le coucher.',
+ mcnulty:'McNulty et al., Sports Medicine 2020 (78 études) : pendant les règles, la performance baisse au plus d’un tout petit peu, et chaque femme réagit différemment.',
+ armour:'Armour et al., Cochrane 2019 (12 essais) : le sport régulier peut fortement réduire les douleurs de règles. Les preuves sont encore de qualité faible.',
+ who:'OMS 2020 : 150 à 300 minutes d’activité modérée par semaine, et du renforcement musculaire au moins 2 jours par semaine.',
+ ding:'Ding et al., Lancet Public Health 2025 (57 études) : vers 7 000 pas par jour, les bénéfices pour la santé sont presque les mêmes qu’à 10 000.',
+ morton:'Morton et al., British Journal of Sports Medicine 2018 (49 essais) : avec la musculation, les protéines aident les muscles jusqu’à environ 1,6 g par kilo et par jour. Au-delà, plus de gain.',
+ lally:'Lally et al., European Journal of Social Psychology 2010 : il faut en moyenne 66 jours pour qu’une habitude devienne automatique. Rater un jour ne la casse pas.',
+ schumacher:'Schumacher et al., Obesity 2019 : les personnes qui font leur sport à heure fixe en font plus, quelle que soit l’heure.',
+ neural:'Moritani et de Vries 1979, confirmé depuis : les premières semaines, on progresse surtout parce que le cerveau apprend le mouvement. Le muscle grossit vraiment ensuite.',
+ volume:'Schoenfeld et al., Journal of Sports Sciences 2017 : plus un muscle fait de séries chaque semaine, plus il se développe.',
+ fibres:'Van der Schoot et al., American Journal of Clinical Nutrition 2022 : les fibres rendent les selles plus fréquentes chez les personnes constipées, après au moins 4 semaines.',
+ oms_fl:'OMS : au moins 400 g de fruits et légumes par jour, soit environ 5 portions.'
+};
+/* ---------- petits outils de calcul ---------- */
+const fmtShort=k=>{const d=parseKey(k);return d.getDate()+' '+MOIS[d.getMonth()];};
+const andJoin=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1];
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sdv=a=>{if(a.length<2)return 0;const m=avg(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));};
+/* deux groupes : écart net seulement s'il dépasse le seuil ET 1,5 fois son erreur type */
+function cmp(A,B,thr){if(A.length<3||B.length<3)return null;const a=avg(A),b=avg(B),d=a-b,se=Math.sqrt(sdv(A)**2/A.length+sdv(B)**2/B.length);
+ return {a,b,d,na:A.length,nb:B.length,sig:Math.abs(d)>=thr&&(se===0||Math.abs(d)>1.5*se)};}
+const r1=x=>Math.round(x*10)/10,pc=x=>Math.round(x*100);
+const fmt1=x=>String(r1(x)).replace('.',',');
+const fmtH2=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return H+' h'+(M?' '+pad(M):'');};
+const toMinT=t=>{if(!t||!/^\d{1,2}:\d{2}$/.test(t))return null;const [h,m]=t.split(':').map(Number);return h*60+m;};
+function daysIn(a,b){const L=[];for(let k=a;k<=b;k=addDays(k,1))L.push(k);return L;}
+/* familles d'aliments du carnet (nouveaux aliments et anciens bilans) */
+const FCAT={boeuf:['viande'],agneau:['viande'],merguez:['viande','gras'],legsecs:['legsec'],pain:['gluten'],pates:['gluten'],semoule:['gluten'],frites:['gras'],cereales:['gluten'],legverts:['legumes'],crud:['legumes','crudites'],legcuits:['legumes'],fruits:['legumes'],lait:['laitiers'],fromage:['laitiers'],yaourt:['laitiers'],friture:['gras'],sauces:['gras'],gateaux:['sucre','gluten'],bonbons:['sucre'],sodas:['sucre'],cafe:['cafe'],energ:['cafe'],epice:['epice'],alcool:['alcool'],saute:['saute']};
+const FNAME={laitiers:'des produits laitiers',gluten:'du gluten (pain, pâtes…)',viande:'de la viande rouge',legsec:'des légumineuses',crudites:'des crudités',gras:'du gras ou du frit',epice:'épicé',sucre:'très sucré',alcool:'de l’alcool',cafe:'du café ou une boisson énergisante',legumes:'des fruits et légumes',saute:'un repas sauté'};
+const FSHORT={laitiers:'les produits laitiers',gluten:'le gluten',viande:'la viande rouge',legsec:'les légumineuses',crudites:'les crudités',gras:'le gras et le frit',epice:'les plats épicés',sucre:'le sucré',alcool:'l’alcool',cafe:'le café',saute:'les repas sautés'};
+const PROT=new Set(['poulet','dinde','boeuf','agneau','merguez','poisson','frmer','oeufs','legsecs','lait','fromage','yaourt','viande','legsec','laitiers']);
+const FLEG=new Set(['legverts','crud','legcuits','fruits','legumes','crudites']);
+const cats=arr=>{const r=new Set();(arr||[]).forEach(x=>{(FCAT[x]||[x]).forEach(c=>{if(FNAME[c])r.add(c);});});return r;};
+/* zones du corps ↔ objectifs */
+const ZGOAL={fessiers:'fessiers',jambes:'fessiers',bras:'bras',epaules:'bras',abdos:'ventre',dos:'dos'};
+const ZNAME={fessiers:'les fessiers',jambes:'les jambes',bras:'les bras',epaules:'les épaules',poitrine:'la poitrine',dos:'le dos',abdos:'le ventre'};
+
+/* ---------- toutes les données, jour par jour ---------- */
+function anCtx(from,to){
+ const c=carnetDb()||{},D=c.days||{},SL=c.sleep||{},t=todayKey();if(to>t)to=t;
+ const ses=S.sessions.filter(s=>s.done);
+ const sesOn=k=>ses.filter(s=>s.date===k);
+ const night=k=>{const s=SL[k];if(!s)return null;const h=typeof s.sommeil==='number'?s.sommeil:null;return h==null?null:{h,q:s.qual||null,c:s.coucher||null};};
+ const bil=k=>D[k]||null;
+ const act=k=>sesOn(k).length>0||(+(S.walks||{})[k]||0)>=20;
+ /* les rapprochements utilisent jusqu'à 8 semaines avant la fin de la période */
+ const wFrom=addDays(to,-55)<(S.startDate||from)?(S.startDate||from):addDays(to,-55);
+ return {c,D,SL,ses,sesOn,night,bil,act,from,to,wFrom,t};}
+const sesHour=s=>{const ms=+String(s.id||'').slice(1);if(!ms)return null;const d=new Date(ms-(s.secs||0)*1000);return d.getHours()+d.getMinutes()/60;};
+
+/* ---------- les analyses ----------
+   chacune renvoie {id, t (titre), need (ce qui manque) | f (constats)}
+   un constat : {lvl:'good'|'tip'|'warn'|'info', t, x (texte), src, act (bouton facultatif), prio} */
+function anRegularity(C){
+ const days=daysIn(C.from,C.to).filter(k=>!S.startDate||k>=S.startDate);
+ const planned=days.filter(k=>isPlanned(k)).length,done=days.filter(k=>C.sesOn(k).length).length;
+ const f=[];
+ if(planned){const r=done/planned;
+  f.push(r>=1?{lvl:'good',t:'Toutes tes séances sont faites',x:`${done} séance${done>1?'s':''} sur ${planned} prévue${planned>1?'s':''}. C’est exactement comme ça qu’on progresse.`,prio:2}
+   :r>=0.6?{lvl:'info',t:'Presque toutes tes séances',x:`${done} sur ${planned}. Les séances manquées ne sont pas perdues : la suivante reprend là où tu t’es arrêtée.`,prio:3}
+   :{lvl:'tip',t:'Des séances ont sauté',x:`${done} sur ${planned}. Les jours chargés, l’express de 10 minutes compte aussi : mieux vaut court que rien.`,prio:8,obj:'Fais toutes tes séances prévues, en version express les jours chargés.'});}
+ const first=C.ses.length?C.ses.map(s=>s.date).sort()[0]:null;
+ if(first){const n=diffDays(first,C.to)+1;
+  f.push(n<66?{lvl:'info',t:`Jour ${n} de ton habitude`,x:`Tu as commencé il y a ${n} jours. Encore ${66-n} jours en moyenne avant que le sport devienne automatique : continue, même doucement.`,src:SRC.lally,prio:1}
+   :{lvl:'good',t:'Ton habitude est installée',x:`${n} jours depuis ta première séance : en moyenne, c’est le temps qu’il faut pour qu’une habitude devienne automatique. Bravo.`,src:SRC.lally,prio:2});}
+ return {id:'reg',t:'Régularité',f};}
+
+function anActivity(C){
+ const days=daysIn(C.from,C.to),nW=Math.max(1,days.length/7);
+ const sesMin=days.reduce((a,k)=>a+C.sesOn(k).reduce((x,s)=>x+(s.secs||0)/60,0),0);
+ const walk=days.reduce((a,k)=>a+(+(S.walks||{})[k]||0),0);
+ const per=Math.round((sesMin+walk)/nW);
+ const strDays=Math.round(days.filter(k=>C.sesOn(k).some(s=>STR.includes(s.kind)||s.kind==='express')).length/nW*10)/10;
+ const f=[];
+ f.push(per>=150?{lvl:'good',t:`${per} minutes actives par semaine`,x:'Tu atteins le repère de l’OMS (150 minutes). Tes séances et tes marches comptent ensemble.',src:SRC.who,prio:2}
+  :{lvl:'tip',t:`${per} minutes actives par semaine`,x:`Le repère de l’OMS est de 150 minutes. Il te manque environ ${150-per} minutes : ${Math.ceil((150-per)/20)} marche${Math.ceil((150-per)/20)>1?'s':''} de 20 minutes suffisent.`,src:SRC.who,prio:6,obj:`Ajoute ${Math.ceil((150-per)/20)} marche${Math.ceil((150-per)/20)>1?'s':''} de 20 minutes dans la semaine.`});
+ if(days.length>=7)f.push(strDays>=2?{lvl:'good',t:'Renforcement : objectif atteint',x:`Tu renforces tes muscles ${fmt1(strDays)} jours par semaine en moyenne. L’OMS en conseille au moins 2.`,src:SRC.who,prio:1}
+  :{lvl:'tip',t:'Pas assez de renforcement',x:`${fmt1(strDays)} jour${strDays>1?'s':''} par semaine en moyenne. L’OMS conseille au moins 2 jours de renforcement musculaire.`,src:SRC.who,prio:5});
+ /* pas notés dans le carnet */
+ const P=days.map(k=>C.bil(k)).filter(b=>b&&typeof b.pas==='number'&&b.pas>0).map(b=>b.pas);
+ if(P.length>=5){const m=Math.round(avg(P)),ok=P.filter(p=>p>=7000).length;
+  f.push(m>=7000?{lvl:'good',t:`${m.toLocaleString('fr-FR')} pas par jour en moyenne`,x:`${ok} jour${ok>1?'s':''} sur ${P.length} au-dessus de 7 000 pas. C’est le repère où l’on garde presque tous les bénéfices pour la santé.`,src:SRC.ding,prio:1}
+   :{lvl:'tip',t:`${m.toLocaleString('fr-FR')} pas par jour en moyenne`,x:`Le repère conseillé est d’environ 7 000 pas. Une marche de 20 minutes fait à peu près 2 000 pas.`,src:SRC.ding,prio:4});}
+ return {id:'act',t:'Activité',f};}
+
+function anTiming(C){
+ const L=C.ses.filter(s=>s.date>=C.wFrom&&s.date<=C.to&&STR.concat(['doux','express']).includes(s.kind)).map(s=>({h:sesHour(s),c:!!s.complete,m:s.mood})).filter(x=>x.h!=null);
+ if(L.length<6)return {id:'time',t:'Heure de tes séances',need:`au moins 6 séances (tu en as ${L.length})`,p:[L.length,6]};
+ const H=L.map(x=>x.h).sort((a,b)=>a-b),med=H[Math.floor(H.length/2)],near=L.filter(x=>Math.abs(x.h-med)<=1.5).length/L.length;
+ const f=[],hh=Math.round(med);
+ f.push(near>=0.7?{lvl:'good',t:`Tu t’entraînes souvent vers ${hh} h`,x:`${pc(near)} % de tes séances sont autour de ${hh} h. Un horaire fixe aide à garder l’habitude.`,src:SRC.schumacher,prio:1}
+  :{lvl:'tip',t:'Tes horaires changent beaucoup',x:`Seulement ${pc(near)} % de tes séances sont à peu près à la même heure. Choisir un créneau fixe aide à en faire plus.`,src:SRC.schumacher,prio:4,obj:'Choisis un créneau fixe pour tes séances et garde-le toute la semaine.'});
+ /* matin / après-midi / soir : laquelle tu finis le plus souvent ? (rapprochement simple) */
+ const B={m:[],a:[],s:[]};L.forEach(x=>B[x.h<12?'m':x.h<18?'a':'s'].push(x.c?1:0));
+ const nm={m:'le matin',a:'l’après-midi',s:'le soir'},ok=Object.keys(B).filter(k=>B[k].length>=3);
+ if(ok.length>=2){const best=ok.sort((a,b)=>avg(B[b])-avg(B[a])),hi=best[0],lo=best[best.length-1],c=cmp(B[hi],B[lo],0.25);
+  if(c&&c.sig)f.push({lvl:'info',t:`Tu vas plus souvent au bout ${nm[hi]}`,x:`${pc(c.a)} % de séances finies ${nm[hi]}, contre ${pc(c.b)} % ${nm[lo]} (sur ${c.na+c.nb} séances).`,prio:3});}
+ return {id:'time',t:'Heure de tes séances',f};}
+
+function anSleep(C,month){
+ const days=daysIn(C.from,C.to),N=days.map(k=>C.night(k)).filter(Boolean),need=month?14:5;
+ if(N.length<need)return {id:'sleep',t:'Ton sommeil',need:`${need} nuits notées dans ton bilan du soir (tu en as ${N.length})`,p:[N.length,need]};
+ const H=N.map(n=>n.h),m=avg(H),ok=H.filter(h=>h>=7).length,f=[];
+ f.push(m>=7?{lvl:'good',t:`${fmtH2(m)} de sommeil en moyenne`,x:`${ok} nuit${ok>1?'s':''} sur ${N.length} de 7 h ou plus. C’est le repère des spécialistes du sommeil.`,src:SRC.aasm,prio:1}
+  :{lvl:'tip',t:`${fmtH2(m)} de sommeil en moyenne`,x:`Seulement ${ok} nuit${ok>1?'s':''} sur ${N.length} de 7 h ou plus. Les spécialistes conseillent 7 h minimum : te coucher 30 minutes plus tôt rapproche déjà du but.`,src:SRC.aasm,prio:7,obj:'Couche-toi 30 minutes plus tôt pour viser 7 h de sommeil.'});
+ /* régularité : heure du coucher */
+ const B=N.map(n=>toMinT(n.c)).filter(x=>x!=null).map(x=>x<12*60?x+1440:x);
+ if(B.length>=5){const s=sdv(B);
+  f.push(s<=45?{lvl:'good',t:'Tes horaires de coucher sont réguliers',x:`Tu te couches à peu près à la même heure (écart moyen ${Math.round(s)} min).`,src:SRC.windred,prio:1}
+   :{lvl:'tip',t:'Tes horaires de coucher varient beaucoup',x:`Ton heure de coucher change d’environ ${s>=90?fmt1(s/60)+' h':Math.round(s)+' minutes'} d’un soir à l’autre. Une heure fixe compte autant que la durée.`,src:SRC.windred,prio:5,obj:'Couche-toi à la même heure chaque soir (à 30 minutes près).'});}
+ /* rapprochement : nuit → énergie du jour */
+ const W=daysIn(C.wFrom,C.to).map(k=>({n:C.night(k),b:C.bil(k)})).filter(x=>x.n&&x.b&&typeof x.b.energie==='number');
+ const c=cmp(W.filter(x=>x.n.h>=7).map(x=>x.b.energie),W.filter(x=>x.n.h<7).map(x=>x.b.energie),1);
+ if(c&&c.sig&&c.d>0)f.push({lvl:'info',t:'Mieux tu dors, plus tu as d’énergie',x:`Après une nuit de 7 h ou plus, ton énergie est en moyenne de ${fmt1(c.a)}/10, contre ${fmt1(c.b)}/10 après une nuit plus courte (sur ${c.na+c.nb} jours).`,prio:4});
+ return {id:'sleep',t:'Ton sommeil',f};}
+
+function anSleepPerf(C){
+ const L=C.ses.filter(s=>s.date>=C.wFrom&&s.date<=C.to).map(s=>({s,n:C.night(s.date)})).filter(x=>x.n);
+ const lo=L.filter(x=>x.n.h<7),hi=L.filter(x=>x.n.h>=7);
+ if(lo.length<3||hi.length<3)return {id:'sperf',t:'Sommeil et séances',need:`3 séances après une nuit de moins de 7 h et 3 après une bonne nuit (tu en as ${lo.length} et ${hi.length})`,p:[Math.min(lo.length,3)+Math.min(hi.length,3),6]};
+ const f=[],fin=x=>x.s.complete?1:0,dur=x=>{const ids=(x.s.items||[]).map(i=>i.id);return ids.some(id=>((S.prog[id]||{}).hist||[]).some(h=>h.d===x.s.date&&(h.fb==='dur'||h.fb==='douleur')))?1:0;};
+ const a=cmp(hi.map(fin),lo.map(fin),0.2),b=cmp(lo.map(dur),hi.map(dur),0.2),m=cmp(hi.filter(x=>x.s.mood).map(x=>x.s.mood),lo.filter(x=>x.s.mood).map(x=>x.s.mood),0.5);
+ if(a&&a.sig&&a.d>0)f.push({lvl:'info',t:'Tu finis mieux tes séances après une bonne nuit',x:`${pc(a.a)} % de séances finies après 7 h de sommeil ou plus, contre ${pc(a.b)} % après une nuit plus courte.`,src:SRC.craven,prio:5});
+ if(b&&b.sig&&b.d>0)f.push({lvl:'info',t:'Après une petite nuit, c’est plus dur',x:`Tu trouves des exercices « trop durs » dans ${pc(b.a)} % des séances après une nuit courte, contre ${pc(b.b)} % sinon. Ces jours-là, l’express ou la séance douce sont un bon choix.`,src:SRC.craven,prio:5});
+ if(m&&m.sig&&m.d>0)f.push({lvl:'info',t:'Ton ressenti suit ton sommeil',x:`Après une bonne nuit, tu notes tes séances ${fmt1(m.a)}/5 en moyenne, contre ${fmt1(m.b)}/5 après une petite nuit.`,prio:3});
+ if(!f.length)f.push({lvl:'good',t:'Tes petites nuits ne gênent pas tes séances',x:`Sur ${L.length} séances, pas de différence nette entre les jours après une bonne nuit et après une nuit courte. Bonne nouvelle, mais garde l’objectif de 7 h.`,src:SRC.craven,prio:1});
+ return {id:'sperf',t:'Sommeil et séances',f};}
+
+function anMood(C){
+ const W=daysIn(C.wFrom,C.to).map(k=>({k,b:C.bil(k),a:C.act(k)})).filter(x=>x.b&&typeof x.b.humeur==='number');
+ const A=W.filter(x=>x.a),R=W.filter(x=>!x.a);
+ if(A.length<4||R.length<4)return {id:'mood',t:'Sport et moral',need:`4 bilans un jour où tu as bougé et 4 un jour sans (tu en as ${A.length} et ${R.length})`,p:[Math.min(A.length,4)+Math.min(R.length,4),8]};
+ const f=[],h=cmp(A.map(x=>x.b.humeur),R.map(x=>x.b.humeur),0.7);
+ const en=cmp(A.filter(x=>typeof x.b.energie==='number').map(x=>x.b.energie),R.filter(x=>typeof x.b.energie==='number').map(x=>x.b.energie),0.7);
+ const st=cmp(A.filter(x=>typeof x.b.stressN==='number').map(x=>x.b.stressN),R.filter(x=>typeof x.b.stressN==='number').map(x=>x.b.stressN),0.7);
+ if(h&&h.sig&&h.d>0)f.push({lvl:'good',t:'Le sport te fait du bien au moral',x:`Les jours où tu bouges, ton moral est en moyenne de ${fmt1(h.a)}/10, contre ${fmt1(h.b)}/10 les autres jours (sur ${h.na+h.nb} jours).`,src:SRC.weinstein,prio:6});
+ if(en&&en.sig&&en.d>0)f.push({lvl:'good',t:'Bouger te donne de l’énergie',x:`Ton énergie est de ${fmt1(en.a)}/10 les jours actifs, contre ${fmt1(en.b)}/10 les jours sans sport.`,prio:4});
+ if(st&&st.sig&&st.d<0)f.push({lvl:'good',t:'Moins de stress les jours où tu bouges',x:`Ton stress est de ${fmt1(st.a)}/10 les jours actifs, contre ${fmt1(st.b)}/10 les autres jours.`,src:SRC.singh,prio:4});
+ if(!f.length)f.push({lvl:'info',t:'Pas encore d’effet net sur ton moral',x:`Sur ${W.length} jours, ton moral est à peu près le même avec ou sans sport. Les études montrent un effet qui se renforce avec la régularité : on regardera de nouveau dans quelques semaines.`,src:SRC.singh,prio:1});
+ return {id:'mood',t:'Sport et moral',f};}
+
+function anSportSleep(C){
+ const W=daysIn(C.wFrom,addDays(C.to,-1)).map(k=>({k,a:C.sesOn(k).length>0,n:C.night(addDays(k,1)),late:C.sesOn(k).some(s=>{const h=sesHour(s);return h!=null&&h+(s.secs||0)/3600>=21.5;})})).filter(x=>x.n);
+ const A=W.filter(x=>x.a),R=W.filter(x=>!x.a);
+ if(A.length<4||R.length<4)return {id:'ssleep',t:'Séances et nuit suivante',need:`4 nuits après une séance et 4 après un jour sans (tu en as ${A.length} et ${R.length})`,p:[Math.min(A.length,4)+Math.min(R.length,4),8]};
+ const f=[],c=cmp(A.map(x=>x.n.h),R.map(x=>x.n.h),0.4),q=x=>x.n.q==='bon'?1:0,cq=cmp(A.map(q),R.map(q),0.2);
+ if(c&&c.sig&&c.d>0)f.push({lvl:'good',t:'Tu dors plus les soirs de séance',x:`${fmtH2(c.a)} en moyenne après une séance, contre ${fmtH2(c.b)} après un jour sans.`,src:SRC.kredlow,prio:3});
+ else if(cq&&cq.sig&&cq.d>0)f.push({lvl:'good',t:'Tu dors mieux après une séance',x:`Tu notes ta nuit « bien » ${pc(cq.a)} % du temps après une séance, contre ${pc(cq.b)} % sinon.`,src:SRC.kredlow,prio:3});
+ const L=A.filter(x=>x.late);
+ if(L.length>=3){const cl=cmp(L.map(x=>x.n.h),R.map(x=>x.n.h),0.5);
+  if(cl&&cl.sig&&cl.d<0)f.push({lvl:'tip',t:'Les séances tardives raccourcissent tes nuits',x:`Après une séance finie après 21 h 30, tu dors ${fmtH2(cl.a)} contre ${fmtH2(cl.b)} les autres soirs. Essaie de finir un peu plus tôt.`,src:SRC.stutz,prio:5});}
+ if(!f.length)f.push({lvl:'info',t:'Ton sport ne change pas tes nuits',x:'Pas de différence nette entre les nuits après une séance et les autres. Le sport régulier améliore en général la qualité du sommeil.',src:SRC.kredlow,prio:1});
+ return {id:'ssleep',t:'Séances et nuit suivante',f};}
+
+function anCycle(C){
+ const st=cyc().starts.filter(s=>s<=C.to);
+ const W=daysIn(C.wFrom,C.to).map(k=>({k,p:periodDay(k)>0,b:C.bil(k),s:C.sesOn(k),a:C.act(k)}));
+ const P=W.filter(x=>x.p&&x.b),O=W.filter(x=>!x.p&&x.b);
+ if(st.length<2||P.length<3)return {id:'cyc',t:'Ton cycle',need:`2 débuts de règles notés et 3 bilans pendant tes règles (pour l’instant : ${Math.min(st.length,2)} sur 2 et ${Math.min(P.length,3)} sur 3)`,p:[Math.min(st.length,2)+Math.min(P.length,3),5]};
+ const f=[],e=cmp(P.filter(x=>typeof x.b.energie==='number').map(x=>x.b.energie),O.filter(x=>typeof x.b.energie==='number').map(x=>x.b.energie),1);
+ if(e&&e.sig&&e.d<0)f.push({lvl:'info',t:'Moins d’énergie pendant tes règles',x:`${fmt1(e.a)}/10 pendant tes règles, contre ${fmt1(e.b)}/10 le reste du cycle. Chez toi, la séance douce ces jours-là est un bon réflexe.`,src:SRC.mcnulty,prio:4});
+ else f.push({lvl:'good',t:'Tes règles ne baissent pas ton énergie',x:`Ton énergie est à peu près la même pendant tes règles et le reste du cycle. Tu peux garder tes séances normales si tu te sens bien.`,src:SRC.mcnulty,prio:2});
+ const pa=P.filter(x=>typeof x.b.ventre==='number'),v=cmp(pa.filter(x=>x.a).map(x=>x.b.ventre),pa.filter(x=>!x.a).map(x=>x.b.ventre),1.5);
+ if(v&&v.sig&&v.d<0)f.push({lvl:'good',t:'Bouger soulage tes règles',x:`Les jours de règles où tu as bougé, ton mal de ventre était de ${fmt1(v.a)}/10, contre ${fmt1(v.b)}/10 les jours sans.`,src:SRC.armour,prio:5});
+ else if(pa.length>=3&&avg(pa.map(x=>x.b.ventre))>=5)f.push({lvl:'tip',t:'Tes règles sont douloureuses',x:`Ton mal de ventre est en moyenne de ${fmt1(avg(pa.map(x=>x.b.ventre)))}/10 pendant tes règles. Le sport régulier tout le mois peut réduire ces douleurs. Si elles t’empêchent de vivre normalement, parles-en à ton médecin.`,src:SRC.armour,prio:5});
+ return {id:'cyc',t:'Ton cycle',f};}
+
+function anFood(C,month){
+ const days=daysIn(C.from,C.to).map(k=>C.bil(k)).filter(b=>b&&Array.isArray(b.aliments)&&b.aliments.length),need=month?14:5;
+ const f=[];
+ if(days.length<need)return {id:'food',t:'Ce que tu manges',need:`${need} bilans avec tes repas (tu en as ${days.length})`,p:[days.length,need]};
+ const pr=days.filter(b=>b.aliments.some(x=>PROT.has(x))).length/days.length,fl=days.filter(b=>b.aliments.some(x=>FLEG.has(x))).length/days.length;
+ const sk=days.filter(b=>b.aliments.includes('saute')).length;
+ const kg=S.profile&&+S.profile.weight;
+ f.push(pr>=0.85?{lvl:'good',t:'Des protéines presque tous les jours',x:`${pc(pr)} % de tes journées ont une source de protéines. Pour tes muscles, en avoir à chaque repas, c’est encore mieux.${kg?` Le repère utile : jusqu’à environ ${Math.round(kg*1.6)} g par jour pour toi.`:''}`,src:SRC.morton,prio:2}
+  :{lvl:'tip',t:'Pas assez de protéines',x:`Seulement ${pc(pr)} % de tes journées ont une source de protéines (viande, poisson, œufs, légumineuses, laitages). Tes muscles en ont besoin pour se reconstruire.${kg?` Le repère : jusqu’à environ ${Math.round(kg*1.6)} g par jour pour toi.`:''}`,src:SRC.morton,prio:6,obj:'Mets une source de protéines à chaque repas (œufs, poulet, lentilles, yaourt…).'});
+ f.push(fl>=0.85?{lvl:'good',t:'Des fruits et légumes chaque jour',x:`${pc(fl)} % de tes journées en ont. Continue !`,src:SRC.oms_fl,prio:1}
+  :{lvl:'tip',t:'Pas assez de fruits et légumes',x:`Seulement ${pc(fl)} % de tes journées en ont. L’OMS conseille au moins 400 g par jour.`,src:SRC.oms_fl,prio:5,obj:'Mange des fruits ou des légumes chaque jour (une portion à chaque repas).'});
+ if(sk>=2)f.push({lvl:'tip',t:`${sk} repas sautés`,x:'Sauter un repas avant une séance peut te laisser sans énergie. Une petite collation 1 à 2 h avant suffit.',prio:4});
+ return {id:'food',t:'Ce que tu manges',f};}
+
+/* rapprochements aliments ↔ mal de ventre / mal de tête (8 dernières semaines) */
+function anFoodSym(C){
+ const W=daysIn(C.wFrom,C.to).map(k=>C.bil(k)).filter(b=>b&&Array.isArray(b.aliments)&&b.aliments.length&&typeof b.ventre==='number');
+ if(W.length<14)return {id:'fsym',t:'Aliments et symptômes',need:`14 bilans avec tes repas (tu en as ${W.length})`,p:[W.length,14]};
+ const f=[];
+ ['ventre','tete'].forEach(sym=>{const res=[];
+  Object.keys(FNAME).forEach(cat=>{if(cat==='legumes')return;const A=W.filter(b=>cats(b.aliments).has(cat)&&typeof b[sym]==='number'),B=W.filter(b=>!cats(b.aliments).has(cat)&&typeof b[sym]==='number');
+   if(A.length<4||B.length<4)return;const c=cmp(A.map(b=>b[sym]),B.map(b=>b[sym]),2);if(c&&c.sig&&c.d>0)res.push([cat,c]);});
+  res.sort((a,b)=>b[1].d-a[1].d).slice(0,2).forEach(([cat,c])=>f.push({lvl:'tip',t:`Une piste pour ton ${sym==='ventre'?'mal de ventre':'mal de tête'} : ${FSHORT[cat]}`,x:`Les jours où tu as mangé ${FNAME[cat]}, ton ${sym==='ventre'?'mal de ventre':'mal de tête'} est en moyenne de ${fmt1(c.a)}/10, contre ${fmt1(c.b)}/10 sinon (sur ${c.na+c.nb} jours). Ce n’est qu’une piste : parles-en à ton médecin avant de supprimer un aliment.`,prio:4}));});
+ if(!f.length)f.push({lvl:'info',t:'Aucun aliment ne ressort',x:`Sur ${W.length} jours, aucun aliment n’est clairement lié à plus de douleurs.`,prio:0});
+ return {id:'fsym',t:'Aliments et symptômes',f};}
+
+function anGut(C){
+ const days=daysIn(C.from,C.to).map(k=>C.bil(k)).filter(b=>b&&b.selles&&typeof b.selles.n==='number');
+ if(days.length<5)return null;
+ const none=days.filter(b=>b.selles.n===0).length,hard=days.filter(b=>b.selles.n>0&&['billes','dure'].includes(b.selles.consistance)).length;
+ const fl=days.filter(b=>Array.isArray(b.aliments)&&b.aliments.some(x=>FLEG.has(x)||x==='legsecs'||x==='cereales')).length/days.length;
+ if(none+hard>=Math.max(3,days.length*0.4))return {id:'gut',t:'Ton transit',f:[{lvl:'tip',t:'Transit un peu lent',x:`${none} jour${none>1?'s':''} sans selles et ${hard} jour${hard>1?'s':''} avec des selles dures sur ${days.length}.${fl<0.85?' Les fibres (fruits, légumes, légumineuses, flocons d’avoine) et l’eau aident.':''} Si ça dure ou que ça fait mal, parles-en à ton médecin.`,src:SRC.fibres,prio:4}]};
+ return null;}
+
+/* points forts / points faibles par zone du corps */
+function anMuscles(C){
+ const strN=C.ses.filter(s=>STR.includes(s.kind)&&s.date<=C.to).length,first=C.ses.length?C.ses.map(s=>s.date).sort()[0]:null,wk=first?diffDays(first,C.to)/7:0;
+ if(strN<6||wk<4)return {id:'musc',t:'Points forts et points faibles',need:`4 semaines de séances et 6 séances de force (tu en es à ${Math.floor(wk)} semaine${Math.floor(wk)>1?'s':''} et ${strN} séance${strN>1?'s':''})`,p:[Math.min(strN,6)+Math.min(Math.floor(wk),4),10],src:SRC.neural};
+ const Z={},pain=[];
+ Object.keys(S.prog).forEach(id=>{const e=EXI[id],p=S.prog[id];if(!e||!['force','gainage'].includes(e.cat))return;const h=(p.hist||[]).filter(x=>x.d<=C.to);if(h.length<3)return;
+  const lo=e.u==='reps'?e.r[0]:e.s[0],hi=e.u==='reps'?e.r[1]:e.s[1],pr=hi>lo?Math.max(0,(p.t-lo)/(hi-lo)):0;
+  const sc=pr+0.5*(e.lvl-1),last=h.slice(-4),dur=last.filter(x=>x.fb==='dur').length/last.length,fac=h.filter(x=>x.fb==='facile').length;
+  if(h.filter(x=>x.fb==='douleur').length>=2)pain.push(e);
+  e.z.filter(z=>ZNAME[z]).forEach(z=>{(Z[z]=Z[z]||[]).push({sc,dur,fac,stag:h.length>=4&&!fac&&pr===0,e});});});
+ const zs=Object.keys(Z).map(z=>({z,sc:avg(Z[z].map(x=>x.sc)),dur:avg(Z[z].map(x=>x.dur)),stag:Z[z].every(x=>x.stag),n:Z[z].length}));
+ const f=[];
+ pain.forEach(e=>f.push({lvl:'warn',t:`Douleur sur « ${e.n} »`,x:'Tu as signalé une douleur au moins 2 fois sur cet exercice. Ouvre-le et remplace-le par une version plus douce. Si la douleur revient en dehors du sport, parles-en à un médecin ou un kiné.',act:`<button class="btn ghost small" data-a="ex" data-id="${e.id}">Voir l’exercice</button>`,prio:10}));
+ const strong=zs.filter(z=>z.sc>=0.35).sort((a,b)=>b.sc-a.sc).slice(0,2);
+ if(strong.length)f.push({lvl:'good',t:`Points forts : ${andJoin(strong.map(z=>ZNAME[z.z]))}`,x:`C’est là que tu as le plus progressé (répétitions en plus ou niveau supérieur débloqué).`,prio:3});
+ /* points faibles : par exercice (un exercice touche souvent plusieurs zones) */
+ const goals=(S.profile&&S.profile.goals)||[],seen=new Set(),weak=[];
+ Object.keys(Z).forEach(z=>Z[z].forEach(x=>{if((x.dur>=0.5||x.stag)&&!seen.has(x.e.id)){seen.add(x.e.id);weak.push(x);}}));
+ weak.sort((a,b)=>b.dur-a.dur).slice(0,2).forEach(x=>{const zz=x.e.z.filter(z=>ZNAME[z]),gs=[...new Set(zz.map(z=>ZGOAL[z]).filter(g=>g&&goals.includes(g)))],g=gs[0],on=g&&S.focus&&S.focus.g===g&&S.focus.until>=todayKey();
+  f.push({lvl:'tip',t:`Point faible : ${andJoin(zz.map(z=>ZNAME[z]))}`,x:`Sur « ${x.e.n} », ${x.stag?'tu ne progresses plus depuis plusieurs séances':'tu réponds souvent « trop dur »'}. C’est normal au début : on y va pas à pas. ${g?'Comme c’est lié à un de tes objectifs, Mira peut lui donner plus de place pendant 4 semaines : plus un muscle travaille, plus il progresse.':'Ce n’est pas un de tes objectifs : pas d’inquiétude, on continue tranquillement.'}`,src:g?SRC.volume:null,act:g?(on?`<span class="pill ok">✓ Déjà renforcé jusqu’au ${fmtShort(S.focus.until)}</span>`:`<button class="btn small" data-a="focus" data-g="${g}">Renforcer ce point faible</button>`):'',prio:g?7:2});});
+ if(!strong.length&&!weak.length&&!pain.length)f.push({lvl:'info',t:'Tu progresses de façon équilibrée',x:'Aucune zone ne ressort comme plus forte ou plus faible pour l’instant.',prio:1});
+ return {id:'musc',t:'Points forts et points faibles',f};}
+
+/* ---------- le rapport ---------- */
+function anReport(from,to,month){
+ const C=anCtx(from,to);
+ const A=[anRegularity(C),anActivity(C),anTiming(C),anSleep(C,month),anSleepPerf(C),anMood(C),anSportSleep(C),anCycle(C),anFood(C,month),anFoodSym(C),anGut(C),anMuscles(C)].filter(Boolean);
+ const ready=A.filter(a=>a.f),soon=A.filter(a=>a.need);
+ const all=[].concat(...ready.map(a=>a.f.map(x=>Object.assign({sec:a.t},x))));
+ const warn=all.filter(x=>x.lvl==='warn');
+ const obj=all.filter(x=>x.obj).sort((a,b)=>b.prio-a.prio)[0];
+ const bil=daysIn(C.from,C.to).filter(k=>C.bil(k)).length;
+ return {C,ready,soon,all,warn,obj,bil,days:daysIn(C.from,C.to).length};}
+const LVL={good:['✓','ok'],tip:['💡','tip'],warn:['⚠️','warn'],info:['🔎','info']};
+function anHTML(R,month){
+ let h='';
+ const best=R.all.filter(x=>x.lvl==='good').sort((a,b)=>b.prio-a.prio)[0];
+ const say=(best?best.t+'. ':'')+(R.obj?'Ton objectif : '+R.obj.obj.charAt(0).toLowerCase()+R.obj.obj.slice(1):'Garde ce rythme, c’est parfait.');
+ h+=`<div class="cannelle" style="margin-top:8px">${miraImg('analyse','fier')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${esc(say)}</div></div>`;
+ if(R.warn.length)h+=R.warn.map(anItem).join('');
+ if(R.obj)h+=`<div class="card an-obj"><span class="an-oi">🎯</span><div><b>${month?'Ton objectif du mois':'Ton objectif de la semaine'}</b><p>${esc(R.obj.obj)}</p></div></div>`;
+ R.ready.forEach(a=>{const L=a.f.filter(x=>x.lvl!=='warn');if(!L.length)return;h+=`<div class="sec-t">${esc(a.t)}</div>${L.map(anItem).join('')}`;});
+ if(R.bil<Math.ceil(R.days*0.6))h+=`<div class="note-sci">${E('astuce')} Tu as rempli ${R.bil} bilan${R.bil>1?'s':''} du soir sur ${R.days} jours. Plus tu le remplis, plus mes analyses sont justes et nombreuses.</div>`;
+ if(R.soon.length)h+=`<div class="sec-t">Bientôt disponible</div><div class="card an-soon">${R.soon.map(a=>`<div class="an-s"><b>${esc(a.t)}</b><small>Il me faut ${esc(a.need)}.</small><div class="bar"><i style="width:${Math.round(Math.min(1,a.p[0]/a.p[1])*100)}%"></i></div></div>`).join('')}<p class="hint" style="margin:8px 0 0">Je n’affiche une conclusion que quand il y a assez de jours pour qu’elle soit fiable.</p></div>`;
+ h+=`<p class="hint" style="margin:10px 2px 0">Les rapprochements viennent de tes propres données : ce sont des tendances, pas des preuves. Les repères viennent d’études scientifiques (touche « Source »).</p>`;
+ return h;}
+function anItem(x){const [ic,cl]=LVL[x.lvl]||LVL.info;
+ return `<div class="card an ${cl}"><span class="an-i">${ic}</span><div class="an-b"><b>${esc(x.t)}</b><p>${esc(x.x)}</p>${x.src?`<details class="an-src"><summary>Source</summary><span>${esc(x.src)}</span></details>`:''}${x.act||''}</div></div>`;}
+function miraImg(k,fb){return `<span class="pic can"><img src="img/mira-${k}.webp" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/mira-${fb}.webp'}else{this.remove()}"><span class="pic-emo">✨</span></span>`;}
+
+/* ---------- point de la semaine ---------- */
+function weekOf(k){return weekStart(k);}
+function weekReady(){const k=todayKey(),d=parseKey(k).getDay();return d===0?weekStart(k):addDays(weekStart(k),-7);}
+function weekHas(ws){return !S.startDate||addDays(ws,6)>=S.startDate;}
+function openWeek(ws){const we=addDays(ws,6),R=anReport(ws,we,false),cur=ws===weekStart(todayKey())&&parseKey(todayKey()).getDay()!==0;
+ if(ws===weekReady()&&S.wkSeen!==ws){S.wkSeen=ws;save();}
+ const pv=addDays(ws,-7),nx=addDays(ws,7),hasPrev=weekHas(pv),hasNext=nx<=weekStart(todayKey());
+ const d1=parseKey(ws),d2=parseKey(we),lbl=`Du ${d1.getDate()}${d1.getMonth()!==d2.getMonth()?' '+MOIS[d1.getMonth()]:''} au ${d2.getDate()} ${MOIS[d2.getMonth()]}`;
+ const done=daysIn(ws,we>todayKey()?todayKey():we).filter(k=>doneOn(k).length).length,plan=daysIn(ws,we).filter(k=>isPlanned(k)).length;
+ openSheet(`<div class="grab"></div>
+  <div class="mr-nav"><button class="iconbtn" data-wk="${pv}" ${hasPrev?'':'style="visibility:hidden"'} aria-label="Semaine précédente">‹</button><div style="text-align:center"><b>Point de la semaine</b><div class="hint">${lbl}${cur?' · en cours':''}</div></div><button class="iconbtn" data-wk="${nx}" ${hasNext?'':'style="visibility:hidden"'} aria-label="Semaine suivante">›</button></div>
+  <div class="stats3" style="margin-top:10px"><div><b>${done}/${plan}</b><small>séances</small></div><div><b>${Math.round(weekMinutes(ws))}</b><small>min actives</small></div><div><b>${R.bil}</b><small>bilan${R.bil>1?'s':''} du soir</small></div></div>
+  ${anHTML(R,false)}<div style="height:8px"></div><button class="btn" onclick="closeSheet()">Merci Mira</button>`);
+ document.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>openWeek(b.dataset.wk));
+ if(tab==='home')render();}
+/* annonce sur l'accueil : dimanche, lundi et mardi, une seule fois */
+function weekNews(){if(!S.profile)return '';const ws=weekReady(),d=parseKey(todayKey()).getDay();if(![0,1,2].includes(d)||S.wkSeen===ws||!weekHas(ws))return '';
+ if(!S.sessions.some(s=>s.done&&s.date>=ws&&s.date<=addDays(ws,6))&&!Object.keys(S.walks||{}).some(k=>k>=ws&&k<=addDays(ws,6)))return '';
+ return `<button class="card hb mr" data-a="wrep" data-w="${ws}"><span class="hb-av">${miraImg('analyse','fier')}</span><span class="tx"><b>Ton point de la semaine est prêt</b><small>Mira a analysé ta semaine : séances, sommeil, énergie, repas.</small></span><span class="hb-go">Voir</span></button>`;}
+/* Progrès : la carte « Les analyses de Mira » remplace la ligne du bilan du mois */
+function anCard(){if(!S.profile)return '';const ws=weekReady(),cw=weekStart(todayKey()),mk=monthReportMk();
+ const rows=[[`data-a="wrep" data-w="${weekHas(ws)?ws:cw}"`,'Point de la semaine',weekHas(ws)?'La semaine dernière, en détail':'Ta semaine en cours'],
+  [`data-a="wrep" data-w="${cw}"`,'Cette semaine','Ce que Mira voit déjà'],
+  ...(mk?[[`data-a="mrep" data-m="${mk}"`,`Bilan ${deMois(mk)}`,'Le mois complet avec ses analyses']]:[])];
+ const uniq=rows.filter((r,i)=>rows.findIndex(x=>x[0]===r[0])===i);
+ return `<div class="card an-card"><div class="an-ch">${miraImg('analyse','fier')}<div><b>Les analyses de Mira</b><small>Tout est calculé sur ton téléphone, à partir de tes séances et de ton carnet.</small></div></div>${uniq.map(r=>`<button class="exrow" ${r[0]}><div class="tx"><b>${r[1]}</b><span>${r[2]}</span></div><span class="go">›</span></button>`).join('')}</div>`;}
+
+/* ---------- bilan du mois : on ajoute les analyses ---------- */
+{const _om=openMonth;openMonth=function(mk){_om(mk);const sh=document.querySelector('#sheetBg .sheet');if(!sh)return;
+  const [y,m]=mk.split('-').map(Number),from=mk+'-01',to=mk+'-'+pad(new Date(y,m,0).getDate()),R=anReport(from,to,true);
+  const btn=sh.querySelector('.btn[onclick]');const box=document.createElement('div');box.innerHTML=`<div class="sec-t" style="margin-top:18px">Ce que Mira a remarqué</div>`+anHTML(R,true).replace(/<div class="cannelle"[\s\S]*?<\/div><\/div>/,'');
+  if(btn)btn.before(box);else sh.appendChild(box);};}
+
+/* ---------- renforcer un point faible : 4 semaines, plus de place dans le circuit ---------- */
+function focusGoal(){return S.focus&&S.focus.until>=todayKey()?S.focus.g:null;}
+{const _bs=buildStrength;buildStrength=function(kind,dur){const P=S.profile;if(!P)return _bs(kind,dur);const g0=P.goals||[];
+  let g=g0.filter(x=>GOAL_SLOTS[x]);const rest=g0.filter(x=>!GOAL_SLOTS[x]);
+  /* plusieurs objectifs de zone : ils prennent la place à tour de rôle, d'une séance à l'autre */
+  if(g.length>1){const n=S.sessions.filter(s=>s.done&&s.kind===kind).length%g.length;g=g.slice(n).concat(g.slice(0,n));}
+  const fg=focusGoal();if(fg&&GOAL_SLOTS[fg])g=[fg].concat(g.filter(x=>x!==fg));
+  P.goals=g.concat(rest);try{return _bs(kind,dur);}finally{P.goals=g0;}};}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='wrep'){e.stopPropagation();openWeek(b.dataset.w);}
+ else if(a==='focus'){e.stopPropagation();const g=b.dataset.g;S.focus={g,until:addDays(todayKey(),27),from:todayKey()};save();
+  b.outerHTML=`<span class="pill ok">✓ Renforcé jusqu’au ${fmtShort(S.focus.until)}</span>`;toast('Mira donne plus de place à ce point faible pendant 4 semaines');}
+ else if(a==='unfocus'){e.stopPropagation();S.focus=null;save();render();toast('Programme normal');}},true);
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Recettes halal riches en protéines + liste de courses =================
@@ -2114,7 +2452,7 @@ function renderProg(){
  let html=`<div class="top"><div><h1>Mes progrès</h1><div class="sub">${done.length} séance${done.length>1?'s':''} depuis le début</div></div></div>
  <div class="stats3"><div><b>${done.length}</b><small>séances</small></div><div><b>${fmtMin(totalSec)}</b><small>de sport</small></div><div><b>${streak}</b><small>semaine${streak>1?'s':''} d’affilée*</small></div></div>
  <p class="hint" style="margin:-6px 2px 12px">* semaines avec au moins 2 séances</p>`;
- html+=monthCard();
+ html+=anCard();
  html+=chalCard();
  // minutes par semaine
  let bars='';for(let i=7;i>=0;i--){const ws=addDays(weekStart(k),-7*i);const m=weekMinutes(ws);const d=parseKey(ws);bars+=`<div class="b ${m>=150?'goal':''}"><span style="font-weight:700;color:var(--ink)">${m||''}</span><i style="height:${Math.min(100,m/150*100)}%"></i>${d.getDate()}/${d.getMonth()+1}</div>`;}
