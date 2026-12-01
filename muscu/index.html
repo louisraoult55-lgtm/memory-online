@@ -1074,25 +1074,29 @@ function plannedVolume(){const V={};Object.keys(MU).forEach(m=>V[m]=0);ORDER.for
 /* ================= Mon rack : numéros des supports et des sécurités =================
    Pour chaque exercice pris dans le rack, Louis note une fois le numéro du trou des supports
    (et des sécurités pour le squat et le développé). Il s'affiche dans « Prépare le prochain exercice ». */
-const RACK=[['squat',1],['squat-talons',1],['mollets-barre',0],['di-barre',1],['dc-barre',1],['rdl',0],['row-barre',0],['curl-barre',0],['dm-barre',0],['shrugs-barre',0],['reverse-curl',0]];
+const RACK=[['squat',1],['squat-talons',1],['mollets-barre',0],['di-barre',1],['dc-barre',1],['rdl',0],['row-barre',0],['curl-barre',0],['dm-barre',0],['shrugs-barre',0],['reverse-curl',0],['dips',0,'Poignées']];
+const rackLbl=id=>{const r=RACK.find(x=>x[0]===id);return r&&r[2]||'Supports';};
 const RACK_IDS=new Set(RACK.map(r=>r[0]));
 const rackOf=id=>(S.rack||{})[id]||{};
 function rackTxt(e){if(!e||!RACK_IDS.has(e.id))return '';const r=rackOf(e.id);
- if(!r.s&&!r.p)return 'Rack : note le n° de tes supports dans Réglages › Mon rack';
- return 'Rack : supports n°'+(r.s||'?')+(r.p?' · sécurités n°'+r.p:'');}
+ if(!r.s&&!r.p)return e.id==='dips'?'Rack : note le n° de tes poignées de dips dans Réglages › Mon rack':'Rack : note le n° de tes supports dans Réglages › Mon rack';
+ return e.id==='dips'?'Rack : poignées de dips n°'+(r.s||'?'):'Rack : supports n°'+(r.s||'?')+(r.p?' · sécurités n°'+r.p:'');}
 /* exercices de MON programme qui passent par le rack (en tenant compte des remplacements) */
 function rackList(){const used=new Set();ORDER.forEach(d=>dayItems(d).forEach(it=>{if(RACK_IDS.has(it.id))used.add(it.id);}));return RACK.filter(r=>used.has(r[0]));}
 function rackRow(){const L=rackList();if(!L.length)return '';const n=L.filter(r=>rackOf(r[0]).s).length;
  return `<button class="exrow" data-rk="open"><span class="sico">${E('equipement')}</span><div class="tx"><b>Mon rack</b><span>${n===L.length?'Numéros notés pour tes '+L.length+' exercices':n+' exercice'+(n>1?'s':'')+' sur '+L.length+' avec le n° des supports'}</span></div><span class="go">›</span></button>`;}
 function openRack(){const L=rackList();
- openSheet(`<div class="grab"></div><h2>Mon rack</h2><p class="lead">Note le numéro du trou où tu mets tes supports de barre. Il s’affichera quand tu prépares l’exercice.</p>
-  <div class="card">${L.map(([id,sec])=>{const e=EXI[id],r=rackOf(id);return `<div class="rk-row"><div class="rk-n">${exImg(e,'th')}<b>${esc(e.n)}</b></div><div class="rk-in"><label>Supports<input inputmode="numeric" maxlength="3" data-rks="${id}" value="${esc(r.s||'')}" placeholder="n°"></label>${sec?`<label>Sécurités<input inputmode="numeric" maxlength="3" data-rkp="${id}" value="${esc(r.p||'')}" placeholder="n°"></label>`:''}</div></div>`;}).join('')}</div>
+ openSheet(`<div class="grab"></div><h2>Mon rack</h2><p class="lead">Note le numéro du trou où tu mets tes supports de barre (ou tes poignées de dips). Il s’affichera quand tu prépares l’exercice.</p>
+  <div class="card">${L.map(([id,sec])=>{const e=EXI[id],r=rackOf(id);return `<div class="rk-row"><div class="rk-n">${exImg(e,'th')}<b>${esc(e.n)}</b></div><div class="rk-in"><label>${rackLbl(id)}<input inputmode="numeric" maxlength="3" data-rks="${id}" value="${esc(r.s||'')}" placeholder="n°"></label>${sec?`<label>Sécurités<input inputmode="numeric" maxlength="3" data-rkp="${id}" value="${esc(r.p||'')}" placeholder="n°"></label>`:''}</div></div>`;}).join('')}</div>
   <p class="hint">Sécurités : les barres qui retiennent la barre si tu bloques (squat et développé). Laisse vide si tu n’en mets pas.</p>
   <button class="btn" onclick="closeSheet();if(typeof openSettings==='function')openSettings()">C’est noté</button>`);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;e.preventDefault();if(b.dataset.rk==='open')openRack();});
 document.addEventListener('input',e=>{const t=e.target;const id=t.dataset&&(t.dataset.rks||t.dataset.rkp);if(!id)return;
  S.rack=S.rack||{};const r=S.rack[id]=S.rack[id]||{};const v=t.value.replace(/[^0-9A-Za-z]/g,'').slice(0,3);if(t.value!==v)t.value=v;
  if(t.dataset.rks)r.s=v;else r.p=v;if(!r.s&&!r.p)delete S.rack[id];save();});
+
+/* numéros donnés par Louis dans le chat (une seule fois, sans écraser ce qu'il a déjà noté) */
+if(S.profile&&!S.rackInit1){S.rack=S.rack||{};if(!S.rack['di-barre'])S.rack['di-barre']={s:'110'};S.rackInit1=1;save();}
 
 /* ================= Écrans ================= */
 let tab='home';
