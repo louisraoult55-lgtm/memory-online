@@ -1667,14 +1667,19 @@ async function mirDown(){if(typeof duoPrev!=='function'||!duoPrev()||DUO.src===1
   const k=JSON.parse(f.s),mine=S.settings||{};
   const n=Object.assign(emptyState(),k,{settings:Object.assign(emptyState().settings,k.settings||{},{sound:mine.sound,voice:mine.voice})});
   if(!k.shareAll){delete n.cycle;delete n.meas;}
-  S=n;mirTs=f.ts;_mirSave();if(S.profile){const ob=el('ob');if(ob){ob.remove();document.body.style.overflow='';}}if(typeof render==='function')render();}catch(e){}}
+  S=n;mirTs=f.ts;mirDirty=false;_mirSave();if(S.profile){const ob=el('ob');if(ob){ob.remove();document.body.style.overflow='';}}if(typeof render==='function')render();}catch(e){}}
 const _mirSave=save;
-save=function(){const ok=_mirSave();mirUp();return ok;};
+let mirDirty=false;
+const mirIsCopy=()=>typeof duoPrev==='function'&&duoPrev()&&DUO.src!==1;
+/* Sur la copie : rien n'est jamais enregistré. Ce que Louis touche est oublié dès qu'il a fini, et la copie revient à la sauvegarde de Kira. */
+save=function(){if(mirIsCopy()){mirDirty=true;return true;}const ok=_mirSave();mirUp();return ok;};
+function mirRestore(){if(!mirIsCopy()||PL||el('sheetBg')||!mirDirty)return;mirDirty=false;S=load();if(typeof render==='function')render();mirTs=0;mirDown();}
+{const _ss2=startSession;startSession=function(kind,dur){_ss2(kind,dur);if(mirIsCopy())toast('👁 Copie : cette séance n’est pas enregistrée, rien ne change chez Kira');};}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-duo=nolink],[data-duo=link]');if(d)setTimeout(()=>{mirDown();mirUp(true);},800);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mir=share]');if(!b)return;e.preventDefault();
  S.settings.shareAll=!S.settings.shareAll;save();mirUp(true);b.classList.toggle('on',S.settings.shareAll);
  toast(S.settings.shareAll?'Louis voit aussi ton cycle et tes mesures':'Ton cycle et tes mesures restent sur ton téléphone');});
-setTimeout(()=>{mirUp(true);mirDown();setInterval(()=>{if(document.visibilityState==='visible')mirDown();},20000);
+setTimeout(()=>{mirUp(true);mirDown();setInterval(mirRestore,2000);setInterval(()=>{if(document.visibilityState==='visible')mirDown();},20000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){mirDown();mirUp(true);}});},600);
 
 /* ================= À deux : Louis (Ma muscu) ⇄ Kira (Ma coach sportive) =================
