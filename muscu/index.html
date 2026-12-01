@@ -1002,7 +1002,8 @@ function suggest(it){const e=EXI[it.id];const inc=incOf(e);const {hi,lo}=rirOf(i
  const W=workOf(last,it.sets),w=W.w,ws=W.ws,n=ws.length,full=n>=it.sets;const B=baseOf(e),wr=w+B;
  const reps=ws.map(s=>s.r);const tg=Array.from({length:it.sets},(_,k)=>Math.min(it.max,(reps[k]!=null?reps[k]:reps[reps.length-1])+1));
  const prev=H.length>1?H[H.length-2]:null,PW=prev?workOf(prev,it.sets):null;const samePrev=PW&&PW.w===w;
- const allTop=full&&reps.every(r=>r>=it.max);
+ /* toutes les séries au plafond, même si une série a été faite plus légère : on monte */
+ const allTop=(full&&reps.every(r=>r>=it.max))||(last.sets.length>=it.sets&&last.sets.every(s=>s.r>=it.max)&&n>=Math.ceil(it.sets/2));
  const near=W2=>W2.ws.length>=it.sets&&W2.ws.every(s=>s.r>=it.max-1)&&W2.ws.filter(s=>s.r>=it.max).length>=Math.ceil(it.sets/2);
  const nearTwice=near(W)&&samePrev&&(near(PW)||PW.ws.every(s=>s.r>=it.max));
  const over=ws.some(s=>s.r>=it.max+2||(s.rir!=null&&s.rir>=hi+2&&s.r+s.rir-lo>it.max));const logged=ws.filter(s=>s.rir!=null);const easy=logged.length===n&&n>0&&logged.reduce((a,s)=>a+s.rir,0)/n>=hi+2&&reps.every(r=>r>=it.min);
