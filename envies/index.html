@@ -813,10 +813,77 @@ function vueLouis(data) {
   window.scrollTo(0, 0);
 }
 
+/* ===================== Classement seul (lien #classer=) ===================== */
+const lieuxValides = (s) => [...new Set(decodeURIComponent(s).split(","))].filter((id) => /^l-/.test(id) && BYID[id]);
+function classer(ids) {
+  let rang = [];
+  const draw = (msg) => {
+    const reste = ids.filter((id) => !rang.includes(id));
+    const fini = !reste.length;
+    const ligne = (id) => {
+      const q = BYID[id], k = rang.indexOf(id);
+      return '<button type="button" class="opt rk" data-id="' + id + '" aria-pressed="' + (k >= 0) + '"><span class="num" aria-hidden="true">' + (k >= 0 ? k + 1 : "") + '</span><img alt="" src="img/' + id + '.jpg" onerror="this.remove()"><span>' + esc(q.t) + "<small>" + esc(q.where) + "</small></span></button>";
+    };
+    app.innerHTML = '<div class="top"><span class="sec">Une dernière petite question</span></div>' +
+      "<h2>" + (fini ? "Ton classement bitch" : rang.length ? "Et à la " + (rang.length + 1) + "e place bitch ?" : "Ton endroit préféré bitch ?") + "</h2>" +
+      (fini
+        ? '<p class="muted small">Touche un endroit pour l\'enlever du classement si tu veux changer.</p>'
+        : '<p class="pill multi">Touche les endroits un par un : d\'abord celui que tu préfères le plus, puis le 2e, et ainsi de suite.</p>') +
+      (msg ? '<p class="okmsg" role="status">' + esc(msg) + "</p>" : "") +
+      (rang.length ? '<h3 class="grp-t">Ton classement</h3><div class="opts">' + rang.map(ligne).join("") + "</div>" : "") +
+      (reste.length ? '<h3 class="grp-t">' + (rang.length ? "Encore à classer" : "Les endroits que tu adores") + '</h3><div class="opts">' + reste.map(ligne).join("") + "</div>" : "");
+    setBar('<button type="button" class="btn" id="send"' + (fini ? "" : " disabled") + ">" + (fini ? "Envoyer mon classement" : "Encore " + reste.length + " à classer") + "</button>" +
+      (rang.length ? '<button type="button" class="skip" id="raz">Tout recommencer</button>' : "") + '<p class="err" id="sendErr" hidden></p>');
+    app.querySelectorAll(".rk").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.id;
+      rang = rang.includes(id) ? rang.filter((x) => x !== id) : rang.concat(id);
+      draw();
+    }));
+    const raz = $("#raz"); if (raz) raz.addEventListener("click", () => { rang = []; draw(); window.scrollTo(0, 0); });
+    $("#send").addEventListener("click", async () => {
+      if (rang.length !== ids.length) return;
+      const url = location.origin + location.pathname + "#rg=" + rang.join(",");
+      const data = { title: "Mon classement pour la Chine", text: "Voici mon classement pour la Chine :", url };
+      if (navigator.share) {
+        try { await navigator.share(data); draw("C'est envoyé ! Merci bitch."); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(data.text + " " + url); draw("Le lien est copié bitch. Colle-le dans un message et envoie-le-moi."); return; }
+      catch (e) {}
+      app.insertAdjacentHTML("beforeend", '<section class="card"><div class="in"><b>Copie ce lien et envoie-le-moi :</b><div class="linkbox">' + esc(url) + "</div></div></section>");
+      const err = $("#sendErr"); err.textContent = "Le partage automatique ne marche pas sur cet appareil : copie le lien ci-dessus."; err.hidden = false;
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+  };
+  draw();
+  window.scrollTo(0, 0);
+}
+function vueClassement(ids) {
+  app.innerHTML = '<section class="hero"><div class="seal" lang="zh-CN" aria-hidden="true">中国</div><h1>Le classement de Kira</h1><p class="muted">Son nouveau classement des endroits qu\'elle adore.</p></section>' +
+    '<section class="card list">' + ids.map((id, k) => '<div class="qa"><span>' + (k + 1) + (k === 0 ? "re place" : "e place") + "</span><b>" + esc(BYID[id].t) + "</b></div>").join("") + "</section>";
+  const texte = "Nouveau classement de Kira :\n" + ids.map((id, k) => (k + 1) + ". " + BYID[id].t).join("\n");
+  setBar('<button type="button" class="btn" id="copy">Copier pour Claude</button><p class="okmsg" id="cmsg" hidden></p>');
+  $("#copy").addEventListener("click", async () => {
+    const msg = $("#cmsg");
+    try { await navigator.clipboard.writeText(texte); msg.textContent = "Copié. Colle-le dans la conversation avec Claude."; msg.hidden = false; }
+    catch (e) {
+      if (!$("#ctxt")) app.insertAdjacentHTML("beforeend", '<textarea id="ctxt" readonly aria-label="Texte à copier"></textarea>');
+      const t = $("#ctxt"); t.value = texte; t.focus(); t.select();
+      msg.textContent = "Sélectionne le texte ci-dessus et copie-le."; msg.hidden = false;
+    }
+  });
+  window.scrollTo(0, 0);
+}
+
 /* ===================== Démarrage ===================== */
 window.addEventListener("hashchange", () => location.reload());
 const m = /#r=([A-Za-z0-9_-]+)/.exec(location.hash);
-if (m) {
+const mc = /#classer=([^&]+)/.exec(location.hash), mg = /#rg=([^&]+)/.exec(location.hash);
+if (mc && lieuxValides(mc[1]).length >= 2) {
+  classer(lieuxValides(mc[1]));
+} else if (mg && lieuxValides(mg[1]).length) {
+  vueClassement(lieuxValides(mg[1]));
+} else if (m) {
   try { vueLouis(decoder(m[1])); }
   catch (e) { app.innerHTML = '<section class="hero"><h1>Lien incomplet</h1><p>Ce lien de réponses est abîmé. Demande à Kira de te le renvoyer.</p></section>'; setBar(""); }
 } else {
