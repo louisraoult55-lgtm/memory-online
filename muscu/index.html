@@ -662,8 +662,8 @@ X('mollets-halt','Mollets debout sur une marche','pdc',['mollets'],[],2,{per:'h'
 X('pullover-halt','Pull-over haltère','halteres',['dos'],['pecs'],2,{req:[['halteres','banc'],['halteres','bancinc']],alt:['pullover-poulie'],
  steps:['Allongé sur un banc, un haltère tenu à deux mains au-dessus de la poitrine.','Bras presque tendus.','Descends l’haltère derrière la tête jusqu’au grand étirement.','Ramène-le au-dessus de la poitrine.'],tips:[]}),
 /* ---------- Exercices adaptés au matériel de Louis (rack, banc, poulie haute et basse, sangle de cheville) ---------- */
-X('tirage-genou','Tirage vertical à la poulie haute, à genoux','poulie',['dos'],['biceps','arriere'],2.5,{req:[['ph']],alt:['tractions-pro','tirage-elastique'],
- steps:['À genoux face à la poulie haute, la barre tenue un peu plus large que les épaules.','Recule les genoux pour que le câble tombe pile au-dessus de tes mains, bras tendus, buste très légèrement penché en arrière.','Tire la barre vers le haut de la poitrine en abaissant les coudes vers les hanches.','Remonte lentement jusqu’aux bras tendus, en laissant les épaules monter pour bien étirer le dos.'],tips:[]}),
+X('tirage-genou','Tirage vertical à la poulie haute, assis sur le banc (prise neutre)','poulie',['dos'],['biceps'],2.5,{img:'tirage-banc',req:[['ph','banc'],['ph']],alt:['tractions-pro','tirage-elastique'],
+ steps:['Assis sur le banc sous la poulie haute, la poignée en V tenue paumes face à face, bras tendus.','Buste droit, très légèrement penché en arrière, poitrine sortie.','Tire la poignée vers le haut de la poitrine en abaissant les coudes le long du corps, vers les hanches.','Remonte lentement jusqu’aux bras tendus, en laissant les épaules monter pour bien étirer le dos.'],tips:[]}),
 X('leg-ext-poulie','Leg extension à la poulie basse (sangle de cheville)','poulie',['quadri'],[],1.25,{req:[['pb','cheville','banc'],['pb','cheville','bancinc']],alt:['sissy','goblet-squat'],
  steps:['Place le banc devant la poulie basse, assieds-toi dos à la poulie, la sangle à la cheville, le câble passe sous le banc.','Tiens le banc à deux mains, cuisse bien à plat, genou plié à 90° ou plus.','Tends la jambe jusqu’à ce qu’elle soit droite, serre le quadriceps 1 seconde.','Redescends lentement. Fais toutes les répétitions d’une jambe puis de l’autre.'],tips:[]}),
 X('sissy','Sissy squat tenu au rack','pdc',['quadri'],[],2.5,{req:[['rack']],bw:true,alt:['leg-ext-poulie'],
@@ -732,7 +732,7 @@ const DET={
  feel:'Dos sous les aisselles (grands dorsaux) : c’est le muscle qui fait le V.',
  err:['Demi-répétitions : descends jusqu’aux bras tendus.','Se balancer.','Tirer avec les bras au lieu de penser « coudes vers les hanches ».'],
  br:'Souffle en montant, inspire en descendant.'},
-'tirage-genou':{set:['Barre longue ou poignée à la poulie haute.','À genoux face à la poulie, assez près pour que le câble descende verticalement.','Tu peux poser un disque lourd sur tes mollets ou bloquer les pieds sous le banc pour ne pas te soulever.'],
+'tirage-genou':{set:['Poignée en V (prise neutre) à la poulie haute.','Banc plat placé sous la poulie, assez près pour que le câble descende verticalement.','Si la charge finit par te soulever, coince tes pieds sous un support ou pose un disque lourd sur tes cuisses.'],
  feel:'Grands dorsaux, sous les aisselles.',
  err:['Se pencher très en arrière pour tirer.','Tirer la barre derrière la nuque.'],br:'Souffle en tirant, inspire en remontant.'},
 'row-halt':{set:['Une main et le genou du même côté sur le banc, l’autre pied au sol.','Dos plat, parallèle au sol.','L’haltère pend bras tendu sous l’épaule.'],
@@ -844,7 +844,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}cat
 let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
 function imgTag(src,emo,cls){return `<span class="pic ${cls||''}"><img src="${src}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="pic-emo">${emo||'🏋️'}</span></span>`;}
 const EXEMO={barre:'🏋️',halteres:'💪',poulie:'🔗',machine:'⚙️',pdc:'🤸'};
-const exImg=(e,cls)=>imgTag('img/ex/'+e.id+'.webp',EXEMO[e.eq],cls);
+/* e.img : nouvelle image d'un exercice, utilisée dès que le fichier existe (sinon l'ancienne) */
+const exImg=(e,cls)=>imgTag('img/ex/'+(e.img&&ALL_IMGS.includes('img/ex/'+e.img+'.webp')?e.img:e.id)+'.webp',EXEMO[e.eq],cls);
 /* Icônes illustrées (img/ic/<nom>.webp) avec l’emoji en secours */
 const EMO={'tab-accueil':'🏠','tab-programme':'📅','tab-exercices':'📚','tab-nutrition':'🥗','tab-progres':'📈',reglages:'⚙️',modifier:'✏️',son:'🔊',muet:'🔇',
  repos:'🌙',chrono:'⏱️',tours:'🔁',fait:'✅',astuce:'💡',science:'🔬',attention:'⚠️',bravo:'🎉',panier:'🛒',portions:'🍽️',calendrier:'📅',objectifs:'🎯',mesures:'📏',defis:'🏅',
@@ -977,7 +978,7 @@ function platesTxt(e,w){const k=loadKind(e);if(!k||w==null||w==='')return '';w=+
 /* Réglage du matériel, en une ligne (affiché pendant le repos avant l’exercice) */
 const SETUP={'leg-ext-poulie':'Poulie basse · sangle de cheville · banc dos à la poulie','leg-curl-poulie':'Poulie basse · sangle de cheville · banc face à la poulie','adducteurs-poulie':'Poulie basse · sangle de cheville',
  'el-poulie':'Poulie basse · poignée simple · de profil','face-pull':'Poulie haute · corde','ext-tri-poulie':'Poulie haute · corde · dos à la poulie','pushdown':'Poulie haute · corde ou barre droite',
- 'tirage-genou':'Poulie haute · barre longue, prise large · à genoux','pullover-poulie':'Poulie haute · barre droite ou corde','row-poulie':'Poulie basse · poignée en V (prise serrée)','row-poulie-large':'Poulie basse · barre longue, prise large',
+ 'tirage-genou':'Poulie haute · poignée en V · assis sur le banc','pullover-poulie':'Poulie haute · barre droite ou corde','row-poulie':'Poulie basse · poignée en V (prise serrée)','row-poulie-large':'Poulie basse · barre longue, prise large',
  'curl-poulie':'Poulie basse · barre droite','curl-corde':'Poulie basse · corde','oiseau-poulie':'Poulie haute · poignée simple · un bras',
  squat:'Rack · supports au haut de la poitrine, sécurités juste sous ta position basse','squat-talons':'Rack · 2 petits disques sous les talons','mollets-barre':'Rack · barre sur le dos · disque épais sous l’avant des pieds',
  'mollets-assis-barre':'Banc · disque épais sous l’avant des pieds · barre sur les cuisses','rdl':'Rack · supports à mi-cuisses','row-barre':'Rack · supports à mi-cuisses','di-barre':'Banc incliné à 30° dans le rack','dc-barre':'Banc plat dans le rack',
@@ -1175,7 +1176,7 @@ const CHANGES=()=>[
  ['Ischios sans machine','Soulevé de terre roumain, leg curl assis à la poulie basse (hanche pliée, ischios étirés : c’est ce qui les fait le plus grossir) et nordic curl, les chevilles bloquées sous la barre du rack.'],
  ['Mollets 3 fois par semaine',dlist(['legsA','legsB','pushB'])+', toujours debout (jambes tendues), avec une pause de 2 secondes en bas, mollets étirés. Une étude a montré que les mollets debout font bien plus grossir que les mollets assis.'],
  ['Tes chevilles','L’os de la cheville ne grossit pas. Ce qui épaissit le bas de la jambe, ce sont surtout les mollets, et un peu le tibial antérieur sur l’avant du tibia : d’où les relevés de pointes 2 fois par semaine. C’est un petit muscle, l’effet reste modeste.'],
- ['Le V du dos','Tractions, tirage à genoux à la poulie haute, pull-over à la poulie et rowing : environ 25 séries pour le dos, surtout pour les grands dorsaux qui élargissent la silhouette.'],
+ ['Le V du dos','Tractions, tirage vertical assis à la poulie haute, pull-over à la poulie et rowing : environ 25 séries pour le dos, surtout pour les grands dorsaux qui élargissent la silhouette.'],
  ['Épaules larges','11 séries directes d’élévations latérales (poulie basse et haltères) et 6 pour l’arrière des épaules, plus les développés. C’est la largeur des épaules qui donne l’effet massif.'],
  ['Pecs et bras',`Haut des pecs en premier exercice le ${dn('pushA')}.`+' Triceps travaillés bras au-dessus de la tête et étirés, biceps en curl incliné : les positions étirées font plus grossir.'],
  ['Tempo','Chaque exercice a un tempo : descente contrôlée en 2 à 4 secondes, pause en bas sur certains exercices, montée en 1 seconde. Ça garde la tension sur le muscle et protège les articulations.']];
