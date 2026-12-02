@@ -137,6 +137,7 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .conv-row .eq{padding-bottom:13px;color:var(--muted);font-size:20px}
 .inp{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:18px;min-width:0;font-weight:400}
 #adr{scroll-margin-top:120px}
+#auj{scroll-margin-top:96px}
 .amb{display:grid;gap:10px}
 .amb-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
 .amb-h b{font-size:16px}
@@ -241,19 +242,120 @@ textarea.inp{min-height:90px;resize:vertical}
 
 <script>
 /* ==========================================================
-   LE VOYAGE — c'est ici qu'on remplira le programme.
-   Dates au format "AAAA-MM-JJ".
+   LE VOYAGE — le programme jour par jour.
+   « depart » = la date du jour 0 (le soir du vol), au format "AAAA-MM-JJ".
+   Tant qu'il est vide, le programme s'affiche sans dates.
    ========================================================== */
 const VOYAGE = {
-  depart: "",   // ex. "2027-05-10"
-  retour: "",   // ex. "2027-05-24"
+  depart: "",   // la date du dimanche du vol, ex. "2027-11-14"
   jours: [
-    // { date: "2027-05-10", ville: "Pékin", titre: "Arrivée",
-    //   activites: [ { heure: "15:00", texte: "Installation à l'hôtel" } ],
-    //   hotel: { nom: "Nom de l'hôtel", adresseZh: "北京市……", adresseFr: "Adresse en lettres latines" } }
+    { n: 0, sem: "dimanche", ville: "Départ", titre: "Vol de nuit vers Pékin",
+      activites: [ { heure: "Soir", texte: "Vol de nuit vers Pékin" } ] },
+    { n: 1, sem: "lundi", ville: "Pékin", titre: "Arrivée",
+      activites: [
+        { heure: "Matin", texte: "Arrivée à l'aéroport, puis Didi jusqu'à l'hôtel" },
+        { heure: "Midi", texte: "Installation et sieste" },
+        { heure: "16:30", texte: "La rue Niujie et sa mosquée" },
+        { heure: "19:00", texte: "Dîner halal dans le quartier Niujie" } ],
+      hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
+    { n: 2, sem: "mardi", ville: "Pékin", titre: "La Cité interdite",
+      activites: [
+        { heure: "08:00", texte: "Le Temple du Ciel, tôt le matin" },
+        { heure: "10:30", texte: "La Cité interdite (billets à prendre 7 jours avant)" },
+        { heure: "16:00", texte: "Le parc Jingshan au coucher du soleil, vue sur les toits dorés" },
+        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan" } ],
+      hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
+    { n: 3, sem: "mercredi", ville: "Pékin", titre: "La Grande Muraille",
+      activites: [
+        { heure: "08:00", texte: "Didi jusqu'à Mutianyu (1 h 30)" },
+        { heure: "09:30", texte: "Téléphérique et petite balade sur la Muraille" },
+        { heure: "12:00", texte: "Descente en luge" },
+        { heure: "18:00", texte: "Les hutongs en pousse-pousse et le lac Houhai illuminé" } ],
+      hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
+    { n: 4, sem: "jeudi", ville: "Xi'an", titre: "En route pour Xi'an",
+      activites: [
+        { heure: "08:30", texte: "Le Palais d'été" },
+        { heure: "13:00", texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 30)" },
+        { heure: "19:00", texte: "Le quartier musulman le soir" } ],
+      hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
+    { n: 5, sem: "vendredi", ville: "Xi'an", titre: "L'armée de terre cuite",
+      activites: [
+        { heure: "08:30", texte: "L'armée de terre cuite" },
+        { heure: "15:00", texte: "Rue Shuyuanmen : faire graver le sceau à nos deux prénoms" },
+        { heure: "20:00", texte: "Le spectacle de la dynastie Tang" } ],
+      hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
+    { n: 6, sem: "samedi", ville: "Xi'an", titre: "La séance photo en costume",
+      activites: [
+        { heure: "09:00", texte: "Maquillage, coiffure et costume Tang au studio" },
+        { heure: "11:00", texte: "Les photos autour de la Grande Pagode de l'oie sauvage" },
+        { heure: "15:00", texte: "La Grande Mosquée" },
+        { heure: "19:00", texte: "La rue illuminée de Datang Everbright City" } ],
+      hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
+    { n: 7, sem: "dimanche", ville: "Chengdu", titre: "L'opéra des visages",
+      activites: [
+        { heure: "09:00", texte: "TGV Xi'an-Nord → Chengdu-Est (3 h 30)" },
+        { heure: "Après-midi", texte: "Repos" },
+        { heure: "20:00", texte: "L'opéra du Sichuan et ses changements de visage" } ],
+      hotel: { nom: "Chunxi Road ou Taikoo Li (à réserver)" } },
+    { n: 8, sem: "lundi", ville: "Chengdu → Shanghai", titre: "Les pandas",
+      activites: [
+        { heure: "07:30", texte: "La base des pandas dès l'ouverture : pandas, pandas roux, nurserie des bébés" },
+        { heure: "14:00", texte: "Avion Chengdu → Shanghai Hongqiao (2 h 45)" },
+        { heure: "20:00", texte: "Le Bund illuminé" } ],
+      hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
+    { n: 9, sem: "mardi", ville: "Shanghai", titre: "Shanghai d'en haut",
+      activites: [
+        { heure: "09:30", texte: "Commander la qipao chez le tailleur" },
+        { heure: "13:30", texte: "Le musée des sciences et techniques" },
+        { heure: "16:30", texte: "La Shanghai Tower au coucher du soleil, puis la vue de nuit" } ],
+      hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
+    { n: 10, sem: "mercredi", ville: "Wuzhen", titre: "Le village sur l'eau",
+      activites: [
+        { heure: "09:00", texte: "Le jardin Yu" },
+        { heure: "14:00", texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen" },
+        { heure: "18:00", texte: "Wuzhen illuminé, dans le quartier de Xizha" } ],
+      hotel: { nom: "Dans le quartier de Xizha (à réserver)" } },
+    { n: 11, sem: "jeudi", ville: "Shenzhen", titre: "La ville du futur",
+      activites: [
+        { heure: "07:30", texte: "Wuzhen au calme, presque vide" },
+        { heure: "11:00", texte: "Taxi jusqu'à l'aéroport de Hongqiao" },
+        { heure: "14:00", texte: "Avion Shanghai → Shenzhen (2 h 30)" },
+        { heure: "20:00", texte: "La baie de Shenzhen et ses gratte-ciel illuminés" } ],
+      hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
+    { n: 12, sem: "vendredi", ville: "Shenzhen", titre: "Le salon et les drones",
+      activites: [
+        { heure: "10:00", texte: "Le salon high-tech" },
+        { heure: "20:00", texte: "Le spectacle de drones au parc Talent" } ],
+      hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
+    { n: 13, sem: "samedi", ville: "Shenzhen", titre: "Les robots",
+      activites: [
+        { heure: "10:00", texte: "Les boutiques de robots humanoïdes" },
+        { heure: "14:00", texte: "Le grand magasin DJI" },
+        { heure: "19:00", texte: "Shenzhen vue d'en haut, depuis la tour Ping An" },
+        { heure: "20:00", texte: "Les drones au parc Talent, si la pluie les a annulés vendredi" } ],
+      hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
+    { n: 14, sem: "dimanche", ville: "Zhuhai", titre: "L'aquarium géant",
+      activites: [
+        { heure: "09:00", texte: "Route pour Zhuhai par le pont Shenzhen–Zhongshan (1 h 30)" },
+        { heure: "10:30", texte: "L'aquarium Chimelong : requins-baleines, dauphins, bélugas" },
+        { heure: "20:00", texte: "Le grand spectacle du soir" } ],
+      hotel: { nom: "Hôtel Chimelong, à Hengqin (à réserver)" } },
+    { n: 15, sem: "lundi", ville: "Hong Kong", titre: "Le grand final",
+      activites: [
+        { heure: "09:00", texte: "Les sources chaudes" },
+        { heure: "14:00", texte: "Bus du grand pont Hong Kong–Zhuhai–Macao" },
+        { heure: "17:00", texte: "Dim sum halal à l'Islamic Centre Canteen" },
+        { heure: "19:30", texte: "Victoria Peak la nuit" },
+        { heure: "23:00", texte: "Vol de nuit pour rentrer" } ] },
+    { n: 16, sem: "mardi", ville: "Retour", titre: "À la maison",
+      activites: [ { heure: "Matin", texte: "Arrivée en Europe" } ] }
   ],
   restaurants: [
-    // { ville: "Xi'an", nom: "Nom du restaurant", nomZh: "店名", adresseZh: "西安市……", note: "Ce qu'on y mange" }
+    { ville: "Pékin", nom: "La rue Niujie", nomZh: "牛街", adresseZh: "北京市西城区牛街", note: "Toute la rue est halal" },
+    { ville: "Pékin", nom: "Donglaishun", nomZh: "东来顺", note: "Fondue à l'agneau en pot de cuivre · plusieurs adresses : chercher 东来顺 dans Didi" },
+    { ville: "Xi'an", nom: "Le quartier musulman", nomZh: "回民街", adresseZh: "西安市莲湖区北院门", note: "Tout le quartier est halal" },
+    { ville: "Partout", nom: "Nouilles de Lanzhou", nomZh: "兰州拉面", note: "La solution de secours dans presque chaque rue · enseigne verte 清真" },
+    { ville: "Hong Kong", nom: "Islamic Centre Canteen", adresseZh: "香港灣仔愛群道40號（愛群清真寺）", note: "Dim sum 100 % halal, à Wan Chai" }
   ]
 };
 
@@ -463,7 +565,7 @@ const PLATS = [
 const VALISE = [
   { id: "demarches", t: "Avant le départ", items: [
     ["d-passeport", "Passeports valides au moins 6 mois après le retour"],
-    ["d-visa", "Vérifier que l'exemption de visa vaut pour nos dates et la durée du voyage"],
+    ["d-visa", "Vérifier si l'entrée sans visa est prolongée en 2027 (elle s'arrête fin 2026), sinon demander le visa"],
     ["d-copies", "Photos des passeports enregistrées dans le téléphone"],
     ["d-assurance", "Assurance voyage"],
     ["d-banque", "Prévenir la banque du voyage"],
@@ -476,13 +578,14 @@ const VALISE = [
   { id: "valise", t: "Dans la valise", items: [
     ["v-passeports", "Passeports"],
     ["v-adaptateur", "Adaptateur de prise universel"],
-    ["v-batterie", "Batterie externe"],
+    ["v-batterie", "Batterie externe avec le logo 3C (sans lui, elle est confisquée à l'aéroport)"],
+    ["v-isotherme", "Bouteille isotherme, pour l'eau chaude potable gratuite partout"],
     ["v-chargeurs", "Chargeurs de téléphone"],
     ["v-medicaments", "Médicaments habituels"],
     ["v-mouchoirs", "Mouchoirs en papier, beaucoup"],
     ["v-gel", "Gel hydroalcoolique"],
     ["v-chaussures", "Chaussures confortables pour marcher"],
-    ["v-vetements", "Vêtements selon la saison"],
+    ["v-vetements", "Vêtements en couches : environ 0 °C à Pékin, 25 °C à Shenzhen"],
     ["v-soleil", "Lunettes de soleil et crème solaire"],
     ["v-cadenas", "Petit cadenas pour les bagages"],
     ["v-especes", "Un peu d'argent liquide en yuans"]
@@ -513,28 +616,31 @@ const store = {
 
 /* ---------- Le voyage ---------- */
 const DEP = parseD(VOYAGE.depart);
-const RET = parseD(VOYAGE.retour) || (VOYAGE.jours.length ? parseD(VOYAGE.jours[VOYAGE.jours.length - 1].date) : null) || DEP;
-const JOURS = (VOYAGE.jours || []).filter((j) => parseD(j.date)).slice().sort((a, b) => a.date.localeCompare(b.date));
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const JOURS = (VOYAGE.jours || []).filter((j) => j && Number.isInteger(j.n) && j.n >= 0).slice().sort((a, b) => a.n - b.n)
+  .map((j) => Object.assign({}, j, { date: DEP ? isoOf(plus(DEP, j.n)) : "" }));
+const NMAX = JOURS.length ? JOURS[JOURS.length - 1].n : 0;
+const RET = DEP ? plus(DEP, NMAX) : null;
 
 function phase() {
   const t = today();
   if (!DEP) return { k: "sansdate" };
   if (t < DEP) return { k: "avant", n: daysBetween(t, DEP) };
-  if (RET && t <= RET) return { k: "pendant", n: daysBetween(DEP, t) + 1, total: daysBetween(DEP, RET) + 1 };
+  if (RET && t <= RET) return { k: "pendant", n: daysBetween(DEP, t), total: NMAX };
   return { k: "apres" };
 }
-function jourDu(iso) { return JOURS.find((j) => j.date === iso) || null; }
+function jourDu(iso) { return (iso && JOURS.find((j) => j.date === iso)) || null; }
 function numeroJour(iso) {
   const d = parseD(iso);
   if (!DEP || !d) return null;
   if (d < DEP || (RET && d > RET)) return null;
-  return daysBetween(DEP, d) + 1;
+  return daysBetween(DEP, d);
 }
 function hotelCourant() {
   const t = isoOf(today());
   const ph = phase();
   if (ph.k === "pendant") {
-    const passes = JOURS.filter((j) => j.date <= t && j.hotel && j.hotel.adresseZh);
+    const passes = JOURS.filter((j) => j.date && j.date <= t && j.hotel && j.hotel.adresseZh);
     if (passes.length) return passes[passes.length - 1].hotel;
   }
   const premier = JOURS.find((j) => j.hotel && j.hotel.adresseZh);
@@ -731,7 +837,7 @@ function rAccueil() {
     hero = '<div class="kicker">Avant le départ</div><div class="big">' + ph.n + "</div><p>" + (ph.n === 1 ? "jour. On part demain !" : "jours") + '</p><p class="small" style="opacity:.85">Départ le ' + esc(fmtLong(DEP)) + "</p>";
   } else if (ph.k === "pendant") {
     const j = jourDu(isoOf(today()));
-    hero = '<div class="kicker">Jour ' + ph.n + " sur " + ph.total + '</div><div class="mid">' + esc(j && j.ville ? j.ville : "En Chine") + "</div><p>" + esc(cap(fmtShort(today()))) + "</p>";
+    hero = '<div class="kicker">' + (ph.n === 0 ? "C'est le départ" : "Jour " + ph.n + " sur " + ph.total) + '</div><div class="mid">' + esc(j && j.ville ? j.ville : "En Chine") + "</div><p>" + esc(cap(fmtShort(today()))) + "</p>";
   } else {
     hero = '<div class="kicker">De retour</div><div class="mid">Le voyage est fini</div><p>Tous nos souvenirs sont dans le journal.</p>';
   }
@@ -875,19 +981,19 @@ function rProgramme() {
     return;
   }
   const t = isoOf(today());
-  app.innerHTML = JOURS.map((j) => {
-    const n = numeroJour(j.date);
-    const d = parseD(j.date);
-    const isT = j.date === t;
+  const note = DEP ? "" : '<section class="card"><p class="small muted">Les dates seront fixées dès que le salon high-tech de Shenzhen annoncera les siennes. Le programme commence un dimanche soir.</p></section>';
+  app.innerHTML = note + JOURS.map((j) => {
+    const isT = !!j.date && j.date === t;
+    const quand = j.date ? cap(fmtShort(parseD(j.date))) : cap(j.sem || "");
     return '<section class="card day' + (isT ? " today" : "") + '"' + (isT ? ' id="auj"' : "") + '>' +
-      '<div class="day-head"><h2>' + (n ? "Jour " + n + " · " : "") + esc(j.ville || "") + "</h2>" + (isT ? '<span class="badge">Aujourd\'hui</span>' : "") + "</div>" +
-      '<p class="muted small">' + esc(cap(fmtShort(d))) + (j.titre ? " · " + esc(j.titre) : "") + "</p>" +
+      '<div class="day-head"><h2>Jour ' + j.n + " · " + esc(j.ville || "") + "</h2>" + (isT ? '<span class="badge">Aujourd\'hui</span>' : "") + "</div>" +
+      '<p class="muted small">' + esc(quand) + (j.titre ? " · " + esc(j.titre) : "") + "</p>" +
       actsHtml(j) +
-      (j.hotel && j.hotel.adresseZh ? '<div><button type="button" class="btn alt" data-hotel="' + esc(j.date) + '">Montrer l\'adresse de l\'hôtel</button></div>' : "") +
+      (j.hotel && j.hotel.adresseZh ? '<div><button type="button" class="btn alt" data-hotel="' + j.n + '">Montrer l\'adresse de l\'hôtel</button></div>' : "") +
       "</section>";
   }).join("");
   app.querySelectorAll("[data-hotel]").forEach((b) => b.addEventListener("click", () => {
-    const j = jourDu(b.dataset.hotel);
+    const j = JOURS.find((x) => x.n === +b.dataset.hotel);
     if (!j || !j.hotel) return;
     const h = j.hotel;
     ouvrirCarte('<div class="c-tag">Montrer au chauffeur</div><div class="c-sub" lang="zh-CN">请带我去这个酒店：</div>' + (h.nomZh ? '<div class="c-zh long" lang="zh-CN">' + esc(h.nomZh) + "</div>" : "") + '<div class="c-zh long" lang="zh-CN">' + esc(h.adresseZh) + '</div><div class="c-fr">' + esc(h.nom || "") + (h.adresseFr ? "<br>" + esc(h.adresseFr) : "") + "</div>", "请带我去这个酒店。" + (h.nomZh || "") + " " + h.adresseZh);
@@ -1071,7 +1177,7 @@ function retourCats() { phrCat = null; aEdit = null; rPhrases(); window.scrollTo
 /* ---------- Journal ---------- */
 function titreJour(iso) {
   const d = parseD(iso), n = numeroJour(iso), j = jourDu(iso);
-  return n ? "Jour " + n + (j && j.ville ? " · " + j.ville : "") : (d ? cap(fmtShort(d)) : "");
+  return n !== null ? "Jour " + n + (j && j.ville ? " · " + j.ville : "") : (d ? cap(fmtShort(d)) : "");
 }
 let jVue = store.get("chine-jvue", "souvenirs");
 if (jVue !== "album") jVue = "souvenirs";
@@ -1171,7 +1277,7 @@ async function rJournal() {
       const n = numeroJour(s.date);
       const titre = titreJour(s.date);
       const ph = (s.photos || []).filter(Boolean);
-      return '<section class="card entry"><div class="entry-head"><b>' + esc(titre) + "</b>" + (n && d ? '<span class="muted small">' + esc(fmtShort(d)) + "</span>" : "") + "</div>" +
+      return '<section class="card entry"><div class="entry-head"><b>' + esc(titre) + "</b>" + (n !== null && d ? '<span class="muted small">' + esc(fmtShort(d)) + "</span>" : "") + "</div>" +
         (ph.length ? '<div class="photos' + (ph.length === 1 ? " one" : "") + '">' + ph.map((b) => '<img alt="" src="' + urlDe(b) + '">').join("") + "</div>" : "") +
         (s.texte ? '<p class="txt">' + esc(s.texte) + "</p>" : "") +
         '<div><button type="button" class="btn ghost" data-edit="' + esc(s.id) + '">Modifier</button></div></section>';

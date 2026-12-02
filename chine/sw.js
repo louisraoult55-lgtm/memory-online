@@ -1,6 +1,6 @@
 // Notre voyage en Chine — garde toute l'appli dans le téléphone pour qu'elle marche sans internet.
 // Change le numéro de version à chaque mise à jour de l'appli.
-const CACHE = "chine-v5";
+const CACHE = "chine-v6";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
 
 self.addEventListener("install", (e) => {
