@@ -106,6 +106,13 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .pl-b input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .pl-si{color:var(--muted)}
 .rf{display:grid;gap:10px}
+.ach-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ach-add #aT{grid-column:1/-1;font-size:16px}
+.ach-add select{font-size:16px}
+.ach{display:grid;gap:2px;border-color:var(--line)}
+.ach.urgent{border-color:var(--gold);background:var(--gold-soft)}
+.ach .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.ach.urgent .lab{color:var(--gold)}
 .rf .inp{font-size:16px;background:var(--surface)}
 .pl-msg{margin:0;font-size:13px;color:var(--ok)}
 .pl-msg.err{color:var(--danger)}
@@ -1629,6 +1636,8 @@ function rAccueil() {
       '<div class="tm"><b id="hCn">' + heureDe("Asia/Shanghai") + '</b><span>En France <span id="hFr">' + heureDe("Europe/Paris") + "</span></span></div></section>";
     if (j && (j.activites || []).length) html += goHtml(j) + nxHtml(j);
     html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + "</div>";
+    const achH = j ? achatsHtml(j) : "", achUrg = achH.indexOf("ach urgent") > 0;
+    if (achUrg) html += achH;
     const soir = maintenant().getHours() >= 18 && j;
     if (soir) html += recapHtml(j);
     html += shootHtml();
@@ -1639,6 +1648,7 @@ function rAccueil() {
       '<button type="button" class="tile" data-act="urgences"><span class="zh" lang="zh-CN">求助</span><b>Urgences</b></button>' +
       '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b></button>' +
       "</div>";
+    if (achH && !achUrg) html += achH;
     html += '<div id="wxS">' + stripMeteoHtml(lireMeteo()) + "</div>";
     html += convHtml();
     if (j && (j.activites || []).length) html += '<section class="card"><details class="jour"><summary>Toute la journée · ' + esc(j.titre || j.ville || "") + "</summary>" + actsHtml(j) + "</details></section>";
@@ -2669,9 +2679,107 @@ async function importer(file) {
 }
 
 /* ---------- Valise ---------- */
+/* ---------- Les achats à rapporter ----------
+   Ce qu'on veut acheter là-bas, rangé par ville. Pendant le voyage, l'accueil le rappelle
+   les jours où l'on est dans cette ville, surtout le dernier. */
+const ACH_KEY = "chine-achats-v1";                 // la liste : la même en vrai et en test
+const ACHF_KEY = "chine-achats-faits-v1" + SUF;    // ce qui est acheté : à part en test
+let vVue = store.get("chine-vvue", "valise") === "achats" ? "achats" : "valise";
+function lireAchats() {
+  const a = store.get(ACH_KEY, null);
+  if (a && Array.isArray(a.items)) return a;
+  return { items: [{ id: "a-sceau", t: "Le sceau gravé à nos deux prénoms", v: "xian" }, { id: "a-qipao", t: "La qipao de Kira, chez le tailleur", v: "shanghai" }] };
+}
+const nomVille = (k) => k === "partout" ? "N'importe où" : ((VILLES.find((v) => v.k === k) || {}).nom || k);
+// les villes où l'on passe vraiment du temps ce jour-là (les gares, aéroports et trajets ne comptent pas)
+const TRAJET = (x) => TRANSPORT.test(x.texte || "") || /^(TGV|Avion|Vol )/.test(x.texte || "");
+const villeLieu = (x) => x && x.lieu && !/站|机场|口岸/.test(x.lieu.zh || "") ? villeAct(x) : null;
+function villeFinJour(j) {
+  if (!j) return null;
+  let cur = null;
+  (j.activites || []).forEach((x) => { if (x && x.texte && TRAJET(x)) cur = (j.meteo && FR_VILLE[j.meteo.ville]) || cur; else { const v = villeLieu(x); if (v) cur = v; } });
+  return cur || (j.n > 0 ? villeFinJour(JOURS.find((y) => y.n === j.n - 1)) : null);
+}
+function villesK(j) {
+  const s = new Set();
+  if (!j || !j.meteo) return s;
+  let cur = villeFinJour(JOURS.find((y) => y.n === j.n - 1));
+  (j.activites || []).forEach((x) => {
+    if (!x || !x.texte) return;
+    if (TRAJET(x)) { cur = FR_VILLE[j.meteo.ville] || cur; return; }
+    const v = villeLieu(x); if (v) cur = v;
+    if (cur) s.add(cur);
+  });
+  if (!s.size && FR_VILLE[j.meteo.ville]) s.add(FR_VILLE[j.meteo.ville]);
+  return s;
+}
+function joursVille(k) {
+  const ns = JOURS.filter((j) => villesK(j).has(k)).map((j) => j.n);
+  return ns.length ? (ns.length > 1 ? "Jours " + ns[0] + " à " + ns[ns.length - 1] : "Jour " + ns[0]) : "";
+}
+function vSegHtml() {
+  return '<div class="seg" role="group" aria-label="Valise ou achats"><button type="button" data-vv="valise" aria-pressed="' + (vVue === "valise") + '">À emporter</button><button type="button" data-vv="achats" aria-pressed="' + (vVue === "achats") + '">À rapporter</button></div>';
+}
+function bindVSeg() { app.querySelectorAll("[data-vv]").forEach((b) => b.addEventListener("click", () => { if (vVue === b.dataset.vv) return; vVue = b.dataset.vv; store.set("chine-vvue", vVue); rValise(); })); }
+function rAchats() {
+  const a = lireAchats(), f = store.get(ACHF_KEY, {});
+  const n = a.items.length, done = a.items.filter((it) => f[it.id]).length;
+  const opts = VILLES.map((v) => [v.k, v.nom]).concat([["partout", "N'importe où"]]);
+  let html = vSegHtml() + '<section class="card"><p class="small muted">Ce que vous voulez rapporter de Chine, avec la ville où l\'acheter. Pendant le voyage, l\'accueil vous le rappelle quand vous y êtes, et surtout le dernier jour.</p>' +
+    '<div class="ach-add"><input class="inp" id="aT" maxlength="120" placeholder="Ex. du thé de Chengdu" aria-label="Ce qu\'on veut acheter"><select class="inp" id="aV" aria-label="Où l\'acheter">' + opts.map((o) => '<option value="' + o[0] + '">' + esc(o[1]) + "</option>").join("") + '</select><button type="button" class="btn" id="aAdd">Ajouter</button></div><p class="err" id="aErr" hidden></p></section>';
+  if (n) html += '<p class="muted small" style="margin:0 2px">' + done + " sur " + n + (n > 1 ? " achetés" : " acheté") + "</p>";
+  opts.forEach(([k, nom]) => {
+    const l = a.items.filter((it) => it.v === k);
+    if (!l.length) return;
+    html += '<h3 class="sec-title">' + esc(nom) + (k !== "partout" ? ' <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:600">· ' + esc(joursVille(k)) + "</span>" : "") + '</h3><section class="card">' +
+      l.map((it) => '<label class="check"><input type="checkbox" data-ach="' + esc(it.id) + '"' + (f[it.id] ? " checked" : "") + '><span class="t">' + esc(it.t) + '</span><button type="button" class="x" data-achx="' + esc(it.id) + '" aria-label="Retirer ' + esc(it.t) + '">×</button></label>').join("") + "</section>";
+  });
+  if (!n) html += '<section class="card empty"><div class="zh" lang="zh-CN">礼物</div><h2>Rien pour l\'instant</h2><p class="muted">Ajoutez ce que vous voulez rapporter.</p></section>';
+  app.innerHTML = html;
+  bindVSeg();
+  const add = () => {
+    const t = $("#aT").value.trim(), err = $("#aErr");
+    if (!t) { err.textContent = "Écris d'abord ce que vous voulez acheter."; err.hidden = false; $("#aT").focus(); return; }
+    const a2 = lireAchats(); a2.items.push({ id: "a-" + nouvelId(), t, v: $("#aV").value }); store.set(ACH_KEY, a2); rAchats();
+    const ni = $("#aT"); if (ni) ni.focus();
+  };
+  $("#aAdd").addEventListener("click", add);
+  $("#aT").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+  $("#aT").addEventListener("input", () => { $("#aErr").hidden = true; });
+  app.querySelectorAll("[data-achx]").forEach((b) => b.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Retirer ?"; b.style.fontSize = "13px"; b.style.fontWeight = "700"; b.style.color = "var(--red)"; return; }
+    const a2 = lireAchats(); a2.items = a2.items.filter((it) => it.id !== b.dataset.achx); store.set(ACH_KEY, a2); rAchats();
+  }));
+}
+/* sur l'accueil : ce qu'il reste à acheter dans la ville du jour */
+function achatsDuJour(j) {
+  const a = lireAchats(), f = store.get(ACHF_KEY, {}), ici = villesK(j);
+  const demain = villesK(JOURS.find((x) => x.n === j.n + 1));
+  const fin = j.n >= NMAX - 2;
+  const l = a.items.filter((it) => !f[it.id] && (ici.has(it.v) || (it.v === "partout" && fin)));
+  const derniers = [...new Set(l.filter((it) => it.v !== "partout" && !demain.has(it.v)).map((it) => it.v))];
+  return { l, derniers, f };
+}
+function achatsHtml(j) {
+  const { l, derniers } = achatsDuJour(j);
+  if (!l.length) return "";
+  const titre = derniers.length ? "Dernier jour à " + derniers.map(nomVille).join(" et ") + " : à acheter" : "À acheter ici";
+  return '<section class="card ach' + (derniers.length ? " urgent" : "") + '" id="achA"><div class="lab">' + esc(titre) + '</div>' +
+    l.map((it) => '<label class="check"><input type="checkbox" data-ach="' + esc(it.id) + '"><span class="t">' + esc(it.t) + (it.v === "partout" ? ' <span class="muted small">· avant la fin du voyage</span>' : "") + '</span><span></span></label>').join("") + "</section>";
+}
+app.addEventListener("change", (e) => {
+  const c = e.target.closest("input[data-ach]");
+  if (!c) return;
+  const f = store.get(ACHF_KEY, {});
+  if (c.checked) f[c.dataset.ach] = 1; else delete f[c.dataset.ach];
+  store.set(ACHF_KEY, f);
+  if (onglet === "valise") { const p = app.querySelector("p.muted.small"); const a = lireAchats(); if (p) { const n = a.items.length, d = a.items.filter((it) => f[it.id]).length; p.textContent = d + " sur " + n + (n > 1 ? " achetés" : " acheté"); } }
+});
 function rValise() {
+  if (vVue === "achats") return rAchats();
   const p = vProgress();
-  let html = '<section class="card"><p><b>' + p.done + " sur " + p.n + "</b> prêts</p>" + '<div class="bar" aria-hidden="true"><i style="width:' + (p.n ? Math.round(p.done / p.n * 100) : 0) + '%"></i></div></section>';
+  let html = vSegHtml() + '<section class="card"><p><b>' + p.done + " sur " + p.n + "</b> prêts</p>" + '<div class="bar" aria-hidden="true"><i style="width:' + (p.n ? Math.round(p.done / p.n * 100) : 0) + '%"></i></div></section>';
   html += VALISE.map((sec) => '<h3 class="sec-title">' + esc(sec.t) + '</h3><section class="card">' +
     vItems(sec).map((it) => '<label class="check"><input type="checkbox" data-c="' + esc(it.id) + '"' + (vState.checked[it.id] ? " checked" : "") + '><span class="t">' + esc(it.t) + "</span>" +
       (it.perso ? '<button type="button" class="x" data-x="' + esc(sec.id) + "|" + esc(it.id) + '" aria-label="Retirer ' + esc(it.t) + '">×</button>' : "<span></span>") + "</label>").join("") +
@@ -2679,6 +2787,7 @@ function rValise() {
     '<p class="err" data-err="' + esc(sec.id) + '" hidden></p></section>').join("");
   html += '<div style="text-align:center"><button type="button" class="btn ghost" id="vReset">Tout décocher</button></div><div id="vResetBox"></div>';
   app.innerHTML = html;
+  bindVSeg();
 
   app.querySelectorAll("[data-c]").forEach((c) => c.addEventListener("change", () => { vState.checked[c.dataset.c] = c.checked; if (!c.checked) delete vState.checked[c.dataset.c]; store.set(VKEY, vState); majCompte(); }));
   app.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", (e) => {
