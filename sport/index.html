@@ -384,6 +384,26 @@ body.sante-on{overflow:hidden}
 .focus-row span{flex:1}.focus-row .btn{flex:none}
 
 .an-i img.ico{width:24px;height:24px;vertical-align:middle}.an-oi img.ico{width:34px;height:34px;vertical-align:middle}.htip>span img.ico{width:22px;height:22px}
+/* ---------- grades ---------- */
+.gem{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--acc-soft);overflow:hidden}
+.gem img{width:100%;height:100%;object-fit:contain}
+.gem-e{font-size:30px;line-height:1}
+.gem.lock{background:#efe9e4}.gem.lock .gem-e{filter:grayscale(1);opacity:.45;font-weight:800;color:var(--mute);font-size:24px}
+.gem.big{width:112px;height:112px;margin:0 auto 6px}.gem.big .gem-e{font-size:60px}
+.grade-c{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}
+.grade-c.top{background:linear-gradient(135deg,#2a1b3d,#0e0a14);color:#fff}.grade-c.top small,.grade-c.top span{color:#d9cfee}
+.gc-t{flex:1;display:flex;flex-direction:column;min-width:0}
+.gc-t small{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.gc-t b{font-size:19px;margin:1px 0 2px}.gc-t span{font-size:13.5px;color:var(--mute)}
+.glist{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.gl{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:16px}
+.gl .gem{width:46px;height:46px}.gl .gem-e{font-size:24px}
+.gl.cur{background:var(--acc-soft)}
+.gl-t{display:flex;flex-direction:column}.gl-t span{font-size:13px;color:var(--mute)}
+.gl.lock .gl-t b{color:var(--mute)}
+.grade-up{text-align:center;display:flex;flex-direction:column;align-items:center;padding:18px 16px;background:linear-gradient(160deg,#fff,#ffeee7)}
+.grade-up small{font-size:11.5px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.grade-up b{font-size:19px;margin:3px 0 4px}.grade-up span{font-size:14px;color:var(--mute);max-width:300px}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -2132,11 +2152,54 @@ function miraReport(rec,msgs){
   days<66?{t:`Jour ${days} de ton habitude : en moyenne, il en faut 66 pour que le sport devienne automatique. Rater un jour ne casse rien.`,s:SRC.lally}:null,
   /Weinstein/.test(txt)?null:{t:'Une seule séance suffit déjà à améliorer l’humeur et à faire baisser l’anxiété.',s:SRC.weinstein}].filter(Boolean);
  const sci=cand[0];
+ const gu=typeof gradeUp==='function'?gradeUp(rec):null;
  openSheet(`<div class="grab"></div><div class="cannelle">${canImg(ups.length||lv.length?'fier':'bravo')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b><b style="display:block;font-size:16px">${head}</b>${sub}</div></div>
-  ${sec('Attention',warn)}${sec('Tes progrès',G.prog)}${sec('Ton corps aujourd’hui',G.corps)}${sec('Ta séance',G.seance.filter(x=>!x.w))}
+  ${gu?gradeUpHTML(gu):''}${sec('Attention',warn)}${sec('Tes progrès',G.prog)}${sec('Ton corps aujourd’hui',G.corps)}${sec('Ta séance',G.seance.filter(x=>!x.w))}
   ${msgs.length?`<div class="sec-t">J’ai adapté ta prochaine séance</div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div>`:''}
   ${sci?`<div class="card an info"><span class="an-i">${E('science')}</span><div class="an-b"><b>Le savais-tu ?</b><p>${esc(sci.t)}</p><details class="an-src"><summary>Source</summary><span>${esc(sci.s)}</span></details></div></div>`:''}
   <button class="btn" onclick="closeSheet()">Merci Mira</button>`);}
+
+/* =====================================================================
+   GRADES DE KIRA — 13 animaux, de Wormy à la panthère noire (~1 an à 3 séances/sem.)
+   - On compte les séances terminées (finies jusqu'au bout, ou 10 min et plus).
+     Les étirements de 5 min ne comptent pas (ils ne sont pas dans S.sessions).
+   - On ne redescend jamais ; une pause ne fait rien perdre.
+   - Image : img/grade-XX-nom.webp ; sans image, l'emoji s'affiche.
+   ===================================================================== */
+const GRADES=[
+ {f:'01-wormy',n:'Wormy',l:'Wormy le ver de terre',e:'🪱',at:1},
+ {f:'02-garry',n:'Garry',l:'Garry l’escargot',e:'🐌',at:2},
+ {f:'03-poussin',n:'Poussin',l:'le Poussin',e:'🐣',at:4},
+ {f:'04-pioupiou',n:'Piou Piou',l:'Piou Piou le canari',e:'🐦',at:7},
+ {f:'05-chaton',n:'Chaton',l:'le Chaton',e:'🐱',at:12},
+ {f:'06-lapin',n:'Lapin',l:'le Lapin',e:'🐰',at:18},
+ {f:'07-cannelle',n:'Cannelle',l:'Cannelle',e:'🐶',at:28},
+ {f:'08-renard',n:'Renard',l:'le Renard',e:'🦊',at:48},
+ {f:'09-phoque',n:'Phoque',l:'le Phoque',e:'🦭',at:68},
+ {f:'10-dauphin',n:'Dauphin',l:'le Dauphin',e:'🐬',at:88},
+ {f:'11-shelby',n:'Shelby',l:'Shelby',e:'🐕',at:108},
+ {f:'12-lion',n:'Lion de l’Atlas',l:'le Lion de l’Atlas',e:'🦁',at:128},
+ {f:'13-panthere',n:'Panthère noire',l:'la Panthère noire',e:'🐆',at:150}];
+const gCount=list=>(list||S.sessions).filter(s=>s.done&&(s.complete||(s.secs||0)>=600)).length;
+const gIdx=c=>{let i=-1;GRADES.forEach((g,j)=>{if(c>=g.at)i=j;});return i;};
+const gImg=(g,cls)=>`<span class="gem ${cls||''}"><img src="img/grade-${g.f}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'gem-e',textContent:'${g.e}'}))"></span>`;
+const gLeft=c=>{const i=gIdx(c),nx=GRADES[i+1];if(!nx)return 'Tu as atteint le plus haut grade. Bravo, vraiment.';const r=nx.at-c;return `Encore ${r} séance${r>1?'s':''} avant le grade ${nx.n}.`;};
+/* carte dans Progrès, juste sous les chiffres */
+function gradeCard(){const c=gCount(),i=gIdx(c);
+ if(i<0)return `<button class="card grade-c" data-a="grades"><span class="gem lock"><span class="gem-e">?</span></span><div class="gc-t"><small>Ton grade</small><b>Pas encore de grade</b><span>Ta première séance terminée te donne ton premier grade.</span></div><span class="go">›</span></button>`;
+ const g=GRADES[i];
+ return `<button class="card grade-c ${i===GRADES.length-1?'top':''}" data-a="grades">${gImg(g)}<div class="gc-t"><small>Grade ${i+1} sur ${GRADES.length}</small><b>${esc(g.n)}</b><span>${gLeft(c)}</span></div><span class="go">›</span></button>`;}
+/* liste des 13 grades : ceux pas encore atteints sont des silhouettes, sauf le prochain qui est nommé */
+function openGrades(){const c=gCount(),i=gIdx(c);
+ openSheet(`<div class="grab"></div><h2 style="margin:4px 2px 2px">Tes grades</h2><p class="hint" style="margin:0 2px 12px">Un grade de plus à chaque cap de séances terminées. On ne redescend jamais, même après une pause.</p>
+ <div class="glist">${GRADES.map((g,j)=>{const ok=j<=i,nx=j===i+1;return `<div class="gl ${ok?'':'lock'} ${j===i?'cur':''}">${ok?gImg(g):`<span class="gem lock"><span class="gem-e">${nx?g.e:'?'}</span></span>`}<div class="gl-t"><b>${ok||nx?esc(g.n):'???'}</b><span>${ok?(j===i?'Ton grade actuel':'Atteint'):`${g.at} séance${g.at>1?'s':''}`}${nx?` · encore ${g.at-c}`:''}</span></div></div>`;}).join('')}</div>
+ <button class="btn" onclick="closeSheet()">Fermer</button>`);}
+/* nouveau grade gagné avec cette séance ? (pour le compte rendu de Mira) */
+function gradeUp(rec){const all=S.sessions.filter(s=>s.done),before=gCount(all.filter(s=>s.id!==rec.id)),after=gCount(all);
+ const a=gIdx(before),b=gIdx(after);return b>a?GRADES[b]:null;}
+function gradeUpHTML(g){const c=gCount(),i=GRADES.indexOf(g);
+ return `<div class="card grade-up">${gImg(g,'big')}<small>Nouveau grade · ${i+1} sur ${GRADES.length}</small><b>Tu deviens ${esc(g.l)} !</b><span>${i===0?'Ta toute première séance terminée. Le plus dur, c’est de commencer : c’est fait.':i===GRADES.length-1?'Le plus haut grade. Une année de régularité : tu es devenue une vraie sportive.':`${c} séances terminées depuis le début. ${gLeft(c)}`}</span></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=grades]');if(b)openGrades();});
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Recettes halal riches en protéines + liste de courses =================
@@ -2533,6 +2596,7 @@ function renderProg(){
  let html=`<div class="top"><div><h1>Mes progrès</h1><div class="sub">${done.length} séance${done.length>1?'s':''} depuis le début</div></div></div>
  <div class="stats3"><div><b>${done.length}</b><small>séances</small></div><div><b>${fmtMin(totalSec)}</b><small>de sport</small></div><div><b>${streak}</b><small>semaine${streak>1?'s':''} d’affilée*</small></div></div>
  <p class="hint" style="margin:-6px 2px 12px">* semaines avec au moins 2 séances</p>`;
+ html+=gradeCard();
  html+=anCard();
  html+=chalCard();
  // minutes par semaine
