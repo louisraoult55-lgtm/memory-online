@@ -246,6 +246,9 @@ textarea.inp{min-height:90px;resize:vertical}
 .trash .it .ph{width:64px;height:64px;border-radius:8px;background:var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px}
 .trash .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .prot{font-size:13px;color:var(--muted);margin:0 2px}
+.cat.prog{border-color:var(--red)}
+.ph-t{font-size:14px;font-weight:600;line-height:1.35;margin:16px 2px 6px;color:var(--ink)}
+.ph-t .h{color:var(--red);font-variant-numeric:tabular-nums;font-weight:700}
 .band{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--hero);color:var(--hero-ink);border:0;padding:14px 16px}
 .band .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
 .band .v{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
@@ -315,7 +318,7 @@ const VOYAGE = {
       activites: [
         { heure: "Matin", texte: "Arrivée à l'aéroport, puis Didi jusqu'à l'hôtel" },
         { heure: "Midi", texte: "Installation et sieste" },
-        { heure: "14:30", texte: "La mosquée Niujie (ouverte de 8 h à 16 h) et la rue Niujie", lieu: { zh: "牛街礼拜寺", ville: "北京" } },
+        { heure: "14:30", texte: "La mosquée Niujie (ouverte de 8 h à 16 h) et la rue Niujie", lieu: { zh: "牛街礼拜寺", ville: "北京" }, phr: [["Puis-je prier ici ?", "我可以在这里做礼拜吗？", "Wǒ kěyǐ zài zhèlǐ zuò lǐbài ma?"]] },
         { heure: "18:00", texte: "Dîner (restaurant à choisir)" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 2, sem: "mardi", ville: "Pékin", titre: "La Cité interdite",
@@ -326,74 +329,74 @@ const VOYAGE = {
         { heure: "11:00", texte: "La Cité interdite (8 h 30 – 16 h 30, fermée le lundi, billets 7 jours avant)", lieu: { zh: "故宫博物院 午门", ville: "北京" } },
         { heure: "14:00", texte: "Didi jusqu'au lac Houhai (10 min)", lieu: { zh: "后海", ville: "北京" } },
         { heure: "14:15", texte: "Déjeuner (restaurant à choisir)" },
-        { heure: "15:15", texte: "Les hutongs en pousse-pousse" },
+        { heure: "15:15", texte: "Les hutongs en pousse-pousse", phr: [["Un tour des hutongs en pousse-pousse pour deux, c'est combien ?", "坐三轮车逛胡同，两个人多少钱？", "Zuò sānlúnchē guàng hútòng, liǎng ge rén duōshao qián?"]] },
         { heure: "16:30", texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés", lieu: { zh: "景山公园", ville: "北京" } },
         { heure: "18:00", texte: "Dîner (restaurant à choisir), puis retour à l'hôtel" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 3, sem: "mercredi", ville: "Pékin", titre: "La Muraille et l'opéra",
       activites: [
         { heure: "07:30", texte: "Didi jusqu'à Mutianyu (environ 1 h 30)", lieu: { zh: "慕田峪长城", ville: "北京" } },
-        { heure: "09:00", texte: "Billets et navette jusqu'aux remontées" },
+        { heure: "09:00", texte: "Billets et navette jusqu'aux remontées", phr: [["Où est la navette vers les remontées ?", "去索道的摆渡车在哪里？", "Qù suǒdào de bǎidùchē zài nǎlǐ?"], ["Nous voulons monter en télésiège et descendre en luge.", "我们想坐吊椅上去，坐滑道下来。", "Wǒmen xiǎng zuò diàoyǐ shàngqu, zuò huádào xiàlai."]] },
         { heure: "09:20", texte: "Télésiège jusqu'à la tour 6 (pas le téléphérique : il monte à la tour 14)" },
         { heure: "09:30", texte: "Balade sur la Muraille autour de la tour 6, à votre rythme" },
-        { heure: "11:00", texte: "Descente en luge (redescendre en télésiège si elle est fermée)" },
+        { heure: "11:00", texte: "Descente en luge (redescendre en télésiège si elle est fermée)", phr: [["Où est le départ de la luge ?", "滑道在哪里？", "Huádào zài nǎlǐ?"]] },
         { heure: "11:30", texte: "Déjeuner au village de Mutianyu (restaurant à choisir)" },
-        { heure: "13:45", texte: "Les sources chaudes de Jiuhua, sur la route du retour (188 yuans en semaine)", lieu: { zh: "九华山庄", ville: "北京" } },
+        { heure: "13:45", texte: "Les sources chaudes de Jiuhua, sur la route du retour (188 yuans en semaine)", lieu: { zh: "九华山庄", ville: "北京" }, phr: [["Deux entrées pour les sources chaudes, s'il vous plaît.", "请给我们两张温泉票。", "Qǐng gěi wǒmen liǎng zhāng wēnquán piào."], ["Où sont les vestiaires des femmes ?", "女更衣室在哪里？", "Nǚ gēngyīshì zài nǎlǐ?"], ["Y a-t-il des bassins privés ?", "有私人汤池吗？", "Yǒu sīrén tāngchí ma?"]] },
         { heure: "16:45", texte: "Retour vers Pékin" },
         { heure: "18:15", texte: "Dîner près du théâtre (restaurant à choisir)" },
-        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)", lieu: { zh: "梨园剧场 前门建国饭店", ville: "北京" } } ],
+        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)", lieu: { zh: "梨园剧场 前门建国饭店", ville: "北京" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Peut-on voir les acteurs se maquiller ?", "可以看演员化妆吗？", "Kěyǐ kàn yǎnyuán huàzhuāng ma?"]] } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 4, sem: "jeudi", ville: "Xi'an", titre: "En route pour Xi'an",
       activites: [
         { heure: "08:30", texte: "Le Palais d'été", lieu: { zh: "颐和园", ville: "北京" } },
         { heure: "11:15", texte: "Didi jusqu'à la gare de Pékin-Ouest (environ 40 min)", lieu: { zh: "北京西站", ville: "北京" } },
-        { heure: "12:30", texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)" },
+        { heure: "12:30", texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)", phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "19:00", texte: "Le quartier musulman le soir", lieu: { zh: "回民街", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 5, sem: "vendredi", ville: "Xi'an", titre: "La terre cuite et le spectacle Tang",
       activites: [
         { heure: "08:00", texte: "Didi jusqu'à l'armée de terre cuite (environ 1 h)", lieu: { zh: "秦始皇帝陵博物院 兵马俑", ville: "西安" } },
-        { heure: "09:00", texte: "L'armée de terre cuite (billets 7 jours avant, avec le passeport)" },
+        { heure: "09:00", texte: "L'armée de terre cuite (billets 7 jours avant, avec le passeport)", phr: [["Où est la fosse numéro 1 ?", "一号坑在哪里？", "Yī hào kēng zài nǎlǐ?"]] },
         { heure: "12:30", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "14:30", texte: "Le palais Huaqing, à 7 km", lieu: { zh: "华清宫", ville: "西安" } },
-        { heure: "18:30", texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)", lieu: { zh: "华清宫 长恨歌", ville: "西安" } },
+        { heure: "18:30", texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)", lieu: { zh: "华清宫 长恨歌", ville: "西安" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Où est l'entrée du spectacle ?", "《长恨歌》演出入口在哪里？", "《Chánghèngē》 yǎnchū rùkǒu zài nǎlǐ?"]] },
         { heure: "20:00", texte: "Retour à Xi'an (environ 1 h)" } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 6, sem: "samedi", ville: "Xi'an", titre: "La séance photo en costume",
       activites: [
-        { heure: "09:00", texte: "Costume Tang, coiffure et maquillage dans un studio près de la Grande Pagode (80 à 150 yuans ; jamais avec un rabatteur)" },
+        { heure: "09:00", texte: "Costume Tang, coiffure et maquillage dans un studio près de la Grande Pagode (80 à 150 yuans ; jamais avec un rabatteur)", phr: [["Nous avons réservé une séance photo en costume de style Tang.", "我们预约了唐风汉服写真。", "Wǒmen yùyuē le Tángfēng Hànfú xiězhēn."], ["Le maquillage et la coiffure sont-ils compris ?", "包含化妆和发型吗？", "Bāohán huàzhuāng hé fàxíng ma?"], ["Combien de photos retouchées sont comprises ?", "包含几张精修照片？", "Bāohán jǐ zhāng jīngxiū zhàopiàn?"]] },
         { heure: "10:30", texte: "Les photos autour de la Grande Pagode de l'oie sauvage", lieu: { zh: "大雁塔", ville: "西安" } },
         { heure: "12:30", texte: "Déjeuner (restaurant à choisir)" },
-        { heure: "14:30", texte: "La Grande Mosquée (ouverte de 8 h à 19 h)", lieu: { zh: "化觉巷清真大寺", ville: "西安" } },
-        { heure: "16:00", texte: "Rue Shuyuanmen : faire graver le sceau à nos deux prénoms", lieu: { zh: "书院门", ville: "西安" } },
+        { heure: "14:30", texte: "La Grande Mosquée (ouverte de 8 h à 19 h)", lieu: { zh: "化觉巷清真大寺", ville: "西安" }, phr: [["Puis-je prier ici ?", "我可以在这里做礼拜吗？", "Wǒ kěyǐ zài zhèlǐ zuò lǐbài ma?"]] },
+        { heure: "16:00", texte: "Rue Shuyuanmen : faire graver le sceau à nos deux prénoms", lieu: { zh: "书院门", ville: "西安" }, phr: [["Pouvez-vous traduire nos prénoms en chinois et les graver sur un sceau ?", "能把我们的名字翻译成中文，刻在印章上吗？", "Néng bǎ wǒmen de míngzi fānyì chéng Zhōngwén, kè zài yìnzhāng shang ma?"], ["Combien de temps faut-il ?", "要多长时间？", "Yào duō cháng shíjiān?"]] },
         { heure: "17:30", texte: "Datang Everbright City : les lumières s'allument vers 17 h 45, spectacles de 19 h 30 à 21 h", lieu: { zh: "大唐不夜城", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 7, sem: "dimanche", ville: "Chengdu", titre: "L'opéra des visages",
       activites: [
-        { heure: "09:00", texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" } },
+        { heure: "09:00", texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "Après-midi", texte: "Repos" },
-        { heure: "20:00", texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)", lieu: { zh: "蜀风雅韵 文化公园", ville: "成都" } } ],
+        { heure: "20:00", texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)", lieu: { zh: "蜀风雅韵 文化公园", ville: "成都" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."]] } ],
       hotel: { nom: "Chunxi Road ou Taikoo Li (à réserver)" } },
     { n: 8, sem: "lundi", ville: "Chengdu → Shanghai", titre: "Les pandas",
       activites: [
         { heure: "07:30", texte: "Didi jusqu'à la base des pandas (25 à 35 min)", lieu: { zh: "成都大熊猫繁育研究基地", ville: "成都" } },
-        { heure: "08:00", texte: "Les pandas dès l'ouverture (8 h en hiver) : actifs jusqu'à 10 h 30, pandas roux, nurserie" },
+        { heure: "08:00", texte: "Les pandas dès l'ouverture (8 h en hiver) : actifs jusqu'à 10 h 30, pandas roux, nurserie", phr: [["Où est la nurserie des bébés pandas ?", "月亮产房在哪里？", "Yuèliang chǎnfáng zài nǎlǐ?"], ["Où sont les pandas roux ?", "小熊猫在哪里？", "Xiǎo xióngmāo zài nǎlǐ?"]] },
         { heure: "11:00", texte: "Retour à l'hôtel pour les bagages" },
         { heure: "11:45", texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30", lieu: { zh: "成都双流国际机场", ville: "成都" } },
         { heure: "18:30", texte: "Le Bund illuminé (allumage vers 18 h)", lieu: { zh: "外滩", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 9, sem: "mardi", ville: "Shanghai", titre: "Shanghai d'en haut",
       activites: [
-        { heure: "09:00", texte: "Commander la qipao chez un tailleur" },
-        { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" } },
+        { heure: "09:00", texte: "Commander la qipao chez un tailleur", phr: [["Je voudrais faire faire une qipao sur mesure.", "我想定做一件旗袍。", "Wǒ xiǎng dìngzuò yí jiàn qípáo."], ["Quand sera-t-elle prête ?", "什么时候可以做好？", "Shénme shíhou kěyǐ zuò hǎo?"], ["Pouvez-vous l'envoyer à cette adresse ?", "可以寄到这个地址吗？", "Kěyǐ jì dào zhège dìzhǐ ma?"]] },
+        { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" }, phr: [["Deux billets, s'il vous plaît. Voici nos passeports.", "请给我们两张票，这是我们的护照。", "Qǐng gěi wǒmen liǎng zhāng piào, zhè shì wǒmen de hùzhào."]] },
         { heure: "16:15", texte: "La Shanghai Tower : coucher du soleil vers 16 h 55, puis la vue de nuit", lieu: { zh: "上海中心大厦", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 10, sem: "mercredi", ville: "Wuzhen", titre: "Le village sur l'eau",
       activites: [
         { heure: "09:00", texte: "Le jardin Yu (9 h – 16 h 30, fermé le lundi)", lieu: { zh: "豫园", ville: "上海" } },
         { heure: "11:30", texte: "Récupérer la qipao" },
-        { heure: "13:30", texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" } },
-        { heure: "17:30", texte: "Xizha illuminé (ouvert jusqu'à 22 h)", lieu: { zh: "乌镇西栅", ville: "桐乡" } } ],
+        { heure: "13:30", texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
+        { heure: "17:30", texte: "Xizha illuminé (ouvert jusqu'à 22 h)", lieu: { zh: "乌镇西栅", ville: "桐乡" }, phr: [["Nous dormons dans un hôtel à l'intérieur de Xizha.", "我们住在西栅景区里面的酒店。", "Wǒmen zhù zài Xīzhà jǐngqū lǐmiàn de jiǔdiàn."]] } ],
       hotel: { nom: "Dans le quartier de Xizha (à réserver)" } },
     { n: 11, sem: "jeudi", ville: "Shenzhen", titre: "La ville du futur",
       activites: [
@@ -409,7 +412,7 @@ const VOYAGE = {
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
     { n: 13, sem: "samedi", ville: "Shenzhen", titre: "Les robots",
       activites: [
-        { heure: "10:00", texte: "Le centre de robots Unitree, centre commercial Uniworld à Longhua (gratuit)", lieu: { zh: "壹方天地", ville: "深圳" } },
+        { heure: "10:00", texte: "Le centre de robots Unitree, centre commercial Uniworld à Longhua (gratuit)", lieu: { zh: "壹方天地", ville: "深圳" }, phr: [["Peut-on essayer le chien robot ?", "可以试一下机器狗吗？", "Kěyǐ shì yíxià jīqìgǒu ma?"]] },
         { heure: "14:00", texte: "La boutique de robots d'UpperHills, à Futian", lieu: { zh: "深业上城", ville: "深圳" } },
         { heure: "16:00", texte: "Le grand magasin DJI, OCT Harbour (10 h – 22 h 30 le samedi)", lieu: { zh: "大疆旗舰店 欢乐港湾", ville: "深圳" } },
         { heure: "19:00", texte: "Shenzhen vue d'en haut, depuis la tour Ping An", lieu: { zh: "平安金融中心", ville: "深圳" } } ],
@@ -417,13 +420,13 @@ const VOYAGE = {
     { n: 14, sem: "dimanche", ville: "Zhuhai", titre: "L'aquarium géant",
       activites: [
         { heure: "08:15", texte: "Bus par le pont Shenzhen–Zhongshan jusqu'à Hengqin (1 h 30 à 2 h)" },
-        { heure: "10:00", texte: "L'aquarium Chimelong (10 h – 21 h) : pas de nourriture de l'extérieur", lieu: { zh: "珠海长隆海洋王国", ville: "珠海" } },
+        { heure: "10:00", texte: "L'aquarium Chimelong (10 h – 21 h) : pas de nourriture de l'extérieur", lieu: { zh: "珠海长隆海洋王国", ville: "珠海" }, phr: [["Où voit-on les requins-baleines ?", "鲸鲨馆在哪里？", "Jīngshā guǎn zài nǎlǐ?"], ["Où regarde-t-on le spectacle du soir ?", "晚上的烟花表演在哪里看？", "Wǎnshang de yānhuā biǎoyǎn zài nǎlǐ kàn?"]] },
         { heure: "19:00", texte: "La parade de nuit" },
         { heure: "20:00", texte: "Le grand spectacle : feux d'artifice, flammes sur l'eau et drones" } ],
       hotel: { nom: "Hôtel Chimelong, à Hengqin (à réserver)" } },
     { n: 15, sem: "lundi", ville: "Hong Kong", titre: "Le grand final",
       activites: [
-        { heure: "09:30", texte: "Taxi jusqu'au port du pont Hong Kong–Zhuhai–Macao", lieu: { zh: "港珠澳大桥珠海公路口岸", ville: "珠海" } },
+        { heure: "09:30", texte: "Taxi jusqu'au port du pont Hong Kong–Zhuhai–Macao", lieu: { zh: "港珠澳大桥珠海公路口岸", ville: "珠海" }, phr: [["Où prend-on le bus pour Hong Kong ?", "去香港的穿梭巴士在哪里坐？", "Qù Xiānggǎng de chuānsuō bāshì zài nǎlǐ zuò?"]] },
         { heure: "10:30", texte: "Bus doré du pont (45 à 55 min), deux contrôles de frontière" },
         { heure: "12:30", texte: "Déjeuner à l'Islamic Centre Canteen, Wan Chai (dim sum halal, souvent le midi seulement)", lieu: { zh: "Islamic Centre Canteen, 40 Oi Kwan Road, Wan Chai", ville: "Hong Kong" } },
         { heure: "17:00", texte: "Peak Tram, puis Victoria Peak : coucher du soleil vers 17 h 40 et vue de nuit", lieu: { zh: "山顶缆车 花园道总站", ville: "香港" } },
@@ -449,180 +452,70 @@ const P = (fr, zh, py) => ({ fr, zh, py });
 const CATS = [
   { id: "halal", zh: "清真", t: "Halal", titre: "Manger halal", items: [
     P("Je suis musulmane, je mange seulement halal.", "我是穆斯林，只吃清真食品。", "Wǒ shì Mùsīlín, zhǐ chī qīngzhēn shípǐn."),
-    P("Ce restaurant est-il halal ?", "这家餐厅是清真的吗？", "Zhè jiā cāntīng shì qīngzhēn de ma?"),
     P("Y a-t-il un restaurant halal près d'ici ?", "附近有清真餐厅吗？", "Fùjìn yǒu qīngzhēn cāntīng ma?"),
-    P("Nous ne mangeons pas de porc.", "我们不吃猪肉。", "Wǒmen bù chī zhūròu."),
+    P("Ce restaurant est-il halal ?", "这家餐厅是清真的吗？", "Zhè jiā cāntīng shì qīngzhēn de ma?"),
     P("Sans porc, sans saindoux, sans alcool, même pour la cuisson.", "请不要放猪肉、猪油、料酒或任何酒。", "Qǐng búyào fàng zhūròu, zhūyóu, liàojiǔ huò rènhé jiǔ."),
-    P("Y a-t-il du porc dans ce plat ?", "这道菜里有猪肉吗？", "Zhè dào cài lǐ yǒu zhūròu ma?"),
-    P("Le bouillon est-il fait avec des os de porc ?", "汤是用猪骨熬的吗？", "Tāng shì yòng zhūgǔ áo de ma?"),
-    P("C'est du bœuf, de l'agneau ou du poulet ?", "这是牛肉、羊肉还是鸡肉？", "Zhè shì niúròu, yángròu háishi jīròu?"),
-    P("Faites-nous un plat de légumes, sans viande.", "请给我们做素菜，不要放肉。", "Qǐng gěi wǒmen zuò sùcài, búyào fàng ròu."),
     P("Où est la mosquée la plus proche ?", "最近的清真寺在哪里？", "Zuìjìn de qīngzhēnsì zài nǎlǐ?")
   ]},
   { id: "resto", zh: "点菜", t: "Restaurant", titre: "Au restaurant", items: [
     P("Nous sommes deux.", "我们两个人。", "Wǒmen liǎng ge rén."),
-    P("Le menu, s'il vous plaît.", "请给我们菜单。", "Qǐng gěi wǒmen càidān."),
     P("Avez-vous un menu avec des photos ?", "有图片菜单吗？", "Yǒu túpiàn càidān ma?"),
-    P("Qu'est-ce que vous nous conseillez ?", "有什么推荐的菜？", "Yǒu shénme tuījiàn de cài?"),
     P("Je voudrais ça.", "我要这个。", "Wǒ yào zhège."),
-    P("Pas épicé, s'il vous plaît.", "请不要辣。", "Qǐng búyào là."),
-    P("Juste un peu épicé.", "微辣就好。", "Wēi là jiù hǎo."),
-    P("Sans coriandre.", "不要香菜。", "Búyào xiāngcài."),
-    P("Un bol de riz, s'il vous plaît.", "请给我一碗米饭。", "Qǐng gěi wǒ yì wǎn mǐfàn."),
-    P("Une bouteille d'eau, s'il vous plaît.", "请给我一瓶水。", "Qǐng gěi wǒ yì píng shuǐ."),
-    P("Avez-vous de l'eau froide ?", "有冰水吗？", "Yǒu bīng shuǐ ma?"),
-    P("Avez-vous une fourchette ?", "有叉子吗？", "Yǒu chāzi ma?"),
-    P("C'est très bon !", "很好吃！", "Hěn hǎochī!"),
-    P("À emporter, s'il vous plaît.", "请帮我们打包。", "Qǐng bāng wǒmen dǎbāo."),
-    P("L'addition, s'il vous plaît.", "请结账。", "Qǐng jiézhàng."),
-    P("Nous avons déjà payé.", "我们已经付过了。", "Wǒmen yǐjīng fù guo le.")
+    P("Pas épicé, s'il vous plaît.", "请不要辣。", "Qǐng búyào là.")
   ]},
-  { id: "adresses", zh: "地址", t: "Adresses", titre: "Mes adresses", special: "adresses", items: [] },
   { id: "taxi", zh: "打车", t: "Taxi, métro", titre: "Taxi et métro", items: [
     P("Emmenez-nous à cette adresse, s'il vous plaît.", "请带我们去这个地址。", "Qǐng dài wǒmen qù zhège dìzhǐ."),
-    P("Nous allons à la gare TGV.", "我们要去高铁站。", "Wǒmen yào qù gāotiězhàn."),
-    P("Nous allons à l'aéroport.", "我们要去机场。", "Wǒmen yào qù jīchǎng."),
-    P("Combien ça coûte environ ?", "大概多少钱？", "Dàgài duōshao qián?"),
-    P("Combien de temps faut-il ?", "要多长时间？", "Yào duō cháng shíjiān?"),
-    P("Mettez le compteur, s'il vous plaît.", "请打表。", "Qǐng dǎbiǎo."),
-    P("Roulez plus doucement, s'il vous plaît.", "请开慢一点。", "Qǐng kāi màn yìdiǎn."),
-    P("Arrêtez-vous ici, s'il vous plaît.", "请在这里停车。", "Qǐng zài zhèlǐ tíngchē."),
-    P("Attendez-nous ici, s'il vous plaît.", "请在这里等我们。", "Qǐng zài zhèlǐ děng wǒmen."),
-    P("Où est la station de métro ?", "地铁站在哪里？", "Dìtiězhàn zài nǎlǐ?"),
-    P("Ce métro ou ce bus va-t-il ici ?", "这车去这里吗？", "Zhè chē qù zhèlǐ ma?"),
-    P("Où devons-nous descendre ?", "我们应该在哪儿下车？", "Wǒmen yīnggāi zài nǎr xià chē?")
+    P("Je ne parle pas chinois, envoyez-moi un message écrit, s'il vous plaît.", "我不会说中文，请给我发文字消息。", "Wǒ bú huì shuō Zhōngwén, qǐng gěi wǒ fā wénzì xiāoxi."),
+    P("Ouvrez le coffre, s'il vous plaît.", "请打开后备箱。", "Qǐng dǎkāi hòubèixiāng."),
+    P("Arrêtez-vous ici, s'il vous plaît.", "请在这里停车。", "Qǐng zài zhèlǐ tíngchē.")
   ]},
-  { id: "direction", zh: "方向", t: "Directions", titre: "Trouver son chemin", items: [
-    P("C'est par où ?", "往哪边走？", "Wǎng nǎ biān zǒu?"),
-    P("C'est loin d'ici ?", "离这里远吗？", "Lí zhèlǐ yuǎn ma?"),
-    P("On peut y aller à pied ?", "走路能到吗？", "Zǒulù néng dào ma?"),
-    P("Nous sommes perdus.", "我们迷路了。", "Wǒmen mílù le."),
-    P("Pouvez-vous nous montrer sur la carte ?", "能在地图上指给我们看吗？", "Néng zài dìtú shang zhǐ gěi wǒmen kàn ma?"),
-    P("Montrez-moi la direction, s'il vous plaît.", "请给我指一下方向。", "Qǐng gěi wǒ zhǐ yíxià fāngxiàng."),
-    P("À gauche", "左边", "zuǒbian"),
-    P("À droite", "右边", "yòubian"),
-    P("Tout droit", "一直走", "yìzhí zǒu"),
-    P("Ici", "这里", "zhèlǐ"),
-    P("Là-bas", "那里", "nàlǐ")
-  ]},
-  { id: "train", zh: "高铁", t: "Train", titre: "Train et gare", items: [
-    P("Où est la gare TGV ?", "高铁站在哪里？", "Gāotiězhàn zài nǎlǐ?"),
-    P("Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."),
-    P("Où est le guichet ?", "售票处在哪里？", "Shòupiàochù zài nǎlǐ?"),
-    P("Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"),
-    P("Ce train va-t-il ici ?", "这趟车去这里吗？", "Zhè tàng chē qù zhèlǐ ma?"),
-    P("Où est notre voiture ?", "我们的车厢在哪里？", "Wǒmen de chēxiāng zài nǎlǐ?"),
-    P("Ce sont nos places.", "这是我们的座位。", "Zhè shì wǒmen de zuòwèi."),
-    P("Le train est-il en retard ?", "火车晚点了吗？", "Huǒchē wǎndiǎn le ma?"),
-    P("Où est la consigne à bagages ?", "行李寄存在哪里？", "Xíngli jìcún zài nǎlǐ?")
+  { id: "adresses", zh: "地址", t: "Adresses", titre: "Mes adresses", special: "adresses", items: [] },
+  { id: "achats", zh: "购物", t: "Achats", titre: "Achats", items: [
+    P("Combien ça coûte ?", "多少钱？", "Duōshao qián?"),
+    P("Vous pouvez faire un peu moins cher ?", "可以便宜一点吗？", "Kěyǐ piányi yìdiǎn ma?"),
+    P("Je regarde seulement.", "我只是看看。", "Wǒ zhǐshì kànkan."),
+    P("Je paie avec Alipay : scannez mon code, s'il vous plaît.", "我用支付宝，请扫我的付款码。", "Wǒ yòng Zhīfùbǎo, qǐng sǎo wǒ de fùkuǎnmǎ.")
   ]},
   { id: "hotel", zh: "酒店", t: "Hôtel", titre: "À l'hôtel", items: [
-    P("Nous avons une réservation.", "我们有预订。", "Wǒmen yǒu yùdìng."),
-    P("Voici nos passeports.", "这是我们的护照。", "Zhè shì wǒmen de hùzhào."),
-    P("À quelle heure est le petit-déjeuner ?", "早餐几点？", "Zǎocān jǐ diǎn?"),
+    P("Nous avons une réservation, voici nos passeports.", "我们有预订，这是我们的护照。", "Wǒmen yǒu yùdìng, zhè shì wǒmen de hùzhào."),
     P("Quel est le mot de passe du wifi ?", "WiFi密码是多少？", "WiFi mìmǎ shì duōshao?"),
-    P("Il n'y a pas d'eau chaude.", "没有热水。", "Méiyǒu rèshuǐ."),
-    P("La climatisation ne marche pas.", "空调坏了。", "Kōngtiáo huài le."),
-    P("Deux serviettes de plus, s'il vous plaît.", "请再给我们两条毛巾。", "Qǐng zài gěi wǒmen liǎng tiáo máojīn."),
-    P("Pouvez-vous nettoyer la chambre ?", "房间可以打扫一下吗？", "Fángjiān kěyǐ dǎsǎo yíxià ma?"),
-    P("Pouvez-vous garder nos bagages ?", "可以寄存行李吗？", "Kěyǐ jìcún xíngli ma?"),
-    P("Pouvez-vous nous appeler un taxi ?", "能帮我们叫一辆出租车吗？", "Néng bāng wǒmen jiào yí liàng chūzūchē ma?"),
-    P("À quelle heure faut-il quitter la chambre ?", "几点退房？", "Jǐ diǎn tuìfáng?"),
-    P("Nous voudrions libérer la chambre.", "我们要退房。", "Wǒmen yào tuìfáng.")
+    P("Pouvez-vous garder nos bagages ?", "可以寄存行李吗？", "Kěyǐ jìcún xíngli ma?")
   ]},
-  { id: "achats", zh: "购物", t: "Achats", titre: "Achats et marchandage", items: [
-    P("Combien ça coûte ?", "多少钱？", "Duōshao qián?"),
-    P("C'est trop cher.", "太贵了。", "Tài guì le."),
-    P("Vous pouvez faire un peu moins cher ?", "可以便宜一点吗？", "Kěyǐ piányi yìdiǎn ma?"),
-    P("Si j'en prends deux, c'est combien ?", "买两个多少钱？", "Mǎi liǎng ge duōshao qián?"),
-    P("Tapez le prix sur la calculatrice, s'il vous plaît.", "请在计算器上打出价格。", "Qǐng zài jìsuànqì shang dǎ chū jiàgé."),
-    P("Je regarde seulement.", "我只是看看。", "Wǒ zhǐshì kànkan."),
-    P("Je le prends.", "我要了。", "Wǒ yào le."),
-    P("Avez-vous une autre taille ?", "有别的尺码吗？", "Yǒu biéde chǐmǎ ma?"),
-    P("Avez-vous une autre couleur ?", "有别的颜色吗？", "Yǒu biéde yánsè ma?"),
-    P("Je peux payer avec Alipay ?", "可以用支付宝吗？", "Kěyǐ yòng Zhīfùbǎo ma?"),
-    P("Je peux payer par carte ?", "可以刷卡吗？", "Kěyǐ shuākǎ ma?"),
-    P("Je peux payer en espèces ?", "可以用现金吗？", "Kěyǐ yòng xiànjīn ma?"),
-    P("Un sac, s'il vous plaît.", "请给我一个袋子。", "Qǐng gěi wǒ yí ge dàizi.")
+  { id: "visites", zh: "景点", t: "Visites", titre: "Visites et spectacles", items: [
+    P("Nous avons réservé en ligne avec nos passeports.", "我们用护照在网上预约了。", "Wǒmen yòng hùzhào zài wǎngshàng yùyuē le."),
+    P("Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."),
+    P("Y a-t-il un ascenseur ?", "有电梯吗？", "Yǒu diàntī ma?"),
+    P("Y a-t-il un chemin sans escaliers ?", "有没有不用爬楼梯的路？", "Yǒu méiyǒu búyòng pá lóutī de lù?")
   ]},
-  { id: "chiffres", zh: "数字", t: "Chiffres", titre: "Chiffres et prix", special: "chiffres", items: [
-    P("1", "一", "yī"), P("2", "二", "èr"), P("3", "三", "sān"), P("4", "四", "sì"), P("5", "五", "wǔ"),
-    P("6", "六", "liù"), P("7", "七", "qī"), P("8", "八", "bā"), P("9", "九", "jiǔ"), P("10", "十", "shí"),
-    P("20", "二十", "èrshí"), P("50", "五十", "wǔshí"), P("100", "一百", "yìbǎi"), P("200", "两百", "liǎngbǎi"), P("1000", "一千", "yìqiān"),
-    P("Yuan", "块", "kuài")
+  { id: "train", zh: "高铁", t: "Train", titre: "Train et gare", items: [
+    P("Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."),
+    P("Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?")
   ]},
-  { id: "visites", zh: "景点", t: "Visites", titre: "Visites et billets", items: [
-    P("Deux billets, s'il vous plaît.", "请给我们两张票。", "Qǐng gěi wǒmen liǎng zhāng piào."),
-    P("Combien coûte l'entrée ?", "门票多少钱？", "Ménpiào duōshao qián?"),
-    P("Faut-il réserver à l'avance ?", "需要提前预约吗？", "Xūyào tíqián yùyuē ma?"),
-    P("Nous avons réservé avec nos passeports.", "我们用护照预约了。", "Wǒmen yòng hùzhào yùyuē le."),
-    P("À quelle heure ça ouvre ?", "几点开门？", "Jǐ diǎn kāimén?"),
-    P("À quelle heure ça ferme ?", "几点关门？", "Jǐ diǎn guānmén?"),
-    P("Où est l'entrée ?", "入口在哪里？", "Rùkǒu zài nǎlǐ?"),
-    P("Où est la sortie ?", "出口在哪里？", "Chūkǒu zài nǎlǐ?"),
-    P("Peut-on prendre des photos ici ?", "这里可以拍照吗？", "Zhèlǐ kěyǐ pāizhào ma?")
-  ]},
-  { id: "besoins", zh: "方便", t: "Besoins", titre: "Toilettes, eau, recharge", items: [
+  { id: "besoins", zh: "方便", t: "Besoins", titre: "Toilettes et recharge", items: [
     P("Où sont les toilettes ?", "洗手间在哪里？", "Xǐshǒujiān zài nǎlǐ?"),
     P("Y a-t-il des toilettes assises ?", "有坐式马桶吗？", "Yǒu zuòshì mǎtǒng ma?"),
-    P("Y a-t-il du papier toilette ?", "有卫生纸吗？", "Yǒu wèishēngzhǐ ma?"),
-    P("Où peut-on acheter de l'eau ?", "哪里可以买水？", "Nǎlǐ kěyǐ mǎi shuǐ?"),
-    P("Y a-t-il un supermarché près d'ici ?", "附近有超市吗？", "Fùjìn yǒu chāoshì ma?"),
-    P("Où peut-on louer une batterie externe ?", "哪里可以借充电宝？", "Nǎlǐ kěyǐ jiè chōngdiànbǎo?"),
-    P("Où peut-on recharger le téléphone ?", "哪里可以给手机充电？", "Nǎlǐ kěyǐ gěi shǒujī chōngdiàn?"),
-    P("Y a-t-il le wifi ici ?", "这里有WiFi吗？", "Zhèlǐ yǒu WiFi ma?"),
-    P("Y a-t-il un distributeur de billets près d'ici ?", "附近有取款机吗？", "Fùjìn yǒu qǔkuǎnjī ma?")
-  ]},
-  { id: "rencontres", zh: "聊天", t: "Rencontres", titre: "Parler avec les gens", items: [
-    P("Nous sommes en voyage.", "我们是来旅游的。", "Wǒmen shì lái lǚyóu de."),
-    P("Je suis Belge.", "我是比利时人。", "Wǒ shì Bǐlìshírén."),
-    P("Je suis Français.", "我是法国人。", "Wǒ shì Fǎguórén."),
-    P("C'est ma copine.", "这是我女朋友。", "Zhè shì wǒ nǚpéngyou."),
-    P("C'est mon copain.", "这是我男朋友。", "Zhè shì wǒ nánpéngyou."),
-    P("La Chine est très belle.", "中国很漂亮。", "Zhōngguó hěn piàoliang."),
-    P("Pouvez-vous nous prendre en photo ?", "能帮我们拍张照片吗？", "Néng bāng wǒmen pāi zhāng zhàopiàn ma?"),
-    P("Je peux vous prendre en photo ?", "我可以给你拍照吗？", "Wǒ kěyǐ gěi nǐ pāizhào ma?"),
-    P("Je peux caresser votre chien ?", "我可以摸摸你的狗吗？", "Wǒ kěyǐ mōmo nǐ de gǒu ma?"),
-    P("Merci pour votre aide.", "谢谢你的帮助。", "Xièxie nǐ de bāngzhù.")
-  ]},
-  { id: "bases", zh: "你好", t: "Les bases", titre: "Les bases", items: [
-    P("Bonjour", "你好", "Nǐ hǎo"),
-    P("Merci", "谢谢", "Xièxie"),
-    P("Merci beaucoup", "非常感谢", "Fēicháng gǎnxiè"),
-    P("Pardon, désolé", "对不起", "Duìbuqǐ"),
-    P("Excusez-moi, une question…", "请问……", "Qǐngwèn…"),
-    P("Oui, c'est ça", "对", "Duì"),
-    P("Non", "不是", "Bú shì"),
-    P("Pas de problème", "没问题", "Méi wèntí"),
-    P("Je ne comprends pas.", "我听不懂。", "Wǒ tīng bu dǒng."),
-    P("Je ne parle pas chinois.", "我不会说中文。", "Wǒ bú huì shuō Zhōngwén."),
-    P("Vous parlez anglais ?", "你会说英语吗？", "Nǐ huì shuō Yīngyǔ ma?"),
-    P("Pouvez-vous l'écrire ?", "能写下来吗？", "Néng xiě xiàlai ma?"),
-    P("Plus lentement, s'il vous plaît.", "请说慢一点。", "Qǐng shuō màn yìdiǎn."),
-    P("Au revoir", "再见", "Zàijiàn")
+    P("Où peut-on louer une batterie externe ?", "哪里可以借充电宝？", "Nǎlǐ kěyǐ jiè chōngdiànbǎo?")
   ]},
   { id: "sante", zh: "药店", t: "Santé", titre: "Santé et pharmacie", items: [
-    P("Y a-t-il une pharmacie près d'ici ?", "请问附近有药店吗？", "Qǐngwèn fùjìn yǒu yàodiàn ma?"),
+    P("Y a-t-il une pharmacie près d'ici ?", "附近有药店吗？", "Fùjìn yǒu yàodiàn ma?"),
     P("Je ne me sens pas bien.", "我不舒服。", "Wǒ bù shūfu."),
-    P("J'ai mal à la tête.", "我头疼。", "Wǒ tóuténg."),
-    P("J'ai mal au ventre.", "我肚子疼。", "Wǒ dùzi téng."),
-    P("J'ai mal à la gorge.", "我嗓子疼。", "Wǒ sǎngzi téng."),
-    P("J'ai de la fièvre.", "我发烧了。", "Wǒ fāshāo le."),
-    P("J'ai la diarrhée.", "我拉肚子。", "Wǒ lā dùzi."),
+    P("J'ai le mal des transports, avez-vous un médicament ?", "我晕车，有晕车药吗？", "Wǒ yùnchē, yǒu yùnchēyào ma?"),
     P("J'ai des règles douloureuses.", "我痛经。", "Wǒ tòngjīng."),
-    P("J'ai besoin de serviettes hygiéniques.", "我需要卫生巾。", "Wǒ xūyào wèishēngjīn."),
-    P("J'ai besoin de voir un médecin.", "我需要看医生。", "Wǒ xūyào kàn yīshēng."),
-    P("Où est l'hôpital le plus proche ?", "最近的医院在哪里？", "Zuìjìn de yīyuàn zài nǎlǐ?")
+    P("J'ai besoin de voir un médecin.", "我需要看医生。", "Wǒ xūyào kàn yīshēng.")
   ]},
   { id: "urgences", zh: "求助", t: "Urgences", titre: "Problèmes et urgences", special: "urgences", items: [
     P("Aidez-moi, s'il vous plaît.", "请帮帮我。", "Qǐng bāngbang wǒ."),
     P("Appelez la police !", "请报警！", "Qǐng bàojǐng!"),
     P("Appelez une ambulance !", "请叫救护车！", "Qǐng jiào jiùhùchē!"),
     P("J'ai perdu mon passeport.", "我的护照丢了。", "Wǒ de hùzhào diū le."),
-    P("J'ai perdu mon téléphone.", "我的手机丢了。", "Wǒ de shǒujī diū le."),
-    P("On m'a volé mon téléphone.", "我的手机被偷了。", "Wǒ de shǒujī bèi tōu le."),
-    P("Où est l'ambassade de France ?", "法国大使馆在哪里？", "Fǎguó dàshǐguǎn zài nǎlǐ?"),
-    P("Où est l'ambassade de Belgique ?", "比利时大使馆在哪里？", "Bǐlìshí dàshǐguǎn zài nǎlǐ?")
+    P("On m'a volé mon téléphone.", "我的手机被偷了。", "Wǒ de shǒujī bèi tōu le.")
+  ]},
+  { id: "bases", zh: "你好", t: "Les bases", titre: "Les bases", items: [
+    P("Bonjour", "你好", "Nǐ hǎo"),
+    P("Merci", "谢谢", "Xièxie"),
+    P("Non merci, pas besoin.", "不用了，谢谢。", "Búyòng le, xièxie."),
+    P("Je ne parle pas chinois.", "我不会说中文。", "Wǒ bú huì shuō Zhōngwén."),
+    P("Écrivez sur mon téléphone, s'il vous plaît.", "请在我手机上打字。", "Qǐng zài wǒ shǒujī shang dǎzì.")
   ]}
 ];
 const AMBASSADES = [
@@ -704,6 +597,13 @@ async function copier(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; }
 }
 app.addEventListener("click", async (e) => {
+  const ph = e.target.closest("[data-phr]");
+  if (ph && app.contains(ph)) {
+    const v = ph.dataset.phr, i = v.lastIndexOf("#"), { x } = actDe(v.slice(0, i));
+    const p = x && phrasesAct(x)[+v.slice(i + 1)];
+    if (p) cartePhrase(p);
+    return;
+  }
   const t = e.target.closest(".act-btn,[data-copy],[data-montrer],[data-voir],[data-rmb],[data-swap]");
   if (!t || !app.contains(t)) return;
   const li = t.closest("li.act");
@@ -791,6 +691,20 @@ const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const JOURS = (VOYAGE.jours || []).filter((j) => j && Number.isInteger(j.n) && j.n >= 0).slice().sort((a, b) => a.n - b.n)
   .map((j) => Object.assign({}, j, { date: DEP ? isoOf(plus(DEP, j.n)) : "" }));
 const NMAX = JOURS.length ? JOURS[JOURS.length - 1].n : 0;
+/* Phrases liées à une activité : « Où se trouve ce lieu ? » (à partir du nom chinois) + celles prévues pour l'activité. */
+function phrasesAct(x) {
+  const out = [];
+  if (x && x.lieu && x.lieu.zh && !/[A-Za-z]/.test(x.lieu.zh)) out.push({ fr: "Excusez-moi, où se trouve ce lieu ?", zh: "请问，" + x.lieu.zh.split(" ")[0] + "在哪里？", py: "" });
+  ((x && x.phr) || []).forEach((t) => { if (Array.isArray(t) && t[1]) out.push({ fr: t[0], zh: t[1], py: t[2] || "" }); });
+  return out;
+}
+{
+  const vus = new Set(ALL_PHRASES.map((o) => o.p.zh));
+  JOURS.forEach((j) => (j.activites || []).forEach((x) => ((x && x.phr) || []).forEach((t) => {
+    if (!Array.isArray(t) || !t[1] || vus.has(t[1])) return;
+    vus.add(t[1]); ALL_PHRASES.push({ p: { fr: t[0], zh: t[1], py: t[2] || "" }, cat: { id: "programme" } });
+  })));
+}
 const RET = DEP ? plus(DEP, NMAX) : null;
 
 function phase() {
@@ -1291,6 +1205,9 @@ function actsHtml(j) {
       '<a class="pl-b main" href="' + esc(mapsUrl(lieu)) + '" target="_blank" rel="noopener">Itinéraire dans Plans</a>' +
       '<button type="button" class="pl-b" data-copy="' + esc(lieu.zh) + '">Copier pour Didi</button>' +
       '<button type="button" class="pl-b" data-montrer="' + esc(k) + '">Montrer au chauffeur</button></div></div>';
+    const phs = phrasesAct(x);
+    if (phs.length) pnl += '<div class="pl-sec"><div class="pl-t">Phrases à montrer</div><div class="list">' +
+      phs.map((ph, pi) => '<button type="button" class="row" data-phr="' + esc(k) + "#" + pi + '"><span class="fr">' + esc(ph.fr) + '<span class="zh" lang="zh-CN">' + esc(ph.zh) + '</span></span><span class="go" aria-hidden="true">›</span></button>').join("") + "</div></div>";
     pnl += '<div class="pl-sec"><div class="pl-t">Billet</div><div class="pl-btns">' +
       (nb ? '<button type="button" class="pl-b main" data-voir="' + esc(k) + '">Voir le billet' + (nb > 1 ? " (" + nb + " pages)" : "") + "</button>" : "") +
       (nb < 6 ? '<span class="pl-b">' + (nb ? "Ajouter une page" : "Ajouter une photo ou une capture") + '<input type="file" accept="image/*" multiple data-add="' + esc(k) + '" aria-label="Ajouter le billet"></span>' : "") +
@@ -1410,7 +1327,7 @@ function rPhrases() {
   if (phrCat) return rCategorie();
   let html = '<label class="search"><span class="sr">Chercher une phrase</span><input class="inp" id="pSearch" type="search" autocomplete="off" placeholder="Chercher une phrase, ex. toilettes" value="' + esc(phrQuery) + '"></label>' +
     '<div id="pResults"></div>' +
-    '<div class="cats" id="pCats">' + CATS.map((c) =>
+    '<div class="cats" id="pCats">' + progTile() + CATS.map((c) =>
       '<button type="button" class="cat' + (c.id === "urgences" ? " alerte" : "") + '" data-cat="' + c.id + '"><span class="zh" lang="zh-CN">' + esc(c.zh) + '</span><b>' + esc(c.t) + '</b><span class="n">' + esc(catCount(c)) + "</span></button>"
     ).join("") + "</div>";
   app.innerHTML = html;
@@ -1442,7 +1359,42 @@ function majRecherche() {
   box.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => cartePhrase(ALL_PHRASES[+b.dataset.p.slice(1)].p)));
   box.querySelectorAll("[data-ra]").forEach((b) => b.addEventListener("click", () => { const a = adresses.find((x) => x.id === b.dataset.ra); if (a) carteAdresse(a); }));
 }
+function progJours() {
+  // jours qui ont des phrases d'activité ; pendant le voyage, seulement aujourd'hui
+  const ph = phase();
+  const liste = JOURS.filter((j) => (j.activites || []).some((x) => x && phrasesAct(x).length));
+  if (ph.k === "pendant") { const j = jourDu(isoOf(today())); return j && liste.includes(j) ? [j] : []; }
+  return liste;
+}
+function progTile() {
+  const js = progJours();
+  if (!js.length) return "";
+  const auj = phase().k === "pendant";
+  const n = js.reduce((t, j) => t + (j.activites || []).reduce((u, x) => u + (x ? phrasesAct(x).length : 0), 0), 0);
+  return '<button type="button" class="cat prog" data-cat="programme"><span class="zh" lang="zh-CN">' + (auj ? "今天" : "日程") + "</span><b>" + (auj ? "Aujourd'hui" : "Le programme") + '</b><span class="n">' + n + " phrases</span></button>";
+}
+function rProgPhrases() {
+  const js = progJours(), auj = phase().k === "pendant";
+  const bloc = (j) => (j.activites || []).filter((x) => x && phrasesAct(x).length).map((x) => {
+    const k = cleAct(j, x);
+    return '<h3 class="ph-t"><span class="h">' + esc(x.heure || "") + "</span> " + esc(texteAffiche(j, x)) + '</h3><section class="card list">' +
+      phrasesAct(x).map((p, pi) => '<button type="button" class="row" data-phr="' + esc(k) + "#" + pi + '"><span class="fr">' + esc(p.fr) + '<span class="zh" lang="zh-CN">' + esc(p.zh) + '</span></span><span class="go" aria-hidden="true">›</span></button>').join("") + "</section>";
+  }).join("");
+  let html = '<button type="button" class="btn ghost back" id="pBack">‹ Toutes les catégories</button>' +
+    '<div class="cat-head"><span class="zh" lang="zh-CN">' + (auj ? "今天" : "日程") + "</span><h2>" + (auj ? "Les phrases d'aujourd'hui" : "Les phrases du programme") + "</h2></div>" +
+    '<p class="small muted" style="margin:0 2px">' + (auj ? "Les phrases utiles pour les activités du jour." : "Pendant le voyage, seules les phrases du jour s'afficheront ici.") + "</p>";
+  html += auj ? (js[0] ? bloc(js[0]) : "") : js.map((j) => '<section class="card"><details class="jour"><summary>Jour ' + j.n + " · " + esc(j.ville || "") + "</summary></details></section>").join("");
+  app.innerHTML = html;
+  $("#pBack").addEventListener("click", retourCats);
+  if (!auj) {
+    // chaque jour se déplie pour montrer ses phrases
+    app.querySelectorAll("details.jour").forEach((d, i) => {
+      d.addEventListener("toggle", () => { if (d.open && !d.dataset.ok) { d.dataset.ok = "1"; d.insertAdjacentHTML("beforeend", bloc(js[i])); } });
+    });
+  }
+}
 function rCategorie() {
+  if (phrCat === "programme") return rProgPhrases();
   const c = CATS.find((x) => x.id === phrCat);
   if (!c) { phrCat = null; return rPhrases(); }
   let html = '<button type="button" class="btn ghost back" id="pBack">‹ Toutes les catégories</button>' +
