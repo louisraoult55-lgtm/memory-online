@@ -247,6 +247,22 @@ textarea.inp{min-height:90px;resize:vertical}
 .trash .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .prot{font-size:13px;color:var(--muted);margin:0 2px}
 .cat.prog{border-color:var(--red)}
+.wx-alert{background:var(--gold-soft);border-color:var(--gold);display:grid;gap:8px}
+.wx-alert .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.wx-alert p{margin:0}
+.wx-alert .warn{font-size:14px;color:var(--muted)}
+.wx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.wx-grid > div{display:grid;gap:2px;padding:6px 2px;border-radius:10px}
+.wx-grid .q{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wx-grid .v{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.wx-grid .m{font-weight:700}
+.wx-grid .t{font-family:var(--serif);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.wx-grid .p{font-size:13px}
+.wx-grid .bad{background:var(--gold-soft)}
+.wx-foot{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.wx-foot a{color:inherit}
+.wx-l{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.wx-l.bad{color:var(--gold);font-weight:600}
 .off-pill{display:none;margin-left:auto;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold);white-space:nowrap}
 body.horsligne .off-pill{display:inline-block}
 .off-note{display:none;margin:0;font-size:13px;color:var(--gold)}
@@ -320,26 +336,26 @@ const VOYAGE = {
   jours: [
     { n: 0, sem: "dimanche", ville: "Départ", titre: "Vol de nuit vers Pékin",
       activites: [ { heure: "Soir", texte: "Vol de nuit vers Pékin" } ] },
-    { n: 1, sem: "lundi", ville: "Pékin", titre: "Arrivée",
+    { n: 1, sem: "lundi", meteo: { lieu: "Pékin", lat: 39.9, lon: 116.41, ville: "Pékin" }, ville: "Pékin", titre: "Arrivée",
       activites: [
         { heure: "Matin", texte: "Arrivée à l'aéroport, puis Didi jusqu'à l'hôtel" },
         { heure: "Midi", texte: "Installation et sieste" },
         { heure: "14:30", texte: "La mosquée Niujie (ouverte de 8 h à 16 h) et la rue Niujie", lieu: { zh: "牛街礼拜寺", ville: "北京" }, phr: [["Puis-je prier ici ?", "我可以在这里做礼拜吗？", "Wǒ kěyǐ zài zhèlǐ zuò lǐbài ma?"]] },
         { heure: "18:00", texte: "Dîner (restaurant à choisir)" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
-    { n: 2, sem: "mardi", ville: "Pékin", titre: "La Cité interdite",
+    { n: 2, sem: "mardi", meteo: { lieu: "Pékin", lat: 39.9, lon: 116.41, ville: "Pékin" }, plein: true, dehors: "le Temple du Ciel, les hutongs et le parc Jingshan", ville: "Pékin", titre: "La Cité interdite",
       activites: [
         { heure: "07:45", texte: "Didi jusqu'au Temple du Ciel (environ 20 min)", lieu: { zh: "天坛公园", ville: "北京" } },
-        { heure: "08:05", texte: "Le Temple du Ciel (bâtiments de 8 h à 17 h, fermés le lundi)", lieu: { zh: "天坛公园", ville: "北京" } },
+        { heure: "08:05", texte: "Le Temple du Ciel (bâtiments de 8 h à 17 h, fermés le lundi)", lieu: { zh: "天坛公园", ville: "北京" }, ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "10:05", texte: "Didi, contrôle des passeports à Tian'anmen, marche jusqu'à l'entrée" },
-        { heure: "11:00", texte: "La Cité interdite (8 h 30 – 16 h 30, fermée le lundi, billets 7 jours avant)", lieu: { zh: "故宫博物院 午门", ville: "北京" } },
+        { heure: "11:00", texte: "La Cité interdite (8 h 30 – 16 h 30, fermée le lundi, billets 7 jours avant)", lieu: { zh: "故宫博物院 午门", ville: "北京" }, ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "14:00", texte: "Didi jusqu'au lac Houhai (10 min)", lieu: { zh: "后海", ville: "北京" } },
         { heure: "14:15", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "15:15", texte: "Les hutongs en pousse-pousse", phr: [["Un tour des hutongs en pousse-pousse pour deux, c'est combien ?", "坐三轮车逛胡同，两个人多少钱？", "Zuò sānlúnchē guàng hútòng, liǎng ge rén duōshao qián?"]] },
         { heure: "16:30", texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés", lieu: { zh: "景山公园", ville: "北京" } },
         { heure: "18:00", texte: "Dîner (restaurant à choisir), puis retour à l'hôtel" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
-    { n: 3, sem: "mercredi", ville: "Pékin", titre: "La Muraille et l'opéra",
+    { n: 3, sem: "mercredi", meteo: { lieu: "Mutianyu", lat: 40.43, lon: 116.56, ville: "Pékin" }, plein: true, dehors: "la Grande Muraille et la luge", ville: "Pékin", titre: "La Muraille et l'opéra",
       activites: [
         { heure: "07:30", texte: "Didi jusqu'à Mutianyu (environ 1 h 30)", lieu: { zh: "慕田峪长城", ville: "北京" } },
         { heure: "09:00", texte: "Billets et navette jusqu'aux remontées", phr: [["Où est la navette vers les remontées ?", "去索道的摆渡车在哪里？", "Qù suǒdào de bǎidùchē zài nǎlǐ?"], ["Nous voulons monter en télésiège et descendre en luge.", "我们想坐吊椅上去，坐滑道下来。", "Wǒmen xiǎng zuò diàoyǐ shàngqu, zuò huádào xiàlai."]] },
@@ -350,16 +366,16 @@ const VOYAGE = {
         { heure: "13:45", texte: "Les sources chaudes de Jiuhua, sur la route du retour (188 yuans en semaine)", lieu: { zh: "九华山庄", ville: "北京" }, phr: [["Deux entrées pour les sources chaudes, s'il vous plaît.", "请给我们两张温泉票。", "Qǐng gěi wǒmen liǎng zhāng wēnquán piào."], ["Où sont les vestiaires des femmes ?", "女更衣室在哪里？", "Nǚ gēngyīshì zài nǎlǐ?"], ["Y a-t-il des bassins privés ?", "有私人汤池吗？", "Yǒu sīrén tāngchí ma?"]] },
         { heure: "16:45", texte: "Retour vers Pékin" },
         { heure: "18:15", texte: "Dîner près du théâtre (restaurant à choisir)" },
-        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)", lieu: { zh: "梨园剧场 前门建国饭店", ville: "北京" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Peut-on voir les acteurs se maquiller ?", "可以看演员化妆吗？", "Kěyǐ kàn yǎnyuán huàzhuāng ma?"]] } ],
+        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)", lieu: { zh: "梨园剧场 前门建国饭店", ville: "北京" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Peut-on voir les acteurs se maquiller ?", "可以看演员化妆吗？", "Kěyǐ kàn yǎnyuán huàzhuāng ma?"]], ouvert: [3, 4, 5, 6] } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
-    { n: 4, sem: "jeudi", ville: "Xi'an", titre: "En route pour Xi'an",
+    { n: 4, sem: "jeudi", meteo: { lieu: "Pékin", lat: 39.99, lon: 116.27, ville: "Pékin" }, dehors: "le Palais d'été", ville: "Xi'an", titre: "En route pour Xi'an",
       activites: [
         { heure: "08:30", texte: "Le Palais d'été", lieu: { zh: "颐和园", ville: "北京" } },
         { heure: "11:15", texte: "Didi jusqu'à la gare de Pékin-Ouest (environ 40 min)", lieu: { zh: "北京西站", ville: "北京" } },
         { heure: "12:30", texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)", phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "19:00", texte: "Le quartier musulman le soir", lieu: { zh: "回民街", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
-    { n: 5, sem: "vendredi", ville: "Xi'an", titre: "La terre cuite et le spectacle Tang",
+    { n: 5, sem: "vendredi", meteo: { lieu: "Lintong", lat: 34.37, lon: 109.21, ville: "Xi'an" }, plein: true, dehors: "le spectacle en plein air du palais Huaqing", ville: "Xi'an", titre: "La terre cuite et le spectacle Tang",
       activites: [
         { heure: "08:00", texte: "Didi jusqu'à l'armée de terre cuite (environ 1 h)", lieu: { zh: "秦始皇帝陵博物院 兵马俑", ville: "西安" } },
         { heure: "09:00", texte: "L'armée de terre cuite (billets 7 jours avant, avec le passeport)", phr: [["Où est la fosse numéro 1 ?", "一号坑在哪里？", "Yī hào kēng zài nǎlǐ?"]] },
@@ -368,7 +384,7 @@ const VOYAGE = {
         { heure: "18:30", texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)", lieu: { zh: "华清宫 长恨歌", ville: "西安" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Où est l'entrée du spectacle ?", "《长恨歌》演出入口在哪里？", "《Chánghèngē》 yǎnchū rùkǒu zài nǎlǐ?"]] },
         { heure: "20:00", texte: "Retour à Xi'an (environ 1 h)" } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
-    { n: 6, sem: "samedi", ville: "Xi'an", titre: "La séance photo en costume",
+    { n: 6, sem: "samedi", meteo: { lieu: "Xi'an", lat: 34.34, lon: 108.94, ville: "Xi'an" }, plein: true, dehors: "la séance photo et Datang Everbright City", ville: "Xi'an", titre: "La séance photo en costume",
       activites: [
         { heure: "09:00", texte: "Costume Tang, coiffure et maquillage dans un studio près de la Grande Pagode (80 à 150 yuans ; jamais avec un rabatteur)", phr: [["Nous avons réservé une séance photo en costume de style Tang.", "我们预约了唐风汉服写真。", "Wǒmen yùyuē le Tángfēng Hànfú xiězhēn."], ["Le maquillage et la coiffure sont-ils compris ?", "包含化妆和发型吗？", "Bāohán huàzhuāng hé fàxíng ma?"], ["Combien de photos retouchées sont comprises ?", "包含几张精修照片？", "Bāohán jǐ zhāng jīngxiū zhàopiàn?"]] },
         { heure: "10:30", texte: "Les photos autour de la Grande Pagode de l'oie sauvage", lieu: { zh: "大雁塔", ville: "西安" } },
@@ -377,13 +393,13 @@ const VOYAGE = {
         { heure: "16:00", texte: "Rue Shuyuanmen : faire graver le sceau à nos deux prénoms", lieu: { zh: "书院门", ville: "西安" }, phr: [["Pouvez-vous traduire nos prénoms en chinois et les graver sur un sceau ?", "能把我们的名字翻译成中文，刻在印章上吗？", "Néng bǎ wǒmen de míngzi fānyì chéng Zhōngwén, kè zài yìnzhāng shang ma?"], ["Combien de temps faut-il ?", "要多长时间？", "Yào duō cháng shíjiān?"]] },
         { heure: "17:30", texte: "Datang Everbright City : les lumières s'allument vers 17 h 45, spectacles de 19 h 30 à 21 h", lieu: { zh: "大唐不夜城", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
-    { n: 7, sem: "dimanche", ville: "Chengdu", titre: "L'opéra des visages",
+    { n: 7, sem: "dimanche", meteo: { lieu: "Chengdu", lat: 30.66, lon: 104.07, ville: "Chengdu" }, ville: "Chengdu", titre: "L'opéra des visages",
       activites: [
         { heure: "09:00", texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "Après-midi", texte: "Repos" },
         { heure: "20:00", texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)", lieu: { zh: "蜀风雅韵 文化公园", ville: "成都" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."]] } ],
       hotel: { nom: "Chunxi Road ou Taikoo Li (à réserver)" } },
-    { n: 8, sem: "lundi", ville: "Chengdu → Shanghai", titre: "Les pandas",
+    { n: 8, sem: "lundi", meteo: { lieu: "Chengdu", lat: 30.73, lon: 104.15, ville: "Chengdu" }, dehors: "la visite des pandas", ville: "Chengdu → Shanghai", titre: "Les pandas",
       activites: [
         { heure: "07:30", texte: "Didi jusqu'à la base des pandas (25 à 35 min)", lieu: { zh: "成都大熊猫繁育研究基地", ville: "成都" } },
         { heure: "08:00", texte: "Les pandas dès l'ouverture (8 h en hiver) : actifs jusqu'à 10 h 30, pandas roux, nurserie", phr: [["Où est la nurserie des bébés pandas ?", "月亮产房在哪里？", "Yuèliang chǎnfáng zài nǎlǐ?"], ["Où sont les pandas roux ?", "小熊猫在哪里？", "Xiǎo xióngmāo zài nǎlǐ?"]] },
@@ -391,46 +407,46 @@ const VOYAGE = {
         { heure: "11:45", texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30", lieu: { zh: "成都双流国际机场", ville: "成都" } },
         { heure: "18:30", texte: "Le Bund illuminé (allumage vers 18 h)", lieu: { zh: "外滩", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
-    { n: 9, sem: "mardi", ville: "Shanghai", titre: "Shanghai d'en haut",
+    { n: 9, sem: "mardi", meteo: { lieu: "Shanghai", lat: 31.23, lon: 121.47, ville: "Shanghai" }, plein: true, dehors: "la vue de la Shanghai Tower", ville: "Shanghai", titre: "Shanghai d'en haut",
       activites: [
         { heure: "09:00", texte: "Commander la qipao chez un tailleur", phr: [["Je voudrais faire faire une qipao sur mesure.", "我想定做一件旗袍。", "Wǒ xiǎng dìngzuò yí jiàn qípáo."], ["Quand sera-t-elle prête ?", "什么时候可以做好？", "Shénme shíhou kěyǐ zuò hǎo?"], ["Pouvez-vous l'envoyer à cette adresse ?", "可以寄到这个地址吗？", "Kěyǐ jì dào zhège dìzhǐ ma?"]] },
-        { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" }, phr: [["Deux billets, s'il vous plaît. Voici nos passeports.", "请给我们两张票，这是我们的护照。", "Qǐng gěi wǒmen liǎng zhāng piào, zhè shì wǒmen de hùzhào."]] },
+        { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" }, phr: [["Deux billets, s'il vous plaît. Voici nos passeports.", "请给我们两张票，这是我们的护照。", "Qǐng gěi wǒmen liǎng zhāng piào, zhè shì wǒmen de hùzhào."]], ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "16:15", texte: "La Shanghai Tower : coucher du soleil vers 16 h 55, puis la vue de nuit", lieu: { zh: "上海中心大厦", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
-    { n: 10, sem: "mercredi", ville: "Wuzhen", titre: "Le village sur l'eau",
+    { n: 10, sem: "mercredi", meteo: { lieu: "Wuzhen", lat: 30.74, lon: 120.49, ville: "Wuzhen" }, dehors: "le village sur l'eau", ville: "Wuzhen", titre: "Le village sur l'eau",
       activites: [
-        { heure: "09:00", texte: "Le jardin Yu (9 h – 16 h 30, fermé le lundi)", lieu: { zh: "豫园", ville: "上海" } },
+        { heure: "09:00", texte: "Le jardin Yu (9 h – 16 h 30, fermé le lundi)", lieu: { zh: "豫园", ville: "上海" }, ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "11:30", texte: "Récupérer la qipao" },
         { heure: "13:30", texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "17:30", texte: "Xizha illuminé (ouvert jusqu'à 22 h)", lieu: { zh: "乌镇西栅", ville: "桐乡" }, phr: [["Nous dormons dans un hôtel à l'intérieur de Xizha.", "我们住在西栅景区里面的酒店。", "Wǒmen zhù zài Xīzhà jǐngqū lǐmiàn de jiǔdiàn."]] } ],
       hotel: { nom: "Dans le quartier de Xizha (à réserver)" } },
-    { n: 11, sem: "jeudi", ville: "Shenzhen", titre: "La ville du futur",
+    { n: 11, sem: "jeudi", meteo: { lieu: "Shenzhen", lat: 22.52, lon: 113.94, ville: "Shenzhen" }, ville: "Shenzhen", titre: "La ville du futur",
       activites: [
         { heure: "07:30", texte: "Wuzhen au calme, presque vide" },
         { heure: "10:30", texte: "Taxi jusqu'à l'aéroport de Hongqiao", lieu: { zh: "上海虹桥国际机场", ville: "上海" } },
         { heure: "14:00", texte: "Avion Shanghai → Shenzhen (environ 2 h 30)" },
         { heure: "19:00", texte: "La baie de Shenzhen et ses gratte-ciel illuminés", lieu: { zh: "深圳湾公园", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
-    { n: 12, sem: "vendredi", ville: "Shenzhen", titre: "Le salon high-tech",
+    { n: 12, sem: "vendredi", meteo: { lieu: "Shenzhen", lat: 22.52, lon: 113.94, ville: "Shenzhen" }, plein: true, ville: "Shenzhen", titre: "Le salon high-tech",
       activites: [
         { heure: "10:00", texte: "Le salon high-tech (si ses dates tombent pendant le voyage)" },
         { heure: "19:30", texte: "Le parc Talent : spectacle de lumière s'il est annoncé (pas régulier)", lieu: { zh: "深圳人才公园", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
-    { n: 13, sem: "samedi", ville: "Shenzhen", titre: "Les robots",
+    { n: 13, sem: "samedi", meteo: { lieu: "Shenzhen", lat: 22.54, lon: 114.06, ville: "Shenzhen" }, plein: true, dehors: "la vue de la tour Ping An", ville: "Shenzhen", titre: "Les robots",
       activites: [
         { heure: "10:00", texte: "Le centre de robots Unitree, centre commercial Uniworld à Longhua (gratuit)", lieu: { zh: "壹方天地", ville: "深圳" }, phr: [["Peut-on essayer le chien robot ?", "可以试一下机器狗吗？", "Kěyǐ shì yíxià jīqìgǒu ma?"]] },
         { heure: "14:00", texte: "La boutique de robots d'UpperHills, à Futian", lieu: { zh: "深业上城", ville: "深圳" } },
         { heure: "16:00", texte: "Le grand magasin DJI, OCT Harbour (10 h – 22 h 30 le samedi)", lieu: { zh: "大疆旗舰店 欢乐港湾", ville: "深圳" } },
         { heure: "19:00", texte: "Shenzhen vue d'en haut, depuis la tour Ping An", lieu: { zh: "平安金融中心", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
-    { n: 14, sem: "dimanche", ville: "Zhuhai", titre: "L'aquarium géant",
+    { n: 14, sem: "dimanche", meteo: { lieu: "Hengqin", lat: 22.1, lon: 113.53, ville: "Zhuhai" }, dehors: "l'aquarium et le spectacle du soir", ville: "Zhuhai", titre: "L'aquarium géant",
       activites: [
         { heure: "08:15", texte: "Bus par le pont Shenzhen–Zhongshan jusqu'à Hengqin (1 h 30 à 2 h)" },
         { heure: "10:00", texte: "L'aquarium Chimelong (10 h – 21 h) : pas de nourriture de l'extérieur", lieu: { zh: "珠海长隆海洋王国", ville: "珠海" }, phr: [["Où voit-on les requins-baleines ?", "鲸鲨馆在哪里？", "Jīngshā guǎn zài nǎlǐ?"], ["Où regarde-t-on le spectacle du soir ?", "晚上的烟花表演在哪里看？", "Wǎnshang de yānhuā biǎoyǎn zài nǎlǐ kàn?"]] },
         { heure: "19:00", texte: "La parade de nuit" },
         { heure: "20:00", texte: "Le grand spectacle : feux d'artifice, flammes sur l'eau et drones" } ],
       hotel: { nom: "Hôtel Chimelong, à Hengqin (à réserver)" } },
-    { n: 15, sem: "lundi", ville: "Hong Kong", titre: "Le grand final",
+    { n: 15, sem: "lundi", meteo: { lieu: "Hong Kong", lat: 22.27, lon: 114.15, ville: "Hong Kong" }, dehors: "la vue de Victoria Peak", ville: "Hong Kong", titre: "Le grand final",
       activites: [
         { heure: "09:30", texte: "Taxi jusqu'au port du pont Hong Kong–Zhuhai–Macao", lieu: { zh: "港珠澳大桥珠海公路口岸", ville: "珠海" }, phr: [["Où prend-on le bus pour Hong Kong ?", "去香港的穿梭巴士在哪里坐？", "Qù Xiānggǎng de chuānsuō bāshì zài nǎlǐ zuò?"]] },
         { heure: "10:30", texte: "Bus doré du pont (45 à 55 min), deux contrôles de frontière" },
@@ -1062,6 +1078,173 @@ function majNx() {
   box.replaceWith(tmp.firstElementChild);
 }
 setInterval(majNx, 60000);
+/* ---------- Météo des 3 prochains jours (Open-Meteo, données CC BY 4.0) ----------
+   Fiable sur environ 3 jours : on ne regarde qu'aujourd'hui, demain et après-demain.
+   Rien ne change tout seul : l'appli prévient, propose, et vous décidez. */
+const METEO_KEY = "chine-meteo-v1";
+function joursMeteo() {
+  if (!DEP) return [];
+  const t = today(), out = [];
+  for (let k = 0; k < 3; k++) {
+    const iso = isoOf(plus(t, k));
+    const j = JOURS.find((x) => x.date === iso && x.meteo);
+    if (j) out.push({ j, iso, k });
+  }
+  return out;
+}
+function lireMeteo() { try { return JSON.parse(localStorage.getItem(METEO_KEY)) || null; } catch (e) { return null; } }
+let meteoEnCours = null;
+function chargerMeteo(force) {
+  const js = joursMeteo();
+  if (!js.length) return Promise.resolve(null);
+  const cache = lireMeteo();
+  const frais = cache && Date.now() - cache.t < 3 * 3600e3 && js.every((o) => cache.d && cache.d[o.iso]);
+  if (!force && frais) return Promise.resolve(cache);
+  if (navigator.onLine === false) return Promise.resolve(cache);
+  if (meteoEnCours) return meteoEnCours;
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + js.map((o) => o.j.meteo.lat).join(",") + "&longitude=" + js.map((o) => o.j.meteo.lon).join(",") +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&timezone=Asia%2FShanghai&start_date=" + js[0].iso + "&end_date=" + js[js.length - 1].iso;
+  meteoEnCours = (async () => {
+    try {
+      const ctrl = "AbortController" in window ? new AbortController() : null;
+      const to = setTimeout(() => { if (ctrl) ctrl.abort(); }, 9000);
+      const r = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+      clearTimeout(to);
+      if (!r.ok) throw new Error("http");
+      let data = await r.json();
+      if (!Array.isArray(data)) data = [data];
+      const d = Object.assign({}, (cache && cache.d) || {});
+      js.forEach((o, i) => {
+        const x = data[i] && data[i].daily;
+        if (!x || !x.time) return;
+        const k = x.time.indexOf(o.iso);
+        if (k < 0) return;
+        d[o.iso] = { code: x.weather_code[k], max: x.temperature_2m_max[k], min: x.temperature_2m_min[k], pp: x.precipitation_probability_max[k], mm: x.precipitation_sum[k], vent: x.wind_speed_10m_max[k] };
+      });
+      const c = { t: Date.now(), d };
+      try { localStorage.setItem(METEO_KEY, JSON.stringify(c)); } catch (e) {}
+      return c;
+    } catch (e) { return cache; }
+    finally { meteoEnCours = null; }
+  })();
+  return meteoEnCours;
+}
+function motMeteo(m) {
+  const c = +m.code;
+  if (c >= 95) return "Orage";
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "Neige";
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return "Pluie";
+  if (c === 45 || c === 48) return "Brouillard";
+  if (c === 3) return "Couvert";
+  if (c === 2) return "Éclaircies";
+  return "Beau temps";
+}
+const deg = (v) => (v == null || isNaN(v) ? "–" : Math.round(v)) + "°";
+function problemesMeteo(dehors, m) {
+  // ce qui peut gâcher des activités de plein air
+  if (!dehors || !m) return [];
+  const c = +m.code, pb = [];
+  if (c >= 95) pb.push("des orages");
+  else if ((c >= 71 && c <= 77) || c === 85 || c === 86) pb.push("de la neige");
+  else if ((m.pp != null && m.pp >= 50) || (m.mm != null && m.mm >= 2)) pb.push("de la pluie" + (m.pp != null ? " (" + Math.round(m.pp) + " %)" : ""));
+  if (m.vent != null && m.vent >= 40) pb.push("du vent fort (" + Math.round(m.vent) + " km/h)");
+  if (m.max != null && m.max <= 2) pb.push("un grand froid (" + Math.round(m.max) + " °C au plus)");
+  if ((c === 45 || c === 48) && /vue/.test(dehors)) pb.push("du brouillard");
+  return pb;
+}
+function quandTxt(k) { return k === 0 ? "aujourd'hui" : k === 1 ? "demain" : "après-demain"; }
+const SEM = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+function villesDuJour(j) {
+  // les villes où l'on se trouve dans la journée : celles du jour, plus celle de la veille au réveil (jour de trajet)
+  const v = new Set(String(j.ville || "").split("→").map((x) => x.trim()).filter(Boolean));
+  if (j.meteo && j.meteo.ville) v.add(j.meteo.ville);
+  const prev = JOURS.find((x) => x.n === j.n - 1);
+  if (prev) { const pv = String(prev.ville || "").split("→").map((x) => x.trim()).filter(Boolean); if (pv.length) v.add(pv[pv.length - 1]); }
+  return v;
+}
+function bloquesLe(j, wd) {
+  // activités de ce jour qui seraient fermées si on les faisait un autre jour de la semaine
+  return (j.activites || []).filter((x) => x && Array.isArray(x.ouvert) && !x.ouvert.includes(wd));
+}
+function billetsDuJour(j) { return (j.activites || []).filter((x) => x && BILLETS[cleAct(j, x)]); }
+function echangePossible(o, x, c) {
+  // peut-on faire le plein air du jour o le jour x (et inversement) ?
+  const ville = o.j.meteo && o.j.meteo.ville;
+  if (!ville || x.iso === o.iso || x.k === 0) return null;          // pas aujourd'hui : la journée est déjà commencée
+  if (!o.j.plein || !x.j.plein) return null;                          // seulement deux journées complètes sur place (pas d'arrivée ni de train)
+  if (!villesDuJour(x.j).has(ville)) return null;                     // jamais une activité d'une autre ville
+  if (!x.j.meteo || x.j.meteo.ville !== ville) return null;           // météo de x mesurée ailleurs : on ne sait pas
+  const mx = c.d[x.iso];
+  if (!mx || problemesMeteo(o.j.dehors, mx).length) return null;    // il doit faire beau ce jour-là
+  const wdO = parseD(o.iso).getDay(), wdX = parseD(x.iso).getDay();
+  const ferme = bloquesLe(o.j, wdX).concat(bloquesLe(x.j, wdO));     // jours de fermeture (lundi, opéra…)
+  if (ferme.length) return { x, ferme };
+  return { x, ferme: [] };
+}
+function alertesMeteoHtml(c) {
+  if (!c || !c.d) return "";
+  const js = joursMeteo(), pbx = lirePB();
+  return js.map((o) => {
+    const pb = problemesMeteo(o.j.dehors, c.d[o.iso]);
+    if (!pb.length) return "";
+    const options = js.map((x) => echangePossible(o, x, c)).filter(Boolean);
+    const bon = options.find((e) => !e.ferme.length), bloque = !bon && options[0];
+    const bs = (o.j.activites || []).filter((x) => x && x.b && x.b.texte && !pbx[cleAct(o.j, x)]);
+    let h = '<section class="card wx-alert"><div class="lab">Météo · ' + esc(cap(quandTxt(o.k))) + " · Jour " + o.j.n + "</div>" +
+      "<p>On annonce " + esc(pb.join(", ")) + " " + esc(quandTxt(o.k)) + " pour " + esc(o.j.dehors) + ".</p>";
+    if (bon) {
+      const bil = billetsDuJour(o.j).concat(billetsDuJour(bon.x.j));
+      h += "<p><b>Idée :</b> le jour " + bon.x.j.n + " (" + esc(quandTxt(bon.x.k)) + ", " + esc(SEM[parseD(bon.x.iso).getDay()]) + ") s'annonce meilleur à " + esc(o.j.meteo.ville) + ". Vous pouvez échanger les deux journées.</p>" +
+        (bil.length ? '<p class="warn">Vous avez des billets datés pour ces jours (' + esc(bil.map((x) => x.texte.split(" (")[0]).join(", ")) + ") : vérifiez d'abord qu'ils peuvent être changés.</p>" : '<p class="warn">Pensez aux billets et réservations datés avant d\'échanger.</p>');
+    } else if (bloque) {
+      h += '<p class="warn">Le jour ' + bloque.x.j.n + " s'annonce meilleur, mais on ne peut pas échanger : " + esc(bloque.ferme.map((x) => x.texte.split(" (")[0]).join(", ")) + " " + (bloque.ferme.length > 1 ? "seraient fermés" : "serait fermé") + " ce jour-là. Prévoyez des vêtements adaptés" + (bs.length ? ", ou passez au plan B." : ".") + "</p>";
+    } else {
+      h += '<p class="warn">Aucun autre jour proche dans la même ville ne s\'annonce meilleur. Prévoyez des vêtements adaptés' + (bs.length ? ", ou passez au plan B." : ".") + "</p>";
+    }
+    if (bs.length) h += '<div class="pl-btns"><button type="button" class="pl-b main" data-wxb="' + o.j.n + '">Passer ' + (bs.length > 1 ? "les " + bs.length + " activités" : "l'activité") + " au plan B</button></div>";
+    return h + "</section>";
+  }).join("");
+}
+function stripMeteoHtml(c) {
+  const js = joursMeteo();
+  if (!js.length) return "";
+  const d = (c && c.d) || {};
+  if (!js.some((o) => d[o.iso])) return '<section class="card"><p class="small muted" style="margin:0">' + (navigator.onLine === false ? "La météo s'affichera dès qu'il y aura internet." : "Chargement de la météo…") + "</p></section>";
+  const age = c && c.t ? Math.round((Date.now() - c.t) / 3600e3) : null;
+  return '<section class="card"><div class="wx-grid">' + js.map((o) => {
+    const m = d[o.iso];
+    if (!m) return '<div><span class="q">' + esc(cap(quandTxt(o.k))) + '</span><span class="v">' + esc(o.j.meteo.lieu) + '</span><span class="v">–</span></div>';
+    const bad = problemesMeteo(o.j.dehors, m).length > 0;
+    return '<div class="' + (bad ? "bad" : "") + '"><span class="q">' + esc(cap(quandTxt(o.k))) + '</span><span class="v">' + esc(o.j.meteo.lieu) + '</span><span class="m">' + esc(motMeteo(m)) + '</span><span class="t">' + deg(m.min) + " / " + deg(m.max) + '</span><span class="p">' + (m.pp != null ? "Pluie " + Math.round(m.pp) + " %" : "") + "</span></div>";
+  }).join("") + '</div><p class="wx-foot">' + (age != null ? (age < 1 ? "Mise à jour à l'instant" : "Mise à jour il y a " + age + " h") + " · " : "") + 'Météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></section>';
+}
+function ligneMeteoJour(j) {
+  const c = lireMeteo(), m = c && c.d && j.date && c.d[j.date];
+  if (!m || !joursMeteo().some((o) => o.iso === j.date)) return "";
+  const pb = problemesMeteo(j.dehors, m);
+  return '<p class="wx-l' + (pb.length ? " bad" : "") + '">' + esc(j.meteo.lieu) + " · " + esc(motMeteo(m)) + " · " + deg(m.min) + " / " + deg(m.max) + (m.pp != null ? " · pluie " + Math.round(m.pp) + " %" : "") + (pb.length ? " · à surveiller" : "") + "</p>";
+}
+function majMeteoAffichee() {
+  chargerMeteo().then((c) => {
+    if (!c) return;
+    const a = $("#wxA"), b2 = $("#wxS");
+    if (a && onglet === "accueil" && !a.contains(document.activeElement)) a.innerHTML = alertesMeteoHtml(c);
+    if (b2 && onglet === "accueil") b2.innerHTML = stripMeteoHtml(c);
+    if (onglet === "programme") JOURS.forEach((j) => { const el = document.getElementById("wx-j" + j.n); if (el) el.innerHTML = ligneMeteoJour(j); });
+  });
+}
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-wxb]");
+  if (!b) return;
+  const j = JOURS.find((x) => x.n === +b.dataset.wxb);
+  if (!j) return;
+  const pb = lirePB();
+  (j.activites || []).forEach((x) => { if (x && x.b && x.b.texte) pb[cleAct(j, x)] = 1; });
+  ecrirePB(pb);
+  render();
+});
+window.addEventListener("online", () => { if (onglet === "accueil" || onglet === "programme") majMeteoAffichee(); });
+
 function ouvrirUrgences() { aller("phrases"); phrCat = "urgences"; rPhrases(); window.scrollTo(0, 0); }
 
 function rAccueil() {
@@ -1074,6 +1257,7 @@ function rAccueil() {
     html += '<section class="card band"><div><div class="k">' + (ph.n === 0 ? "C'est le départ" : "Jour " + ph.n + " sur " + ph.total) + '</div><div class="v">' + esc(j && j.ville ? j.ville : "En Chine") + '</div><div class="d">' + esc(cap(fmtShort(today()))) + "</div></div>" +
       '<div class="tm"><b id="hCn">' + heureDe("Asia/Shanghai") + '</b><span>En France <span id="hFr">' + heureDe("Europe/Paris") + "</span></span></div></section>";
     if (j && (j.activites || []).length) html += nxHtml(j);
+    html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + "</div>";
     html += shootHtml();
     html += '<div class="tiles small">' +
       '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b></button>' +
@@ -1082,6 +1266,7 @@ function rAccueil() {
       '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b></button>' +
       "</div>";
     if (new Date().getHours() >= 18) html += '<button type="button" class="btn alt wide" data-act="souvenir">Écrire le souvenir du jour</button>';
+    html += '<div id="wxS">' + stripMeteoHtml(lireMeteo()) + "</div>";
     html += convHtml();
     if (j && (j.activites || []).length) html += '<section class="card"><details class="jour"><summary>Toute la journée · ' + esc(j.titre || j.ville || "") + "</summary>" + actsHtml(j) + "</details></section>";
     html += '<div class="liens"><button type="button" class="btn ghost" data-act="valise">La valise</button><button type="button" class="btn ghost" data-act="guide">Guide pratique</button>' +
@@ -1101,6 +1286,7 @@ function rAccueil() {
       '<button type="button" class="tile" data-act="guide"><span class="zh" lang="zh-CN">指南</span><b>Guide pratique</b><span class="s">Payer, internet, usages</span></button>' +
       '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b><span class="s">La phrase à montrer</span></button>' +
       "</div>";
+    html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + '</div><div id="wxS">' + stripMeteoHtml(lireMeteo()) + "</div>";
     html += shootHtml() + convHtml() + clockHtml();
   }
   html += '<p class="status" id="status">Vérification du mode hors ligne…</p>';
@@ -1118,6 +1304,7 @@ function rAccueil() {
   const ib = app.querySelector("[data-act=install-x]");
   if (ib) ib.addEventListener("click", () => { store.set("chine-install-vu", true); render(); });
   majStatut();
+  majMeteoAffichee();
 }
 app.addEventListener("click", (e) => { if (e.target.closest('[data-act2="hotel"]') && hotelCourant()) carteHotel(); });
 function majConnexion() { document.body.classList.toggle("horsligne", navigator.onLine === false); }
@@ -1284,6 +1471,7 @@ function rProgramme() {
     return '<section class="card day' + (isT ? " today" : "") + '"' + (isT ? ' id="auj"' : "") + '>' +
       '<div class="day-head"><h2>Jour ' + j.n + " · " + esc(j.ville || "") + "</h2>" + (isT ? '<span class="badge">Aujourd\'hui</span>' : "") + "</div>" +
       '<p class="muted small">' + esc(quand) + (j.titre ? " · " + esc(j.titre) : "") + "</p>" +
+      '<div id="wx-j' + j.n + '">' + ligneMeteoJour(j) + "</div>" +
       actsHtml(j) +
       (j.hotel && j.hotel.adresseZh ? '<div><button type="button" class="btn alt" data-hotel="' + j.n + '">Montrer l\'adresse de l\'hôtel</button></div>' : "") +
       "</section>";
@@ -1296,6 +1484,7 @@ function rProgramme() {
   }));
   const a = $("#auj");
   if (a) setTimeout(() => a.scrollIntoView({ block: "start" }), 0);
+  majMeteoAffichee();
 }
 
 /* ---------- Mes adresses ---------- */
