@@ -1706,11 +1706,11 @@ function etatResa(o) {
   if (o.dans === 0) return { c: "urgent", t: "Aujourd'hui" };
   return { c: "urgent", t: "Ouvert : à réserver" };
 }
-function resaLigne(o) {
+function resaLigne(o, court) {
   const e = etatResa(o);
   return '<div class="resa ' + e.c + '"><label class="resa-h"><input type="checkbox" data-resa="' + o.r.id + '"' + (o.done ? " checked" : "") + (o.billet ? " disabled" : "") + '><span><b>' + esc(o.r.titre) + "</b>" +
     '<span class="resa-q">' + esc(quandResa(o)) + "</span></span>" + (e.t ? '<em>' + esc(e.t) + "</em>" : "") + "</label>" +
-    (o.done ? "" : '<p class="resa-n">' + esc(o.r.note) + "</p>") + "</div>";
+    (o.done || (court && !(o.dans >= 0 && o.dans <= 1)) ? "" : '<p class="resa-n">' + esc(o.r.note) + "</p>") + "</div>";
 }
 function resasHtml(mode) {
   // mode « avant » : toute la liste ; « pendant » : seulement ce qui est ouvert et pas encore réservé
@@ -1721,7 +1721,7 @@ function resasHtml(mode) {
   const reste = l.filter((o) => !o.done).length;
   return '<section class="card resas" id="resas"><div class="lab">' + (mode === "pendant" ? (l.length > 1 ? "Réservations à faire" : "Réservation à faire") : "Les réservations · " + (reste ? reste + " à faire" : "tout est réservé")) + "</div>" +
     (mode !== "pendant" && !DEP ? '<p class="small muted" style="margin:0 0 4px">Les dates exactes s\'afficheront dès que la date du départ sera fixée.</p>' : "") +
-    l.map(resaLigne).join("") + "</section>";
+    l.map((o) => resaLigne(o, mode === "pendant")).join("") + "</section>";
 }
 app.addEventListener("change", (e) => {
   const c = e.target.closest("input[data-resa]"); if (!c) return;
