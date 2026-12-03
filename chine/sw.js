@@ -1,6 +1,6 @@
 // Notre voyage en Chine — garde toute l'appli dans le téléphone pour qu'elle marche sans internet.
 // Change le numéro de version à chaque mise à jour de l'appli.
-const CACHE = "chine-v34";
+const CACHE = "chine-v35";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.png", "./fonts/barlow-600.woff2", "./fonts/barlow-700.woff2", "./fonts/xiaowei.woff2"];
 
 self.addEventListener("install", (e) => {

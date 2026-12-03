@@ -623,6 +623,23 @@ details.jour>summary{font:700 18px var(--cond);text-transform:uppercase;letter-s
 .prog-j>.pj-b{display:grid;gap:8px;padding:0 18px 16px;margin-top:-4px}
 .prog-j.passe>summary{opacity:.6}
 @media (prefers-reduced-motion:reduce){.pj-chev{transition:none}}
+
+/* panneau d'une activité : s'ouvre par le bas sur un fond flouté */
+.pnl-fond{position:fixed;inset:0;z-index:18;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%);animation:fondIn .2s ease-out}
+.acts .pnl:not([hidden]){position:fixed;z-index:19;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:640px;max-height:86vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--surface);border-radius:16px 16px 0 0;padding:6px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -10px 40px rgba(0,0,0,.25);gap:16px;font-size:15px;transition:transform .2s ease-out;animation:pnlIn .24s cubic-bezier(.2,.8,.2,1)}
+.acts .pnl::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 0}
+.pnl-h{position:sticky;top:-6px;z-index:1;display:flex;align-items:flex-start;gap:12px;background:var(--surface);margin:-4px 0 0;padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.pnl-h>div{flex:1;min-width:0;display:grid;gap:2px}
+.pnl-hh{font:700 15px/1.2 var(--cond);letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
+.pnl-h b{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.pnl-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:var(--fill);color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0}
+.pnl-x:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.acts .pnl .pl-b{background:var(--fill)}
+.acts .pnl .pl-b.main{background:var(--red)}
+.act-btn[aria-expanded="true"] .chev{transform:none;color:var(--red)}
+@keyframes pnlIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fondIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.acts .pnl:not([hidden]),.pnl-fond{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -642,6 +659,7 @@ details.jour>summary{font:700 18px var(--cond);text-transform:uppercase;letter-s
     <div class="c-bar" id="carteBar"><button type="button" class="btn" id="carteSpeak">Écouter</button><button type="button" class="btn alt" id="carteClose">Fermer</button></div>
   </div>
 </div>
+<div id="pnlFond" class="pnl-fond" hidden></div>
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Mode test"><div class="sheet-in" id="sheetIn"></div></div>
 <div id="tri" class="tri" hidden role="dialog" aria-modal="true" aria-label="Tri des photos">
   <div class="tri-top"><div><b id="triTitre">Tri du soir</b><span id="triInfo"></span></div><button type="button" class="tri-x" id="triFin">Terminer</button></div>
@@ -961,6 +979,36 @@ function actDe(k) {
   const x = j && (j.activites || []).find((y) => y && y.texte && cleAct(j, y) === k);
   return { j, x };
 }
+/* Le panneau d'une activité s'ouvre par le bas, au-dessus d'un fond flouté.
+   Il reste dans la page (tous les boutons marchent comme avant) : seul son affichage change. */
+const pnlFond = $("#pnlFond");
+let pnlBtn = null;
+function pnlOuvert() { return app.querySelector(".acts .pnl:not([hidden])"); }
+function ouvrirPnl(bt, p) {
+  app.querySelectorAll(".acts .pnl:not([hidden])").forEach((x) => { x.hidden = true; });
+  app.querySelectorAll('.act-btn[aria-expanded="true"]').forEach((x) => x.setAttribute("aria-expanded", "false"));
+  p.hidden = false; p.scrollTop = 0; p.style.transform = "";
+  bt.setAttribute("aria-expanded", "true"); pnlBtn = bt.closest("li.act") ? bt.closest("li.act").dataset.k : null;
+  pnlFond.hidden = false; document.body.style.overflow = "hidden";
+  const x = p.querySelector(".pnl-x"); if (x) x.focus({ preventScroll: true });
+}
+function fermerPnl() {
+  const p = pnlOuvert();
+  if (p) { p.hidden = true; p.style.transform = ""; }
+  app.querySelectorAll('.act-btn[aria-expanded="true"]').forEach((x) => x.setAttribute("aria-expanded", "false"));
+  pnlFond.hidden = true; document.body.style.overflow = "";
+  const li = pnlBtn && [...app.querySelectorAll("li.act")].find((x) => x.dataset.k === pnlBtn);
+  const b = li && li.querySelector(".act-btn"); if (b) b.focus({ preventScroll: true });
+  pnlBtn = null;
+}
+pnlFond.addEventListener("click", fermerPnl);
+app.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-pnlx]")) fermerPnl(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pnlFond.hidden && carte.hidden && viewer.hidden) fermerPnl(); });
+// glisser le panneau vers le bas pour le fermer
+let pnlY = null, pnlDy = 0;
+app.addEventListener("touchstart", (e) => { const p = e.target.closest && e.target.closest(".acts .pnl"); if (!p || p.hidden || p.scrollTop > 0 || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { pnlY = null; return; } pnlY = e.touches[0].clientY; pnlDy = 0; }, { passive: true });
+app.addEventListener("touchmove", (e) => { if (pnlY == null) return; const p = pnlOuvert(); if (!p) return; pnlDy = e.touches[0].clientY - pnlY; if (pnlDy > 0 && p.scrollTop <= 0) { p.style.transition = "none"; p.style.transform = "translateY(" + pnlDy + "px)"; } }, { passive: true });
+app.addEventListener("touchend", () => { if (pnlY == null) return; const p = pnlOuvert(); pnlY = null; if (!p) return; p.style.transition = ""; if (pnlDy > 110) fermerPnl(); else p.style.transform = ""; pnlDy = 0; }, { passive: true });
 function majActs(li, ouvrir, msg, err) {
   // redessine la liste de la journée en gardant le panneau ouvert
   const ul = li && li.parentElement, k = li && li.dataset.k;
@@ -974,9 +1022,9 @@ function majActs(li, ouvrir, msg, err) {
   const li2 = [...neuf.children].find((x) => x.dataset.k === k);
   if (li2 && ouvrir) {
     const bt = li2.querySelector(".act-btn"), p = li2.querySelector(".pnl");
-    p.hidden = false; bt.setAttribute("aria-expanded", "true");
+    p.hidden = false; bt.setAttribute("aria-expanded", "true"); pnlBtn = k;
+    pnlFond.hidden = false; document.body.style.overflow = "hidden";
     if (msg) { const m = li2.querySelector(".pl-msg"); m.textContent = msg; m.classList.toggle("err", !!err); }
-    bt.focus();
   }
 }
 async function copier(t) {
@@ -1015,8 +1063,7 @@ app.addEventListener("click", async (e) => {
   if (t.classList.contains("act-btn")) {
     const p = document.getElementById(t.getAttribute("aria-controls"));
     if (!p) return;
-    const ouvrir = p.hidden;
-    p.hidden = !ouvrir; t.setAttribute("aria-expanded", String(ouvrir));
+    if (p.hidden) ouvrirPnl(t, p); else fermerPnl();
     return;
   }
   if (t.dataset.copy) {
@@ -1216,7 +1263,7 @@ function ouvrirCarte(html, dire) {
 function fermerCarte() {
   try { if (canSpeak) speechSynthesis.cancel(); } catch (e) {}
   carte.hidden = true;
-  document.body.style.overflow = "";
+  document.body.style.overflow = pnlFond.hidden ? "" : "hidden";
   if (carteRetour && carteRetour.focus) carteRetour.focus();
 }
 $("#carteClose").addEventListener("click", fermerCarte);
@@ -1433,6 +1480,7 @@ function aller(t) {
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => aller(b.dataset.tab)));
 
 function render() {
+  if (typeof pnlFond !== "undefined" && pnlFond && !pnlFond.hidden) { pnlFond.hidden = true; document.body.style.overflow = ""; pnlBtn = null; }
   libererUrls();
   $("#titre").textContent = TITRES[onglet];
   document.querySelectorAll(".tabs button").forEach((b) => { if (b.dataset.tab === onglet) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -2025,7 +2073,7 @@ async function syncVoyage(force) {
 }
 function rafraichirDouX() {
   // on ne redessine pas pendant que quelqu'un écrit ou regarde une photo
-  const a = document.activeElement, occupe = (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || !carte.hidden || !viewer.hidden || !tri.hidden || !sheet.hidden;
+  const a = document.activeElement, occupe = (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || !carte.hidden || !viewer.hidden || !tri.hidden || !sheet.hidden || !pnlFond.hidden;
   if (!occupe) render();
 }
 function syncTexte() {
@@ -2405,7 +2453,7 @@ function actsHtml(j) {
     return '<li class="act' + (iIci < 0 ? "" : i < iIci ? " passe" : i === iIci ? " ici" : "") + '" data-k="' + esc(k) + '"><span class="h">' + esc(x.heure || "") + '</span><div class="tx">' +
       '<button type="button" class="act-btn" aria-expanded="false" aria-controls="' + id + '"><span class="t">' + esc(estB ? b.texte : texteResto(x)) +
       (estB ? '<span class="tag pb">Plan B</span>' : "") + (x.passeport && !estB ? '<span class="tag pp">Passeport</span>' : "") + (nb ? '<span class="tag bil">Billet</span>' : "") + '</span><span class="chev" aria-hidden="true">›</span></button>' +
-      '<div class="pnl" id="' + id + '" hidden>' + pnl + "</div></div></li>";
+      '<div class="pnl" id="' + id + '" hidden role="dialog" aria-modal="true" aria-label="' + esc(estB ? b.texte : texteResto(x)) + '"><div class="pnl-h"><div><span class="pnl-hh">' + esc((x.heure ? x.heure + " · " : "") + "Jour " + j.n + (j.ville ? " · " + j.ville : "")) + '</span><b>' + esc(estB ? b.texte : texteResto(x)) + '</b></div><button type="button" class="pnl-x" data-pnlx aria-label="Fermer">✕</button></div>' + pnl + "</div></div></li>";
   }).join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
   if (j.hotel && (j.hotel.nom || j.hotel.adresseZh)) {
     out += '<div class="hrow"><p class="small muted">Hôtel : ' + esc(j.hotel.nom || "") + "</p>" + (j.sejour ? '<button type="button" class="pl-b" data-fiche="' + j.sejour + '">Fiche de l\'hôtel</button>' : "") + "</div>";
@@ -3020,7 +3068,7 @@ function majViewer() {
   const d = $("#vDel"); d.hidden = !it.pid; d.classList.remove("sur"); d.textContent = "Corbeille";
 }
 function fermerViewer() {
-  viewer.hidden = true; document.body.style.overflow = "";
+  viewer.hidden = true; document.body.style.overflow = pnlFond.hidden ? "" : "hidden";
   $("#vImg").removeAttribute("src");
   if (vRetour && vRetour.focus) vRetour.focus();
 }
