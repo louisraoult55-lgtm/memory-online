@@ -108,6 +108,8 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .pl-b input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .pl-si{color:var(--muted)}
 .rf{display:grid;gap:10px}
+.sync-st{display:block;margin:-6px auto 0;background:none;border:0;padding:6px 8px;font:inherit;font-size:13px;color:var(--muted);text-align:center;cursor:pointer;max-width:34ch}
+.sync-st.err{color:var(--gold)}
 .resas{display:grid;gap:0}
 .resas .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
 .resa{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:4px}
@@ -1729,6 +1731,147 @@ app.addEventListener("change", (e) => {
   const box = $("#resas"); if (box) { const tmp = document.createElement("div"); tmp.innerHTML = resasHtml(phase().k === "pendant" ? "pendant" : "avant") || "<div></div>"; box.replaceWith(tmp.firstElementChild); }
 });
 
+
+/* ---------- Partage entre nos deux téléphones ----------
+   Même base que l'appli de muscu (Firebase). Ce qui est partagé : restaurants, fiches d'hôtel, billets,
+   achats, réservations cochées, plans B. Pas les photos (trop lourdes), ni « Nos documents » (passeports).
+   En Chine : marche sur les données mobiles (itinérance ou eSIM de voyage), pas sur le wifi de l'hôtel.
+   Règle : pour chaque élément, la modification la plus récente gagne. Rien n'est jamais bloquant :
+   sans réseau, l'appli marche normalement et le partage attend. */
+const SYNC_URL = "https://duo-sport-default-rtdb.europe-west1.firebasedatabase.app/duo/j8f0bmbjlprst01ws22lf6/voyage";
+const SYNC_KEY = "chine-sync-v1";
+const SYNC_COLLS = [
+  { id: "restos", key: () => RESTO_KEY, apres: () => appliquerRestos() },
+  { id: "hotels", key: () => HOTEL_KEY, apres: () => appliquerHotels() },
+  { id: "achats", liste: true },
+  { id: "achatsF", key: () => ACHF_KEY, reel: true },
+  { id: "resas", key: () => RESA_KEY, reel: true },
+  { id: "pb", key: () => PB_KEY, reel: true },
+  { id: "billets", billets: true }
+];
+let SY = (() => { try { return Object.assign({ meta: {}, snap: {}, ok: 0, err: 0 }, JSON.parse(localStorage.getItem(SYNC_KEY)) || {}); } catch (e) { return { meta: {}, snap: {}, ok: 0, err: 0 }; } })();
+const sySave = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); } catch (e) {} };
+let syBusy = false, syPull = 0, syEnCours = false;
+function syCle(k) { let h = 5381; for (const ch of String(k)) h = ((h << 5) + h + ch.codePointAt(0)) >>> 0; return "k" + h.toString(36) + String(k).length.toString(36); }
+async function syReq(path, opt, ms) {
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tm = ctl ? setTimeout(() => ctl.abort(), ms || 12000) : null;
+  try {
+    const r = await fetch(SYNC_URL + path + ".json", Object.assign({ cache: "no-store", signal: ctl ? ctl.signal : undefined }, opt || {}));
+    if (!r.ok) throw new Error("sync " + r.status);
+    return await r.json();
+  } finally { if (tm) clearTimeout(tm); }
+}
+const colls = () => SYNC_COLLS.filter((c) => !(c.reel && TEST));
+async function syLire(c) {
+  if (c.liste) { const m = {}; lireAchats().items.forEach((it) => { m[it.id] = { t: it.t, v: it.v }; }); return m; }
+  if (c.billets) {
+    const m = {}; await dbReady; if (!DB.db) return m;
+    try { (await DB.all("docs")).forEach((d) => { if (d && d.act && !d.test && (d.photos || []).length) m[d.act] = { nom: d.nom || "", maj: d.maj || 0 }; }); } catch (e) {}
+    return m;
+  }
+  try { return JSON.parse(localStorage.getItem(c.key())) || {}; } catch (e) { return {}; }
+}
+async function syEcrire(c, k, v) {
+  if (c.liste) {
+    const a = lireAchats(), i = a.items.findIndex((it) => it.id === k);
+    if (v == null) { if (i >= 0) a.items.splice(i, 1); }
+    else if (i >= 0) a.items[i] = { id: k, t: v.t, v: v.v }; else a.items.push({ id: k, t: v.t, v: v.v });
+    store.set(ACH_KEY, a); return;
+  }
+  if (c.billets) {
+    await dbReady; if (!DB.db) throw new Error("db");
+    const tous = await DB.all("docs"), ancien = tous.find((d) => d && d.act === k && !d.test);
+    if (v == null) { if (ancien) await DB.del(ancien.id, "docs"); delete BILLETS[k]; return; }
+    const urls = (await syReq("/bp/" + syCle(k), null, 60000)) || [];
+    const photos = []; for (const u of urls) { try { photos.push(await texteVersBlob(u)); } catch (e) {} }
+    if (!photos.length) throw new Error("photos");
+    const doc = { id: ancien ? ancien.id : nouvelId(), nom: v.nom || "Billet", cat: "Activités", photos, act: k, maj: v.maj || Date.now() };
+    await DB.put(doc, "docs"); BILLETS[k] = doc; return;
+  }
+  let o = {}; try { o = JSON.parse(localStorage.getItem(c.key())) || {}; } catch (e) {}
+  if (v == null) delete o[k]; else o[k] = v;
+  try { localStorage.setItem(c.key(), JSON.stringify(o)); } catch (e) {}
+}
+async function syMarquer() {
+  // repère ce qui a changé sur ce téléphone depuis la dernière fois
+  // au tout premier partage, ce qui est déjà là compte comme « ancien » : la version déjà en ligne l'emporte
+  let sale = false; const now = SY.init ? Date.now() : 1;
+  for (const c of colls()) {
+    const loc = await syLire(c), snap = SY.snap[c.id] || {}, meta = SY.meta[c.id] = SY.meta[c.id] || {};
+    const cles = new Set(Object.keys(loc).concat(Object.keys(snap)));
+    cles.forEach((k) => { const j = loc[k] === undefined ? null : JSON.stringify(loc[k]); if ((snap[k] === undefined ? null : snap[k]) !== j) { meta[k] = now; if (j == null) delete snap[k]; else snap[k] = j; sale = true; } });
+    SY.snap[c.id] = snap;
+  }
+  if (sale) sySave();
+  return sale;
+}
+async function syncVoyage(force) {
+  if (syBusy || navigator.onLine === false) return;
+  syBusy = true;
+  try {
+    const sale = await syMarquer();
+    if (!force && !sale && Date.now() - syPull < 120000) return;
+    syEnCours = true; majSyncSt();
+    const remote = (await syReq("/c")) || {};
+    syPull = Date.now();
+    const patch = {}, bp = {}, touches = new Set();
+    for (const c of colls()) {
+      const rm = {}; Object.values(remote[c.id] || {}).forEach((e) => { if (e && e.k != null) rm[e.k] = e; });
+      const meta = SY.meta[c.id] = SY.meta[c.id] || {}, snap = SY.snap[c.id] = SY.snap[c.id] || {};
+      for (const k of Object.keys(rm)) {
+        const e = rm[k];
+        if ((e.t || 0) > (meta[k] || 0)) {
+          const v = e.v === undefined ? null : e.v;
+          try { await syEcrire(c, k, v); } catch (er) { continue; }   // un billet incomplet : on réessaiera
+          meta[k] = e.t; if (v == null) delete snap[k]; else snap[k] = JSON.stringify(v);
+          touches.add(c);
+        }
+      }
+      const loc = await syLire(c);
+      for (const k of Object.keys(meta)) {
+        const e = rm[k];
+        if (!e || meta[k] > (e.t || 0)) {
+          const v = loc[k] === undefined ? null : loc[k];
+          patch[c.id + "/" + syCle(k)] = { k, v, t: meta[k] };
+          if (c.billets && v) {
+            const d = (await DB.all("docs")).find((x) => x && x.act === k && !x.test);
+            if (d) bp[syCle(k)] = await Promise.all((d.photos || []).map(blobVersTexte));
+          }
+        }
+      }
+    }
+    if (Object.keys(bp).length) await syReq("/bp", { method: "PATCH", body: JSON.stringify(bp) }, 90000);   // les photos d'abord
+    if (Object.keys(patch).length) await syReq("/c", { method: "PATCH", body: JSON.stringify(patch) });
+    SY.ok = Date.now(); SY.err = 0; SY.init = 1; sySave();
+    if (touches.size) {
+      touches.forEach((c) => { if (c.apres) c.apres(); });
+      if ([...touches].some((c) => c.billets)) await chargerBillets();
+      rafraichirDouX();
+    }
+  } catch (e) {
+    SY.err = Date.now(); sySave();
+  } finally { syBusy = false; syEnCours = false; majSyncSt(); }
+}
+function rafraichirDouX() {
+  // on ne redessine pas pendant que quelqu'un écrit ou regarde une photo
+  const a = document.activeElement, occupe = (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || !carte.hidden || !viewer.hidden || !tri.hidden || !sheet.hidden;
+  if (!occupe) render();
+}
+function syncTexte() {
+  const h = (t) => { const d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  if (syEnCours) return "Partage avec l'autre téléphone…";
+  if (SY.err && SY.err > SY.ok) return "Partage en attente : il se fera sur les données mobiles (pas le wifi de l'hôtel). Toucher pour réessayer.";
+  if (SY.ok) return "✓ Partagé avec l'autre téléphone · à jour à " + h(SY.ok) + (TEST ? " (le test reste à part)" : "");
+  return "Partage avec l'autre téléphone : toucher pour lancer";
+}
+function majSyncSt() { const b = $("#syncSt"); if (b) { b.textContent = syncTexte(); b.classList.toggle("err", !!(SY.err && SY.err > SY.ok)); } }
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#syncSt")) syncVoyage(true); });
+window.addEventListener("online", () => syncVoyage(true));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncVoyage(true); });
+setInterval(() => { if (!document.hidden) syncVoyage(false); }, 20000);
+setTimeout(() => syncVoyage(true), 1500);
+
 /* ---------- Le récap du soir ----------
    À partir de 18 h pendant le voyage : la journée en photos, puis tout pour demain
    (heure du réveil, météo, billets, ce qu'il faut préparer). */
@@ -1906,7 +2049,7 @@ function rAccueil() {
     html += shootHtml() + convHtml() + clockHtml();
     if (!TEST) html += '<button type="button" class="btn alt wide" data-act="test">Tester l\'appli comme si on était en Chine</button>';
   }
-  html += '<p class="status" id="status">Vérification du mode hors ligne…</p>';
+  html += '<p class="status" id="status">Vérification du mode hors ligne…</p><button type="button" class="sync-st" id="syncSt"></button>';
   app.innerHTML = html;
   bindConv();
   const on = (sel, fn) => app.querySelectorAll(sel).forEach((b) => b.addEventListener("click", fn));
@@ -1923,6 +2066,7 @@ function rAccueil() {
   const ib = app.querySelector("[data-act=install-x]");
   if (ib) ib.addEventListener("click", () => { store.set("chine-install-vu", true); render(); });
   majStatut();
+  majSyncSt();
   majMeteoAffichee();
   remplirRecapPhotos();
 }
