@@ -87,6 +87,16 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .acts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .acts li{display:grid;grid-template-columns:52px 1fr;gap:8px}
 .acts .h{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;padding-top:1px}
+.acts .tx{display:grid;gap:6px;min-width:0}
+.acts .ln{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.pb-btn{flex:none;font:inherit;font-size:12px;font-weight:700;line-height:1;padding:7px 10px;min-height:30px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.pb-btn[aria-expanded="true"]{border-color:var(--red);color:var(--red)}
+.pb-btn:focus-visible,.pb-swap:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.act.is-b .ln>span:first-child::before{content:"Plan B · ";font-weight:700;color:var(--gold)}
+.pb{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;font-size:14px}
+.pb .si{color:var(--muted)}
+.pb-swap{justify-self:start;font:inherit;font-size:14px;font-weight:700;padding:9px 14px;min-height:40px;border-radius:10px;border:0;background:var(--red);color:var(--red-ink);cursor:pointer}
+.pb-swap.back{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .empty{text-align:center;padding:28px 16px}
 .empty .zh{font-family:var(--serif);font-size:44px;color:var(--red);line-height:1}
 .empty h2{margin:10px 0 6px}
@@ -617,6 +627,31 @@ const VALISE = [
 /* ---------- Petits outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const app = $("#app");
+app.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-pb],[data-swap]");
+  if (!t || !app.contains(t)) return;
+  if (t.dataset.pb) {
+    const p = document.getElementById(t.dataset.pb);
+    if (!p) return;
+    const ouvrir = p.hidden;
+    p.hidden = !ouvrir;
+    t.setAttribute("aria-expanded", String(ouvrir));
+    return;
+  }
+  const k = t.dataset.swap, pb = lirePB();
+  if (pb[k]) delete pb[k]; else pb[k] = 1;
+  ecrirePB(pb);
+  const li = t.closest("li.act"), ul = li && li.parentElement, idx = ul ? [...ul.children].indexOf(li) : -1;
+  const n = +k.split(":")[0], j = JOURS.find((x) => x.n === n);
+  if (!j || !ul) return;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = actsHtml(j);
+  const neuf = tmp.querySelector(".acts");
+  if (!neuf) return;
+  ul.replaceWith(neuf);
+  const btn = neuf.children[idx] && neuf.children[idx].querySelector(".pb-btn");
+  if (btn) btn.focus();
+});
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pad = (n) => String(n).padStart(2, "0");
 const isoOf = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -989,9 +1024,25 @@ function majHorloge() {
 setInterval(majHorloge, 15000);
 
 /* ---------- Programme ---------- */
+/* Plans B : on garde en mémoire les activités remplacées (clé "jour:index"). */
+const PB_KEY = "chine-planb-v1";
+function lirePB() { try { return JSON.parse(localStorage.getItem(PB_KEY)) || {}; } catch (e) { return {}; } }
+function ecrirePB(o) { try { localStorage.setItem(PB_KEY, JSON.stringify(o)); } catch (e) {} }
 function actsHtml(j) {
   const a = (j.activites || []).filter((x) => x && x.texte);
-  let out = a.length ? '<ul class="acts">' + a.map((x) => '<li><span class="h">' + esc(x.heure || "") + "</span><span>" + esc(x.texte) + "</span></li>").join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
+  const pb = lirePB();
+  let out = a.length ? '<ul class="acts">' + a.map((x, i) => {
+    const k = j.n + ":" + i, b = x.b && x.b.texte ? x.b : null, estB = !!(b && pb[k]);
+    const id = "pb-" + j.n + "-" + i;
+    return '<li class="act' + (estB ? " is-b" : "") + '"><span class="h">' + esc(x.heure || "") + '</span><div class="tx"><div class="ln"><span>' + esc(estB ? b.texte : x.texte) + "</span>" +
+      (b ? '<button type="button" class="pb-btn" data-pb="' + id + '" aria-expanded="false" aria-controls="' + id + '">' + (estB ? "Plan A" : "Plan B") + "</button>" : "") + "</div>" +
+      (b ? '<div class="pb" id="' + id + '" hidden>' +
+        (estB
+          ? '<div><b>Plan A prévu :</b> ' + esc(x.texte) + '</div><button type="button" class="pb-swap back" data-swap="' + k + '">Revenir au plan A</button>'
+          : (b.si ? '<div class="si">' + esc(b.si) + "</div>" : "") + "<div><b>Plan B :</b> " + esc(b.texte) + '</div><button type="button" class="pb-swap" data-swap="' + k + '">Passer au plan B</button>') +
+        "</div>" : "") +
+      "</div></li>";
+  }).join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
   if (j.hotel && (j.hotel.nom || j.hotel.adresseZh)) {
     out += '<p class="small muted">Hôtel : ' + esc(j.hotel.nom || "") + "</p>";
   }
