@@ -173,7 +173,19 @@ function majSt() {
 
 /* ---------- L'écran ---------- */
 let filtre = (() => { try { return localStorage.getItem("idees-filtre") || "tout"; } catch (e) { return "tout"; } })();
-let voirFaites = false, bouge = null, msg = "";
+let voirFaites = false, bouge = null, msg = "", shareMsg = "";
+/* « Envoyer à Claude » : le texte part par le menu Partager de l'iPhone (choisir l'app Claude), sinon il est copié */
+async function envoyerClaude() {
+  const all = Object.entries(D.notes).filter(([, n]) => n && !n.del && !n.fait && n.p && (filtre === "tout" || n.p === filtre)).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+  if (!all.length) return;
+  const titre = filtre === "tout" ? "toutes mes idées" : "mes idées « " + projet(filtre).nom + " »";
+  const lignes = all.map(([, n]) => "- " + (filtre === "tout" && projet(n.p) ? "[" + projet(n.p).nom + "] " : "") + n.t);
+  const texte = "Voici " + titre + ", notées dans mon appli « Mes idées » :\n\n" + lignes.join("\n") + "\n\nAide-moi à les trier et à choisir par laquelle commencer.";
+  try { if (navigator.share) { await navigator.share({ text: texte }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  let ok = false; try { await navigator.clipboard.writeText(texte); ok = true; } catch (e) {}
+  shareMsg = ok ? "Copié : colle-le dans une conversation avec Claude." : "Le partage n'est pas possible ici.";
+  render();
+}
 function quand(ts) {
   const d = new Date(ts), now = new Date(), j = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((j(now) - j(d)) / 864e5), h = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
@@ -212,6 +224,8 @@ function render() {
     h += '<section class="card">' + (afaire.length ? afaire.map(([id, n]) => noteHtml(id, n, filtre === "tout")).join("") : '<p class="muted small" style="margin:0">Tout est fait ici.</p>') +
       (faites.length ? '<button type="button" class="faites" id="vf">' + (voirFaites ? "Cacher les idées faites" : faites.length > 1 ? "Voir les " + faites.length + " idées faites" : "Voir l'idée faite") + "</button>" + (voirFaites ? faites.map(([id, n]) => noteHtml(id, n, filtre === "tout")).join("") : "") : "") + "</section>";
   }
+  if (afaire.length) h += '<button type="button" class="btn alt" id="claude" style="width:100%">Envoyer ' + (afaire.length > 1 ? "ces " + afaire.length + " idées" : "cette idée") + " à Claude</button>" + (shareMsg ? '<p class="okmsg" role="status" style="text-align:center">' + esc(shareMsg) + "</p>" : "");
+  shareMsg = "";
   if (D.guide) h += '<div class="foot"><button type="button" class="btn ghost" id="vg">Régler le bouton Action</button></div><div id="gbox"></div>';
   app.innerHTML = h;
   majSt();
@@ -249,6 +263,7 @@ app.addEventListener("click", async (e) => {
     maj(b.dataset.del, { del: 1 }); return render();
   }
   if (b.id === "vf") { voirFaites = !voirFaites; return render(); }
+  if (b.id === "claude") return envoyerClaude();
   if (b.id === "gOk") { D.guide = 1; save(); return render(); }
   if (b.id === "vg") { $("#gbox").innerHTML = guideHtml(false); $("#guide").scrollIntoView({ behavior: "smooth" }); return; }
   if (b.id === "gX") { $("#gbox").innerHTML = ""; return; }
