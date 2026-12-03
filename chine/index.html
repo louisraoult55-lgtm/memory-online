@@ -232,7 +232,8 @@ textarea.inp{min-height:90px;resize:vertical}
 .viewer button:disabled{opacity:.35}
 .viewer .v-acts{display:flex;gap:8px;flex:none}
 #vDel.sur{background:#B3261E}
-.shoot{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:14px;background:var(--red);color:var(--red-ink);font-weight:700;font-size:18px;cursor:pointer;overflow:hidden}
+.shoot{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;background:var(--surface);color:var(--ink);border:1.5px solid var(--red);font-weight:700;font-size:17px;cursor:pointer;overflow:hidden}
+.shoot .zh{color:var(--red)}
 .shoot .zh{font-family:var(--serif);font-size:22px}
 .shoot input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .shoot:focus-within{outline:2px solid var(--red);outline-offset:3px}
@@ -245,6 +246,28 @@ textarea.inp{min-height:90px;resize:vertical}
 .trash .it .ph{width:64px;height:64px;border-radius:8px;background:var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px}
 .trash .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .prot{font-size:13px;color:var(--muted);margin:0 2px}
+.band{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--hero);color:var(--hero-ink);border:0;padding:14px 16px}
+.band .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.band .v{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.band .d{font-size:14px;opacity:.9}
+.band .tm{text-align:right;display:grid;gap:1px}
+.band .tm b{font-family:var(--serif);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.band .tm span{font-size:12px;opacity:.85}
+.nx{display:grid;gap:8px}
+.nx .lab{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.nx .lab span:last-child{color:var(--muted);letter-spacing:0;text-transform:none;font-size:13px;font-variant-numeric:tabular-nums}
+.nx .nx-t{font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.nx .nx-t2{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.nx .sep{border:0;border-top:1px solid var(--line);margin:6px 0}
+.tiles.small .tile{min-height:0;padding:12px;gap:2px}
+.tiles.small .tile .zh{font-size:19px}
+details.jour>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;min-height:28px}
+details.jour>summary::-webkit-details-marker{display:none}
+details.jour>summary::after{content:"›";color:var(--muted);transition:transform .15s}
+details.jour[open]>summary::after{transform:rotate(90deg)}
+details.jour[open]>summary{margin-bottom:10px}
+details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
+.liens{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .viewer button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .c-bottom{display:grid;gap:8px}
 .c-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -684,7 +707,8 @@ app.addEventListener("click", async (e) => {
   const t = e.target.closest(".act-btn,[data-copy],[data-montrer],[data-voir],[data-rmb],[data-swap]");
   if (!t || !app.contains(t)) return;
   const li = t.closest("li.act");
-  const msgEl = li && li.querySelector(".pl-msg");
+  const boite = t.closest("li.act, .nx");
+  const msgEl = boite && boite.querySelector(".pl-msg");
   const dire = (m, err) => { if (msgEl) { msgEl.textContent = m; msgEl.classList.toggle("err", !!err); } };
   if (t.classList.contains("act-btn")) {
     const p = document.getElementById(t.getAttribute("aria-controls"));
@@ -1035,51 +1059,113 @@ function render() {
 }
 
 /* ---------- Accueil ---------- */
+/* ---------- Accueil ----------
+   Pendant le voyage : ce qu'on fait maintenant et ensuite, avec les bons boutons, puis les gestes de tous les jours.
+   Avant le départ : le compte à rebours et ce qu'il reste à préparer. */
+function minDe(h) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(h || "").trim());
+  if (m) return +m[1] * 60 + +m[2];
+  const mots = { "Matin": 8 * 60, "Midi": 12 * 60, "Après-midi": 14 * 60, "Soir": 19 * 60 };
+  return mots[String(h || "").trim()] != null ? mots[String(h || "").trim()] : null;
+}
+function maintenantEnsuite(j) {
+  const now = new Date(), t = now.getHours() * 60 + now.getMinutes();
+  const acts = (j.activites || []).filter((x) => x && x.texte).map((x) => ({ x, m: minDe(x.heure) })).filter((a) => a.m != null);
+  let cur = null, next = null;
+  acts.forEach((a) => { if (a.m <= t) cur = a; else if (!next) next = a; });
+  return { cur, next, t };
+}
+function texteAffiche(j, x) { const pb = lirePB(); return x.b && x.b.texte && pb[cleAct(j, x)] ? x.b.texte : x.texte; }
+function actionsHtml(j, x, court) {
+  const k = cleAct(j, x), l = x.lieu && x.lieu.zh ? x.lieu : null, bil = BILLETS[k];
+  let h = "";
+  if (l) h += '<a class="pl-b' + (court ? "" : " main") + '" href="' + esc(mapsUrl(l)) + '" target="_blank" rel="noopener">Y aller</a>' +
+    (court ? "" : '<button type="button" class="pl-b" data-copy="' + esc(l.zh) + '">Copier pour Didi</button><button type="button" class="pl-b" data-montrer="' + esc(k) + '">Montrer</button>');
+  if (bil) h += '<button type="button" class="pl-b' + (l ? "" : " main") + '" data-voir="' + esc(k) + '">Voir le billet</button>';
+  return h ? '<div class="pl-btns">' + h + "</div>" : "";
+}
+function nxHtml(j) {
+  const { cur, next, t } = maintenantEnsuite(j);
+  let h = '<section class="card nx" id="nx">';
+  if (cur) h += '<div class="lab"><span>Maintenant</span><span>' + esc(cur.x.heure) + "</span></div>" + '<div class="nx-t">' + esc(texteAffiche(j, cur.x)) + "</div>" + actionsHtml(j, cur.x, false);
+  if (next) {
+    const dans = next.m - t, txt = dans < 60 ? "dans " + dans + " min" : "à " + next.x.heure;
+    h += (cur ? '<hr class="sep">' : "") + '<div class="lab"><span>' + (cur ? "Ensuite" : "Pour commencer") + "</span><span>" + esc(txt) + "</span></div>" +
+      '<div class="' + (cur ? "nx-t2" : "nx-t") + '">' + esc(texteAffiche(j, next.x)) + "</div>" + actionsHtml(j, next.x, !!cur);
+  } else {
+    h += (cur ? '<hr class="sep">' : "") + '<div class="lab"><span>Fin de la journée</span><span></span></div><div class="nx-t2">' + (hotelCourant() ? "Il ne reste qu'à rentrer à l'hôtel." : "Plus rien de prévu aujourd'hui.") + "</div>" +
+      (hotelCourant() ? '<div class="pl-btns"><button type="button" class="pl-b main" data-act2="hotel">Rentrer à l\'hôtel</button></div>' : "");
+  }
+  return h + '<p class="pl-msg" role="status"></p></section>';
+}
+function majNx() {
+  // met à jour « Maintenant / Ensuite » chaque minute, sans toucher au reste de l'écran
+  const box = $("#nx");
+  if (!box || onglet !== "accueil" || box.contains(document.activeElement) || !carte.hidden || !viewer.hidden) return;
+  const j = jourDu(isoOf(today()));
+  if (!j) return;
+  const tmp = document.createElement("div"); tmp.innerHTML = nxHtml(j);
+  box.replaceWith(tmp.firstElementChild);
+}
+setInterval(majNx, 60000);
+function ouvrirUrgences() { aller("phrases"); phrCat = "urgences"; rPhrases(); window.scrollTo(0, 0); }
+
 function rAccueil() {
   const ph = phase();
-  let hero = "";
-  if (ph.k === "sansdate") {
-    hero = '<div class="kicker">Bientôt</div><div class="mid">La Chine nous attend</div><p>La date du départ sera ajoutée bientôt.</p>';
-  } else if (ph.k === "avant") {
-    hero = '<div class="kicker">Avant le départ</div><div class="big">' + ph.n + "</div><p>" + (ph.n === 1 ? "jour. On part demain !" : "jours") + '</p><p class="small" style="opacity:.85">Départ le ' + esc(fmtLong(DEP)) + "</p>";
-  } else if (ph.k === "pendant") {
-    const j = jourDu(isoOf(today()));
-    hero = '<div class="kicker">' + (ph.n === 0 ? "C'est le départ" : "Jour " + ph.n + " sur " + ph.total) + '</div><div class="mid">' + esc(j && j.ville ? j.ville : "En Chine") + "</div><p>" + esc(cap(fmtShort(today()))) + "</p>";
-  } else {
-    hero = '<div class="kicker">De retour</div><div class="mid">Le voyage est fini</div><p>Tous nos souvenirs sont dans le journal.</p>';
-  }
-
-  let auj = "";
-  if (ph.k === "pendant") {
-    const j = jourDu(isoOf(today()));
-    if (j) auj = '<section class="card day"><h2>' + esc(j.titre || "Aujourd'hui") + "</h2>" + actsHtml(j) + "</section>";
-  }
-
   const h = hotelCourant();
   const v = vProgress();
-  const tiles =
-    '<div class="tiles">' +
-    '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b><span class="s">La phrase à montrer</span></button>' +
-    '<button type="button" class="tile" data-act="hotel"' + (h ? "" : ' aria-disabled="true"') + '><span class="zh" lang="zh-CN">酒店</span><b>Rentrer à l\'hôtel</b><span class="s">' + (h ? "L'adresse en chinois" : "Pas encore ajouté") + "</span></button>" +
-    '<button type="button" class="tile" data-act="souvenir"><span class="zh" lang="zh-CN">记</span><b>Un souvenir</b><span class="s">Photo et quelques lignes</span></button>' +
-    '<button type="button" class="tile" data-act="valise"><span class="zh" lang="zh-CN">包</span><b>La valise</b><span class="s">' + v.done + " sur " + v.n + ' prêts</span><span class="bar" aria-hidden="true"><i style="width:' + (v.n ? Math.round(v.done / v.n * 100) : 0) + '%"></i></span></button>' +
-    '<button type="button" class="tile" data-act="guide"><span class="zh" lang="zh-CN">指南</span><b>Guide pratique</b><span class="s">Payer, internet, usages</span></button>' +
-    '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b><span class="s">Passeports, billets</span></button>' +
-    "</div>";
-
-  app.innerHTML = '<section class="card hero">' + hero + "</section>" + shootHtml() + auj + tiles + convHtml() + clockHtml() + installHtml() + '<p class="status" id="status">Vérification du mode hors ligne…</p>';
+  let html = "";
+  if (ph.k === "pendant") {
+    const j = jourDu(isoOf(today()));
+    html += '<section class="card band"><div><div class="k">' + (ph.n === 0 ? "C'est le départ" : "Jour " + ph.n + " sur " + ph.total) + '</div><div class="v">' + esc(j && j.ville ? j.ville : "En Chine") + '</div><div class="d">' + esc(cap(fmtShort(today()))) + "</div></div>" +
+      '<div class="tm"><b id="hCn">' + heureDe("Asia/Shanghai") + '</b><span>En France <span id="hFr">' + heureDe("Europe/Paris") + "</span></span></div></section>";
+    if (j && (j.activites || []).length) html += nxHtml(j);
+    html += shootHtml();
+    html += '<div class="tiles small">' +
+      '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b></button>' +
+      '<button type="button" class="tile" data-act="hotel"' + (h ? "" : ' aria-disabled="true"') + '><span class="zh" lang="zh-CN">酒店</span><b>Rentrer à l\'hôtel</b>' + (h ? "" : '<span class="s">Pas encore ajouté</span>') + "</button>" +
+      '<button type="button" class="tile" data-act="urgences"><span class="zh" lang="zh-CN">求助</span><b>Urgences</b></button>' +
+      '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b></button>' +
+      "</div>";
+    if (new Date().getHours() >= 18) html += '<button type="button" class="btn alt wide" data-act="souvenir">Écrire le souvenir du jour</button>';
+    html += convHtml();
+    if (j && (j.activites || []).length) html += '<section class="card"><details class="jour"><summary>Toute la journée · ' + esc(j.titre || j.ville || "") + "</summary>" + actsHtml(j) + "</details></section>";
+    html += '<div class="liens"><button type="button" class="btn ghost" data-act="valise">La valise</button><button type="button" class="btn ghost" data-act="guide">Guide pratique</button>' +
+      (new Date().getHours() >= 18 ? "" : '<button type="button" class="btn ghost" data-act="souvenir">Un souvenir</button>') + "</div>";
+  } else {
+    let hero;
+    if (ph.k === "sansdate") hero = '<div class="kicker">Bientôt</div><div class="mid">La Chine nous attend</div><p>La date du départ sera ajoutée bientôt.</p>';
+    else if (ph.k === "avant") hero = '<div class="kicker">Avant le départ</div><div class="big">' + ph.n + "</div><p>" + (ph.n === 1 ? "jour. On part demain !" : "jours") + '</p><p class="small" style="opacity:.85">Départ le ' + esc(fmtLong(DEP)) + "</p>";
+    else hero = '<div class="kicker">De retour</div><div class="mid">Le voyage est fini</div><p>Tous nos souvenirs sont dans le journal.</p>';
+    html += '<section class="card hero">' + hero + "</section>" + installHtml();
+    if (ph.k === "apres") {
+      html += '<button type="button" class="btn wide" data-act="album">Revoir nos photos</button>';
+    }
+    html += '<div class="tiles">' +
+      '<button type="button" class="tile" data-act="valise"><span class="zh" lang="zh-CN">包</span><b>La valise</b><span class="s">' + v.done + " sur " + v.n + ' prêts</span><span class="bar" aria-hidden="true"><i style="width:' + (v.n ? Math.round(v.done / v.n * 100) : 0) + '%"></i></span></button>' +
+      '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b><span class="s">Passeports, billets</span></button>' +
+      '<button type="button" class="tile" data-act="guide"><span class="zh" lang="zh-CN">指南</span><b>Guide pratique</b><span class="s">Payer, internet, usages</span></button>' +
+      '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b><span class="s">La phrase à montrer</span></button>' +
+      "</div>";
+    html += shootHtml() + convHtml() + clockHtml();
+  }
+  html += '<p class="status" id="status">Vérification du mode hors ligne…</p>';
+  app.innerHTML = html;
   bindConv();
-
-  app.querySelector('[data-act="halal"]').addEventListener("click", () => cartePhrase(PHRASE_HALAL));
-  app.querySelector('[data-act="hotel"]').addEventListener("click", () => { if (hotelCourant()) carteHotel(); });
-  app.querySelector('[data-act="souvenir"]').addEventListener("click", () => { onglet = "journal"; store.set("chine-onglet", "journal"); jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
-  app.querySelector('[data-act="valise"]').addEventListener("click", () => aller("valise"));
-  app.querySelector('[data-act="guide"]').addEventListener("click", () => aller("guide"));
-  app.querySelector('[data-act="docs"]').addEventListener("click", () => { dMsg = ""; aller("docs"); });
+  const on = (sel, fn) => app.querySelectorAll(sel).forEach((b) => b.addEventListener("click", fn));
+  on('[data-act="halal"]', () => cartePhrase(PHRASE_HALAL));
+  on('[data-act="hotel"]', () => { if (hotelCourant()) carteHotel(); });
+  on('[data-act="urgences"]', ouvrirUrgences);
+  on('[data-act="souvenir"]', () => { onglet = "journal"; store.set("chine-onglet", "journal"); jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
+  on('[data-act="album"]', () => { jVue = "album"; store.set("chine-jvue", "album"); aller("journal"); });
+  on('[data-act="valise"]', () => aller("valise"));
+  on('[data-act="guide"]', () => aller("guide"));
+  on('[data-act="docs"]', () => { dMsg = ""; aller("docs"); });
   const ib = app.querySelector("[data-act=install-x]");
   if (ib) ib.addEventListener("click", () => { store.set("chine-install-vu", true); render(); });
   majStatut();
 }
+app.addEventListener("click", (e) => { if (e.target.closest('[data-act2="hotel"]') && hotelCourant()) carteHotel(); });
 function installHtml() {
   const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   if (standalone || store.get("chine-install-vu", false)) return "";
@@ -1169,7 +1255,9 @@ function clockHtml() {
 }
 function majHorloge() {
   const a = $("#hCn"); if (!a) return;
-  a.textContent = heureDe("Asia/Shanghai"); $("#hFr").textContent = heureDe("Europe/Paris"); $("#hDiff").textContent = diffTxt();
+  a.textContent = heureDe("Asia/Shanghai");
+  const f = $("#hFr"); if (f) f.textContent = heureDe("Europe/Paris");
+  const d = $("#hDiff"); if (d) d.textContent = diffTxt();
 }
 setInterval(majHorloge, 15000);
 
