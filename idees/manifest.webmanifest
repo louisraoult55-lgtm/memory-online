@@ -1,0 +1,11 @@
+{
+  "name": "Mes idées",
+  "short_name": "Idées",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F5F1",
+  "theme_color": "#2F4B7C"
+}

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4B7C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Idées">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mes idées</title>
+<style>
+:root{
+  --paper:#F6F5F1; --surface:#FFFFFF; --ink:#1C1E22; --muted:#6B6F78; --line:#E3E2DC;
+  --accent:#2F4B7C; --accent-ink:#FFFFFF; --accent-soft:#E6ECF6; --ok:#2E7D5B; --warn:#8A5D00; --warn-soft:#F6ECD3; --danger:#B3261E;
+  --p-zone:#C25B12; --p-chine:#B3261E; --p-kira:#B0367A; --p-cannelle:#7A4E2D; --p-muscu:#2E6F9E;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#141518; --surface:#1E2024; --ink:#ECEDEF; --muted:#A3A7B0; --line:#33363C;
+  --accent:#8FB0E8; --accent-ink:#0F1726; --accent-soft:#22304A; --ok:#6CC59A; --warn:#E0B04A; --warn-soft:#3A2F17; --danger:#F08A80;
+  --p-zone:#F0995A; --p-chine:#EE7A6F; --p-kira:#E68BBE; --p-cannelle:#C99A73; --p-muscu:#7DB6E0;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:640px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.st{font-size:12px;color:var(--muted);background:none;border:0;padding:4px 0;cursor:pointer;text-align:right}
+.st.err{color:var(--warn)}
+main{max-width:640px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.card h2{margin:0 0 6px;font-size:17px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.inp{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink);min-height:46px;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--accent);padding:8px 10px;min-height:40px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:38px;color:var(--ink)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c,var(--muted))}
+.chip b{font-weight:700;color:var(--muted);font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip[aria-pressed="true"] b{color:var(--paper);opacity:.75}
+.trier{border-color:var(--warn);background:var(--warn-soft)}
+.trier .lab{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
+.note{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.note:first-child{border-top:0}
+.note .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;margin-top:1px;display:grid;place-items:center;color:transparent;font-size:14px;font-weight:900;padding:0}
+.note.fait .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.note .tx{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.note.fait .tx{color:var(--muted);text-decoration:line-through}
+.note .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:5px;font-size:13px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:0;font-size:13px;font-weight:700;color:var(--c,var(--muted));cursor:pointer}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted))}
+.x{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;padding:2px 4px;cursor:pointer}
+.x.sur{font-size:13px;font-weight:700;color:var(--danger)}
+.move{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.move .chip{min-height:34px;padding:6px 11px;font-size:13px}
+.empty{text-align:center;padding:24px 14px}
+.empty b{display:block;font-size:17px;margin-bottom:4px}
+.faites{background:none;border:0;color:var(--accent);font-weight:700;padding:10px 0 0;cursor:pointer}
+.steps{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.url{display:block;margin:8px 0;padding:10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.okmsg{color:var(--ok);font-size:14px;font-weight:600;margin:6px 0 0}
+.foot{text-align:center}
+.chip:focus-visible,.btn:focus-visible,.ck:focus-visible,.tag:focus-visible,.x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><h1>Mes idées</h1><button type="button" class="st" id="st"></button></div></header>
+<main id="app"></main>
+<script>
+/* ==========================================================
+   MES IDÉES — on dicte une idée avec le bouton Action de l'iPhone,
+   elle arrive ici et se range toute seule dans le bon projet (mots-clés).
+   Ce qui n'est pas reconnu va dans « À trier », rangé d'un toucher.
+   Données : la même base Firebase que l'appli de muscu.
+   ========================================================== */
+const BASE = "https://duo-sport-default-rtdb.europe-west1.firebasedatabase.app/duo/j8f0bmbjlprst01ws22lf6/idees";
+const IN_URL = BASE + "/in.json";
+const KEY = "idees-v1";
+const PROJETS = [
+  { id: "zone", nom: "Ma zone", c: "var(--p-zone)", mots: ["zone", "magasin", "rayon", "carrefour", "booom", "boom", "livraison", "livraisons", "fournisseur", "fournisseurs", "commande", "commandes", "stock", "ecoulement", "gennevilliers", "palette", "palettes", "reserve", "ventes", "client", "clients", "etiquette", "etiquettes", "promo", "promos", "inventaire", "travail", "boulot", "collegue", "collegues", "directeur", "chef de rayon", "destockage"] },
+  { id: "chine", nom: "La Chine", c: "var(--p-chine)", mots: ["chine", "chinois", "pekin", "xian", "xi'an", "shanghai", "chengdu", "shenzhen", "zhuhai", "hong kong", "wuzhen", "voyage", "vol", "vols", "avion", "hotel", "hotels", "visa", "muraille", "panda", "pandas", "amap", "alipay", "didi", "esim", "valise", "qipao", "tgv", "skyscanner", "halal en chine"] },
+  { id: "kira", nom: "Cadeaux de Kira", c: "var(--p-kira)", mots: ["cadeau", "cadeaux", "anniversaire", "anniv", "surprise", "bijou", "bijoux", "poterie", "ceramique", "gres", "offrir", "23 ans"] },
+  { id: "cannelle", nom: "Cannelle World", c: "var(--p-cannelle)", mots: ["cannelle", "site", "blog", "jeu", "jeux", "mini-jeu", "mini jeu", "enigme", "enigmes", "course", "boutique", "cabane", "world", "land", "niveau", "niveaux", "otome", "amour sucre", "clairval"] },
+  { id: "muscu", nom: "Muscu", c: "var(--p-muscu)", mots: ["muscu", "musculation", "seance", "salle", "exercice", "exercices", "pecs", "pectoraux", "bras", "epaules", "jambes", "mollets", "dos", "biceps", "triceps", "squat", "developpe", "traction", "tractions", "dips", "proteine", "proteines", "serie", "series", "repetitions", "charge", "kilos", "prise de masse"] }
+];
+const $ = (s) => document.querySelector(s);
+const app = $("#app");
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const projet = (id) => PROJETS.find((p) => p.id === id) || null;
+
+/* ---------- Le tri automatique ---------- */
+function classer(texte) {
+  const t = " " + norm(texte).replace(/[^a-z0-9' -]+/g, " ").replace(/\s+/g, " ") + " ";
+  const debut = t.trim().split(" ").slice(0, 2).join(" ");
+  let best = "", max = 0, egal = false;
+  PROJETS.forEach((p) => {
+    let s = 0;
+    p.mots.forEach((m) => { if (t.includes(" " + m + " ")) s += 1; });
+    if (p.id === "kira" && / kira /.test(t)) s += 0.5;            // « Kira » seul : plutôt un cadeau
+    if (p.mots.some((m) => debut === m || debut.startsWith(m + " "))) s += 2;   // « Chine : … », « Muscu, … » : le premier mot compte double
+    if (s > max) { max = s; best = p.id; egal = false; } else if (s === max && s > 0) egal = true;
+  });
+  return max > 0 && !egal ? best : "";
+}
+
+/* ---------- Données (dans le téléphone, et en ligne) ---------- */
+let D = (() => { try { return Object.assign({ notes: {}, ok: 0, err: 0, guide: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { notes: {}, ok: 0, err: 0, guide: 0 }; } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+const PUSH = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+function datePush(id) { let t = 0; for (let i = 0; i < 8; i++) { const v = PUSH.indexOf(id.charAt(i)); if (v < 0) return Date.now(); t = t * 64 + v; } return t > 1.4e12 && t < 4e12 ? t : Date.now(); }
+const nouvelId = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sale = new Set();   // notes modifiées ici, à envoyer
+function maj(id, champs) { const n = D.notes[id]; if (!n) return; Object.assign(n, champs, { m: Date.now() }); sale.add(id); save(); synchro(); }
+
+async function req(path, opt) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+  try { const r = await fetch(BASE + path + ".json", Object.assign({ cache: "no-store", signal: ctl.signal }, opt || {})); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(tm); }
+}
+let occupe = false, enCours = false;
+async function synchro() {
+  if (occupe || navigator.onLine === false) return;
+  occupe = true; enCours = true; majSt();
+  try {
+    // 1. les idées dictées avec le bouton Action
+    const inbox = (await req("/in")) || {};
+    const nouvelles = {}, vider = {};
+    Object.keys(inbox).forEach((id) => {
+      const t = String((inbox[id] && (inbox[id].t || inbox[id].texte)) || "").trim();
+      vider[id] = null;
+      if (!t || D.notes[id]) return;
+      const n = { t, p: classer(t), ts: datePush(id), m: Date.now(), dicte: 1 };
+      D.notes[id] = n; nouvelles[id] = n;
+    });
+    if (Object.keys(nouvelles).length) await req("/n", { method: "PATCH", body: JSON.stringify(nouvelles) });
+    if (Object.keys(vider).length) await req("/in", { method: "PATCH", body: JSON.stringify(vider) });
+    // 2. les notes : la version la plus récente gagne
+    const remote = (await req("/n")) || {};
+    const envoi = {};
+    Object.keys(remote).forEach((id) => { const r = remote[id]; if (r && (!D.notes[id] || (r.m || 0) > (D.notes[id].m || 0))) D.notes[id] = r; });
+    Object.keys(D.notes).forEach((id) => { const l = D.notes[id], r = remote[id]; if (!r || (l.m || 0) > (r.m || 0) || sale.has(id)) envoi[id] = l; });
+    if (Object.keys(envoi).length) await req("/n", { method: "PATCH", body: JSON.stringify(envoi) });
+    sale.clear();
+    D.ok = Date.now(); D.err = 0;
+    // on oublie les idées supprimées depuis plus d'un mois
+    const vieux = Date.now() - 30 * 864e5, purge = {};
+    Object.keys(D.notes).forEach((id) => { const n = D.notes[id]; if (n.del && (n.m || 0) < vieux) { delete D.notes[id]; purge[id] = null; } });
+    if (Object.keys(purge).length) req("/n", { method: "PATCH", body: JSON.stringify(purge) }).catch(() => {});
+    save();
+    if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) render();
+  } catch (e) { D.err = Date.now(); save(); }
+  finally { occupe = false; enCours = false; majSt(); }
+}
+function majSt() {
+  const b = $("#st"), h = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  b.classList.toggle("err", !!(D.err && D.err > D.ok));
+  b.textContent = enCours ? "Mise à jour…" : D.err && D.err > D.ok ? "Hors ligne · réessayer" : D.ok ? "À jour · " + h(D.ok) : "";
+}
+
+/* ---------- L'écran ---------- */
+let filtre = (() => { try { return localStorage.getItem("idees-filtre") || "tout"; } catch (e) { return "tout"; } })();
+let voirFaites = false, bouge = null, msg = "";
+function quand(ts) {
+  const d = new Date(ts), now = new Date(), j = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((j(now) - j(d)) / 864e5), h = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  if (diff === 0) return "aujourd'hui " + h;
+  if (diff === 1) return "hier " + h;
+  if (diff < 7) return new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(d) + " " + h;
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(d);
+}
+function noteHtml(id, n, avecProjet) {
+  const p = projet(n.p);
+  return '<div class="note' + (n.fait ? " fait" : "") + '"><button type="button" class="ck" data-ck="' + id + '" aria-label="' + (n.fait ? "Remettre à faire" : "Marquer comme fait") + '">✓</button>' +
+    '<div><div class="tx">' + esc(n.t) + '</div><div class="meta"><span>' + esc(quand(n.ts)) + "</span>" +
+    (avecProjet ? '<button type="button" class="tag" data-mv="' + id + '" style="--c:' + (p ? p.c : "var(--warn)") + '"><i></i>' + esc(p ? p.nom : "À trier") + " ›</button>" : '<button type="button" class="tag" data-mv="' + id + '">Déplacer ›</button>') + "</div></div>" +
+    '<button type="button" class="x" data-del="' + id + '" aria-label="Supprimer">×</button>' +
+    (bouge === id ? '<div class="move">' + PROJETS.filter((q) => q.id !== n.p).map((q) => '<button type="button" class="chip" data-to="' + q.id + '" data-id="' + id + '" style="--c:' + q.c + '"><i></i>' + esc(q.nom) + "</button>").join("") + "</div>" : "") + "</div>";
+}
+function render() {
+  const all = Object.entries(D.notes).filter(([, n]) => n && !n.del).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+  const aTrier = all.filter(([, n]) => !n.p && !n.fait);
+  const compte = (pid) => all.filter(([, n]) => n.p === pid && !n.fait).length;
+  let h = "";
+  if (!D.guide) h += guideHtml(true);
+  h += '<section class="card"><div class="add"><input class="inp" id="nv" maxlength="500" placeholder="Écrire une idée" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" id="nvOk">Ajouter</button></div>' + (msg ? '<p class="okmsg" role="status">' + esc(msg) + "</p>" : "") + "</section>";
+  if (aTrier.length) {
+    h += '<section class="card trier"><div class="lab">À trier · ' + aTrier.length + "</div>" +
+      aTrier.map(([id, n]) => '<div class="note"><span></span><div><div class="tx">' + esc(n.t) + '</div><div class="meta"><span>' + esc(quand(n.ts)) + '</span></div></div><button type="button" class="x" data-del="' + id + '" aria-label="Supprimer">×</button>' +
+        '<div class="move">' + PROJETS.map((q) => '<button type="button" class="chip" data-to="' + q.id + '" data-id="' + id + '" style="--c:' + q.c + '"><i></i>' + esc(q.nom) + "</button>").join("") + "</div></div>").join("") + "</section>";
+  }
+  h += '<div class="chips" role="group" aria-label="Projets"><button type="button" class="chip" data-f="tout" aria-pressed="' + (filtre === "tout") + '">Tout <b>' + all.filter(([, n]) => !n.fait && n.p).length + "</b></button>" +
+    PROJETS.map((p) => '<button type="button" class="chip" data-f="' + p.id + '" aria-pressed="' + (filtre === p.id) + '" style="--c:' + p.c + '"><i></i>' + esc(p.nom) + " <b>" + compte(p.id) + "</b></button>").join("") + "</div>";
+  const vue = all.filter(([, n]) => n.p && (filtre === "tout" || n.p === filtre));
+  const afaire = vue.filter(([, n]) => !n.fait), faites = vue.filter(([, n]) => n.fait);
+  if (!afaire.length && !faites.length) {
+    h += '<section class="card empty"><b>' + (all.length ? "Rien ici pour l'instant" : "Aucune idée pour l'instant") + '</b><span class="muted small">Appuie sur le bouton Action de ton iPhone et dicte ton idée : elle arrive ici, rangée dans le bon projet.</span></section>';
+  } else {
+    h += '<section class="card">' + (afaire.length ? afaire.map(([id, n]) => noteHtml(id, n, filtre === "tout")).join("") : '<p class="muted small" style="margin:0">Tout est fait ici.</p>') +
+      (faites.length ? '<button type="button" class="faites" id="vf">' + (voirFaites ? "Cacher les idées faites" : faites.length > 1 ? "Voir les " + faites.length + " idées faites" : "Voir l'idée faite") + "</button>" + (voirFaites ? faites.map(([id, n]) => noteHtml(id, n, filtre === "tout")).join("") : "") : "") + "</section>";
+  }
+  if (D.guide) h += '<div class="foot"><button type="button" class="btn ghost" id="vg">Régler le bouton Action</button></div><div id="gbox"></div>';
+  app.innerHTML = h;
+  majSt();
+}
+function guideHtml(premier) {
+  return '<section class="card" id="guide"><h2>Le bouton Action</h2><p class="small muted" style="margin:0">À faire une seule fois, dans l\'app Raccourcis de l\'iPhone :</p><ol class="steps">' +
+    "<li>Crée un nouveau raccourci (le <b>+</b>) et appelle-le <b>Idée</b>.</li>" +
+    "<li>Ajoute l'action de dictée : cherche <b>« dicter »</b> dans la liste des actions. Choisis la langue <b>français</b>.</li>" +
+    "<li>Ajoute l'action <b>« Obtenir le contenu de l'URL »</b> et colle cette adresse :<span class=\"url\" id=\"u\">" + esc(IN_URL) + '</span><button type="button" class="btn alt" id="cp" style="min-height:40px;padding:8px 12px">Copier l\'adresse</button></li>' +
+    "<li>Dans cette action, touche <b>« En afficher plus »</b> : choisis la méthode <b>POST</b>, le corps en <b>JSON</b>, puis ajoute un champ de type <b>Texte</b>, avec la clé <b>t</b> et comme valeur le texte dicté.</li>" +
+    "<li>Dans <b>Réglages › Bouton Action</b>, choisis <b>Raccourci</b>, puis <b>Idée</b>.</li></ol>" +
+    '<p class="small muted" style="margin:10px 0 0">Ensuite : appui long sur le bouton Action, tu dictes, et l\'idée arrive ici. Il faut internet au moment où tu dictes.</p>' +
+    '<div style="margin-top:10px">' + (premier ? '<button type="button" class="btn" id="gOk">C\'est fait</button>' : '<button type="button" class="btn alt" id="gX">Fermer</button>') + '</div><p class="okmsg" id="cpMsg" role="status" hidden></p></section>';
+}
+function ajouter() {
+  const i = $("#nv"), t = (i.value || "").trim();
+  if (!t) { i.focus(); return; }
+  const id = nouvelId(), p = classer(t);
+  D.notes[id] = { t, p, ts: Date.now(), m: Date.now() };
+  sale.add(id); save();
+  msg = p ? "Rangée dans « " + projet(p).nom + " »." : "Ajoutée dans « À trier ».";
+  render(); synchro();
+  const n = $("#nv"); if (n) n.focus();
+}
+app.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (!b.dataset.del && b.id !== "cp") msg = "";   // le message reste affiché jusqu'au geste suivant
+  if (b.id === "nvOk") return ajouter();
+  if (b.dataset.f) { filtre = b.dataset.f; bouge = null; voirFaites = false; try { localStorage.setItem("idees-filtre", filtre); } catch (er) {} return render(); }
+  if (b.dataset.ck) { const n = D.notes[b.dataset.ck]; maj(b.dataset.ck, { fait: n.fait ? 0 : 1 }); return render(); }
+  if (b.dataset.mv) { bouge = bouge === b.dataset.mv ? null : b.dataset.mv; return render(); }
+  if (b.dataset.to) { maj(b.dataset.id, { p: b.dataset.to }); bouge = null; msg = "Rangée dans « " + projet(b.dataset.to).nom + " »."; return render(); }
+  if (b.dataset.del) {
+    if (!b.classList.contains("sur")) { b.classList.add("sur"); b.textContent = "Supprimer ?"; return; }
+    maj(b.dataset.del, { del: 1 }); return render();
+  }
+  if (b.id === "vf") { voirFaites = !voirFaites; return render(); }
+  if (b.id === "gOk") { D.guide = 1; save(); return render(); }
+  if (b.id === "vg") { $("#gbox").innerHTML = guideHtml(false); $("#guide").scrollIntoView({ behavior: "smooth" }); return; }
+  if (b.id === "gX") { $("#gbox").innerHTML = ""; return; }
+  if (b.id === "cp") {
+    let ok = false; try { await navigator.clipboard.writeText(IN_URL); ok = true; } catch (er) {}
+    const m = $("#cpMsg"); m.hidden = false; m.textContent = ok ? "Adresse copiée : colle-la dans l'action du raccourci." : "Appuie longuement sur l'adresse pour la copier.";
+  }
+});
+app.addEventListener("keydown", (e) => { if (e.target.id === "nv" && e.key === "Enter") { e.preventDefault(); ajouter(); } });
+$("#st").addEventListener("click", () => synchro());
+window.addEventListener("online", synchro);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) synchro(); });
+setInterval(() => { if (!document.hidden) synchro(); }, 30000);
+render();
+synchro();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
