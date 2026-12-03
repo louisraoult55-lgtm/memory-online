@@ -28,7 +28,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em}
 .iconbtn{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:var(--sh);display:grid;place-items:center;font-size:19px}
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:14px}
 .hint{color:var(--mute);font-size:13.5px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;font-size:16.5px;box-shadow:0 10px 22px -10px rgba(255,106,77,.8);transition:transform .12s}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;font-size:16.5px;box-shadow:0 10px 22px -10px color-mix(in srgb,var(--acc) 80%,transparent);transition:transform .12s}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:var(--acc-soft);color:var(--acc);box-shadow:none}
 .btn.vio{background:linear-gradient(135deg,#7c5cff,#a48bff);box-shadow:0 10px 22px -10px rgba(124,92,255,.8)}
@@ -42,7 +42,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em}
 .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .pic .pic-emo{display:none;font-size:34px}
 .pic.noimg .pic-emo{display:block}
-.pic.can{background:linear-gradient(140deg,#ff8f6b,#ff6a4d)}.pic.can .pic-emo{filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+.pic.can{background:linear-gradient(140deg,var(--acc2),var(--acc))}.pic.can .pic-emo{filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
 
 /* Cannelle */
 .cannelle{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}
@@ -51,7 +51,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em}
 .bubble b{color:var(--acc)}
 
 /* Séance du jour */
-.today{position:relative;overflow:hidden;background:linear-gradient(150deg,#ff6a4d 0%,#ff8f6b 55%,#ffb38a 100%);color:#fff;border-radius:28px;padding:20px;box-shadow:0 18px 40px -18px rgba(255,90,60,.9);margin-bottom:14px}
+.today{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--acc) 0%,var(--acc2) 60%,color-mix(in srgb,var(--acc2) 70%,#fff) 100%);color:#fff;border-radius:28px;padding:20px;box-shadow:0 18px 40px -18px rgba(255,90,60,.9);margin-bottom:14px}
 .today:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14)}
 .today .k{font-size:13px;font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.06em}
 .today h2{font-size:24px;margin:6px 0 4px}
@@ -386,12 +386,13 @@ body.sante-on{overflow:hidden}
 .an-i img.ico{width:24px;height:24px;vertical-align:middle}.an-oi img.ico{width:34px;height:34px;vertical-align:middle}.htip>span img.ico{width:22px;height:22px}
 /* ---------- grades ---------- */
 .gem{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--acc-soft);overflow:hidden}
+.gem.ring{background:none}
 .gem img{width:100%;height:100%;object-fit:contain}
 .gem-e{font-size:30px;line-height:1}
 .gem.lock{background:#efe9e4}.gem.lock .gem-e{filter:grayscale(1);opacity:.45;font-weight:800;color:var(--mute);font-size:24px}
 .gem.big{width:112px;height:112px;margin:0 auto 6px}.gem.big .gem-e{font-size:60px}
 .grade-c{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}
-.grade-c.top{background:linear-gradient(135deg,#2a1b3d,#0e0a14);color:#fff}.grade-c.top small,.grade-c.top span{color:#d9cfee}
+.grade-c.gtop{background:linear-gradient(135deg,#2a1b3d,#0e0a14);color:#fff}.grade-c.gtop small,.grade-c.gtop span{color:#d9cfee}
 .gc-t{flex:1;display:flex;flex-direction:column;min-width:0}
 .gc-t small{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .gc-t b{font-size:19px;margin:1px 0 2px}.gc-t span{font-size:13.5px;color:var(--mute)}
@@ -404,6 +405,53 @@ body.sante-on{overflow:hidden}
 .grade-up{text-align:center;display:flex;flex-direction:column;align-items:center;padding:18px 16px;background:linear-gradient(160deg,#fff,#ffeee7)}
 .grade-up small{font-size:11.5px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
 .grade-up b{font-size:19px;margin:3px 0 4px}.grade-up span{font-size:14px;color:var(--mute);max-width:300px}
+
+/* anneaux des grades : couleur selon le palier + reflet qui tourne */
+.gem.ring{position:relative;padding:0;overflow:visible;isolation:isolate}
+.gem.ring img{position:relative;z-index:1;border-radius:50%;display:block;width:86%;height:86%}
+.gem.ring .gem-e{position:relative;z-index:1;width:86%;height:86%;border-radius:50%;display:grid;place-items:center;background:#fff7f1}
+.gem.ring::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:0;background:var(--rg);box-shadow:inset 0 1px 2px rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.18),0 3px 8px -3px rgba(60,30,20,.35)}
+.gem.ring::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:0;background:conic-gradient(from 0deg,transparent 0 62%,rgba(255,255,255,.95) 72%,transparent 82%,transparent);animation:gspin 3.6s linear infinite}
+.gem.ring.t1{--rg:conic-gradient(#ffe3d3,#ffc3a6,#fff2ea,#ffbfa0,#ffe3d3)}
+.gem.ring.t2{--rg:conic-gradient(#ff9a78,#ff6a4d,#ffc2a3,#e44f34,#ff9a78)}
+.gem.ring.t3{--rg:conic-gradient(#f6f6fa,#b4b8c6,#ffffff,#9a9eae,#e3e5ee,#f6f6fa)}
+.gem.ring.t4{--rg:conic-gradient(#ffe48c,#cf9a1c,#fff6c8,#b07f0a,#ffd45a,#ffe48c)}
+.gem.ring.t5{--rg:conic-gradient(#ffe48c,#cf9a1c,#fff6c8,#b07f0a,#ffd45a,#ffe48c);box-shadow:0 0 0 2px #1a1028,0 0 0 3.5px #e8b84a,0 0 16px 2px rgba(150,100,255,.55);animation:gglow 2.8s ease-in-out infinite}
+.gem.ring.t5::after{animation-duration:2.6s}
+/* éclat qui traverse l'animal sur le grand emblème (nouveau grade) */
+.gem.big.ring{overflow:visible}
+.gem.big.ring img{animation:gpop .7s cubic-bezier(.2,1.4,.4,1) both}
+.gem.big.ring .gsh{position:absolute;inset:7%;border-radius:50%;z-index:2;overflow:hidden;pointer-events:none}
+.gem.big.ring .gsh::before{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(20deg);animation:gsweep 3.2s ease-in-out .8s infinite}
+@keyframes gspin{to{transform:rotate(360deg)}}
+@keyframes gglow{50%{box-shadow:0 0 0 2px #1a1028,0 0 0 3.5px #ffd76a,0 0 26px 5px rgba(150,100,255,.75)}}
+@keyframes gpop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+@keyframes gsweep{0%{left:-60%}45%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.gem.ring::after,.gem.ring.t5,.gem.big.ring img,.gem.big.ring .gsh::before{animation:none}}
+
+/* ---------- ambiance du grade ---------- */
+.top-r{display:flex;align-items:center;gap:8px}
+.gmini{border:0;background:none;padding:0;cursor:pointer;display:grid}
+.gmini .gem{width:44px;height:44px}
+body.gth::before{content:"";position:fixed;left:0;right:0;top:0;height:300px;z-index:-1;pointer-events:none;background:radial-gradient(120% 100% at 50% -30%,var(--glow),transparent 72%);transition:background .6s}
+body.gth::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--motif);background-size:240px;opacity:.07}
+.tabs button.on{transition:color .5s}
+.gl{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gl.cur{background:var(--acc-soft)}
+.gl-on{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+.gpv{font-size:13.5px;background:#f3efff;margin-bottom:10px}
+.btn.ghost{background:#fff;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc-soft);margin-bottom:8px}
+.btn.ghost:disabled{opacity:.6}
+.gup-ov{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,var(--c1),var(--c2));opacity:0;transition:opacity .35s;padding:24px}
+.gup-ov.in{opacity:1}.gup-ov.out{opacity:0}
+.gup-in{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;transform:scale(.9);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.gup-ov.in .gup-in{transform:none}
+.gem.xl{width:210px;height:210px;margin-bottom:18px}
+.gup-in small{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.9}
+.gup-in b{font-size:28px;margin:6px 0 4px;text-shadow:0 2px 10px rgba(0,0,0,.2)}
+.gup-in span{font-size:15px;opacity:.95}
+.gup-in em{font-style:normal;font-size:13px;opacity:.75;margin-top:28px}
+body.gth{background:transparent}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1021,7 +1069,7 @@ function renderHome(){
  if(checkChallenges())setTimeout(()=>{confetti();toast('Tous tes défis du mois sont réussis !');},500);
  const ht=!done&&kind&&!pd?healthTip(k):null,bd=bilanDue();
  let bub=S.plSave&&S.plSave.date===k&&!PL?'Tu t’es arrêtée en cours de séance : on la reprend quand tu veux, rien n’est perdu.':done?(bd?'Séance faite, bravo ! Il ne reste que ton bilan du soir : 1 minute avec moi.':msg('fait')):ht?ht.t:pd&&kind&&kind!=='doux'?msg('regles'):cu?msg('rattrape'):missed?msg('rate'):kind?msg(h<12?'matin':h<18?'aprem':'soir'):msg('repos');
- let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?E('soleil'):E('repos')}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div>
+ let html=`<div class="top"><div><h1>Salut ${esc(P.prenom)} ${h<18?E('soleil'):E('repos')}</h1><div class="sub">${cap(fmtLong(k))} · ${phaseName()}</div></div><div class="top-r">${typeof gradeMini==='function'?gradeMini():''}<button class="iconbtn" data-a="settings" aria-label="Réglages">${E('reglages')}</button></div></div>
  <div class="cannelle">${canImg(done?'bravo':ht?ht.pose:pd?'regles':kind?'sport':'repos')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>${bub}</div></div>`;
  html+=monthNews()||weekNews();
  html+=resumeCard();
@@ -2157,7 +2205,8 @@ function miraReport(rec,msgs){
   ${gu?gradeUpHTML(gu):''}${sec('Attention',warn)}${sec('Tes progrès',G.prog)}${sec('Ton corps aujourd’hui',G.corps)}${sec('Ta séance',G.seance.filter(x=>!x.w))}
   ${msgs.length?`<div class="sec-t">J’ai adapté ta prochaine séance</div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div>`:''}
   ${sci?`<div class="card an info"><span class="an-i">${E('science')}</span><div class="an-b"><b>Le savais-tu ?</b><p>${esc(sci.t)}</p><details class="an-src"><summary>Source</summary><span>${esc(sci.s)}</span></details></div></div>`:''}
-  <button class="btn" onclick="closeSheet()">Merci Mira</button>`);}
+  <button class="btn" onclick="closeSheet()">Merci Mira</button>`);
+ if(gu)gradeCelebrate(gu);}
 
 /* =====================================================================
    GRADES DE KIRA — 13 animaux, de Wormy à la panthère noire (~1 an à 3 séances/sem.)
@@ -2167,39 +2216,66 @@ function miraReport(rec,msgs){
    - Image : img/grade-XX-nom.webp ; sans image, l'emoji s'affiche.
    ===================================================================== */
 const GRADES=[
- {f:'01-wormy',n:'Wormy',l:'Wormy le ver de terre',e:'🪱',at:1},
- {f:'02-garry',n:'Garry',l:'Garry l’escargot',e:'🐌',at:2},
- {f:'03-poussin',n:'Poussin',l:'le Poussin',e:'🐣',at:4},
- {f:'04-pioupiou',n:'Piou Piou',l:'Piou Piou le canari',e:'🐦',at:7},
- {f:'05-chaton',n:'Chaton',l:'le Chaton',e:'🐱',at:12},
- {f:'06-lapin',n:'Lapin',l:'le Lapin',e:'🐰',at:18},
- {f:'07-cannelle',n:'Cannelle',l:'Cannelle',e:'🐶',at:28},
- {f:'08-renard',n:'Renard',l:'le Renard',e:'🦊',at:48},
- {f:'09-phoque',n:'Phoque',l:'le Phoque',e:'🦭',at:68},
- {f:'10-dauphin',n:'Dauphin',l:'le Dauphin',e:'🐬',at:88},
- {f:'11-shelby',n:'Shelby',l:'Shelby',e:'🐕',at:108},
- {f:'12-lion',n:'Lion de l’Atlas',l:'le Lion de l’Atlas',e:'🦁',at:128},
- {f:'13-panthere',n:'Panthère noire',l:'la Panthère noire',e:'🐆',at:150}];
+ {f:'01-wormy',th:['#d0674f','#e58a6f','#fbe6df','#f7cfc2'],n:'Wormy',l:'Wormy le ver de terre',e:'🪱',at:1},
+ {f:'02-garry',th:['#6f9a2e','#93bb4f','#eef4dc','#d9e8b8'],n:'Garry',l:'Garry l’escargot',e:'🐌',at:2},
+ {f:'03-poussin',th:['#e88a0c','#f5b52e','#fff3cc','#ffe18a'],n:'Poussin',l:'le Poussin',e:'🐣',at:4},
+ {f:'04-pioupiou',th:['#ff6a4d','#ff8f6b','#ffe9e2','#ffd3c4'],n:'Piou Piou',l:'Piou Piou le canari',e:'🐦',at:7},
+ {f:'05-chaton',th:['#7d6bd6','#a596f0','#efecfd','#d9d2fb'],n:'Chaton',l:'le Chaton',e:'🐱',at:12},
+ {f:'06-lapin',th:['#e0628f','#f08fb3','#fde5ef','#f9c8dc'],n:'Lapin',l:'le Lapin',e:'🐰',at:18},
+ {f:'07-cannelle',th:['#b5652e','#d4874f','#f7e8da','#ecc9a8'],n:'Cannelle',l:'Cannelle',e:'🐶',at:28},
+ {f:'08-renard',th:['#ec6618','#f78f45','#fde8d9','#fbc9a5'],n:'Renard',l:'le Renard',e:'🦊',at:48},
+ {f:'09-phoque',th:['#4f7ea3','#7ca4c3','#e5eef5','#c6d9e8'],n:'Phoque',l:'le Phoque',e:'🦭',at:68},
+ {f:'10-dauphin',th:['#0f9db3','#36c0d1','#dbf4f7','#a9e5ee'],n:'Dauphin',l:'le Dauphin',e:'🐬',at:88},
+ {f:'11-shelby',th:['#3b5bdb','#5c7cfa','#e6ebff','#c5d0ff'],n:'Shelby',l:'Shelby',e:'🐕',at:108},
+ {f:'12-lion',th:['#c48a12','#deaa36','#fbf0d2','#f3dc9a'],n:'Lion de l’Atlas',l:'le Lion de l’Atlas',e:'🦁',at:128},
+ {f:'13-panthere',th:['#6f42e8','#9b74ff','#eee7ff','#cbb8ff'],n:'Panthère noire',l:'la Panthère noire',e:'🐆',at:150}];
 const gCount=list=>(list||S.sessions).filter(s=>s.done&&(s.complete||(s.secs||0)>=600)).length;
 const gIdx=c=>{let i=-1;GRADES.forEach((g,j)=>{if(c>=g.at)i=j;});return i;};
-const gImg=(g,cls)=>`<span class="gem ${cls||''}"><img src="img/grade-${g.f}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'gem-e',textContent:'${g.e}'}))"></span>`;
+const gTier=g=>{const i=GRADES.indexOf(g);return i>=12?5:i>=9?4:i>=6?3:i>=3?2:1;};
+const gImg=(g,cls)=>`<span class="gem ring t${gTier(g)} ${cls||''}"><img src="img/grade-${g.f}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'gem-e',textContent:'${g.e}'}))"></span>`;
 const gLeft=c=>{const i=gIdx(c),nx=GRADES[i+1];if(!nx)return 'Tu as atteint le plus haut grade. Bravo, vraiment.';const r=nx.at-c;return `Encore ${r} séance${r>1?'s':''} avant le grade ${nx.n}.`;};
 /* carte dans Progrès, juste sous les chiffres */
 function gradeCard(){const c=gCount(),i=gIdx(c);
  if(i<0)return `<button class="card grade-c" data-a="grades"><span class="gem lock"><span class="gem-e">?</span></span><div class="gc-t"><small>Ton grade</small><b>Pas encore de grade</b><span>Ta première séance terminée te donne ton premier grade.</span></div><span class="go">›</span></button>`;
  const g=GRADES[i];
- return `<button class="card grade-c ${i===GRADES.length-1?'top':''}" data-a="grades">${gImg(g)}<div class="gc-t"><small>Grade ${i+1} sur ${GRADES.length}</small><b>${esc(g.n)}</b><span>${gLeft(c)}</span></div><span class="go">›</span></button>`;}
+ return `<button class="card grade-c ${i===GRADES.length-1?'gtop':''}" data-a="grades">${gImg(g)}<div class="gc-t"><small>Grade ${i+1} sur ${GRADES.length}</small><b>${esc(g.n)}</b><span>${gLeft(c)}</span></div><span class="go">›</span></button>`;}
+/* ---------- ambiances : chaque grade débloqué donne son ambiance ; elle peut choisir celle qu'elle préfère ----------
+   S.theme : index choisi (absent = suit son grade). Sur la copie de Louis (aperçu), gPrev teste sans rien enregistrer. */
+let gPrev=null;
+const gPreview=()=>(typeof mirIsCopy==='function'&&mirIsCopy())||!!localStorage.getItem('monSport.v2demo');
+function gThemeIdx(){const i=gIdx(gCount());if(gPrev!=null)return gPrev;if(S.theme!=null&&S.theme<=i)return S.theme;return i;}
+function applyTheme(){const j=gThemeIdx(),r=document.documentElement.style,b=document.body;
+ if(j<0||!GRADES[j]){['--acc','--acc2','--acc-soft','--glow','--motif'].forEach(v=>r.removeProperty(v));b.classList.remove('gth');b.removeAttribute('data-th');return;}
+ const g=GRADES[j],[a,a2,so,gl]=g.th;r.setProperty('--acc',a);r.setProperty('--acc2',a2);r.setProperty('--acc-soft',so);r.setProperty('--glow',gl);r.setProperty('--motif',`url(img/motif-${g.f}.webp)`);
+ b.classList.add('gth');b.dataset.th=g.f;}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);applyTheme();return x;};}
+function gradeMini(){const c=gCount(),j=gThemeIdx(),i=gIdx(c);if(i<0&&!gPreview())return '';const g=GRADES[j>=0?j:0];
+ return `<button class="gmini" data-a="grades" aria-label="Mes grades">${gImg(g)}</button>`;}
 /* liste des 13 grades : ceux pas encore atteints sont des silhouettes, sauf le prochain qui est nommé */
-function openGrades(){const c=gCount(),i=gIdx(c);
- openSheet(`<div class="grab"></div><h2 style="margin:4px 2px 2px">Tes grades</h2><p class="hint" style="margin:0 2px 12px">Un grade de plus à chaque cap de séances terminées. On ne redescend jamais, même après une pause.</p>
- <div class="glist">${GRADES.map((g,j)=>{const ok=j<=i,nx=j===i+1;return `<div class="gl ${ok?'':'lock'} ${j===i?'cur':''}">${ok?gImg(g):`<span class="gem lock"><span class="gem-e">${nx?g.e:'?'}</span></span>`}<div class="gl-t"><b>${ok||nx?esc(g.n):'???'}</b><span>${ok?(j===i?'Ton grade actuel':'Atteint'):`${g.at} séance${g.at>1?'s':''}`}${nx?` · encore ${g.at-c}`:''}</span></div></div>`;}).join('')}</div>
+function openGrades(){const c=gCount(),i=gIdx(c),pv=gPreview(),th=gThemeIdx(),auto=gPrev==null&&(S.theme==null||S.theme>i);
+ openSheet(`<div class="grab"></div><h2 style="margin:4px 2px 2px">Tes grades</h2><p class="hint" style="margin:0 2px 12px">Un grade de plus à chaque cap de séances terminées. On ne redescend jamais, même après une pause. Chaque grade débloque son ambiance : touche un animal pour la choisir.</p>
+ ${pv?`<div class="card gpv">👁 <b>Aperçu :</b> tous les grades sont débloqués ici pour tester les ambiances et l’animation. Rien n’est enregistré, rien ne change chez Kira.</div>`:''}
+ <div class="glist">${GRADES.map((g,j)=>{const ok=j<=i||pv,nx=j===i+1&&!pv;return `<${ok?'button data-a="gth" data-i="'+j+'"':'div'} class="gl ${ok?'':'lock'} ${j===th?'cur':''}">${ok?gImg(g):`<span class="gem lock"><span class="gem-e">${nx?g.e:'?'}</span></span>`}<div class="gl-t"><b>${ok||nx?esc(g.n):'???'}</b><span>${ok?(j===i?'Ton grade actuel':j<=i?'Atteint':`${g.at} séances`):`${g.at} séance${g.at>1?'s':''}`}${nx?` · encore ${g.at-c}`:''}</span></div>${j===th?'<span class="gl-on">Ambiance</span>':''}</${ok?'button':'div'}>`;}).join('')}</div>
+ ${i>=0&&!pv?`<button class="btn ghost" data-a="gth" data-i="auto" ${auto?'disabled':''}>${auto?'✓ Ambiance de mon grade actuel':'Revenir à l’ambiance de mon grade'}</button>`:''}
+ ${pv?`<button class="btn ghost" data-a="gdemo">▶ Voir l’animation de passage de grade</button><button class="btn ghost" data-a="gth" data-i="auto">Revenir à l’ambiance réelle de Kira</button>`:''}
  <button class="btn" onclick="closeSheet()">Fermer</button>`);}
+/* animation plein écran du passage de grade : l'appli prend la nouvelle ambiance sous ses yeux */
+function gradeCelebrate(g){const old=document.querySelector('.gup-ov');if(old)old.remove();const j=GRADES.indexOf(g);
+ const ov=document.createElement('div');ov.className='gup-ov';ov.style.setProperty('--c1',g.th[3]);ov.style.setProperty('--c2',g.th[0]);
+ ov.innerHTML=`<div class="gup-in">${gImg(g,'big xl').replace('</span>','<span class="gsh"></span></span>')}<small>Nouveau grade · ${j+1} sur ${GRADES.length}</small><b>${esc(cap(g.l))}</b><span>Nouvelle ambiance débloquée</span><em>Touche pour continuer</em></div>`;
+ ov.addEventListener('click',()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),350);});document.body.appendChild(ov);
+ requestAnimationFrame(()=>{ov.classList.add('in');setTimeout(applyTheme,500);});if(S.settings&&S.settings.sound&&typeof ding==='function')ding();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=gth],[data-a=gdemo]');if(!b)return;
+ if(b.dataset.a==='gdemo'){const j=gPrev!=null?gPrev:Math.max(0,gIdx(gCount()));closeSheet();gradeCelebrate(GRADES[j]);return;}
+ const v=b.dataset.i;if(gPreview()){gPrev=v==='auto'?null:+v;}else{if(v==='auto')delete S.theme;else S.theme=+v;save();}
+ applyTheme();openGrades();});
 /* nouveau grade gagné avec cette séance ? (pour le compte rendu de Mira) */
 function gradeUp(rec){const all=S.sessions.filter(s=>s.done),before=gCount(all.filter(s=>s.id!==rec.id)),after=gCount(all);
  const a=gIdx(before),b=gIdx(after);return b>a?GRADES[b]:null;}
 function gradeUpHTML(g){const c=gCount(),i=GRADES.indexOf(g);
- return `<div class="card grade-up">${gImg(g,'big')}<small>Nouveau grade · ${i+1} sur ${GRADES.length}</small><b>Tu deviens ${esc(g.l)} !</b><span>${i===0?'Ta toute première séance terminée. Le plus dur, c’est de commencer : c’est fait.':i===GRADES.length-1?'Le plus haut grade. Une année de régularité : tu es devenue une vraie sportive.':`${c} séances terminées depuis le début. ${gLeft(c)}`}</span></div>`;}
+ return `<div class="card grade-up">${gImg(g,'big').replace('</span>','<span class="gsh"></span></span>')}<small>Nouveau grade · ${i+1} sur ${GRADES.length}</small><b>Tu deviens ${esc(g.l)} !</b><span>${i===0?'Ta toute première séance terminée. Le plus dur, c’est de commencer : c’est fait.':i===GRADES.length-1?'Le plus haut grade. Une année de régularité : tu es devenue une vraie sportive.':`${c} séances terminées depuis le début. ${gLeft(c)}`}</span></div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=grades]');if(b)openGrades();});
+applyTheme();
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Recettes halal riches en protéines + liste de courses =================
