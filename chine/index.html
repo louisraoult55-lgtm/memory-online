@@ -106,6 +106,22 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .pl-b input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .pl-si{color:var(--muted)}
 .rf{display:grid;gap:10px}
+.fh{display:grid;gap:0}
+.fh-l{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.fh-l:first-child{border-top:0}
+.fh-l span{font-size:13px;color:var(--muted)}
+.fh-l b{font-size:17px;overflow-wrap:anywhere;text-align:right}
+.fh-l .mdp{font-size:17px;color:var(--ink);font-family:ui-monospace,Menlo,monospace;-webkit-user-select:all;user-select:all}
+.fh-l .pl-b{grid-column:1/-1;justify-self:end}
+.fh-form{display:grid;gap:12px}
+.fh-form .inp{font-size:16px}
+.fh-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rien{display:grid;gap:2px;border-color:var(--gold);background:var(--gold-soft)}
+.rien .lab,.hcard .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.hcard{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hcard .lab{color:var(--muted)}
+.hcard b{display:block}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ach-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .ach-add #aT{grid-column:1/-1;font-size:16px}
 .ach-add select{font-size:16px}
@@ -934,6 +950,29 @@ function villeZhRepas(j, x) {
   for (let k = i + 1; k < a.length; k++) if (a[k].lieu && a[k].lieu.ville && !a[k].resto) return a[k].lieu.ville;
   return (j.meteo && VILLE_ZH[j.meteo.ville]) || "";
 }
+/* Les hôtels : un « séjour » = les nuits de suite dans le même hôtel.
+   On y note ce qu'on oublie toujours : chambre, wifi, petit-déjeuner, heure pour libérer la chambre,
+   et l'adresse en chinois (elle active « Rentrer à l'hôtel »). */
+const HOTEL_KEY = "chine-hotels-v1";
+const SEJOURS = [];
+JOURS.forEach((j) => {
+  if (!j.hotel || !j.hotel.nom) return;
+  const s = SEJOURS[SEJOURS.length - 1];
+  if (s && s.base === j.hotel.nom && s.ns[s.ns.length - 1] === j.n - 1) s.ns.push(j.n);
+  else SEJOURS.push({ k: "s" + j.n, base: j.hotel.nom, orig: Object.assign({}, j.hotel), ns: [j.n] });
+  j.sejour = SEJOURS[SEJOURS.length - 1].k;
+});
+const CHAMPS_HOTEL = ["nom", "adresseZh", "chambre", "wifi", "wifiMdp", "petitdej", "depart"];
+function lireHotels() { try { return JSON.parse(localStorage.getItem(HOTEL_KEY)) || {}; } catch (e) { return {}; } }
+function appliquerHotels() {
+  const h = lireHotels();
+  SEJOURS.forEach((s) => {
+    const v = h[s.k] || {}, o = Object.assign({}, s.orig);
+    CHAMPS_HOTEL.forEach((c) => { if (v[c]) o[c] = v[c]; });
+    s.ns.forEach((n) => { const j = JOURS.find((x) => x.n === n); if (j) j.hotel = o; });
+  });
+}
+appliquerHotels();
 function lireRestos() { try { return JSON.parse(localStorage.getItem(RESTO_KEY)) || {}; } catch (e) { return {}; } }
 function appliquerRestos() {
   const r = lireRestos();
@@ -1040,8 +1079,8 @@ function cartePhrase(p) {
     p.zh
   );
 }
-function carteHotel() {
-  const h = hotelCourant();
+function carteHotel(h0) {
+  const h = h0 && h0.adresseZh ? h0 : hotelCourant();
   if (!h) return;
   ouvrirCarte(
     '<div class="c-tag">Montrer au chauffeur</div>' +
@@ -1501,6 +1540,99 @@ app.addEventListener("click", (e) => {
 });
 window.addEventListener("online", () => { if (onglet === "accueil" || onglet === "programme") majMeteoAffichee(); });
 
+
+/* ---------- La fiche de l'hôtel ---------- */
+const sejourDe = (k) => SEJOURS.find((s) => s.k === k);
+function titreSejour(s) {
+  const j = JOURS.find((x) => x.n === s.ns[0]);
+  return (s.ns.length > 1 ? "Nuits des jours " + s.ns[0] + " à " + s.ns[s.ns.length - 1] : "Nuit du jour " + s.ns[0]) + (j && j.ville ? " · " + j.ville.split(" → ").pop() : "");
+}
+function ouvrirFicheHotel(k, edit) {
+  const s = sejourDe(k); if (!s) return;
+  const j = JOURS.find((x) => x.n === s.ns[0]), h = (j && j.hotel) || {}, v = lireHotels()[k] || {};
+  const rempli = CHAMPS_HOTEL.some((c) => v[c]);
+  let html = '<h2>' + esc((h.nom || "Notre hôtel").replace(/\s*\(à réserver\)/, "")) + '</h2><p class="small muted" style="margin-top:-8px">' + esc(titreSejour(s)) + "</p>";
+  if (rempli && !edit) {
+    const ligne = (lab, val, extra) => val ? '<div class="fh-l"><span>' + lab + "</span><b>" + esc(val) + "</b>" + (extra || "") + "</div>" : "";
+    html += '<div class="fh">' + ligne("Chambre", v.chambre) + ligne("Petit-déjeuner", v.petitdej) + ligne("Libérer la chambre avant", v.depart) +
+      (v.wifi || v.wifiMdp ? '<div class="fh-l"><span>Wifi</span><b>' + esc(v.wifi || "") + (v.wifiMdp ? '<br><span class="mdp">' + esc(v.wifiMdp) + "</span>" : "") + "</b>" + (v.wifiMdp ? '<button type="button" class="pl-b" id="fhCopy">Copier le mot de passe</button>' : "") + "</div>" : "") +
+      (v.adresseZh ? '<div class="fh-l"><span>Adresse</span><b lang="zh-CN">' + esc(v.adresseZh) + '</b><button type="button" class="pl-b main" id="fhMontrer">Montrer au chauffeur</button></div>' : "") + "</div>" +
+      '<p class="pl-msg" id="fhMsg" role="status"></p>' +
+      '<div class="btns"><button type="button" class="btn" id="fhFermer">Fermer</button><button type="button" class="btn alt" id="fhEdit">Modifier</button></div>';
+  } else {
+    const champ = (c, lab, ph, zh) => '<label class="f2">' + lab + '<input class="inp" data-fh="' + c + '" value="' + esc(v[c] || "") + '" placeholder="' + esc(ph) + '" autocomplete="off"' + (zh ? ' lang="zh-CN"' : "") + "></label>";
+    html += '<div class="fh-form">' + champ("nom", "Nom de l'hôtel", s.base.replace(/\s*\(à réserver\)/, "")) +
+      champ("adresseZh", "Adresse en chinois", "copiée depuis la réservation", true) +
+      '<p class="small muted" style="margin:-4px 0 0">Elle sert pour « Rentrer à l\'hôtel » : le chauffeur la lit sur l\'écran.</p>' +
+      champ("chambre", "Numéro de chambre", "ex. 812") +
+      '<div class="fh-2">' + champ("wifi", "Wifi : nom du réseau", "ex. Hotel-Guest") + champ("wifiMdp", "Mot de passe", "") + "</div>" +
+      '<div class="fh-2">' + champ("petitdej", "Petit-déjeuner", "ex. 7 h – 10 h") + champ("depart", "Libérer la chambre avant", "ex. 12 h") + "</div></div>" +
+      '<div class="btns"><button type="button" class="btn" id="fhSave">Enregistrer</button><button type="button" class="btn alt" id="fhFermer">' + (rempli ? "Annuler" : "Fermer") + "</button></div>";
+  }
+  sheetIn.innerHTML = html;
+  sheet.hidden = false; document.body.style.overflow = "hidden";
+  $("#fhFermer").addEventListener("click", () => { if (rempli && edit) ouvrirFicheHotel(k, false); else fermerTest(); });
+  const e2 = $("#fhEdit"); if (e2) e2.addEventListener("click", () => ouvrirFicheHotel(k, true));
+  const cp = $("#fhCopy"); if (cp) cp.addEventListener("click", async () => { $("#fhMsg").textContent = (await copier(v.wifiMdp)) ? "Mot de passe copié : colle-le dans Réglages, Wi-Fi." : "Appuie longuement sur le mot de passe pour le copier."; });
+  const mo = $("#fhMontrer"); if (mo) mo.addEventListener("click", () => { fermerTest(); carteHotel(Object.assign({}, h, { adresseZh: v.adresseZh })); });
+  const sv = $("#fhSave");
+  if (sv) sv.addEventListener("click", () => {
+    const all = lireHotels(), o = {};
+    sheetIn.querySelectorAll("[data-fh]").forEach((i) => { const t = i.value.trim(); if (t) o[i.dataset.fh] = t.slice(0, 160); });
+    if (Object.keys(o).length) all[k] = o; else delete all[k];
+    try { localStorage.setItem(HOTEL_KEY, JSON.stringify(all)); } catch (er) {}
+    appliquerHotels();
+    if (Object.keys(o).length) ouvrirFicheHotel(k, false); else fermerTest();
+    render();
+  });
+  const f1 = sheetIn.querySelector(edit || !rempli ? "[data-fh]" : "#fhFermer"); if (f1 && !(edit || !rempli)) f1.focus();
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-fiche]"); if (b) ouvrirFicheHotel(b.dataset.fiche); });
+
+/* ---------- « Rien oublié ? » le matin où l'on quitte un hôtel ---------- */
+const RIEN_KEY = "chine-rien-v1" + SUF;
+const RIEN = [
+  ["coffre", "Le coffre-fort de la chambre est vide (passeports, argent)"],
+  ["chargeurs", "Chargeurs et câbles débranchés des prises"],
+  ["batt", "La batterie externe"],
+  ["sdb", "La salle de bain : brosses à dents, médicaments, maquillage"],
+  ["lit", "Sous les oreillers, la table de nuit et l'armoire"],
+  ["cle", "Rendre les cartes de la chambre à la réception"]
+];
+function sejourQuitte(j) {
+  // vrai le matin où l'on quitte l'hôtel de la veille
+  const hier = JOURS.find((x) => x.n === j.n - 1);
+  return hier && hier.sejour && hier.sejour !== j.sejour ? sejourDe(hier.sejour) : null;
+}
+function rienHtml(j) {
+  const s = sejourQuitte(j); if (!s) return "";
+  const v = lireHotels()[s.k] || {}, lim = minDe((v.depart || "").replace(/\s*h\s*/, ":").replace(/:$/, ":00")), t = maintenant().getHours() * 60 + maintenant().getMinutes();
+  if (t >= (lim != null ? lim : 12 * 60) + 30) return "";
+  const etat = (store.get(RIEN_KEY, {})[j.date]) || {};
+  if (RIEN.every(([id]) => etat[id])) return "";
+  const hier = JOURS.find((x) => x.n === j.n - 1), nom = (hier.hotel && hier.hotel.nom || "").replace(/\s*\(à réserver\)/, "");
+  return '<section class="card rien" id="rien"><div class="lab">On quitte l\'hôtel · Rien oublié ?</div>' +
+    (v.depart ? '<p class="small" style="margin:0 0 4px">Libérer la chambre avant <b>' + esc(v.depart) + "</b></p>" : "") +
+    RIEN.map(([id, txt]) => '<label class="check"><input type="checkbox" data-rien="' + id + '"' + (etat[id] ? " checked" : "") + '><span class="t">' + esc(txt) + "</span><span></span></label>").join("") + "</section>";
+}
+app.addEventListener("change", (e) => {
+  const c = e.target.closest("input[data-rien]"); if (!c) return;
+  const j = jourDu(isoOf(today())); if (!j) return;
+  const o = store.get(RIEN_KEY, {}); o[j.date] = o[j.date] || {};
+  if (c.checked) o[j.date][c.dataset.rien] = 1; else delete o[j.date][c.dataset.rien];
+  Object.keys(o).sort().slice(0, -20).forEach((k) => delete o[k]);
+  store.set(RIEN_KEY, o);
+  if (RIEN.every(([id]) => o[j.date][id])) { const r = $("#rien"); if (r) r.outerHTML = '<p class="okmsg" style="text-align:center;margin:0">✓ Tout est pris. Bon voyage jusqu\'au prochain hôtel !</p>'; }
+});
+/* sur l'accueil : l'hôtel de ce soir, en petit */
+function hotelHtml(j) {
+  if (!j || !j.sejour) return "";
+  const v = lireHotels()[j.sejour] || {}, h = j.hotel || {};
+  const infos = [v.chambre ? "Chambre " + v.chambre : "", v.petitdej ? "Petit-déj " + v.petitdej : ""].filter(Boolean).join(" · ");
+  return '<section class="card hcard"><div><div class="lab">Notre hôtel ce soir</div><b>' + esc((h.nom || "").replace(/\s*\(à réserver\)/, "")) + "</b>" + (infos ? '<div class="small muted">' + esc(infos) + "</div>" : '<div class="small muted">Chambre, wifi, petit-déjeuner : à remplir à l\'arrivée</div>') + "</div>" +
+    '<button type="button" class="pl-b" data-fiche="' + j.sejour + '">Fiche</button></section>';
+}
+
 /* ---------- Le récap du soir ----------
    À partir de 18 h pendant le voyage : la journée en photos, puis tout pour demain
    (heure du réveil, météo, billets, ce qu'il faut préparer). */
@@ -1526,7 +1658,7 @@ function aPreparer(jd, aujJ) {
   const sans = acts.filter((x) => ATTEND_BILLET.test(x.texte) && !BILLETS[cleAct(jd, x)] && !/^Didi|^Taxi|^Retour/.test(x.texte));
   if (avec.length) out.push({ id: "bil", t: "Billets prêts dans l'appli : " + avec.map((x) => x.texte.split(" (")[0]).join(", ") });
   sans.forEach((x, i) => out.push({ id: "sans" + i, t: "Pas encore de billet enregistré pour : " + x.texte.split(" (")[0], alerte: true }));
-  const hj = jd.hotel && jd.hotel.nom, ha = aujJ && aujJ.hotel && aujJ.hotel.nom;
+  const hj = jd.sejour || null, ha = (aujJ && aujJ.sejour) || null;
   if (hj !== ha) out.push({ id: "valises", t: "Changement d'hôtel demain : refaire les valises ce soir" });
   if (/1\s*h\s*30|Mutianyu|Avion|avion|pont/.test(txt.replace(/ /g, " "))) out.push({ id: "mal", t: "Médicament contre le mal des transports pour Kira" });
   if (/[Mm]osquée/.test(txt)) out.push({ id: "mosq", t: "Tenues couvrantes pour la mosquée" });
@@ -1636,6 +1768,7 @@ function rAccueil() {
       '<div class="tm"><b id="hCn">' + heureDe("Asia/Shanghai") + '</b><span>En France <span id="hFr">' + heureDe("Europe/Paris") + "</span></span></div></section>";
     if (j && (j.activites || []).length) html += goHtml(j) + nxHtml(j);
     html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + "</div>";
+    if (j) html += rienHtml(j);
     const achH = j ? achatsHtml(j) : "", achUrg = achH.indexOf("ach urgent") > 0;
     if (achUrg) html += achH;
     const soir = maintenant().getHours() >= 18 && j;
@@ -1644,11 +1777,12 @@ function rAccueil() {
     html += nearHtml();
     html += '<div class="tiles small">' +
       '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b></button>' +
-      '<button type="button" class="tile" data-act="hotel"' + (h ? "" : ' aria-disabled="true"') + '><span class="zh" lang="zh-CN">酒店</span><b>Rentrer à l\'hôtel</b>' + (h ? "" : '<span class="s">Pas encore ajouté</span>') + "</button>" +
+      '<button type="button" class="tile" data-act="hotel"><span class="zh" lang="zh-CN">酒店</span><b>Rentrer à l\'hôtel</b>' + (h ? "" : '<span class="s">Ajouter l\'adresse</span>') + "</button>" +
       '<button type="button" class="tile" data-act="urgences"><span class="zh" lang="zh-CN">求助</span><b>Urgences</b></button>' +
       '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b></button>' +
       "</div>";
     if (achH && !achUrg) html += achH;
+    html += hotelHtml(j);
     html += '<div id="wxS">' + stripMeteoHtml(lireMeteo()) + "</div>";
     html += convHtml();
     if (j && (j.activites || []).length) html += '<section class="card"><details class="jour"><summary>Toute la journée · ' + esc(j.titre || j.ville || "") + "</summary>" + actsHtml(j) + "</details></section>";
@@ -1678,7 +1812,7 @@ function rAccueil() {
   bindConv();
   const on = (sel, fn) => app.querySelectorAll(sel).forEach((b) => b.addEventListener("click", fn));
   on('[data-act="halal"]', () => cartePhrase(PHRASE_HALAL));
-  on('[data-act="hotel"]', () => { if (hotelCourant()) carteHotel(); });
+  on('[data-act="hotel"]', () => { if (hotelCourant()) carteHotel(); else { const jj = jourDu(isoOf(today())), s = jj && (jj.sejour || (sejourQuitte(jj) || {}).k); if (s) ouvrirFicheHotel(s, true); } });
   on('[data-act="urgences"]', ouvrirUrgences);
   on('[data-act="souvenir"]', () => { onglet = "journal"; store.set("chine-onglet", "journal"); jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
   on('[data-act="demain"]', () => { aller("programme"); const j2 = JOURS.find((x) => x.date === isoOf(plus(today(), 1))); const el = j2 && document.getElementById("wx-j" + j2.n); const card = el && el.closest(".card"); if (card) setTimeout(() => { const h = ($(".top") || {}).offsetHeight || 0; window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - h - 8); }, 80); });
@@ -1849,7 +1983,7 @@ function actsHtml(j) {
       '<div class="pnl" id="' + id + '" hidden>' + pnl + "</div></div></li>";
   }).join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
   if (j.hotel && (j.hotel.nom || j.hotel.adresseZh)) {
-    out += '<p class="small muted">Hôtel : ' + esc(j.hotel.nom || "") + "</p>";
+    out += '<div class="hrow"><p class="small muted">Hôtel : ' + esc(j.hotel.nom || "") + "</p>" + (j.sejour ? '<button type="button" class="pl-b" data-fiche="' + j.sejour + '">Fiche de l\'hôtel</button>' : "") + "</div>";
   }
   return out;
 }
