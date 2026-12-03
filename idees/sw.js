@@ -1,6 +1,6 @@
 // Mes idées — garde toute l'appli dans le téléphone pour qu'elle marche sans internet.
 // Change le numéro de version à chaque mise à jour de l'appli.
-const CACHE = "idees-v2";
+const CACHE = "idees-v3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

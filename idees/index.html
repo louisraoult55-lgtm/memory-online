@@ -265,7 +265,8 @@ setInterval(() => { if (!document.hidden) synchro(); }, 30000);
 /* Idées ajoutées par Claude pendant un appel (une seule fois, même si on les supprime ensuite) */
 const SEEDS = [
   { id: "c-2026-12-03-sites", t: "Créer des sites ou des petites applis pour les commerçants du quartier (restaurants, salons, boutiques). Méthode : repérer sur Google Maps ceux qui n'ont pas de site, préparer une maquette avec leur nom et leurs photos avant de les contacter, puis passer les voir pour la montrer sur le téléphone. Pas de pub à payer, le client paie avant le travail.", p: "argent", ts: Date.UTC(2026, 11, 3, 16, 30) },
-  { id: "c-2026-12-03-videos", t: "Vidéos d'écran sur TikTok, sans montrer ma tête : « Je crée des applis avec l'IA sans être développeur » (l'appli du voyage en Chine, le site d'anniversaire de Kira, l'appli de ma zone). Ensuite, gagner de l'argent avec les gens qui veulent la même chose, ou avec la plateforme. Demande de la régularité : plusieurs vidéos par semaine pendant des mois.", p: "argent", ts: Date.UTC(2026, 11, 3, 16, 33) }
+  { id: "c-2026-12-03-videos", t: "Vidéos d'écran sur TikTok, sans montrer ma tête : « Je crée des applis avec l'IA sans être développeur » (l'appli du voyage en Chine, le site d'anniversaire de Kira, l'appli de ma zone). Ensuite, gagner de l'argent avec les gens qui veulent la même chose, ou avec la plateforme. Demande de la régularité : plusieurs vidéos par semaine pendant des mois.", p: "argent", ts: Date.UTC(2026, 11, 3, 16, 33) },
+  { id: "c-2026-12-03-etsy", t: "Vendre des cadeaux numériques personnalisés sur Etsy : un petit jeu ou un site avec les photos et les souvenirs d'un couple, comme Cannelle World pour Kira. Etsy a déjà beaucoup d'acheteurs qui cherchent des cadeaux originaux, donc pas besoin de pub au départ.", p: "argent", ts: Date.UTC(2026, 11, 3, 16, 37) }
 ];
 try {
   const faits = JSON.parse(localStorage.getItem("idees-seeds") || "[]");
