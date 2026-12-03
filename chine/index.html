@@ -411,6 +411,19 @@ details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3
 .tri-fin p{margin:0;color:#ccc;max-width:32ch}
 .tri-fin .btn{min-width:240px}
 .tri-fin .btn.alt{color:#fff;border-color:#444}
+
+/* autour de nous */
+.near{display:grid;gap:10px}
+.near-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.near-h b{font-size:15px}
+.near-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.near-btn{display:grid;gap:2px;justify-items:start;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:64px}
+.near-btn .zh{font-family:var(--serif);font-size:19px;color:var(--red);line-height:1.1}
+.near-btn b{font-size:15px}
+.near-btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.near .msg{margin:0;font-size:13px;color:var(--muted)}
+.near .msg.ok{color:var(--ok);font-weight:600}
+.near .ask{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--red);font-weight:700;cursor:pointer;text-align:left}
 </style>
 </head>
 <body>
@@ -685,6 +698,7 @@ const VALISE = [
     ["d-esim", "Acheter une eSIM avec internet pour la Chine"],
     ["d-alipay", "Installer Alipay et y ajouter une carte bancaire"],
     ["d-didi", "Préparer Didi dans Alipay et l'essayer une fois en France"],
+    ["d-amap", "Installer Amap (高德地图) et l'ouvrir une fois : il sert aux boutons « Restaurants halal » et « Toilettes » de l'accueil"],
     ["d-traduire", "Télécharger le chinois dans l'app Traduire d'Apple, pour l'utiliser hors ligne"],
     ["d-voix", "Installer la voix chinoise : Réglages, Accessibilité, Contenu énoncé, Voix, Chinois"],
     ["d-trains", "Réserver les trains à grande vitesse entre les villes"],
@@ -1525,6 +1539,42 @@ app.addEventListener("change", (e) => {
   const sp = c.nextElementSibling; if (sp) sp.classList.toggle("fait", c.checked);
 });
 
+
+/* ---------- Autour de nous : restaurants halal et toilettes ----------
+   Vérifié : dans Amap, chercher 清真餐厅 montre les restaurants halal autour de soi,
+   et 公厕 les toilettes publiques (conseil du site officiel de Shanghai).
+   Le bouton copie le mot et ouvre Amap sur notre position (iosamap://myLocation, lien officiel d'Amap). */
+const PHRASE_WC = (CATS.flatMap((c) => c.items || [])).find((p) => p && p.zh === "洗手间在哪里？");
+function nearHtml() {
+  return '<section class="card near" id="near"><div class="near-h"><b>Autour de nous</b><span class="small muted">avec Amap</span></div>' +
+    '<div class="near-b"><button type="button" class="near-btn" data-near="清真餐厅" data-nom="Restaurants halal"><span class="zh" lang="zh-CN">清真</span><b>Restaurants halal</b></button>' +
+    '<button type="button" class="near-btn" data-near="公厕" data-nom="Toilettes"><span class="zh" lang="zh-CN">公厕</span><b>Toilettes</b></button></div>' +
+    '<p class="msg" id="nearMsg">Ouvre Amap sur votre position et copie le mot à chercher : touchez la barre de recherche, puis « Coller ».</p></section>';
+}
+app.addEventListener("click", async (e) => {
+  const a = e.target.closest("[data-ask-wc]");
+  if (a && PHRASE_WC) { cartePhrase(PHRASE_WC); return; }
+  const b = e.target.closest("[data-near]");
+  if (!b) return;
+  const mot = b.dataset.near, msg = $("#nearMsg");
+  const ok = await copier(mot);
+  if (msg) {
+    msg.className = "msg ok";
+    msg.innerHTML = (ok ? "« " + esc(mot) + " » est copié. Dans Amap, touchez la recherche puis « Coller »." : "Dans Amap, tapez dans la recherche : " + esc(mot)) +
+      (navigator.onLine === false ? '<br><span style="color:var(--gold)">Sans internet, Amap ne pourra pas chercher.</span>' : "") +
+      (mot === "公厕" && PHRASE_WC ? '<br><button type="button" class="ask" data-ask-wc>Ou le demander à quelqu\'un en chinois</button>' : "");
+  }
+  let parti = false;
+  const vu = () => { if (document.hidden) parti = true; };
+  document.addEventListener("visibilitychange", vu);
+  location.href = "iosamap://myLocation?sourceApplication=" + encodeURIComponent("Notre voyage");
+  setTimeout(() => {
+    document.removeEventListener("visibilitychange", vu);
+    const m = $("#nearMsg");
+    if (!parti && !document.hidden && m) m.insertAdjacentHTML("beforeend", '<br><span style="color:var(--gold)">Amap ne s\'est pas ouvert : installez « 高德地图 » depuis l\'App Store.</span>');
+  }, 1800);
+});
+
 function ouvrirUrgences() { aller("phrases"); phrCat = "urgences"; rPhrases(); window.scrollTo(0, 0); }
 
 function rAccueil() {
@@ -1541,6 +1591,7 @@ function rAccueil() {
     const soir = maintenant().getHours() >= 18 && j;
     if (soir) html += recapHtml(j);
     html += shootHtml();
+    html += nearHtml();
     html += '<div class="tiles small">' +
       '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b></button>' +
       '<button type="button" class="tile" data-act="hotel"' + (h ? "" : ' aria-disabled="true"') + '><span class="zh" lang="zh-CN">酒店</span><b>Rentrer à l\'hôtel</b>' + (h ? "" : '<span class="s">Pas encore ajouté</span>') + "</button>" +
