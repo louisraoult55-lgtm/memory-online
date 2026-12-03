@@ -211,7 +211,7 @@ textarea.inp{min-height:90px;resize:vertical}
 .rate{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
 .rate .inp{width:96px;font-size:16px;padding:10px}
 .rate .btn.ghost{padding:4px 6px;min-height:0}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{border:0;background:transparent;border-radius:10px;padding:10px;font-weight:700;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
 .album{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -312,10 +312,65 @@ details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3
 .c-msg{font-size:14px;color:var(--muted);text-align:center;margin:0}
 .c-msg:empty{display:none}
 .carte .c-tag{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+
+/* mode test */
+.test-bar{max-width:640px;margin:8px auto 0;display:flex;align-items:center;gap:8px;width:100%;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold);border-radius:10px;padding:5px 5px 5px 10px;font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
+.test-bar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.test-bar b{background:var(--gold);color:var(--surface);border-radius:7px;padding:5px 10px;font-size:13px;flex:none}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-in{background:var(--surface);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px;max-height:90vh;overflow:auto}
+.sheet-in h2{margin:0;font-family:var(--serif);font-weight:600;font-size:22px}
+.sheet-in p{margin:0}
+.sheet-in .pl-t{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;font-weight:700;padding:9px 12px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip.main{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.t-now{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.t-now b{font-family:var(--serif);font-size:24px;font-variant-numeric:tabular-nums}
+/* « Il faut partir » */
+.go{display:grid;gap:8px;border-color:var(--gold);background:var(--gold-soft)}
+.go.urgent{border-color:var(--red);background:var(--red-soft)}
+.go .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.go.urgent .lab{color:var(--red)}
+.go .big{font-family:var(--serif);font-size:25px;font-weight:600;line-height:1.15}
+.go p{margin:0}
+.go .why{font-weight:600}
+.go .est{font-size:13px;color:var(--muted)}
+.go .pl-b{background:var(--surface)}
+.go .pl-btns{margin-top:2px}
+/* carte des souvenirs */
+:root{--sea:#E6EDEF;--land:#E3DCD2;--cn:#FFFDF9}
+@media (prefers-color-scheme:dark){:root{--sea:#182023;--land:#2A2420;--cn:#383029}}
+.map-card{padding:0;overflow:hidden;background:var(--sea)}
+.map{position:relative;width:100%;aspect-ratio:360/330}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map .m-o{fill:var(--land);stroke:var(--sea);stroke-width:.6}
+.map .m-cn{fill:var(--cn);stroke:var(--muted);stroke-width:.5;stroke-opacity:.5}
+.map .m-r0{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;stroke-linecap:round;opacity:.7}
+.map .m-r1{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.map .m-l{stroke:var(--muted);stroke-width:1;opacity:.55}
+.map .m-d{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.map .m-d.vu{fill:var(--red);stroke:var(--surface)}
+.map .m-ici{fill:var(--red);opacity:.35;transform-box:fill-box;transform-origin:center;animation:ici 1.8s ease-out infinite}
+@keyframes ici{from{transform:scale(.5);opacity:.6}to{transform:scale(2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.map .m-ici{animation:none}}
+.mb{position:absolute;transform:translate(-50%,-23px);display:grid;justify-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit}
+.mb .c{position:relative;overflow:hidden;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.28);background:var(--paper);display:grid;place-items:center;font-family:var(--serif);font-size:19px;color:var(--muted)}
+.mb .c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mb.vu .c{color:var(--red)}
+.mb.sel .c{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.mb .n{font-size:11px;font-weight:700;background:var(--surface);border-radius:6px;padding:0 5px;line-height:17px;white-space:nowrap}
+.mb .ct{position:absolute;top:-5px;left:calc(50% + 12px);background:var(--red);color:var(--red-ink);font-family:var(--sans);font-size:11px;font-weight:700;border-radius:99px;min-width:20px;height:20px;line-height:20px;padding:0 5px;text-align:center}
+.mb:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:12px}
+.map-foot{margin:0;padding:10px 14px 12px;font-size:13px;color:var(--muted);background:var(--surface);border-top:1px solid var(--line)}
+.c-grp{display:grid;gap:8px}
+.c-grp + .c-grp{margin-top:12px}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><h1 id="titre">Notre voyage</h1><span class="seal" aria-hidden="true">中国</span><span class="off-pill" id="offPill" role="status">Sans internet</span></div></header>
+<header class="top"><div class="top-in"><h1 id="titre">Notre voyage</h1><span class="seal" aria-hidden="true">中国</span><span class="off-pill" id="offPill" role="status">Sans internet</span></div><button type="button" class="test-bar" id="testBar" hidden><span id="testTxt">Mode test</span><b>Régler</b></button></header>
 <main id="app" aria-live="polite"></main>
 <nav class="tabs" aria-label="Menu"><div class="tabs-in">
   <button type="button" data-tab="accueil"><span class="zh" aria-hidden="true">家</span><span class="lb">Accueil</span></button>
@@ -331,6 +386,7 @@ details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3
     <div class="c-bar" id="carteBar"><button type="button" class="btn" id="carteSpeak">Écouter</button><button type="button" class="btn alt" id="carteClose">Fermer</button></div>
   </div>
 </div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Mode test"><div class="sheet-in" id="sheetIn"></div></div>
 <div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <div class="v-top"><span id="vInfo"></span><span class="v-acts"><button type="button" id="vDel" hidden>Corbeille</button><button type="button" id="vClose">Fermer</button></span></div>
   <div class="v-img"><img id="vImg" alt=""></div>
@@ -352,7 +408,7 @@ const VOYAGE = {
       activites: [
         { heure: "Matin", texte: "Arrivée à l'aéroport, puis Didi jusqu'à l'hôtel" },
         { heure: "Midi", texte: "Installation et sieste" },
-        { heure: "14:30", texte: "La mosquée Niujie (ouverte de 8 h à 16 h) et la rue Niujie", lieu: { zh: "牛街礼拜寺", ville: "北京" }, phr: [["Puis-je prier ici ?", "我可以在这里做礼拜吗？", "Wǒ kěyǐ zài zhèlǐ zuò lǐbài ma?"]] },
+        { heure: "14:30", fixe: { t: "ferme", ferme: "16:00", visite: 60, trajet: 30, avant: 0, quoi: "La mosquée ferme à 16 h" }, texte: "La mosquée Niujie (ouverte de 8 h à 16 h) et la rue Niujie", lieu: { zh: "牛街礼拜寺", ville: "北京" }, phr: [["Puis-je prier ici ?", "我可以在这里做礼拜吗？", "Wǒ kěyǐ zài zhèlǐ zuò lǐbài ma?"]] },
         { heure: "18:00", texte: "Dîner (restaurant à choisir)" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 2, sem: "mardi", meteo: { lieu: "Pékin", lat: 39.9, lon: 116.41, ville: "Pékin" }, plein: true, dehors: "le Temple du Ciel, les hutongs et le parc Jingshan", ville: "Pékin", titre: "La Cité interdite",
@@ -364,7 +420,7 @@ const VOYAGE = {
         { heure: "14:00", texte: "Didi jusqu'au lac Houhai (10 min)", lieu: { zh: "后海", ville: "北京" } },
         { heure: "14:15", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "15:15", texte: "Les hutongs en pousse-pousse", phr: [["Un tour des hutongs en pousse-pousse pour deux, c'est combien ?", "坐三轮车逛胡同，两个人多少钱？", "Zuò sānlúnchē guàng hútòng, liǎng ge rén duōshao qián?"]] },
-        { heure: "16:30", texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés", lieu: { zh: "景山公园", ville: "北京" } },
+        { heure: "16:30", fixe: { t: "soleil", trajet: 15, avant: 0, quoi: "Le coucher du soleil est vers 16 h 55, il faut le temps de monter en haut du parc" }, texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés", lieu: { zh: "景山公园", ville: "北京" } },
         { heure: "18:00", texte: "Dîner (restaurant à choisir), puis retour à l'hôtel" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 3, sem: "mercredi", meteo: { lieu: "Mutianyu", lat: 40.43, lon: 116.56, ville: "Pékin" }, plein: true, dehors: "la Grande Muraille et la luge", ville: "Pékin", titre: "La Muraille et l'opéra",
@@ -376,15 +432,15 @@ const VOYAGE = {
         { heure: "11:00", texte: "Descente en luge (redescendre en télésiège si elle est fermée)", phr: [["Où est le départ de la luge ?", "滑道在哪里？", "Huádào zài nǎlǐ?"]] },
         { heure: "11:30", texte: "Déjeuner au village de Mutianyu (restaurant à choisir)" },
         { heure: "13:45", texte: "Les sources chaudes de Jiuhua, sur la route du retour (188 yuans en semaine)", lieu: { zh: "九华山庄", ville: "北京" }, phr: [["Deux entrées pour les sources chaudes, s'il vous plaît.", "请给我们两张温泉票。", "Qǐng gěi wǒmen liǎng zhāng wēnquán piào."], ["Où sont les vestiaires des femmes ?", "女更衣室在哪里？", "Nǚ gēngyīshì zài nǎlǐ?"], ["Y a-t-il des bassins privés ?", "有私人汤池吗？", "Yǒu sīrén tāngchí ma?"]] },
-        { heure: "16:45", texte: "Retour vers Pékin" },
+        { heure: "16:45", fixe: { t: "pour", quoi: "L'opéra commence à 19 h 30, et il faut dîner avant" }, texte: "Retour vers Pékin" },
         { heure: "18:15", texte: "Dîner près du théâtre (restaurant à choisir)" },
-        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)", lieu: { zh: "梨园剧场 前门建国饭店", ville: "北京" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Peut-on voir les acteurs se maquiller ?", "可以看演员化妆吗？", "Kěyǐ kàn yǎnyuán huàzhuāng ma?"]], ouvert: [3, 4, 5, 6] } ],
+        { heure: "19:30", fixe: { t: "spectacle", trajet: 10, avant: 15, quoi: "L'opéra commence à 19 h 30" }, texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)", lieu: { zh: "梨园剧场 前门建国饭店", ville: "北京" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Peut-on voir les acteurs se maquiller ?", "可以看演员化妆吗？", "Kěyǐ kàn yǎnyuán huàzhuāng ma?"]], ouvert: [3, 4, 5, 6] } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 4, sem: "jeudi", meteo: { lieu: "Pékin", lat: 39.99, lon: 116.27, ville: "Pékin" }, dehors: "le Palais d'été", ville: "Xi'an", titre: "En route pour Xi'an",
       activites: [
         { heure: "08:30", texte: "Le Palais d'été", lieu: { zh: "颐和园", ville: "北京" } },
         { heure: "11:15", texte: "Didi jusqu'à la gare de Pékin-Ouest (environ 40 min)", lieu: { zh: "北京西站", ville: "北京" } },
-        { heure: "12:30", texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)", phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
+        { heure: "12:30", fixe: { t: "train", quoi: "Le TGV pour Xi'an part à 12 h 30" }, texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)", phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "19:00", texte: "Le quartier musulman le soir", lieu: { zh: "回民街", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 5, sem: "vendredi", meteo: { lieu: "Lintong", lat: 34.37, lon: 109.21, ville: "Xi'an" }, plein: true, dehors: "le spectacle en plein air du palais Huaqing", ville: "Xi'an", titre: "La terre cuite et le spectacle Tang",
@@ -393,12 +449,12 @@ const VOYAGE = {
         { heure: "09:00", texte: "L'armée de terre cuite (billets 7 jours avant, avec le passeport)", phr: [["Où est la fosse numéro 1 ?", "一号坑在哪里？", "Yī hào kēng zài nǎlǐ?"]] },
         { heure: "12:30", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "14:30", texte: "Le palais Huaqing, à 7 km", lieu: { zh: "华清宫", ville: "西安" } },
-        { heure: "18:30", texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)", lieu: { zh: "华清宫 长恨歌", ville: "西安" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Où est l'entrée du spectacle ?", "《长恨歌》演出入口在哪里？", "《Chánghèngē》 yǎnchū rùkǒu zài nǎlǐ?"]] },
+        { heure: "18:30", fixe: { t: "spectacle", trajet: 5, avant: 15, quoi: "Le spectacle commence à 18 h 30" }, texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)", lieu: { zh: "华清宫 长恨歌", ville: "西安" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Où est l'entrée du spectacle ?", "《长恨歌》演出入口在哪里？", "《Chánghèngē》 yǎnchū rùkǒu zài nǎlǐ?"]] },
         { heure: "20:00", texte: "Retour à Xi'an (environ 1 h)" } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 6, sem: "samedi", meteo: { lieu: "Xi'an", lat: 34.34, lon: 108.94, ville: "Xi'an" }, plein: true, dehors: "la séance photo et Datang Everbright City", ville: "Xi'an", titre: "La séance photo en costume",
       activites: [
-        { heure: "09:00", texte: "Costume Tang, coiffure et maquillage dans un studio près de la Grande Pagode (80 à 150 yuans ; jamais avec un rabatteur)", phr: [["Nous avons réservé une séance photo en costume de style Tang.", "我们预约了唐风汉服写真。", "Wǒmen yùyuē le Tángfēng Hànfú xiězhēn."], ["Le maquillage et la coiffure sont-ils compris ?", "包含化妆和发型吗？", "Bāohán huàzhuāng hé fàxíng ma?"], ["Combien de photos retouchées sont comprises ?", "包含几张精修照片？", "Bāohán jǐ zhāng jīngxiū zhàopiàn?"]] },
+        { heure: "09:00", fixe: { t: "rdv", trajet: 20, avant: 0, quoi: "Le rendez-vous au studio est à 9 h" }, texte: "Costume Tang, coiffure et maquillage dans un studio près de la Grande Pagode (80 à 150 yuans ; jamais avec un rabatteur)", phr: [["Nous avons réservé une séance photo en costume de style Tang.", "我们预约了唐风汉服写真。", "Wǒmen yùyuē le Tángfēng Hànfú xiězhēn."], ["Le maquillage et la coiffure sont-ils compris ?", "包含化妆和发型吗？", "Bāohán huàzhuāng hé fàxíng ma?"], ["Combien de photos retouchées sont comprises ?", "包含几张精修照片？", "Bāohán jǐ zhāng jīngxiū zhàopiàn?"]] },
         { heure: "10:30", texte: "Les photos autour de la Grande Pagode de l'oie sauvage", lieu: { zh: "大雁塔", ville: "西安" } },
         { heure: "12:30", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "14:30", texte: "La Grande Mosquée (ouverte de 8 h à 19 h)", lieu: { zh: "化觉巷清真大寺", ville: "西安" }, phr: [["Puis-je prier ici ?", "我可以在这里做礼拜吗？", "Wǒ kěyǐ zài zhèlǐ zuò lǐbài ma?"]] },
@@ -407,36 +463,36 @@ const VOYAGE = {
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 7, sem: "dimanche", meteo: { lieu: "Chengdu", lat: 30.66, lon: 104.07, ville: "Chengdu" }, ville: "Chengdu", titre: "L'opéra des visages",
       activites: [
-        { heure: "09:00", texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
+        { heure: "09:00", fixe: { t: "train", trajet: 40, avant: 30, quoi: "Le TGV pour Chengdu part à 9 h" }, texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "Après-midi", texte: "Repos" },
-        { heure: "20:00", texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)", lieu: { zh: "蜀风雅韵 文化公园", ville: "成都" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."]] } ],
+        { heure: "20:00", fixe: { t: "spectacle", trajet: 20, avant: 15, quoi: "L'opéra du Sichuan commence à 20 h" }, texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)", lieu: { zh: "蜀风雅韵 文化公园", ville: "成都" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."]] } ],
       hotel: { nom: "Chunxi Road ou Taikoo Li (à réserver)" } },
     { n: 8, sem: "lundi", meteo: { lieu: "Chengdu", lat: 30.73, lon: 104.15, ville: "Chengdu" }, dehors: "la visite des pandas", ville: "Chengdu → Shanghai", titre: "Les pandas",
       activites: [
         { heure: "07:30", texte: "Didi jusqu'à la base des pandas (25 à 35 min)", lieu: { zh: "成都大熊猫繁育研究基地", ville: "成都" } },
         { heure: "08:00", texte: "Les pandas dès l'ouverture (8 h en hiver) : actifs jusqu'à 10 h 30, pandas roux, nurserie", phr: [["Où est la nurserie des bébés pandas ?", "月亮产房在哪里？", "Yuèliang chǎnfáng zài nǎlǐ?"], ["Où sont les pandas roux ?", "小熊猫在哪里？", "Xiǎo xióngmāo zài nǎlǐ?"]] },
-        { heure: "11:00", texte: "Retour à l'hôtel pour les bagages" },
-        { heure: "11:45", texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30", lieu: { zh: "成都双流国际机场", ville: "成都" } },
+        { heure: "11:00", fixe: { t: "pour", quoi: "Il faut récupérer les bagages avant de partir à l'aéroport à 11 h 45" }, texte: "Retour à l'hôtel pour les bagages" },
+        { heure: "11:45", fixe: { t: "pour", quoi: "Le vol pour Shanghai décolle vers 13 h 30" }, texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30", lieu: { zh: "成都双流国际机场", ville: "成都" } },
         { heure: "18:30", texte: "Le Bund illuminé (allumage vers 18 h)", lieu: { zh: "外滩", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 9, sem: "mardi", meteo: { lieu: "Shanghai", lat: 31.23, lon: 121.47, ville: "Shanghai" }, plein: true, dehors: "la vue de la Shanghai Tower", ville: "Shanghai", titre: "Shanghai d'en haut",
       activites: [
         { heure: "09:00", texte: "Commander la qipao chez un tailleur", phr: [["Je voudrais faire faire une qipao sur mesure.", "我想定做一件旗袍。", "Wǒ xiǎng dìngzuò yí jiàn qípáo."], ["Quand sera-t-elle prête ?", "什么时候可以做好？", "Shénme shíhou kěyǐ zuò hǎo?"], ["Pouvez-vous l'envoyer à cette adresse ?", "可以寄到这个地址吗？", "Kěyǐ jì dào zhège dìzhǐ ma?"]] },
         { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" }, phr: [["Deux billets, s'il vous plaît. Voici nos passeports.", "请给我们两张票，这是我们的护照。", "Qǐng gěi wǒmen liǎng zhāng piào, zhè shì wǒmen de hùzhào."]], ouvert: [0, 2, 3, 4, 5, 6] },
-        { heure: "16:15", texte: "La Shanghai Tower : coucher du soleil vers 16 h 55, puis la vue de nuit", lieu: { zh: "上海中心大厦", ville: "上海" } } ],
+        { heure: "16:15", fixe: { t: "soleil", trajet: 20, avant: 0, quoi: "Le coucher du soleil est vers 16 h 55, il faut le temps de monter dans la tour" }, texte: "La Shanghai Tower : coucher du soleil vers 16 h 55, puis la vue de nuit", lieu: { zh: "上海中心大厦", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 10, sem: "mercredi", meteo: { lieu: "Wuzhen", lat: 30.74, lon: 120.49, ville: "Wuzhen" }, dehors: "le village sur l'eau", ville: "Wuzhen", titre: "Le village sur l'eau",
       activites: [
         { heure: "09:00", texte: "Le jardin Yu (9 h – 16 h 30, fermé le lundi)", lieu: { zh: "豫园", ville: "上海" }, ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "11:30", texte: "Récupérer la qipao" },
-        { heure: "13:30", texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
+        { heure: "13:30", fixe: { t: "train", trajet: 45, avant: 30, quoi: "Le TGV pour Tongxiang part à 13 h 30" }, texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "17:30", texte: "Xizha illuminé (ouvert jusqu'à 22 h)", lieu: { zh: "乌镇西栅", ville: "桐乡" }, phr: [["Nous dormons dans un hôtel à l'intérieur de Xizha.", "我们住在西栅景区里面的酒店。", "Wǒmen zhù zài Xīzhà jǐngqū lǐmiàn de jiǔdiàn."]] } ],
       hotel: { nom: "Dans le quartier de Xizha (à réserver)" } },
     { n: 11, sem: "jeudi", meteo: { lieu: "Shenzhen", lat: 22.52, lon: 113.94, ville: "Shenzhen" }, ville: "Shenzhen", titre: "La ville du futur",
       activites: [
         { heure: "07:30", texte: "Wuzhen au calme, presque vide" },
         { heure: "10:30", texte: "Taxi jusqu'à l'aéroport de Hongqiao", lieu: { zh: "上海虹桥国际机场", ville: "上海" } },
-        { heure: "14:00", texte: "Avion Shanghai → Shenzhen (environ 2 h 30)" },
+        { heure: "14:00", fixe: { t: "avion", quoi: "L'avion pour Shenzhen décolle vers 14 h" }, texte: "Avion Shanghai → Shenzhen (environ 2 h 30)" },
         { heure: "19:00", texte: "La baie de Shenzhen et ses gratte-ciel illuminés", lieu: { zh: "深圳湾公园", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
     { n: 12, sem: "vendredi", meteo: { lieu: "Shenzhen", lat: 22.52, lon: 113.94, ville: "Shenzhen" }, plein: true, ville: "Shenzhen", titre: "Le salon high-tech",
@@ -456,16 +512,16 @@ const VOYAGE = {
         { heure: "08:15", texte: "Bus par le pont Shenzhen–Zhongshan jusqu'à Hengqin (1 h 30 à 2 h)" },
         { heure: "10:00", texte: "L'aquarium Chimelong (10 h – 21 h) : pas de nourriture de l'extérieur", lieu: { zh: "珠海长隆海洋王国", ville: "珠海" }, phr: [["Où voit-on les requins-baleines ?", "鲸鲨馆在哪里？", "Jīngshā guǎn zài nǎlǐ?"], ["Où regarde-t-on le spectacle du soir ?", "晚上的烟花表演在哪里看？", "Wǎnshang de yānhuā biǎoyǎn zài nǎlǐ kàn?"]] },
         { heure: "19:00", texte: "La parade de nuit" },
-        { heure: "20:00", texte: "Le grand spectacle : feux d'artifice, flammes sur l'eau et drones" } ],
+        { heure: "20:00", fixe: { t: "spectacle", trajet: 10, avant: 20, quoi: "Le grand spectacle commence à 20 h : mieux vaut arriver tôt pour être bien placés" }, texte: "Le grand spectacle : feux d'artifice, flammes sur l'eau et drones" } ],
       hotel: { nom: "Hôtel Chimelong, à Hengqin (à réserver)" } },
     { n: 15, sem: "lundi", meteo: { lieu: "Hong Kong", lat: 22.27, lon: 114.15, ville: "Hong Kong" }, dehors: "la vue de Victoria Peak", ville: "Hong Kong", titre: "Le grand final",
       activites: [
         { heure: "09:30", texte: "Taxi jusqu'au port du pont Hong Kong–Zhuhai–Macao", lieu: { zh: "港珠澳大桥珠海公路口岸", ville: "珠海" }, phr: [["Où prend-on le bus pour Hong Kong ?", "去香港的穿梭巴士在哪里坐？", "Qù Xiānggǎng de chuānsuō bāshì zài nǎlǐ zuò?"]] },
         { heure: "10:30", texte: "Bus doré du pont (45 à 55 min), deux contrôles de frontière" },
         { heure: "12:30", texte: "Déjeuner à l'Islamic Centre Canteen, Wan Chai (dim sum halal, souvent le midi seulement)", lieu: { zh: "Islamic Centre Canteen, 40 Oi Kwan Road, Wan Chai", ville: "Hong Kong" } },
-        { heure: "17:00", texte: "Peak Tram, puis Victoria Peak : coucher du soleil vers 17 h 40 et vue de nuit", lieu: { zh: "山顶缆车 花园道总站", ville: "香港" } },
+        { heure: "17:00", fixe: { t: "soleil", trajet: 20, avant: 0, quoi: "Le coucher du soleil est vers 17 h 40 à Victoria Peak" }, texte: "Peak Tram, puis Victoria Peak : coucher du soleil vers 17 h 40 et vue de nuit", lieu: { zh: "山顶缆车 花园道总站", ville: "香港" } },
         { heure: "19:30", texte: "Départ vers l'aéroport", lieu: { zh: "香港国际机场", ville: "香港" } },
-        { heure: "22:45", texte: "Vol de nuit vers Paris (Air France 22 h 45 ou Cathay 0 h 30)" } ] },
+        { heure: "22:45", fixe: { t: "avion", quoi: "Le vol de nuit décolle à 22 h 45" }, texte: "Vol de nuit vers Paris (Air France 22 h 45 ou Cathay 0 h 30)" } ] },
     { n: 16, sem: "mardi", ville: "Retour", titre: "À la maison",
       activites: [ { heure: "Matin", texte: "Arrivée à Paris entre 6 h et 8 h" } ] }
   ],
@@ -731,6 +787,7 @@ app.addEventListener("change", async (e) => {
   for (const file of files.slice(0, 6 - photos.length)) { try { photos.push(await compresser(file, 2400, 0.9)); } catch (er) { rates++; } }
   if (!photos.length) { majActs(li, true, "La photo n'a pas pu être ajoutée.", true); return; }
   const doc = { id: ancien ? ancien.id : nouvelId(), nom: "Jour " + j.n + " · " + x.texte, cat: "Activités", photos, act: k, maj: Date.now() };
+  if (ancien ? ancien.test : TEST) doc.test = 1;
   try { await DB.put(doc, "docs"); BILLETS[k] = doc; majActs(li, true, rates ? "Billet enregistré, mais une photo n'a pas pu être ajoutée." : "Billet enregistré dans le téléphone. Il s'ouvre aussi sans internet.", !!rates); }
   catch (er) { majActs(li, true, "L'enregistrement a échoué. Le téléphone est peut-être plein.", true); }
 });
@@ -743,7 +800,25 @@ function parseD(s) {
   const d = new Date(+m[1], +m[2] - 1, +m[3]);
   return isNaN(d) ? null : d;
 }
-function today() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+/* ---------- Mode test ----------
+   Fait comme si on était en Chine, un jour du voyage, à une heure choisie. L'heure continue d'avancer.
+   Les photos, souvenirs et billets ajoutés en test sont marqués « test » et restent à part. */
+const TEST_KEY = "chine-test-v1";
+try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+const TEST = (() => { try { const t = JSON.parse(localStorage.getItem(TEST_KEY)); return t && t.on && /^\d{4}-\d{2}-\d{2}$/.test(t.dep) && isFinite(t.off) ? t : null; } catch (e) { return null; } })();
+const SUF = TEST ? "-test" : "";
+const instant = () => new Date(Date.now() + (TEST ? TEST.off : 0));
+function partsChine(d) {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Shanghai", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(d);
+  const g = (t) => +((p.find((x) => x.type === t) || {}).value);
+  return { y: g("year"), mo: g("month"), d: g("day"), h: g("hour") % 24, mi: g("minute"), s: g("second") };
+}
+// pendant le voyage, l'iPhone est à l'heure de la Chine ; en test, on recrée cette heure-là
+function maintenant() { if (!TEST) return new Date(); const p = partsChine(instant()); return new Date(p.y, p.mo - 1, p.d, p.h, p.mi, p.s); }
+const vis = (x) => !!(x && x.test) === !!TEST;          // photos et souvenirs : ceux du mode en cours
+const visDoc = (x) => !(x && x.test) || !!TEST;         // documents : les vrais restent visibles en test
+const TESTF = TEST ? { test: 1 } : {};
+function today() { const d = maintenant(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 const daysBetween = (a, b) => Math.round((b - a) / 86400000);
 const fmtLong = (d) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
 const fmtShort = (d) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(d);
@@ -754,7 +829,7 @@ const store = {
 };
 
 /* ---------- Le voyage ---------- */
-const DEP = parseD(VOYAGE.depart);
+const DEP = parseD(TEST ? TEST.dep : VOYAGE.depart);
 const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const JOURS = (VOYAGE.jours || []).filter((j) => j && Number.isInteger(j.n) && j.n >= 0).slice().sort((a, b) => a.n - b.n)
   .map((j) => Object.assign({}, j, { date: DEP ? isoOf(plus(DEP, j.n)) : "" }));
@@ -970,12 +1045,13 @@ async function enregistrerPhoto(file) {
   await dbReady;
   if (!DB.db) throw new Error("db");
   if (!file || !/^image\//.test(file.type || "image/")) throw new Error("type");
-  const rec = { id: nouvelId(), date: isoOf(today()), blob: file, type: file.type || "image/jpeg", maj: Date.now() };
+  const mt = maintenant();
+  const rec = Object.assign({ id: nouvelId(), date: isoOf(today()), h: hhmm(mt.getHours() * 60 + mt.getMinutes()), blob: file, type: file.type || "image/jpeg", maj: Date.now() }, TESTF);
   await DB.put(rec, "photos");
   return rec;
 }
 async function photosDuJour(iso) {
-  try { return (await DB.all("photos")).filter((x) => !x.supprime && x.date === iso).length; } catch (e) { return 0; }
+  try { return (await DB.all("photos")).filter((x) => vis(x) && !x.supprime && x.date === iso).length; } catch (e) { return 0; }
 }
 document.addEventListener("change", async (e) => {
   const f = e.target.closest && e.target.closest("input[data-shoot]");
@@ -1051,7 +1127,7 @@ function minDe(h) {
   return mots[String(h || "").trim()] != null ? mots[String(h || "").trim()] : null;
 }
 function maintenantEnsuite(j) {
-  const now = new Date(), t = now.getHours() * 60 + now.getMinutes();
+  const now = maintenant(), t = now.getHours() * 60 + now.getMinutes();
   const acts = (j.activites || []).filter((x) => x && x.texte).map((x) => ({ x, m: minDe(x.heure) })).filter((a) => a.m != null);
   let cur = null, next = null;
   acts.forEach((a) => { if (a.m <= t) cur = a; else if (!next) next = a; });
@@ -1066,6 +1142,60 @@ function actionsHtml(j, x, court) {
   if (bil) h += '<button type="button" class="pl-b' + (l ? "" : " main") + '" data-voir="' + esc(k) + '">Voir le billet</button>';
   return h ? '<div class="pl-btns">' + h + "</div>" + (l && !court ? '<p class="off-note">Sans internet, Plans et Didi ne marchent pas : utilise « Montrer ».</p>' : "") : "";
 }
+/* ---------- « Il faut partir » ----------
+   Seulement quand l'heure compte vraiment : un train, un avion, un spectacle, un rendez-vous,
+   un coucher de soleil, ou un lieu qui ferme peu après l'heure prévue.
+   L'heure de départ vient du programme (le Didi ou le taxi prévu juste avant),
+   sinon elle est calculée : heure de l'activité - avance conseillée - trajet. */
+const TRANSPORT = /^(Didi|Taxi|Retour|Départ vers|Bus|Aéroport)/;
+const PARTIS_KEY = "chine-partis-v1" + SUF;
+const court = (s) => String(s || "").split(" (")[0].split(" : ")[0];
+const dureeTxt = (m) => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
+function departsDuJour(j) {
+  const acts = (j.activites || []).filter((x) => x && x.texte), out = [];
+  acts.forEach((x, i) => {
+    const f = x.fixe, m = minDe(x.heure);
+    if (!f || m == null) return;
+    if (f.t === "ferme") { const fm = minDe(f.ferme); if (fm == null || fm - m >= (f.visite || 60) + 60) return; }   // assez de marge : pas d'alerte
+    let dep, via = null, estime = null;
+    if (f.t === "pour") { dep = m; via = x; }
+    else {
+      const prev = acts[i - 1], pm = prev ? minDe(prev.heure) : null;
+      if (prev && pm != null && TRANSPORT.test(prev.texte)) { dep = pm; via = prev; }
+      else { dep = m - (f.avant || 0) - (f.trajet || 30); estime = { trajet: f.trajet || 30, avant: f.avant || 0 }; }
+    }
+    out.push({ k: cleAct(j, x), x, via, dep, cible: m, quoi: f.quoi || "", estime });
+  });
+  return out.sort((a, b) => a.dep - b.dep);
+}
+function departActuel(j) {
+  const now = maintenant(), t = now.getHours() * 60 + now.getMinutes();
+  const faits = (store.get(PARTIS_KEY, {})[j.date]) || {};
+  const d = departsDuJour(j).find((d) => !faits[d.k] && t >= d.dep - 30 && t <= d.dep + 20 && t < d.cible);
+  return d ? Object.assign({ t }, d) : null;
+}
+function goHtml(j) {
+  const d = j && departActuel(j);
+  if (!d) return '<div id="goA" hidden></div>';
+  const r = d.dep - d.t, urgent = r <= 10;
+  const big = r > 0 ? "Il faut partir dans " + dureeTxt(r) : r === 0 ? "C'est l'heure de partir" : "Il fallait partir il y a " + dureeTxt(-r);
+  const comment = d.via && d.via !== d.x ? court(d.via.texte) : d.via ? "" : "Direction : " + court(texteAffiche(j, d.x));
+  const dest = d.x.lieu && d.x.lieu.zh ? d.x : d.via && d.via.lieu && d.via.lieu.zh ? d.via : null;
+  return '<div id="goA"><section class="card go' + (urgent ? " urgent" : "") + '" role="status"><div class="lab">Départ à ' + hhmm(d.dep) + "</div>" +
+    '<div class="big">' + esc(big) + '</div><p class="why">' + esc(d.quoi) + "</p>" + (comment ? '<p class="small">' + esc(comment) + "</p>" : "") +
+    (d.estime ? '<p class="est">Calculé avec environ ' + dureeTxt(d.estime.trajet) + " de trajet" + (d.estime.avant ? " et " + dureeTxt(d.estime.avant) + " d'avance" : "") + ".</p>" : "") +
+    (function () { const btn = '<button type="button" class="pl-b" data-parti="' + esc(d.k) + '">C\'est bon, on est partis</button>', a = dest ? actionsHtml(j, dest, true) : ""; return a ? a.replace("</div>", btn + "</div>") : '<div class="pl-btns">' + btn + "</div>"; })() + "</section></div>";
+}
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-parti]");
+  if (!b) return;
+  const j = jourDu(isoOf(today())); if (!j) return;
+  const o = store.get(PARTIS_KEY, {});
+  o[j.date] = o[j.date] || {}; o[j.date][b.dataset.parti] = 1;
+  Object.keys(o).sort().slice(0, -20).forEach((k) => delete o[k]);
+  store.set(PARTIS_KEY, o);
+  const g = $("#goA"); if (g) { const tmp = document.createElement("div"); tmp.innerHTML = goHtml(j); g.replaceWith(tmp.firstElementChild); }
+});
 function nxHtml(j) {
   const { cur, next, t } = maintenantEnsuite(j);
   let h = '<section class="card nx" id="nx">';
@@ -1081,11 +1211,14 @@ function nxHtml(j) {
   return h + '<p class="pl-msg" role="status"></p></section>';
 }
 function majNx() {
-  // met à jour « Maintenant / Ensuite » chaque minute, sans toucher au reste de l'écran
-  const box = $("#nx");
-  if (!box || onglet !== "accueil" || box.contains(document.activeElement) || !carte.hidden || !viewer.hidden) return;
+  // met à jour « Il faut partir » et « Maintenant / Ensuite » chaque minute, sans toucher au reste de l'écran
+  if (onglet !== "accueil" || !carte.hidden || !viewer.hidden) return;
   const j = jourDu(isoOf(today()));
   if (!j) return;
+  const g = $("#goA");
+  if (g && !g.contains(document.activeElement)) { const t2 = document.createElement("div"); t2.innerHTML = goHtml(j); g.replaceWith(t2.firstElementChild); }
+  const box = $("#nx");
+  if (!box || box.contains(document.activeElement)) return;
   const tmp = document.createElement("div"); tmp.innerHTML = nxHtml(j);
   box.replaceWith(tmp.firstElementChild);
 }
@@ -1093,7 +1226,7 @@ setInterval(majNx, 60000);
 /* ---------- Météo des 3 prochains jours (Open-Meteo, données CC BY 4.0) ----------
    Fiable sur environ 3 jours : on ne regarde qu'aujourd'hui, demain et après-demain.
    Rien ne change tout seul : l'appli prévient, propose, et vous décidez. */
-const METEO_KEY = "chine-meteo-v1";
+const METEO_KEY = "chine-meteo-v1" + (TEST ? "-test-" + TEST.dep : "");
 function joursMeteo() {
   if (!DEP) return [];
   const t = today(), out = [];
@@ -1260,7 +1393,7 @@ window.addEventListener("online", () => { if (onglet === "accueil" || onglet ===
 /* ---------- Le récap du soir ----------
    À partir de 18 h pendant le voyage : la journée en photos, puis tout pour demain
    (heure du réveil, météo, billets, ce qu'il faut préparer). */
-const SOIR_KEY = "chine-soir-v1";
+const SOIR_KEY = "chine-soir-v1" + SUF;
 function lireSoir() { try { return JSON.parse(localStorage.getItem(SOIR_KEY)) || {}; } catch (e) { return {}; } }
 function ecrireSoir(o) { try { localStorage.setItem(SOIR_KEY, JSON.stringify(o)); } catch (e) {} }
 const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -1268,8 +1401,9 @@ function reveilPour(j) {
   // 1 h 15 avant la première activité, arrondi au quart d'heure (on prend son temps le matin)
   const first = (j.activites || []).map((x) => x && minDe(x.heure)).filter((m) => m != null)[0];
   if (first == null) return null;
-  const m = Math.floor((first - 75) / 15) * 15;
-  return { reveil: hhmm(Math.max(m, 5 * 60)), debut: hhmm(first) };
+  const dp = departsDuJour(j)[0], tot = dp && dp.dep < first ? dp.dep : first;
+  const m = Math.floor((tot - 75) / 15) * 15;
+  return { reveil: hhmm(Math.max(m, 5 * 60)), debut: hhmm(first), depart: tot < first ? hhmm(tot) : null };
 }
 const ATTEND_BILLET = /TGV|Avion|avion|opéra|Opéra|spectacle|Chant de|Cité interdite|terre cuite|pandas|aquarium|musée|Shanghai Tower|salon/;
 function aPreparer(jd, aujJ) {
@@ -1305,7 +1439,7 @@ function recapHtml(j) {
   if (jd && (jd.activites || []).length) {
     const r = reveilPour(jd), c = lireMeteo(), m = c && c.d && jd.date && c.d[jd.date];
     h += '<hr><div><h2>Demain · Jour ' + jd.n + " · " + esc(jd.ville || "") + "</h2>" +
-      (r ? '<div class="reveil"><span class="small muted">Réveil conseillé</span><b>' + r.reveil + '</b><span class="small muted">Première activité à ' + r.debut + "</span></div>" : "") +
+      (r ? '<div class="reveil"><span class="small muted">Réveil conseillé</span><b>' + r.reveil + '</b><span class="small muted">' + (r.depart ? "Départ à " + r.depart + " pour être à l'heure à " + r.debut : "Première activité à " + r.debut) + "</span></div>" : "") +
       (m ? '<p class="wx-l' + (problemesMeteo(jd.dehors, m).length ? " bad" : "") + '" style="font-size:14px">' + esc(jd.meteo.lieu) + " · " + esc(motMeteo(m)) + " · " + deg(m.min) + " / " + deg(m.max) + (m.pp != null ? " · pluie " + Math.round(m.pp) + " %" : "") + "</p>" : "") +
       '<p class="small" style="margin:6px 0 0">Au programme : <b>' + esc(jd.titre || "") + '</b></p><div class="pl-btns" style="margin-top:8px"><button type="button" class="pl-b" data-act="demain">Voir la journée de demain</button></div></div>' +
       '<div><p class="sous" style="color:var(--muted)">À préparer ce soir</p><div class="prep">' +
@@ -1324,8 +1458,8 @@ async function remplirRecapPhotos() {
   const iso = isoOf(today());
   let blobs = [];
   try {
-    (await DB.all("photos")).filter((x) => !x.supprime && x.date === iso).forEach((x) => blobs.push(x.blob));
-    (await DB.all()).filter((x) => !x.supprime && x.date === iso).forEach((x) => (x.photos || []).forEach((b) => b && blobs.push(b)));
+    (await DB.all("photos")).filter((x) => vis(x) && !x.supprime && x.date === iso).forEach((x) => blobs.push(x.blob));
+    (await DB.all()).filter((x) => vis(x) && !x.supprime && x.date === iso).forEach((x) => (x.photos || []).forEach((b) => b && blobs.push(b)));
   } catch (e) {}
   if (!$("#recapPh")) return;
   box.innerHTML = blobs.length ? '<p class="small" style="margin:0 0 6px">' + blobs.length + (blobs.length > 1 ? " photos" : " photo") + " aujourd'hui</p>" + '<div class="strip">' + blobs.slice(-4).map((b) => '<img alt="" src="' + urlDe(b) + '">').join("") + "</div>" : '<p class="small muted" style="margin:0">Pas encore de photo aujourd\'hui.</p>';
@@ -1351,9 +1485,9 @@ function rAccueil() {
     const j = jourDu(isoOf(today()));
     html += '<section class="card band"><div><div class="k">' + (ph.n === 0 ? "C'est le départ" : "Jour " + ph.n + " sur " + ph.total) + '</div><div class="v">' + esc(j && j.ville ? j.ville : "En Chine") + '</div><div class="d">' + esc(cap(fmtShort(today()))) + "</div></div>" +
       '<div class="tm"><b id="hCn">' + heureDe("Asia/Shanghai") + '</b><span>En France <span id="hFr">' + heureDe("Europe/Paris") + "</span></span></div></section>";
-    if (j && (j.activites || []).length) html += nxHtml(j);
+    if (j && (j.activites || []).length) html += goHtml(j) + nxHtml(j);
     html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + "</div>";
-    const soir = new Date().getHours() >= 18 && j;
+    const soir = maintenant().getHours() >= 18 && j;
     if (soir) html += recapHtml(j);
     html += shootHtml();
     html += '<div class="tiles small">' +
@@ -1384,6 +1518,7 @@ function rAccueil() {
       "</div>";
     html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + '</div><div id="wxS">' + stripMeteoHtml(lireMeteo()) + "</div>";
     html += shootHtml() + convHtml() + clockHtml();
+    if (!TEST) html += '<button type="button" class="btn alt wide" data-act="test">Tester l\'appli comme si on était en Chine</button>';
   }
   html += '<p class="status" id="status">Vérification du mode hors ligne…</p>';
   app.innerHTML = html;
@@ -1396,6 +1531,7 @@ function rAccueil() {
   on('[data-act="demain"]', () => { aller("programme"); const j2 = JOURS.find((x) => x.date === isoOf(plus(today(), 1))); const el = j2 && document.getElementById("wx-j" + j2.n); const card = el && el.closest(".card"); if (card) setTimeout(() => { const h = ($(".top") || {}).offsetHeight || 0; window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - h - 8); }, 80); });
   on('[data-act="album"]', () => { jVue = "album"; store.set("chine-jvue", "album"); aller("journal"); });
   on('[data-act="valise"]', () => aller("valise"));
+  on('[data-act="test"]', () => testAller(1, "13:45"));
   on('[data-act="guide"]', () => aller("guide"));
   on('[data-act="docs"]', () => { dMsg = ""; aller("docs"); });
   const ib = app.querySelector("[data-act=install-x]");
@@ -1483,9 +1619,9 @@ function bindConv() {
 }
 
 /* ---------- Heure en Chine et en France ---------- */
-function heureDe(tz) { try { return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: tz }).format(new Date()); } catch (e) { return "--:--"; } }
+function heureDe(tz) { try { return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: tz }).format(instant()); } catch (e) { return "--:--"; } }
 function minutesDe(tz) {
-  const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date());
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(instant());
   const g = (t) => +((p.find((x) => x.type === t) || {}).value);
   return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute")) / 60000;
 }
@@ -1506,7 +1642,7 @@ setInterval(majHorloge, 15000);
 
 /* ---------- Programme ---------- */
 /* Activités : clé stable (jour | heure | texte) pour les plans B et les billets. */
-const PB_KEY = "chine-planb-v1";
+const PB_KEY = "chine-planb-v1" + SUF;
 function lirePB() { try { return JSON.parse(localStorage.getItem(PB_KEY)) || {}; } catch (e) { return {}; } }
 function ecrirePB(o) { try { localStorage.setItem(PB_KEY, JSON.stringify(o)); } catch (e) {} }
 const cleAct = (j, x) => j.n + "|" + (x.heure || "") + "|" + x.texte;
@@ -1517,7 +1653,7 @@ async function chargerBillets() {
   try {
     const all = await DB.all("docs");
     const m = {};
-    all.forEach((d) => { if (d && d.act && (d.photos || []).length) m[d.act] = d; });
+    all.forEach((d) => { if (d && d.act && visDoc(d) && (d.photos || []).length) m[d.act] = d; });
     BILLETS = m;
   } catch (e) {}
 }
@@ -1798,9 +1934,9 @@ function titreJour(iso) {
   return n !== null ? "Jour " + n + (j && j.ville ? " · " + j.ville : "") : (d ? cap(fmtShort(d)) : "");
 }
 let jVue = store.get("chine-jvue", "souvenirs");
-if (jVue !== "album") jVue = "souvenirs";
+if (jVue !== "album" && jVue !== "carte") jVue = "souvenirs";
 function segHtml() {
-  return '<div class="seg" role="group" aria-label="Affichage du journal"><button type="button" data-vue="souvenirs" aria-pressed="' + (jVue === "souvenirs") + '">Souvenirs</button><button type="button" data-vue="album" aria-pressed="' + (jVue === "album") + '">Album</button></div>';
+  return '<div class="seg" role="group" aria-label="Affichage du journal"><button type="button" data-vue="souvenirs" aria-pressed="' + (jVue === "souvenirs") + '">Souvenirs</button><button type="button" data-vue="album" aria-pressed="' + (jVue === "album") + '">Album</button><button type="button" data-vue="carte" aria-pressed="' + (jVue === "carte") + '">Carte</button></div>';
 }
 function bindSeg() {
   app.querySelectorAll("[data-vue]").forEach((b) => b.addEventListener("click", () => { if (jVue === b.dataset.vue) return; jVue = b.dataset.vue; store.set("chine-jvue", jVue); jMsg = ""; render(); }));
@@ -1825,6 +1961,119 @@ function albumHtml(all, flat, rapides, groupsOut) {
     groups.map((g, gi) => '<section class="card"><div class="alb-h"><b>' + esc(g.titre) + '</b><span class="muted small">' + g.items.length + '</span></div><div class="album">' +
       g.items.map((it) => '<button type="button" data-ph="' + it.i + '" aria-label="Voir la photo ' + (it.i + 1) + '"><img alt="" loading="lazy" src="' + it.url + '"></button>').join("") + "</div>" +
       '<div style="margin-top:10px"><button type="button" class="btn ghost" data-galerie="' + gi + '">Enregistrer ces photos dans Photos</button></div></section>').join("");
+}
+
+
+/* ---------- La carte de nos souvenirs ----------
+   Chaque photo se pose sur la ville où l'on était au moment de la prendre (d'après le programme).
+   Fond de carte : Natural Earth (domaine public), via world-atlas. Tout est dans la page : marche sans internet. */
+const CARTE = {"W":360,"H":330,"pts":{"pekin":[228,45],"xian":[137,130],"chengdu":[77,183],"shanghai":[289,175],"wuzhen":[277,182],"shenzhen":[199,293],"zhuhai":[193,299],"hongkong":[200,297]},"cn":"M249.2,267.5L248.7,268.3L248,268.1L248,267.6L247.8,267.4L248.1,266.9L248.2,266.7L249,267.2ZM293.9,171L292.9,171.4L289.8,170.2L287.5,168.8L286.2,167.2L286,166.5L287.5,166.6L289.1,167.2L289.4,168.1L290,168.4L290.4,168.9L293.3,170.1L293.7,170.5ZM299.2,192.6L299,192.9L297.5,192.1L295.9,191.9L295.3,191.2L295.2,190.1L296.9,190.1L299.1,191.1L299.5,191.6ZM297.7,196.6L297.7,196.9L296.6,196L296.1,195.8L296.3,195.3L297,195.2L297.6,196.3ZM300.5,193.6L300.4,194.3L300.1,194.2L299.6,193L299.9,192.7L300.5,192.8ZM269.1,254.6L268.2,255.2L267.6,254.9L267.6,254L267.9,253.3L267.6,252.8L267.9,252.1L268.6,251.9L268.8,252.3L269.2,252.5L269.3,252.8L269.3,253.2L268.9,253.9L269.2,254.3ZM154.3,312.4L154.7,312.8L155.9,312.5L156.2,313.1L156.1,313.4L155.7,314L154.7,313.5L153.7,313.6L153,313.6L152.8,313.3L153.4,312.6ZM286.5,218.7L285.4,219L285,219L285,218L285.9,217.1L286.3,217.4L286.5,217.9ZM192.8,289.9L193,290.5L192,289.6L191.7,289.6L191.2,289.2L191,288.6L191.7,288.6L192.4,289.3ZM183.5,305.7L183.3,306L182.9,305.5L182.8,304.9L182.6,304.5L183.2,304L183.5,303.5L184.1,303.6L184.4,303.8L183.8,304.3L183.7,304.5ZM181.7,305.2L180.6,305.5L180.3,305.5L180.7,304.8L181.8,304.3ZM0,262.9L0.2,262.8L0.4,262.4L0,261.1L0.1,260.3L0.7,258.6L1.4,257.3L2.6,257.5L3.1,257.2L3.7,256.8L4.3,256L4.8,255.1L5.3,253L5.6,252.7L7.2,253.1L7.6,252.8L8.5,251.6L9.2,250.1L10.4,249.6L11.2,249.6L11.6,249.1L11.5,248.3L10.8,247.2L10.4,246.3L10.5,245.7L11.7,245.3L11.9,244.7L11.7,243.2L12.2,241.4L12.5,239.3L12.6,237.7L12.6,236.6L12.4,235.3L12.3,233L11.8,231L11.9,230.3L11.8,227.9L11.5,225.8L10.9,225.4L9.7,224.8L9.1,224.6L8.5,224.9L8.3,225.6L7.8,226.3L7.2,226.1L6.9,225.4L6.5,224.5L5.2,220.4L5,219.2L4.8,217.9L4.3,217.3L3.9,217L2.8,215.6L2.2,215L1.9,214.9L1.3,215L0.7,215L0.3,214.3L0,213.7L0,0L9.1,0L12.3,0.4L15.1,0.8L21.4,1.6L25,0.6L26.9,0L29.7,0L29.7,0L34.2,0.8L37.3,1.2L41.2,1.8L43.9,2.1L46.1,2.1L47.1,2.3L48.1,2.7L48.8,3.3L50.8,6.1L51.9,7.4L54.1,8.3L59.2,9.4L62.1,10.1L65.3,10.8L67.4,12L69.9,13.3L73.1,15L76.5,14.2L80.3,13.4L82.6,12.9L82.6,16.5L86,16.8L87,16.7L88.5,17.5L89.4,17.2L90.1,16.4L91.2,15.2L92.6,14.7L95.1,13.3L95.6,13L99.3,11L104.8,8.6L107.2,7.5L108,7.2L109.3,6.6L110.3,6.2L111.9,5.9L114.2,5.7L116.7,5.2L122.2,4.3L122.9,4.3L126,3.9L127.3,3.6L129.3,3.7L131.9,3.9L133.6,4.1L135.9,3.9L139,3.7L141.5,3.7L142.8,3.4L144.6,2.5L145.9,1.8L147.9,1L150.3,0L150.4,0L360,0L360,18.8L359.7,18.7L358.6,18.6L358.1,18.2L358,17.3L357.5,16.7L357.2,16L356.5,15.1L355.9,14.7L355.3,14.5L354.6,15L353.9,15.5L353.3,15.4L353.1,15.6L352.8,15.9L351.6,16.8L351.3,17.6L350.8,19.1L350.5,20.8L350.2,21.4L349.8,21.5L349.3,22L348.2,23.5L347.4,25L346,25.9L345.4,26.8L345.1,27.6L344.1,28.7L342.7,28.9L341.6,29.2L341,29.3L340.5,29.8L340.1,30.4L340,30.7L339.3,30.7L338.7,31.3L337.2,32.6L335.9,32.9L334.4,33.8L333,34.5L332.4,34.8L332.3,35.2L332.1,35.8L331.4,35.9L330.8,35.8L329.3,37.1L328.6,38.1L325.8,40.3L324.6,41.5L324.3,43.1L324.2,43L323.2,44.4L321.2,45.7L317,46L315.7,45L315.2,45.7L314.8,46.6L313.7,46.9L312,46.9L311.1,47.5L310.5,48.1L308.2,48.3L307.3,49.2L305.8,49.5L299.7,53.2L298.4,54.7L297.1,56.5L296.2,57.5L295.4,58.1L294.7,58.4L293.9,59L293.2,59.1L292.5,58.8L291.6,58.9L291.1,59.6L291.6,60.6L291.3,61.1L289.7,61.6L287.3,61.9L286.3,62.6L286,63L285.4,63.1L284.9,61.9L284.7,60.2L285.7,59.8L286.6,59.6L291.7,57.2L291.1,55.5L291.5,54.7L292.7,53.5L293.4,52.9L293,52.6L289.7,53.1L287.8,53L286.8,52.9L287.1,51.8L286.9,50.8L286.7,50.4L288.4,49.2L289.2,48.9L289.7,48.9L289.7,48.2L289.2,47.1L289.7,45.6L293.2,43.9L294,42.4L295.4,41L297.9,37.5L298.1,36.9L298.8,35.2L298.9,34.5L297.8,33.6L297.3,32.2L293.9,29.7L293.6,27.6L293.3,27.7L292.7,29.2L292.3,29.7L290.7,29.7L289.9,29.1L285.6,28.8L284.5,29.7L283.5,31.2L282.5,32.3L281.5,32.8L280.7,33.8L277.1,39.5L275.7,39.9L269.4,43.4L266.3,44.7L263.8,47.1L263,48.5L262.3,50.1L261.8,52.5L259.6,55.5L258.8,56.1L258,56.3L257,56.2L256.1,56.4L254.5,56.2L252.7,57.1L250.6,57.9L248.7,55.9L247.4,55.4L245.3,55.9L244.3,56.8L242.2,61.3L241.5,63.8L241.5,64.8L242.7,67.9L244.1,69.7L247.1,71.6L253.5,73L255,72.5L256.6,72.5L258.4,73.8L259.4,76L259.5,77.4L259.5,77.9L259.9,78.4L260.2,79.1L259.5,79.7L259,80L258.5,82.3L258.5,84.8L259.1,85.6L260.5,86.8L262.6,87.7L264.6,87.9L268.3,87.5L269.9,86L269.8,85.3L269.8,84.5L273.2,82.3L275,80.3L274.7,79.8L274.4,79.4L274.7,79.2L275.7,79.1L280.4,77.1L284,78.7L286.1,80.6L288.1,81L289.6,81.9L291.2,82.8L293.4,82.8L295.2,83L295.7,82.2L296.3,81.7L296.9,81.8L297.7,82.8L299.7,83.6L301.6,83.6L302.9,83.3L303.7,83.7L302.6,85L302.7,87.1L301.9,87.7L301,88.8L301.5,89.5L301.9,89.8L301.9,90.6L301.2,91.1L299.8,92.4L298.9,92.4L298.5,92.1L298.3,91.7L298.1,90.9L297.6,90.5L296.2,90.3L294.8,90.4L291.6,92.3L288.5,93.8L285.2,95L284.1,95.7L283.3,95.9L282,95.4L281.1,95.4L281,95.8L282,96.8L282.3,97.7L282.1,98.3L281.6,98.5L280.7,98.1L279.9,98.7L279.6,99.8L279.6,102.4L279,103L277.6,103.3L276.1,104.2L275.5,103.8L275.3,103.3L275.4,102.1L275.3,101.5L274.6,101.6L273.5,101.9L272.7,102.7L272.4,103.2L273.5,104.7L274.5,104.9L274.7,105.2L273.9,106L271.9,107.1L271.6,108L271,108.9L270.2,109.6L269.6,110.3L269,110.7L267.9,111.1L266.5,112.9L265.5,114.6L264.3,115.4L263.4,118.2L261.7,119.7L261.1,122.2L261.6,123.6L263.4,123.6L264.3,124.2L266.2,126.1L268.5,127.4L270.8,128.1L273.7,129.9L274.5,130.6L275.2,132.2L276.4,136.6L277.3,138.8L277.4,140L278.8,142.1L280.2,145.8L281.8,149L282.2,151.5L281.6,152.7L281.7,154.2L283.3,155.5L287,157.1L287.6,157.6L288.3,158.3L288.3,160.7L288.9,161.5L289.4,161.9L291.6,163L292.6,163.8L293.6,165.1L293.8,166.3L294,167.9L292.7,168L291.7,167.8L287.7,165.7L286.7,165.7L285.2,166L283.1,165.6L280.9,163.2L279.3,162.5L277.6,162.2L273.5,164.2L272.5,164L272.2,164.3L271.7,164.6L273.6,165L275.5,164.4L277.3,163.4L280,163.9L280.4,164.8L280.8,166.3L282.7,167.3L284.1,167.7L285.9,169L287.7,171.1L291.5,173.4L293,175.6L293.6,177.1L294.1,179.1L292.8,179.8L291.6,179.9L289.9,180.2L288.5,180.9L287.2,182.2L283.4,184.2L282.7,185.5L282.2,186.6L281.3,187.1L278.9,186.6L276.7,186.6L274.3,188.1L273.6,188.7L274,188.6L274.4,188.4L275.5,188.6L277.3,187.8L278.9,190.2L282.3,189.8L285.4,187.8L286.6,187.8L287.6,188.1L288.7,188.9L291.7,192.4L293.3,192.8L294.9,193.6L295.8,193.7L296.6,193.9L294.5,195.2L291.6,197.9L290.4,198.6L289.6,199.3L291.8,198.9L293.4,197.6L294.2,197.3L294.9,197.6L295.2,199.2L294.6,204.2L293.8,204.3L293.1,202.9L292.2,202.5L291.4,202.8L289.9,202.8L289.4,203.4L288.9,204.2L289.8,204.4L291.5,205.9L291.7,206.7L291.2,207.2L290,207L291.5,208.1L291.1,209.3L290.6,209.8L289.7,210L289.2,211.1L290,212.7L290.8,214.9L290.9,215.9L289.6,215.5L287.8,216.7L286.7,216.8L286,215.1L285.2,215.4L284.6,215.9L283.9,217.8L282.9,219.4L282.1,219.9L281.1,219.7L280.3,219.8L280.6,220.2L281.4,220.8L281.4,221.4L279.6,223.4L279.3,224.2L279.3,224.9L278.4,225.7L278.9,227L278.6,228L277.8,229.3L277,230.1L275.9,231.5L274.7,232.3L272.9,235.2L272.5,236.6L272.3,238.1L271.8,238.6L270.9,239.3L269.8,238.9L269.8,238L269.4,237.9L269.1,237.2L269,236.4L269.1,235.7L268.7,235.9L268.4,236.7L267.7,237.3L267,237.1L266.2,236.6L266.3,237.3L266.7,238.1L266.9,238.8L267.9,238.9L268.7,239.8L269.2,241.1L269.3,241.6L269.7,242.2L269.8,242.7L268.8,243.2L267.5,244L266,245.5L264.7,246.5L263.6,246.5L262.9,246.4L261.9,245.8L260.8,245.6L262.3,247.6L263.1,247.9L264.2,247.9L265.2,247.1L266.6,247.2L267,248.3L266.6,249.6L265.8,251.3L265.7,252.8L266.6,254.8L266.7,255.4L266.3,255.8L265.1,255.2L264.2,254.5L263.3,254.7L262.3,254.4L261.3,254.7L260.9,255.1L261.2,255.9L262,256.6L262.6,257.6L262,257.9L259.4,257.7L258.8,257.9L258.1,259L258.5,260.7L258,261.7L256.9,261.9L255.5,262.7L254.7,262.9L254.7,263.3L255.3,263.6L255.7,264.1L254.9,265.8L253.8,266.3L251.9,266.1L250.5,266.4L249.3,265.7L248,265.7L247.1,266.6L247,267.7L246.1,267.7L245.7,267.7L245,267.7L245.1,268.3L245.4,268.8L247.2,269L247.5,269.7L247.6,270.8L245.7,272.7L245,273.9L243.8,273.9L242.9,274.9L242.4,276.3L241.8,276L240.4,276.2L240,276.8L240.4,277.1L240.4,277.6L239.8,279.1L239.2,279.5L239,278.9L238.8,278L238.3,277.9L237.5,278.8L236.5,279.4L235.8,279.7L235.1,279.1L233.7,278.8L233.1,281.4L231.8,282.3L231.2,282.6L230.2,282.7L230.9,283L231.1,283.7L230.7,284.3L229.7,284.5L229.1,285L228.9,287.3L228.3,288.1L226.8,288.1L225.6,287.6L225.3,288L225.1,288.4L224.5,288.8L223.4,288.9L220.8,290L219.6,289.7L218.2,289.3L217.2,289.7L216.9,290.5L216.5,291.1L215.1,291.1L213.9,290.3L212.8,289.8L211.5,290.2L210.6,291.2L209.4,291.5L209.2,292.1L208.6,292.4L207.4,292.3L206.9,290.8L206.2,290.6L205.5,291.3L205.2,291.9L204.9,292.4L205,293.6L204.3,293.6L203.4,292.9L202.4,292.7L201.5,293.4L201,293.2L200.5,293.1L199.7,293.1L199.4,293.3L198.9,293.4L198.5,293.8L198.4,293.8L197.4,293.5L196.2,292.5L195.3,290.9L194.1,290L193.6,289.2L193.4,287.8L193.2,287.1L193.3,286.3L193.6,285.7L192.4,286L191.5,286.6L191.7,287.4L191.5,288.1L190.1,288.5L190.2,288.8L190.3,289.2L191.3,290.1L191.6,291L192,291.4L192.8,292.7L192.8,295.2L193.3,295.9L193.1,296.6L192.8,297.6L192.7,297.6L192.5,297.3L192.1,297.3L192,297.7L191.9,298L191.9,298L191.2,298.2L190.5,298.4L190.1,298.6L189.3,299.3L187.9,299.5L187.2,297.8L186.2,299L185.9,301.3L185.5,301.7L184.9,302.1L183.8,301.2L182.8,301.8L182,302.4L181.6,302.9L181,303.4L179.9,302.9L179,302.1L179.2,301.5L179.2,301.1L178.7,300.8L178.3,300.8L178.5,301.6L178.7,303.1L178.2,303.6L177.6,303.9L176.3,303.6L175.3,303.1L174.2,302.6L173.2,302.5L173,303.4L172.4,304.2L171.8,304.3L171.2,304.2L170.4,305L170,305.7L169.1,306.3L166.5,306.6L165.6,307.3L164.4,307.2L163.5,307.3L163,307.3L162.5,306.9L161.9,306.9L161.7,308L160.3,308.4L159,308.6L157.5,310L156.5,310.8L155.7,310.9L155.2,310.6L154.8,309.3L154.6,309.2L154.4,310.4L154.1,311.3L153.6,311.9L152,313.1L151.5,314.3L151.8,315.4L154,315.7L154.3,316.3L154.1,316.8L153.5,317.2L153.4,317.9L155.8,319.9L155.9,320.6L155.5,321.1L155.1,322L153.8,322.8L151.1,323.2L148.8,322.8L148.1,321.9L148.2,321.2L148.8,321.4L149.4,321.4L149.2,320.8L148.9,320.4L147.9,319.9L147.1,318.5L147.2,317.4L146.7,316.5L146.3,315.7L145.7,315.2L145.5,314.7L146,312.9L145.7,311.9L146.7,310.6L146.9,309.2L148.6,308.7L148.8,307.3L147.5,307.3L146.7,306.3L146.4,306.7L145.8,306.7L144.6,304.8L144.3,304.6L143.8,304.5L144,306.6L142.7,307.3L141.6,307.7L140.1,307.8L139.2,308L138.4,307.9L138.6,307.2L139,306.5L138.6,305.9L137.8,305.4L136.5,305.4L135.5,305.3L134.7,305.4L134.3,305.1L133.5,304.1L132.7,303.5L132.4,302.9L132.7,302.2L132.5,301.8L131.1,301.8L131.1,302.8L131.2,303.9L131.6,304.8L131.4,305.3L130.7,305.7L129.9,304.7L129.6,304.5L129.2,304.5L128.9,305.5L128.3,306.3L127,306.2L126.1,306.7L124.9,307L124.9,307L124.1,306.3L122.8,305.2L122.3,305L120.9,305.6L118.8,305.8L118.4,305.2L117.4,305.7L116.4,304.3L115.2,304.2L113.8,303.2L113.3,302.7L113.1,301.9L112.7,301.5L112.2,301.6L111.6,301.2L110.6,300.8L109.8,300.5L109.4,300.7L109,300.8L108.9,300.3L108.9,298.7L108.9,297.3L108.6,296.7L108.1,296.3L107.6,296L107.5,295.3L107.6,293.9L108,293L108.6,292.8L109.5,292.1L109.9,291.2L110.4,290.3L108.5,289L107.5,288.6L106.4,288.8L105,289.2L104.3,289.2L103.9,289.1L103.2,287.9L102.7,287.8L101.8,287.7L100.9,287.7L100.4,288.2L99.7,288.3L99,288.4L98.3,287.8L97.2,286.9L95.4,286.4L95.2,285.7L94.7,285L94.1,284.2L93,283.3L92.1,282.8L91.6,283.1L91,283.6L88.7,284.8L87.7,285.2L87.1,285.5L86.6,286L86.5,287.2L86.3,288.5L85.6,289.2L84.9,289.7L84.3,289.7L83.6,289.7L83,289.9L81.1,291.3L80.2,291.1L79.5,290.4L79.2,289.9L78.3,290L77.2,290.6L76.7,291.8L76.5,292.8L76.2,293.3L75.9,293.4L75.5,293.5L72.1,290.4L72,290.2L71.4,290.9L70.8,292.5L70.4,292.8L70.1,292.7L68.7,290.6L68.4,290.4L68.1,290.5L67.6,291.1L66.8,292.1L66.1,292.7L66.1,293.4L65.3,294L64.5,294.6L64.2,294.6L63.6,294.4L62.9,293.6L62.3,292.8L61,292L59.5,291.3L58.5,290.8L58,290.6L57.4,290.9L57.2,291.2L56.8,292L55.9,293.3L55.1,294.4L54.4,295.1L53.8,295.5L53.4,295.1L52.5,294.8L51.6,294.7L50.3,295.4L49.3,294.1L49.1,294L48.7,294.1L48.2,294.4L47.9,295.2L47.6,296.2L47,296.9L46.4,297.2L46.6,297.8L46.9,298.4L46.9,298.9L47.1,299.8L47.4,300.7L48.6,302.1L49,302.8L49.1,303.4L49.1,305.7L49.1,306.6L48.9,308.4L48.9,309.5L49.4,310L49.8,310.5L49.8,310.8L49.6,310.9L48.9,311.6L48.7,311.6L48.2,311.4L47.6,311.2L47.2,310.9L46.7,310.6L45.5,310.6L43.5,311.2L43.1,311L42.8,310.7L42.7,310L42.8,309.1L42.6,308.6L42.2,308.3L42.4,306.8L41.7,306.2L41.9,306L41.6,304.4L41.7,304L41.5,303.9L41,303.7L40.3,304L38.1,305L36.1,307L35.3,307.4L34.4,307.6L33.3,307.3L32.2,307.1L30.5,307.6L29.7,307.3L29.3,306.9L29,306.3L29.2,305.5L29.1,305L28.4,304.7L27.6,304.4L27.2,303.7L27,302.9L27.2,301.8L27.3,300.7L26.9,300.1L25.8,299.9L23,299.3L20.5,299.1L19.4,299.2L18.6,299.1L18.1,298.9L17.8,298.5L17.8,298L18.2,296.8L18.7,295.7L19.8,294L19.9,292.8L19.8,291.5L20.4,289.7L21.4,288.3L21.9,287.9L21.8,287.3L21.4,286.7L20.8,286.4L19.9,286.1L18.4,286L16.4,285.6L14.1,284.8L14.3,283.3L14.3,282.3L14,281.5L13.5,281L13.3,280.5L13.7,279.1L13.1,277.6L12.5,277L11.9,276.2L11.8,275.3L12.1,274.6L13.7,272.9L13.7,272.5L13.3,272.5L12.9,272.5L10.7,273.1L10.4,272.8L9.6,272.5L8,272.5L6.1,272.6L3.8,273.2L1.6,274.3L0.6,275L0,275.3L0,262.9ZM140.4,330L140.8,329.7L140.1,329.7L139.6,329.6L140.1,328.6L140.6,328.1L141.2,327.8L142.5,328L143.7,327.8L144.5,327L145.3,326.8L148.5,327.1L150.6,326.7L151.7,325.9L152.2,325.9L153.8,326.1L154.4,326.9L154.3,326.4L154.4,325.8L154.7,325.9L156.7,326.9L156.7,325.7L156.9,325.3L157.5,324.8L157.8,324.8L158.7,325.8L159.4,326.4L160.4,326.7L160.4,326.7L161,327.3L161.4,328.1L161.7,329.6L161.8,330L140.4,330ZM191.9,298L192,297.7L192.1,297.3L192.5,297.3L192.7,297.6L192.7,297.6L192.2,297.9L192,297.9ZM198.4,293.8L198.5,293.8L198.9,293.4L199.4,293.3L199.7,293.1L200.5,293.1L201,293.2L201.5,293.4L201.5,293.5L201.8,294L201.7,294.5L202.2,294.8L202.3,295.3L201.8,295.6L201.8,296.2L201.5,296.6L199.9,295.9L198.7,295.6L197.5,295.7L197.1,295.3L197,294.9L198.3,294.2ZM201.1,297.8L200.8,298L199.9,297L199.9,296.7L200.5,296.6L201.2,297.1L201.2,297.5ZM198.2,297.8L196.8,297.8L196.5,297.6L196.3,297.3L196.8,296.8L198.8,296.2L198.3,296.9Z","autres":"M85.4,330L85.6,329.8L86.3,328.7L86.5,327.8L86.9,327.3L87.9,326.4L87.9,325.5L87.4,324.4L86.9,324L86.5,323.8L85.1,323.9L84.8,323.7L84.6,322.8L84.5,322.3L84.1,321.7L82.6,321.2L81.3,321.1L81,320.9L81.5,320.3L82.4,319.7L83.1,319.4L83.6,318.8L83.7,318.2L83,317.7L82.2,317.1L80.8,315.9L78.9,314.7L77.8,314.3L77.2,314.4L75.1,315.4L74,316.1L73.1,317.3L72.1,317.5L71.1,317L70,316.5L67,315.7L65.7,315L63,311L62.6,310.1L62.9,309.2L63,307.9L63.3,307L63.8,306.2L63.9,305.4L63.8,304.7L63.4,304.3L62.9,304.2L62.5,304L62.2,303.1L61.9,303.2L61.6,304.3L61.2,304.7L60.7,304.9L60.3,304.8L60.1,304.3L59.9,303.5L59.7,302.5L59.3,301.8L58.2,301.1L57.6,300.2L55.9,298.2L54.4,296.8L53.8,295.5L54.4,295.1L55.1,294.4L55.9,293.3L56.8,292L57.2,291.2L57.4,290.9L58,290.6L58.5,290.8L59.5,291.3L61,292L62.3,292.8L62.9,293.6L63.6,294.4L64.2,294.6L64.5,294.6L65.3,294L66.1,293.4L66.1,292.7L66.8,292.1L67.6,291.1L68.1,290.5L68.4,290.4L68.7,290.6L70.1,292.7L70.4,292.8L70.8,292.5L71.4,290.9L72,290.2L72.1,290.4L75.5,293.5L75.9,293.4L76.2,293.3L76.5,292.8L76.7,291.8L77.2,290.6L78.3,290L79.2,289.9L79.5,290.4L80.2,291.1L81.1,291.3L83,289.9L83.6,289.7L84.3,289.7L84.9,289.7L85.6,289.2L86.3,288.5L86.5,287.2L86.6,286L87.1,285.5L87.7,285.2L88.7,284.8L91,283.6L91.6,283.1L92.1,282.8L93,283.3L94.1,284.2L94.7,285L95.2,285.7L95.4,286.4L97.2,286.9L98.3,287.8L99,288.4L99.7,288.3L100.4,288.2L100.9,287.7L101.8,287.7L102.7,287.8L103.2,287.9L103.9,289.1L104.3,289.2L105,289.2L106.4,288.8L107.5,288.6L108.5,289L110.4,290.3L109.9,291.2L109.5,292.1L108.6,292.8L108,293L107.6,293.9L107.5,295.3L107.6,296L108.1,296.3L108.6,296.7L108.9,297.3L108.9,298.7L108.9,300.3L109,300.8L109.4,300.7L109.8,300.5L110.6,300.8L111.6,301.2L112.2,301.6L112.7,301.5L113.1,301.9L113.3,302.7L113.8,303.2L115.2,304.2L116.4,304.3L117.4,305.7L118.4,305.2L118.8,305.8L120.9,305.6L122.3,305L122.8,305.2L124.1,306.3L124.9,307L124.9,307L124.4,307.1L122.9,307.1L121.7,308.3L120.8,308.8L119.5,309.2L118.1,309.9L117.7,311.1L117.6,311.9L117.4,312.9L115.1,314.3L114.4,314.1L114,313.6L113.3,313.7L112.8,314L112.3,313.9L111.7,314.2L110.9,314.2L110.2,313.7L109.7,313.6L109.2,313.6L109.1,314.1L109.9,316.1L110.1,317L107.6,319.8L107.9,321.5L107.2,322.8L105.7,323.9L102.9,326.7L101.7,326.8L100.7,327.4L99.5,330L85.4,330ZM111.4,316L111.3,316.3L110.7,315.6L110.3,315.4L110.6,314.5L111.3,315.4ZM120.4,310.8L118.7,312.4L118,312.4L118.6,310.5L118.9,310.1L119.9,310.7ZM119.4,314.6L118.8,314.9L117.9,314.9L118.9,314.2L119.4,313.4L119.8,313.2L119.8,313.8ZM113.5,316.9L113,317L112,315.9L112.5,315.3L113.6,315.7L113.8,316L113.8,316.2L113.6,316.7ZM3.7,330L3.8,329.8L4.2,329.6L4.9,329.7L5.5,330L3.7,330ZM11.3,330L12.8,329.6L13.5,329.5L14.2,329.6L14.7,329.5L15.2,329.1L15.6,328.4L16,326.1L16.2,325.6L16.6,325.3L17.3,325.1L18.1,325.1L19.2,325.5L19.8,325.6L20.6,325.4L21.2,325L21.6,324.6L21.9,324.1L21.7,323.2L21.2,322L21.3,321.9L22.2,322.1L23.5,322.4L24.5,322.4L25.1,322.2L25.8,321.6L26.6,321.1L27.3,321.2L27.9,321.7L29.4,322.5L29.4,322.5L29.3,323.2L29.6,323.4L30,323.1L30.6,322.2L31.1,321.7L31.8,321.6L32.5,322.2L33.2,323.5L33.9,324.2L34.2,324.3L34.5,324.9L34.5,325.5L34.2,326.6L33.6,328L32.7,329.7L32.8,330L11.3,330ZM283.5,292.4L282.8,293.9L282.2,295.5L281.9,297.1L282,298.7L281.8,300.1L281.5,301.5L280.3,301.1L279.6,300.1L279.5,298.4L278.6,296.4L278.3,295.8L277.1,294.7L276,294.1L275.1,293.3L275.2,293.4L274.6,292.3L274.1,291.1L273.1,287.7L272.7,286.9L272.3,286.1L272.2,285.4L272.3,284.5L272.7,283.3L273,282.1L272.8,280.4L272.9,278.7L273.2,278L278.9,267.7L280.5,265.5L281.4,264.4L282.2,263.2L283,261.7L283.9,260.3L284.6,259.8L287.9,258.6L288.9,257.4L289.7,257L290.6,257L291.3,257.6L291.8,258.3L292.4,258.6L293.8,259.3L294.5,260L294.7,261.1L293.8,262.1L293.4,263.1L293.3,264.1L293.5,265.5L293.5,267L292.4,270.3L291.2,272.4L290.9,273.4L290.5,275.9L289.8,278.5L289.2,281.7L288.3,285.1L287.7,286.5L287,287.8L285.4,290.3ZM251.9,267.1L252.4,268L252.2,268.6L250.5,268.3L250.4,267.7L251,267.8ZM360,127.6L358.5,126.6L358.8,125.8L359.6,124.9L359.7,124.1L359.5,123.5L356.8,125.7L355.2,128.2L354.3,128L353.9,127.4L353.5,127.1L351.7,128.7L351.4,130L350.7,130.1L350.4,129.5L350.4,128.4L350.1,127.4L348.3,126L347.5,124.7L347.9,124.1L349.4,124.4L350.7,124.4L350.4,123.8L350,123.5L350.8,123.2L351.5,122.5L350.9,122.3L350.1,122.7L349.4,122.5L349.1,120.9L348.2,119.2L347.8,117.6L348.6,116.7L349.1,115.2L349.9,113.1L350.3,112.4L351.4,111.9L351.7,111.4L351.1,111.1L350.2,110.9L350.2,110.3L350.9,109.9L351.6,109.3L353,108.4L353.4,106.9L353,106.5L352.1,106.1L352.4,105.4L352.7,104.8L352.6,104.4L351.5,103.4L350.8,102.5L351,101.4L350.9,99.8L351,98.5L350.9,97.8L350.4,96.1L350.2,94.5L349.5,94.7L349,95.1L347.1,94.6L346.4,94.5L346.2,93.3L346.9,91.8L348.6,90.5L349.5,90.3L350.2,89.7L351.3,89.5L352.6,90.4L353.8,90.6L354.5,92.2L354.9,92.5L354.9,91.9L355.9,91.3L356.1,90.8L356,90.5L354.9,90.2L353.9,88.3L353.7,87.4L353.3,86.9L353.9,85.3L352.8,83.5L352.2,83L352.3,81.4L351.7,80.4L351.3,79.8L351.1,78.9L351.3,78.4L351.8,78.3L352,77.9L352,77.9L352.4,77.6L352.4,77.1L352.4,75.8L353.5,74.8L354.9,72.9L355.7,71.8L356.6,70.8L357.5,70.1L358.5,69.8L360,69.7L360,127.6ZM347.1,129.2L346.3,129.5L345.9,129L345.6,128.8L345.7,128.1L347,126.8L347.3,126.4L348.5,126.6L348.9,127.3L348.3,128.4ZM350.6,78.6L350.5,80.6L349.9,80.5L349.4,80.3L349.2,79.9L348.8,78L349.3,77.2L350.3,77.8ZM353.4,129.6L353.6,130.3L352.7,130.2L352.1,129.5L352.2,128.9L352.8,128.8ZM349.3,97.5L349.2,98.5L348.4,97.9L348.2,95.7L349,96.3ZM346.4,123.9L346.2,124.3L345.7,124.2L345.1,123.1L344.9,122.3L344.3,121.9L345.2,121.2L346.3,122.4ZM348.2,146L347.7,146.3L347.2,146.1L347.1,146L346.4,145.2L346.3,144.7L346.7,143.9L348.4,142.6L352.7,141.3L353.5,141.2L355.2,141.8L355.6,142.8L355.3,143.7L354.9,144.3L352.9,145.3L351.4,145.8ZM295.1,321.9L294.9,322L294.5,321.9L294.9,320.7L295.5,320.4L296,320.5ZM294.1,316.4L293.5,317.5L293.1,317.5L293.1,316.9L293.8,315.7L294,315.7ZM360,69.7L358.5,69.8L357.5,70.1L356.6,70.8L355.7,71.8L354.9,72.9L353.5,74.8L352.4,75.8L352.4,77.1L352.4,77.6L352,77.9L351.8,77.7L351.2,77.6L348.8,76.4L346.8,77.1L346.2,78.1L345.7,78.5L344.9,76.5L343.6,76.4L341.5,74.7L340.5,75.1L340.3,75.7L339.2,77.4L337.6,78.6L337,78.8L336.5,78.7L336.5,78.4L335.9,76.9L333.4,76.3L332.4,75.7L331.9,75.5L334.4,73.9L335.1,73.6L334.6,73.2L334.1,73L332,73.3L331,72.7L329.4,72.9L328.4,72.5L330.6,70.9L330.7,69.9L330.6,69.2L331.8,67L332.9,65.9L335.8,64.2L337.2,63.9L338.1,64L338.8,63.9L338,63.2L337.2,62.9L335.7,63L334.1,62L334,61L337.1,54.4L337.1,53.8L336.6,52.2L336.5,50.7L334.3,49.8L333.3,49.7L330.5,47.9L329.4,47L328.9,47.3L328.8,48.7L328.4,49L327.7,49.3L327.3,47.7L326.7,46.5L324.9,45.3L324.2,44.7L324.5,43.2L324.3,43.1L324.6,41.5L325.8,40.3L328.6,38.1L329.3,37.1L330.8,35.8L331.4,35.9L332.1,35.8L332.3,35.2L332.4,34.8L333,34.5L334.4,33.8L335.9,32.9L337.2,32.6L338.7,31.3L339.3,30.7L340,30.7L340.1,30.4L340.5,29.8L341,29.3L341.6,29.2L342.7,28.9L344.1,28.7L345.1,27.6L345.4,26.8L346,25.9L347.4,25L348.2,23.5L349.3,22L349.8,21.5L350.2,21.4L350.5,20.8L350.8,19.1L351.3,17.6L351.6,16.8L352.8,15.9L353.1,15.6L353.3,15.4L353.9,15.5L354.6,15L355.3,14.5L355.9,14.7L356.5,15.1L357.2,16L357.5,16.7L358,17.3L358.1,18.2L358.6,18.6L359.7,18.7L360,18.8L360,69.7ZM330.9,50.5L330.2,51L330.2,50.2L330.8,49.5L331.3,49.4ZM150.4,0L150.3,0L147.9,1L145.9,1.8L144.6,2.5L142.8,3.4L141.5,3.7L139,3.7L135.9,3.9L133.6,4.1L131.9,3.9L129.3,3.7L127.3,3.6L126,3.9L122.9,4.3L122.2,4.3L116.7,5.2L114.2,5.7L111.9,5.9L110.3,6.2L109.3,6.6L108,7.2L107.2,7.5L104.8,8.6L99.3,11L95.6,13L95.1,13.3L92.6,14.7L91.2,15.2L90.1,16.4L89.4,17.2L88.5,17.5L87,16.7L86,16.8L82.6,16.5L82.6,12.9L80.3,13.4L76.5,14.2L73.1,15L69.9,13.3L67.4,12L65.3,10.8L62.1,10.1L59.2,9.4L54.1,8.3L51.9,7.4L50.8,6.1L48.8,3.3L48.1,2.7L47.1,2.3L46.1,2.1L43.9,2.1L41.2,1.8L37.3,1.2L34.2,0.8L29.7,0L150.4,0ZM26.9,0L25,0.6L21.4,1.6L15.1,0.8L12.3,0.4L9.1,0L26.9,0ZM32.8,330L32.7,329.7L33.6,328L34.2,326.6L34.5,325.5L34.5,324.9L34.2,324.3L33.9,324.2L33.2,323.5L32.5,322.2L31.8,321.6L31.1,321.7L30.6,322.2L30,323.1L29.6,323.4L29.3,323.2L29.4,322.5L29.5,321.8L30.1,318.9L30.9,317.1L31.9,316.3L32.9,315.9L33.9,316L34.8,315.9L35.5,315.4L35.4,315.2L34.6,315.1L34.3,314.6L34.4,313.7L34.8,313.1L35.3,312.8L35.9,311.9L36.4,310.3L37.1,309.5L37.9,309.5L39.2,308.8L41,307.5L41.7,306.2L42.4,306.8L42.2,308.3L42.6,308.6L42.8,309.1L42.7,310L42.8,310.7L43.1,311L43.5,311.2L45.5,310.6L46.7,310.6L47.2,310.9L47.6,311.2L48.2,311.4L48.7,311.6L48.9,311.6L49.6,310.9L49.8,310.8L49.8,310.5L49.4,310L48.9,309.5L48.9,308.4L49.1,306.6L49.1,305.7L49.1,303.4L49,302.8L48.6,302.1L47.4,300.7L47.1,299.8L46.9,298.9L46.9,298.4L46.6,297.8L46.4,297.2L47,296.9L47.6,296.2L47.9,295.2L48.2,294.4L48.7,294.1L49.1,294L49.3,294.1L50.3,295.4L51.6,294.7L52.5,294.8L53.4,295.1L53.8,295.5L53.8,295.5L54.4,296.8L55.9,298.2L57.6,300.2L58.2,301.1L59.3,301.8L59.7,302.5L59.9,303.5L60.1,304.3L60.3,304.8L60.7,304.9L61.2,304.7L61.6,304.3L61.9,303.2L62.2,303.1L62.5,304L62.9,304.2L63.4,304.3L63.8,304.7L63.9,305.4L63.8,306.2L63.3,307L63,307.9L62.9,309.2L62.6,310.1L63,311L65.7,315L67,315.7L70,316.5L71.1,317L72.1,317.5L73.1,317.3L74,316.1L75.1,315.4L77.2,314.4L77.8,314.3L78.9,314.7L80.8,315.9L82.2,317.1L83,317.7L83.7,318.2L83.6,318.8L83.1,319.4L82.4,319.7L81.5,320.3L81,320.9L81.3,321.1L82.6,321.2L84.1,321.7L84.5,322.3L84.6,322.8L84.8,323.7L85.1,323.9L86.5,323.8L86.9,324L87.4,324.4L87.9,325.5L87.9,326.4L86.9,327.3L86.5,327.8L86.3,328.7L85.6,329.8L85.4,330L32.8,330ZM323.5,267.2L322.8,269.3L322.2,269.6L321.6,269.4L321,268.3L321.4,267.8L322,268L322.5,268L323.6,266.2L323.9,266.5ZM318.6,270.3L317.8,270.5L316.9,270.3L316,270.3L316,269.8L316.9,269.4L316.9,268.9L317.1,268.6L319.2,269.3L319.1,269.8ZM337.5,264.1L336.5,264.5L335.4,264.3L335.5,262.4L335.9,262.7L336.2,263.3L337,263.7ZM5.5,330L4.9,329.7L4.2,329.6L3.8,329.8L3.7,330L0,330L0,275.3L0.6,275L1.6,274.3L3.8,273.2L6.1,272.6L8,272.5L9.6,272.5L10.4,272.8L10.7,273.1L12.9,272.5L13.3,272.5L13.7,272.5L13.7,272.9L12.1,274.6L11.8,275.3L11.9,276.2L12.5,277L13.1,277.6L13.7,279.1L13.3,280.5L13.5,281L14,281.5L14.3,282.3L14.3,283.3L14.1,284.8L16.4,285.6L18.4,286L19.9,286.1L20.8,286.4L21.4,286.7L21.8,287.3L21.9,287.9L21.4,288.3L20.4,289.7L19.8,291.5L19.9,292.8L19.8,294L18.7,295.7L18.2,296.8L17.8,298L17.8,298.5L18.1,298.9L18.6,299.1L19.4,299.2L20.5,299.1L23,299.3L25.8,299.9L26.9,300.1L27.3,300.7L27.2,301.8L27,302.9L27.2,303.7L27.6,304.4L28.4,304.7L29.1,305L29.2,305.5L29,306.3L29.3,306.9L29.7,307.3L30.5,307.6L32.2,307.1L33.3,307.3L34.4,307.6L35.3,307.4L36.1,307L38.1,305L40.3,304L41,303.7L41.5,303.9L41.7,304L41.6,304.4L41.9,306L41.7,306.2L41,307.5L39.2,308.8L37.9,309.5L37.1,309.5L36.4,310.3L35.9,311.9L35.3,312.8L34.8,313.1L34.4,313.7L34.3,314.6L34.6,315.1L35.4,315.2L35.5,315.4L34.8,315.9L33.9,316L32.9,315.9L31.9,316.3L30.9,317.1L30.1,318.9L29.5,321.8L29.4,322.5L29.4,322.5L27.9,321.7L27.3,321.2L26.6,321.1L25.8,321.6L25.1,322.2L24.5,322.4L23.5,322.4L22.2,322.1L21.3,321.9L21.2,322L21.7,323.2L21.9,324.1L21.6,324.6L21.2,325L20.6,325.4L19.8,325.6L19.2,325.5L18.1,325.1L17.3,325.1L16.6,325.3L16.2,325.6L16,326.1L15.6,328.4L15.2,329.1L14.7,329.5L14.2,329.6L13.5,329.5L12.8,329.6L11.3,330L5.5,330ZM0,213.7L0.3,214.3L0.7,215L1.3,215L1.9,214.9L2.2,215L2.8,215.6L3.9,217L4.3,217.3L4.8,217.9L5,219.2L5.2,220.4L6.5,224.5L6.9,225.4L7.2,226.1L7.8,226.3L8.3,225.6L8.5,224.9L9.1,224.6L9.7,224.8L10.9,225.4L11.5,225.8L11.8,227.9L11.9,230.3L11.8,231L12.3,233L12.4,235.3L12.6,236.6L12.6,237.7L12.5,239.3L12.2,241.4L11.7,243.2L11.9,244.7L11.7,245.3L10.5,245.7L10.4,246.3L10.8,247.2L11.5,248.3L11.6,249.1L11.2,249.6L10.4,249.6L9.2,250.1L8.5,251.6L7.6,252.8L7.2,253.1L5.6,252.7L5.3,253L4.8,255.1L4.3,256L3.7,256.8L3.1,257.2L2.6,257.5L1.4,257.3L0.7,258.6L0.1,260.3L0,261.1L0.4,262.4L0.2,262.8L0,262.9L0,213.7Z"};
+const VILLES = [
+  { k: "pekin", nom: "Pékin", zh: "北", b: [284, 62] },
+  { k: "xian", nom: "Xi'an", zh: "西", b: [104, 102] },
+  { k: "chengdu", nom: "Chengdu", zh: "成", b: [52, 228] },
+  { k: "shanghai", nom: "Shanghai", zh: "上", b: [322, 130] },
+  { k: "wuzhen", nom: "Wuzhen", zh: "乌", b: [322, 214] },
+  { k: "shenzhen", nom: "Shenzhen", zh: "深", b: [218, 244] },
+  { k: "zhuhai", nom: "Zhuhai", zh: "珠", b: [140, 272] },
+  { k: "hongkong", nom: "Hong Kong", zh: "港", b: [294, 290] }
+];
+const ZH_VILLE = { "北京": "pekin", "西安": "xian", "成都": "chengdu", "上海": "shanghai", "桐乡": "wuzhen", "深圳": "shenzhen", "珠海": "zhuhai", "香港": "hongkong", "Hong Kong": "hongkong" };
+const FR_VILLE = { "Pékin": "pekin", "Xi'an": "xian", "Chengdu": "chengdu", "Shanghai": "shanghai", "Wuzhen": "wuzhen", "Shenzhen": "shenzhen", "Zhuhai": "zhuhai", "Hong Kong": "hongkong" };
+const villeAct = (x) => (x && x.lieu && ZH_VILLE[x.lieu.ville]) || null;
+const idxVille = (k) => VILLES.findIndex((v) => v.k === k);
+function etapeA(iso, m) {
+  // où étions-nous ce jour-là à cette heure-là ? (m = null : en fin de journée)
+  const j = jourDu(iso);
+  if (!j || !j.meteo) return null;   // jour du vol aller et du retour : pas en Chine
+  const acts = (j.activites || []).filter((x) => x && x.texte);
+  let idx = -1;
+  acts.forEach((x, i) => { const am = minDe(x.heure); if (am != null && (m == null || am <= m)) idx = i; });
+  let ville = null;
+  for (let i = idx; i >= 0 && !ville; i--) ville = villeAct(acts[i]);
+  if (!ville) {
+    for (const jj of JOURS.filter((z) => z.n < j.n).reverse()) {
+      const a = (jj.activites || []).filter((z) => villeAct(z));
+      if (a.length) { ville = villeAct(a[a.length - 1]); break; }
+    }
+  }
+  if (!ville) ville = FR_VILLE[j.meteo.ville] || null;
+  return { j, x: idx >= 0 ? acts[idx] : null, ville };
+}
+function minPhoto(r) {
+  const h = r.h ? minDe(r.h) : null;
+  if (h != null) return h;
+  const d = new Date(r.maj || 0); return d.getHours() * 60 + d.getMinutes();
+}
+function villesAtteintes() {
+  // jusqu'où le voyage est arrivé (pour tracer le chemin parcouru)
+  const ph = phase();
+  if (ph.k === "apres") return VILLES.length - 1;
+  if (ph.k !== "pendant") return -1;
+  const now = maintenant(), t = now.getHours() * 60 + now.getMinutes(), iso = isoOf(today());
+  let max = -1;
+  JOURS.forEach((j) => {
+    if (!j.date || j.date > iso || !j.meteo) return;
+    const e = etapeA(j.date, j.date === iso ? t : null);
+    (j.activites || []).forEach((x) => { const am = minDe(x.heure); if (j.date < iso || (am != null && am <= t)) { const v = villeAct(x); if (v) max = Math.max(max, idxVille(v)); } });
+    if (e && e.ville) max = Math.max(max, idxVille(e.ville));
+  });
+  return max;
+}
+let cVille = null;
+function rCarte(souvenirs, photos) {
+  const items = [];
+  photos.forEach((r) => {
+    const e = etapeA(r.date, minPhoto(r));
+    if (e && e.ville) items.push({ ville: e.ville, label: e.x ? court(texteAffiche(e.j, e.x)) : "Photos", blob: r.blob, tri: r.date + String(minPhoto(r)).padStart(4, "0") + (r.maj || 0), jour: e.j.n });
+  });
+  souvenirs.forEach((s) => {
+    const e = etapeA(s.date, null);
+    if (e && e.ville) (s.photos || []).filter(Boolean).forEach((b, i) => items.push({ ville: e.ville, label: "Souvenir du jour", blob: b, tri: s.date + "9999" + i, jour: e.j.n }));
+  });
+  items.sort((a, b) => a.tri.localeCompare(b.tri));
+  const par = {}; items.forEach((it) => { (par[it.ville] = par[it.ville] || []).push(it); });
+  const atteint = villesAtteintes();
+  const ph = phase();
+  let ici = null;
+  if (ph.k === "pendant") { const now = maintenant(), e = etapeA(isoOf(today()), now.getHours() * 60 + now.getMinutes()); ici = e && e.ville; }
+  if (!cVille || idxVille(cVille) < 0) cVille = ici || (items.length ? items[items.length - 1].ville : VILLES[0].k);
+  const P = CARTE.pts, pt = (k) => P[k];
+  const ligne = (arr) => arr.map((v) => pt(v.k).join(",")).join(" ");
+  let svg = '<svg viewBox="0 0 ' + CARTE.W + " " + CARTE.H + '" aria-hidden="true"><path class="m-o" d="' + CARTE.autres + '"/><path class="m-cn" d="' + CARTE.cn + '"/>' +
+    '<polyline class="m-r0" points="' + ligne(VILLES) + '"/>' + (atteint > 0 ? '<polyline class="m-r1" points="' + ligne(VILLES.slice(0, atteint + 1)) + '"/>' : "");
+  VILLES.forEach((v, i) => { const p = pt(v.k); svg += '<line class="m-l" x1="' + p[0] + '" y1="' + p[1] + '" x2="' + v.b[0] + '" y2="' + v.b[1] + '"/><circle class="m-d' + (i <= atteint ? " vu" : "") + '" cx="' + p[0] + '" cy="' + p[1] + '" r="3.5"/>'; });
+  if (ici) { const p = pt(ici); svg += '<circle class="m-ici" cx="' + p[0] + '" cy="' + p[1] + '" r="8"/>'; }
+  svg += "</svg>";
+  const bulles = VILLES.map((v, i) => {
+    const l = par[v.k] || [], der = l[l.length - 1];
+    return '<button type="button" class="mb' + (i <= atteint || l.length ? " vu" : "") + (v.k === cVille ? " sel" : "") + '" data-ville="' + v.k + '" style="left:' + (v.b[0] / CARTE.W * 100).toFixed(2) + "%;top:" + (v.b[1] / CARTE.H * 100).toFixed(2) + '%" aria-label="' + esc(v.nom) + ", " + l.length + (l.length > 1 ? " photos" : " photo") + '" aria-pressed="' + (v.k === cVille) + '">' +
+      '<span class="c">' + (der ? '<img alt="" src="' + urlDe(der.blob) + '">' : '<span lang="zh-CN">' + v.zh + "</span>") + "</span>" + (l.length ? '<span class="ct">' + l.length + "</span>" : "") + '<span class="n">' + esc(v.nom) + "</span></button>";
+  }).join("");
+  const n = items.length;
+  let html = segHtml() + '<section class="card map-card"><div class="map">' + svg + bulles + '</div><p class="map-foot">' +
+    (n ? n + (n > 1 ? " photos posées" : " photo posée") + " sur la carte. Touchez une ville pour les voir." : "Chaque photo prise avec l'appli se posera ici, sur la ville où vous étiez, et le chemin se dessinera jour après jour.") + "</p></section>";
+  // la ville choisie
+  const v = VILLES[idxVille(cVille)], l = par[v.k] || [], flat = [];
+  const jours = JOURS.filter((j) => j.meteo && FR_VILLE[j.meteo.ville] === v.k).map((j) => j.n);
+  const quand = jours.length ? (jours.length > 1 ? "Jours " + jours[0] + " à " + jours[jours.length - 1] : "Jour " + jours[0]) : "";
+  html += '<section class="card" id="cDet"><div class="alb-h"><b>' + esc(v.nom) + '</b><span class="muted small">' + esc(quand) + (l.length ? " · " + l.length + (l.length > 1 ? " photos" : " photo") : "") + "</span></div>";
+  if (!l.length) html += '<p class="small muted" style="margin-top:6px">' + (idxVille(v.k) <= atteint ? "Pas de photo ici pour l'instant." : "Étape à venir.") + "</p>";
+  else {
+    const grp = [];
+    l.forEach((it) => { let g = grp.length && grp[grp.length - 1].label === it.label ? grp[grp.length - 1] : null; if (!g) { g = { label: it.label, items: [] }; grp.push(g); } g.items.push(it); });
+    html += '<div style="margin-top:10px">' + grp.map((g) => '<div class="c-grp"><p class="pl-t" style="margin:0">' + esc(g.label) + '</p><div class="album">' +
+      g.items.map((it) => { const i = flat.length; flat.push({ url: urlDe(it.blob), label: v.nom + " · " + g.label, i, pid: null, blob: it.blob }); return '<button type="button" data-cph="' + i + '" aria-label="Voir la photo ' + (i + 1) + '"><img alt="" loading="lazy" src="' + flat[i].url + '"></button>'; }).join("") +
+      "</div></div>").join("") + "</div>";
+  }
+  html += "</section>";
+  app.innerHTML = html;
+  bindSeg();
+  app.querySelectorAll("[data-ville]").forEach((b) => b.addEventListener("click", () => {
+    cVille = b.dataset.ville; render();
+    const d = $("#cDet"); if (d) setTimeout(() => { const h = ($(".top") || {}).offsetHeight || 0; const r = d.getBoundingClientRect(); if (r.top > window.innerHeight - 160) window.scrollTo({ top: r.top + window.scrollY - h - 8, behavior: "smooth" }); }, 60);
+  }));
+  app.querySelectorAll("[data-cph]").forEach((b) => b.addEventListener("click", () => ouvrirViewer(flat, +b.dataset.cph)));
 }
 
 /* ---------- Visionneuse de photos ---------- */
@@ -1886,12 +2135,13 @@ async function rJournal() {
     return;
   }
   let tout = [], photos = [];
-  try { tout = await DB.all(); } catch (e) { tout = []; }
-  try { photos = await DB.all("photos"); } catch (e) { photos = []; }
+  try { tout = (await DB.all()).filter(vis); } catch (e) { tout = []; }
+  try { photos = (await DB.all("photos")).filter(vis); } catch (e) { photos = []; }
   if (onglet !== "journal" || jEdit) return;
   const all = tout.filter((s) => !s.supprime);
   all.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
 
+  if (jVue === "carte") { rCarte(all, photos.filter((x) => !x.supprime)); jMsg = ""; return; }
   if (jVue === "album") {
     const flat = [], groups = [];
     const corbS = tout.filter((s) => s.supprime), corbP = photos.filter((x) => x.supprime);
@@ -2008,7 +2258,7 @@ function rJournalForm() {
     if (!DB.db) { s.err = "Ce téléphone ne permet pas d'enregistrer le journal."; render(); return; }
     s.busy = true; $("#jSave").disabled = true;
     try {
-      await DB.put({ id: s.id || nouvelId(), date: s.date, texte: s.texte.trim(), photos: s.photos, maj: Date.now() });
+      await DB.put(Object.assign({ id: s.id || nouvelId(), date: s.date, texte: s.texte.trim(), photos: s.photos, maj: Date.now() }, TESTF));
       jEdit = null; jMsg = "Souvenir enregistré.";
       render(); window.scrollTo(0, 0);
     } catch (e) {
@@ -2167,7 +2417,7 @@ async function rDocs() {
     return;
   }
   let all = [];
-  try { all = await DB.all("docs"); } catch (e) { all = []; }
+  try { all = (await DB.all("docs")).filter(visDoc); } catch (e) { all = []; }
   if (onglet !== "docs" || dEdit) return;
   let html = head + '<p class="note">Les documents restent seulement dans ce téléphone. Rien n\'est envoyé sur internet, et tout s\'ouvre sans connexion.</p>' +
     '<button type="button" class="btn wide" id="dNew">Ajouter un document</button>';
@@ -2239,6 +2489,7 @@ function rDocForm() {
     try {
       const rec = { id: s.id || nouvelId(), nom: s.nom.trim() || s.cat, cat: s.cat, photos: s.photos, maj: Date.now() };
       if (s.act) rec.act = s.act;
+      if (s.id) { try { const o = (await DB.all("docs")).find((d) => d.id === s.id); if (o && o.test) rec.test = 1; } catch (e) {} } else if (TEST) rec.test = 1;
       await DB.put(rec, "docs");
       if (s.act) BILLETS[s.act] = rec;
       dEdit = null; dMsg = "Document enregistré.";
@@ -2257,6 +2508,71 @@ function rDocForm() {
 }
 
 /* ---------- Démarrage ---------- */
+/* ---------- Panneau du mode test ---------- */
+function testAller(n, hm) {
+  // au début du test, le jour n tombe aujourd'hui (météo réelle du moment) ; ensuite les dates du voyage restent fixes
+  const p = partsChine(new Date());
+  const d0 = TEST ? TEST.dep.split("-").map(Number) : null;
+  const dep = d0 ? new Date(Date.UTC(d0[0], d0[1] - 1, d0[2])) : new Date(Date.UTC(p.y, p.mo - 1, p.d - n));
+  const depIso = dep.getUTCFullYear() + "-" + pad(dep.getUTCMonth() + 1) + "-" + pad(dep.getUTCDate());
+  const [hh, mm] = hm.split(":").map(Number);
+  const cible = Date.UTC(dep.getUTCFullYear(), dep.getUTCMonth(), dep.getUTCDate() + n, hh, mm) - 8 * 3600e3;   // la Chine est à UTC+8, sans heure d'été
+  try {
+    Object.keys(localStorage).filter((k) => k.indexOf("chine-meteo-v1-test-") === 0 && k !== "chine-meteo-v1-test-" + depIso).forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem(TEST_KEY, JSON.stringify({ on: 1, dep: depIso, off: cible - Date.now() }));
+  } catch (e) {}
+  store.set("chine-onglet-t", Date.now());
+  location.reload();
+}
+function testDecaler(min) {
+  if (!TEST) return;
+  try { localStorage.setItem(TEST_KEY, JSON.stringify(Object.assign({}, TEST, { off: TEST.off + min * 60000 }))); } catch (e) {}
+  store.set("chine-onglet-t", Date.now());
+  location.reload();
+}
+async function quitterTest() {
+  await dbReady;
+  if (DB.db) for (const st of ["photos", "souvenirs", "docs"]) { try { for (const r of await DB.all(st)) if (r && r.test) await DB.del(r.id, st); } catch (e) {} }
+  try { Object.keys(localStorage).filter((k) => /^chine-.+-test/.test(k)).forEach((k) => localStorage.removeItem(k)); localStorage.removeItem(TEST_KEY); } catch (e) {}
+  store.set("chine-onglet-t", Date.now());
+  location.reload();
+}
+function nTest() { const ph = phase(); return ph.k === "pendant" ? ph.n : ph.k === "avant" ? -1 : NMAX + 1; }
+function texteTest() {
+  const n = nTest(), now = maintenant(), h = hhmm(now.getHours() * 60 + now.getMinutes());
+  const j = JOURS.find((x) => x.n === n);
+  return "Mode test · " + (n < 0 ? "Avant le départ" : n > NMAX ? "Après le retour" : "Jour " + n + (j && j.ville ? " · " + j.ville : "")) + " · " + h;
+}
+const sheet = $("#sheet"), sheetIn = $("#sheetIn");
+function ouvrirTest() {
+  const n = nTest(), now = maintenant(), h = hhmm(now.getHours() * 60 + now.getMinutes());
+  const opts = [[-1, "Avant le départ (la veille)"]].concat(JOURS.map((j) => [j.n, "Jour " + j.n + " · " + cap(j.sem || "") + " · " + (j.ville || "")])).concat([[NMAX + 1, "Après le retour"]]);
+  sheetIn.innerHTML = '<h2>Mode test</h2>' +
+    '<div class="t-now"><span class="small muted">En Chine, il est</span><b>' + h + '</b></div>' +
+    '<label class="f2">Le jour du voyage<select class="inp" id="tJour">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === n ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select></label>" +
+    '<div><p class="pl-t">Aller à</p><div class="chips">' + ["07:00", "09:30", "12:00", "14:00", "16:30", "18:30", "21:00"].map((x) => '<button type="button" class="chip" data-th="' + x + '">' + x + "</button>").join("") + "</div></div>" +
+    '<div><p class="pl-t">Avancer le temps</p><div class="chips"><button type="button" class="chip" data-tm="15">+ 15 min</button><button type="button" class="chip" data-tm="60">+ 1 h</button>' +
+    (n <= NMAX ? '<button type="button" class="chip main" data-tj="1">Le lendemain à 7 h</button>' : "") + "</div></div>" +
+    '<p class="small muted">L\'appli fait comme si vous étiez en Chine ce jour-là, avec la météo réelle du moment. Les photos, souvenirs et billets ajoutés pendant le test restent à part et seront effacés en quittant : vos vraies données ne sont pas touchées.</p>' +
+    '<div class="btns"><button type="button" class="btn" id="tFermer">Fermer</button><button type="button" class="btn alt" id="tQuit">Quitter le mode test</button></div>';
+  sheet.hidden = false; document.body.style.overflow = "hidden";
+  $("#tJour").addEventListener("change", (e) => testAller(+e.target.value, e.target.value < 0 || +e.target.value > NMAX ? "12:00" : h));
+  sheetIn.querySelectorAll("[data-th]").forEach((b) => b.addEventListener("click", () => testAller(n, b.dataset.th)));
+  sheetIn.querySelectorAll("[data-tm]").forEach((b) => b.addEventListener("click", () => testDecaler(+b.dataset.tm)));
+  sheetIn.querySelectorAll("[data-tj]").forEach((b) => b.addEventListener("click", () => testAller(n + 1, n + 1 > NMAX ? "12:00" : "07:00")));
+  $("#tFermer").addEventListener("click", fermerTest);
+  $("#tQuit").addEventListener("click", (e) => { const b = e.currentTarget; if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Confirmer : quitter et effacer les essais"; return; } quitterTest(); });
+  $("#tFermer").focus();
+}
+function fermerTest() { sheet.hidden = true; document.body.style.overflow = ""; }
+sheet.addEventListener("click", (e) => { if (e.target === sheet) fermerTest(); });
+if (TEST) {
+  const tb = $("#testBar");
+  tb.hidden = false; $("#testTxt").textContent = texteTest();
+  tb.addEventListener("click", ouvrirTest);
+  setInterval(() => { $("#testTxt").textContent = texteTest(); }, 15000);
+}
+
 render();
 chargerBillets().then(() => { if (Object.keys(BILLETS).length && (onglet === "programme" || onglet === "accueil") && carte.hidden && viewer.hidden) render(); });
 document.addEventListener("visibilitychange", () => {
