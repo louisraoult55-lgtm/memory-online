@@ -230,6 +230,21 @@ textarea.inp{min-height:90px;resize:vertical}
 .viewer .v-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .viewer button{background:#333;color:#fff;border:0;border-radius:12px;padding:12px 14px;font-weight:700;min-height:46px;cursor:pointer}
 .viewer button:disabled{opacity:.35}
+.viewer .v-acts{display:flex;gap:8px;flex:none}
+#vDel.sur{background:#B3261E}
+.shoot{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:14px;background:var(--red);color:var(--red-ink);font-weight:700;font-size:18px;cursor:pointer;overflow:hidden}
+.shoot .zh{font-family:var(--serif);font-size:22px}
+.shoot input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.shoot:focus-within{outline:2px solid var(--red);outline-offset:3px}
+.shoot-msg{margin:-4px 2px 0;font-size:14px;color:var(--ok)}
+.shoot-msg.err{color:var(--danger)}
+.shoot-msg:empty{display:none}
+.trash{display:grid;gap:10px}
+.trash .it{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center}
+.trash .it img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--line)}
+.trash .it .ph{width:64px;height:64px;border-radius:8px;background:var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px}
+.trash .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.prot{font-size:13px;color:var(--muted);margin:0 2px}
 .viewer button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .c-bottom{display:grid;gap:8px}
 .c-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -257,7 +272,7 @@ textarea.inp{min-height:90px;resize:vertical}
   </div>
 </div>
 <div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo">
-  <div class="v-top"><span id="vInfo"></span><button type="button" id="vClose">Fermer</button></div>
+  <div class="v-top"><span id="vInfo"></span><span class="v-acts"><button type="button" id="vDel" hidden>Corbeille</button><button type="button" id="vClose">Fermer</button></span></div>
   <div class="v-img"><img id="vImg" alt=""></div>
   <div class="v-nav"><button type="button" id="vPrev">Précédente</button><button type="button" id="vNext">Suivante</button></div>
 </div>
@@ -877,9 +892,9 @@ const DB = {
     return new Promise((res, rej) => {
       if (!("indexedDB" in window)) { DB.ok = false; return rej(new Error("indisponible")); }
       let r;
-      try { r = indexedDB.open("voyage-chine", 2); } catch (e) { DB.ok = false; return rej(e); }
+      try { r = indexedDB.open("voyage-chine", 3); } catch (e) { DB.ok = false; return rej(e); }
       r.onupgradeneeded = () => {
-        ["souvenirs", "docs"].forEach((n) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" }); });
+        ["souvenirs", "docs", "photos"].forEach((n) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" }); });
       };
       r.onsuccess = () => { DB.db = r.result; res(r.result); };
       r.onerror = () => { DB.ok = false; rej(r.error); };
@@ -939,10 +954,64 @@ async function texteVersBlob(s) {
 }
 const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+/* ---------- Appareil photo direct + protection des photos ----------
+   Les photos prises depuis l'appli sont gardées telles quelles (pleine qualité) dans « photos ».
+   Rien n'est jamais effacé d'un coup : supprimer met en corbeille, et la corbeille ne se vide qu'à la main. */
+function shootHtml() {
+  return '<label class="shoot"><span class="zh" lang="zh-CN" aria-hidden="true">拍</span>Prendre une photo<input type="file" accept="image/*" capture="environment" data-shoot aria-label="Prendre une photo"></label><p class="shoot-msg" id="shootMsg" role="status"></p>';
+}
+async function enregistrerPhoto(file) {
+  await dbReady;
+  if (!DB.db) throw new Error("db");
+  if (!file || !/^image\//.test(file.type || "image/")) throw new Error("type");
+  const rec = { id: nouvelId(), date: isoOf(today()), blob: file, type: file.type || "image/jpeg", maj: Date.now() };
+  await DB.put(rec, "photos");
+  return rec;
+}
+async function photosDuJour(iso) {
+  try { return (await DB.all("photos")).filter((x) => !x.supprime && x.date === iso).length; } catch (e) { return 0; }
+}
+document.addEventListener("change", async (e) => {
+  const f = e.target.closest && e.target.closest("input[data-shoot]");
+  if (!f) return;
+  const file = f.files && f.files[0];
+  f.value = "";
+  const msg = $("#shootMsg");
+  if (!file) return;
+  if (msg) { msg.textContent = "Enregistrement…"; msg.classList.remove("err"); }
+  try {
+    await enregistrerPhoto(file);
+    const n = await photosDuJour(isoOf(today()));
+    if (onglet === "journal" && jVue === "album" && !jEdit) { jMsg = "Photo enregistrée dans l'album."; render(); return; }
+    if (msg) msg.textContent = "Photo enregistrée dans l'album · " + n + (n > 1 ? " photos aujourd'hui" : " photo aujourd'hui");
+  } catch (er) {
+    if (msg) { msg.textContent = er && er.message === "db" ? "Ce téléphone ne permet pas d'enregistrer les photos. Ouvre l'appli depuis l'écran d'accueil." : "La photo n'a pas pu être enregistrée. Le téléphone est peut-être plein."; msg.classList.add("err"); }
+  }
+});
+async function protegerStockage() {
+  try { if (navigator.storage && navigator.storage.persist) return await navigator.storage.persist(); } catch (e) {}
+  return false;
+}
+async function etatStockage() {
+  let prot = false, utilise = 0;
+  try { prot = !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); } catch (e) {}
+  if (!prot) prot = await protegerStockage();
+  try { if (navigator.storage && navigator.storage.estimate) utilise = (await navigator.storage.estimate()).usage || 0; } catch (e) {}
+  return { prot, utilise };
+}
+const tailleTxt = (o) => o >= 1e9 ? (o / 1e9).toFixed(1).replace(".", ",") + " Go" : Math.max(1, Math.round(o / 1e6)) + " Mo";
+async function partagerPhotos(blobs, nom) {
+  const files = blobs.map((b, i) => { try { return new File([b], nom + "-" + (i + 1) + ".jpg", { type: b.type || "image/jpeg" }); } catch (e) { return null; } }).filter(Boolean);
+  if (!files.length || !navigator.canShare || !navigator.canShare({ files })) return false;
+  try { await navigator.share({ files }); return true; } catch (e) { return e && e.name === "AbortError" ? true : false; }
+}
+
 /* ---------- Navigation ---------- */
 const TITRES = { accueil: "Notre voyage", programme: "Le programme", phrases: "Phrases à montrer", journal: "Notre journal", valise: "La valise", guide: "Guide pratique", docs: "Nos documents" };
 let onglet = store.get("chine-onglet", "accueil");
 if (!TITRES[onglet]) onglet = "accueil";
+// après 30 min sans ouvrir l'appli, on revient sur l'accueil (bouton photo et programme du jour)
+if (Date.now() - (+store.get("chine-onglet-t", 0) || 0) > 30 * 60 * 1000) onglet = "accueil";
 let jEdit = null;   // souvenir en cours d'écriture
 let jMsg = "";      // message sous le journal
 
@@ -952,7 +1021,7 @@ function aller(t) {
   if (t !== "docs") dEdit = null;
   if (t !== "phrases") aEdit = null;
   if (t === "phrases") { phrCat = null; phrQuery = ""; aEdit = null; }
-  onglet = t; store.set("chine-onglet", t);
+  onglet = t; store.set("chine-onglet", t); store.set("chine-onglet-t", Date.now());
   render();
   window.scrollTo(0, 0);
 }
@@ -998,7 +1067,7 @@ function rAccueil() {
     '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b><span class="s">Passeports, billets</span></button>' +
     "</div>";
 
-  app.innerHTML = '<section class="card hero">' + hero + "</section>" + auj + tiles + convHtml() + clockHtml() + installHtml() + '<p class="status" id="status">Vérification du mode hors ligne…</p>';
+  app.innerHTML = '<section class="card hero">' + hero + "</section>" + shootHtml() + auj + tiles + convHtml() + clockHtml() + installHtml() + '<p class="status" id="status">Vérification du mode hors ligne…</p>';
   bindConv();
 
   app.querySelector('[data-act="halal"]').addEventListener("click", () => cartePhrase(PHRASE_HALAL));
@@ -1364,22 +1433,26 @@ function segHtml() {
 function bindSeg() {
   app.querySelectorAll("[data-vue]").forEach((b) => b.addEventListener("click", () => { if (jVue === b.dataset.vue) return; jVue = b.dataset.vue; store.set("chine-jvue", jVue); jMsg = ""; render(); }));
 }
-function albumHtml(all, flat) {
-  const asc = all.slice().sort((a, b) => (a.date + a.id).localeCompare(b.date + b.id));
-  const groups = [];
-  asc.forEach((s) => {
-    const ph = (s.photos || []).filter(Boolean);
-    if (!ph.length) return;
-    let g = groups.length && groups[groups.length - 1].date === s.date ? groups[groups.length - 1] : null;
-    if (!g) { g = { date: s.date, titre: titreJour(s.date), items: [] }; groups.push(g); }
-    ph.forEach((b) => { const it = { url: urlDe(b), label: g.titre, i: flat.length }; flat.push(it); g.items.push(it); });
+function albumHtml(all, flat, rapides, groupsOut) {
+  // un élément par photo : celles des souvenirs et celles prises depuis l'appli, rangées par jour
+  const src = [];
+  all.forEach((s) => (s.photos || []).filter(Boolean).forEach((b, k) => src.push({ date: s.date, tri: (s.maj || 0) + k / 100, blob: b })));
+  (rapides || []).forEach((r) => src.push({ date: r.date, tri: r.maj || 0, blob: r.blob, pid: r.id }));
+  src.sort((a, b) => a.date === b.date ? a.tri - b.tri : a.date.localeCompare(b.date));
+  const groups = groupsOut || [];
+  src.forEach((x) => {
+    let g = groups.length && groups[groups.length - 1].date === x.date ? groups[groups.length - 1] : null;
+    if (!g) { g = { date: x.date, titre: titreJour(x.date), items: [] }; groups.push(g); }
+    const it = { url: urlDe(x.blob), label: g.titre, i: flat.length, pid: x.pid || null, blob: x.blob };
+    flat.push(it); g.items.push(it);
   });
   if (!flat.length) {
-    return '<section class="card empty"><div class="zh" lang="zh-CN">相册</div><h2>Aucune photo pour l\'instant</h2><p class="muted">Les photos ajoutées au journal se rangent ici, jour par jour.</p><div style="margin-top:14px"><button type="button" class="btn" data-act="new">Ajouter un souvenir</button></div></section>';
+    return '<section class="card empty"><div class="zh" lang="zh-CN">相册</div><h2>Aucune photo pour l\'instant</h2><p class="muted">Les photos prises avec le bouton « Prendre une photo » et celles du journal se rangent ici, jour par jour.</p></section>';
   }
   return '<p class="muted small" style="margin:0 2px">' + flat.length + (flat.length === 1 ? " photo" : " photos") + "</p>" +
-    groups.map((g) => '<section class="card"><div class="alb-h"><b>' + esc(g.titre) + '</b><span class="muted small">' + g.items.length + '</span></div><div class="album">' +
-      g.items.map((it) => '<button type="button" data-ph="' + it.i + '" aria-label="Voir la photo ' + (it.i + 1) + '"><img alt="" loading="lazy" src="' + it.url + '"></button>').join("") + "</div></section>").join("");
+    groups.map((g, gi) => '<section class="card"><div class="alb-h"><b>' + esc(g.titre) + '</b><span class="muted small">' + g.items.length + '</span></div><div class="album">' +
+      g.items.map((it) => '<button type="button" data-ph="' + it.i + '" aria-label="Voir la photo ' + (it.i + 1) + '"><img alt="" loading="lazy" src="' + it.url + '"></button>').join("") + "</div>" +
+      '<div style="margin-top:10px"><button type="button" class="btn ghost" data-galerie="' + gi + '">Enregistrer ces photos dans Photos</button></div></section>').join("");
 }
 
 /* ---------- Visionneuse de photos ---------- */
@@ -1395,6 +1468,7 @@ function majViewer() {
   $("#vImg").src = it.url;
   $("#vInfo").textContent = it.label + " · " + (vI + 1) + " / " + vList.length;
   $("#vPrev").disabled = vI === 0; $("#vNext").disabled = vI === vList.length - 1;
+  const d = $("#vDel"); d.hidden = !it.pid; d.classList.remove("sur"); d.textContent = "Corbeille";
 }
 function fermerViewer() {
   viewer.hidden = true; document.body.style.overflow = "";
@@ -1404,6 +1478,16 @@ function fermerViewer() {
 const vPrev = () => { if (vI > 0) { vI--; majViewer(); } };
 const vNext = () => { if (vI < vList.length - 1) { vI++; majViewer(); } };
 $("#vClose").addEventListener("click", fermerViewer);
+$("#vDel").addEventListener("click", async () => {
+  const it = vList[vI], d = $("#vDel");
+  if (!it || !it.pid) return;
+  if (!d.classList.contains("sur")) { d.classList.add("sur"); d.textContent = "Confirmer"; return; }
+  try {
+    const all = await DB.all("photos"), rec = all.find((x) => x.id === it.pid);
+    if (rec) { rec.supprime = Date.now(); await DB.put(rec, "photos"); }
+  } catch (e) {}
+  fermerViewer(); jMsg = "Photo mise dans la corbeille. Elle peut être restaurée en bas de l'album."; render();
+});
 $("#vPrev").addEventListener("click", vPrev);
 $("#vNext").addEventListener("click", vNext);
 viewer.addEventListener("touchstart", (e) => { vX = e.touches[0].clientX; }, { passive: true });
@@ -1429,18 +1513,47 @@ async function rJournal() {
     app.innerHTML = '<section class="card empty"><div class="zh" lang="zh-CN">记</div><h2>Journal indisponible</h2><p class="muted">Ce téléphone ne permet pas d\'enregistrer le journal. Ouvre l\'appli depuis l\'écran d\'accueil, pas en navigation privée.</p></section>';
     return;
   }
-  let all = [];
-  try { all = await DB.all(); } catch (e) { all = []; }
+  let tout = [], photos = [];
+  try { tout = await DB.all(); } catch (e) { tout = []; }
+  try { photos = await DB.all("photos"); } catch (e) { photos = []; }
   if (onglet !== "journal" || jEdit) return;
+  const all = tout.filter((s) => !s.supprime);
   all.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
 
   if (jVue === "album") {
-    const flat = [];
-    app.innerHTML = segHtml() + albumHtml(all, flat);
+    const flat = [], groups = [];
+    const corbS = tout.filter((s) => s.supprime), corbP = photos.filter((x) => x.supprime);
+    const vivantes = photos.filter((x) => !x.supprime);
+    let html = segHtml() + shootHtml();
+    if (jMsg) html += '<p class="okmsg" role="status">' + esc(jMsg) + "</p>";
+    html += albumHtml(all, flat, vivantes, groups);
+    html += '<p class="prot" id="prot">Vérification de la protection des photos…</p>';
+    if (corbS.length || corbP.length) {
+      html += '<section class="card"><h2>Corbeille</h2><p class="small muted">Rien n\'est effacé tant que tu ne le supprimes pas ici. Tu peux tout restaurer.</p><div class="trash" style="margin-top:12px">' +
+        corbP.map((x) => '<div class="it"><img alt="" src="' + urlDe(x.blob) + '"><div><div class="small">Photo · ' + esc(titreJour(x.date)) + '</div><div class="acts2"><button type="button" class="btn alt" data-rp="' + esc(x.id) + '">Restaurer</button><button type="button" class="btn ghost" data-kp="' + esc(x.id) + '">Supprimer pour toujours</button></div></div></div>').join("") +
+        corbS.map((x) => { const ph = (x.photos || []).filter(Boolean); return '<div class="it">' + (ph.length ? '<img alt="" src="' + urlDe(ph[0]) + '">' : '<span class="ph">Texte</span>') + '<div><div class="small">Souvenir · ' + esc(titreJour(x.date)) + (ph.length ? " · " + ph.length + (ph.length > 1 ? " photos" : " photo") : "") + '</div><div class="acts2"><button type="button" class="btn alt" data-rs="' + esc(x.id) + '">Restaurer</button><button type="button" class="btn ghost" data-ks="' + esc(x.id) + '">Supprimer pour toujours</button></div></div></div>'; }).join("") +
+        "</div></section>";
+    }
+    app.innerHTML = html;
     bindSeg();
     app.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => ouvrirViewer(flat, +b.dataset.ph)));
-    const nb = app.querySelector('[data-act="new"]');
-    if (nb) nb.addEventListener("click", () => { jMsg = ""; jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
+    app.querySelectorAll("[data-galerie]").forEach((b) => b.addEventListener("click", async () => {
+      const g = groups[+b.dataset.galerie];
+      if (!g) return;
+      const ok = await partagerPhotos(g.items.map((it) => it.blob), "chine-" + g.date);
+      if (!ok) { jMsg = "Ce téléphone ne permet pas d'enregistrer les photos d'ici. Ouvre une photo et fais une capture d'écran."; render(); }
+    }));
+    const restaurer = async (store, id) => { const l = await DB.all(store); const r = l.find((x) => x.id === id); if (r) { delete r.supprime; await DB.put(r, store); } };
+    const confirmer = (b, fn) => { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Confirmer : effacer pour toujours"; return; } fn(); };
+    app.querySelectorAll("[data-rp]").forEach((b) => b.addEventListener("click", async () => { try { await restaurer("photos", b.dataset.rp); jMsg = "Photo restaurée."; } catch (e) { jMsg = "La restauration a échoué."; } render(); }));
+    app.querySelectorAll("[data-rs]").forEach((b) => b.addEventListener("click", async () => { try { await restaurer("souvenirs", b.dataset.rs); jMsg = "Souvenir restauré."; } catch (e) { jMsg = "La restauration a échoué."; } render(); }));
+    app.querySelectorAll("[data-kp]").forEach((b) => b.addEventListener("click", () => confirmer(b, async () => { try { await DB.del(b.dataset.kp, "photos"); jMsg = "Photo effacée pour toujours."; } catch (e) { jMsg = "La suppression a échoué."; } render(); })));
+    app.querySelectorAll("[data-ks]").forEach((b) => b.addEventListener("click", () => confirmer(b, async () => { try { await DB.del(b.dataset.ks); jMsg = "Souvenir effacé pour toujours."; } catch (e) { jMsg = "La suppression a échoué."; } render(); })));
+    etatStockage().then((st) => {
+      const el = $("#prot"); if (!el) return;
+      el.textContent = (st.prot ? "Protection activée : l'iPhone ne doit pas effacer ces photos tout seul." : "Protection non confirmée par ce téléphone : ouvre toujours l'appli depuis l'icône de l'écran d'accueil, et enregistre les photos dans Photos chaque soir.") + (st.utilise ? " Place utilisée par l'appli : " + tailleTxt(st.utilise) + "." : "");
+    });
+    jMsg = "";
     return;
   }
 
@@ -1493,7 +1606,7 @@ function rJournalForm() {
     '<p class="err" id="fErr" role="alert"' + (s.err ? "" : " hidden") + ">" + esc(s.err) + "</p>" +
     '<div class="btns"><button type="button" class="btn" id="jSave"' + (s.busy ? " disabled" : "") + '>Enregistrer</button><button type="button" class="btn alt" id="jCancel">Annuler</button></div>' +
     (s.id ? (s.confirmDel
-      ? '<div class="note">Supprimer ce souvenir pour toujours ?<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="jDelYes">Oui, supprimer</button><button type="button" class="btn alt" id="jDelNo">Non</button></div></div>'
+      ? '<div class="note">Mettre ce souvenir dans la corbeille ? Tu pourras le restaurer depuis l\'album.<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="jDelYes">Oui, à la corbeille</button><button type="button" class="btn alt" id="jDelNo">Non</button></div></div>'
       : '<div><button type="button" class="btn ghost" id="jDel">Supprimer ce souvenir</button></div>') : "") +
     "</section>";
 
@@ -1536,7 +1649,11 @@ function rJournalForm() {
   const d1 = $("#jDel"); if (d1) d1.addEventListener("click", () => { keep(); s.confirmDel = true; render(); });
   const dn = $("#jDelNo"); if (dn) dn.addEventListener("click", () => { keep(); s.confirmDel = false; render(); });
   const dy = $("#jDelYes"); if (dy) dy.addEventListener("click", async () => {
-    try { await DB.del(s.id); jEdit = null; jMsg = "Souvenir supprimé."; } catch (e) { s.err = "La suppression a échoué."; s.confirmDel = false; }
+    try {
+      const l = await DB.all(), r = l.find((x) => x.id === s.id);
+      if (r) { r.supprime = Date.now(); await DB.put(r); }
+      jEdit = null; jMsg = "Souvenir mis dans la corbeille. Il peut être restauré en bas de l'album.";
+    } catch (e) { s.err = "La suppression a échoué."; s.confirmDel = false; }
     render(); window.scrollTo(0, 0);
   });
 }
@@ -1770,7 +1887,10 @@ function rDocForm() {
 /* ---------- Démarrage ---------- */
 render();
 chargerBillets().then(() => { if (Object.keys(BILLETS).length && (onglet === "programme" || onglet === "accueil") && carte.hidden && viewer.hidden) render(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && onglet === "accueil" && carte.hidden && viewer.hidden) render(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { store.set("chine-onglet-t", Date.now()); return; }
+  if (onglet === "accueil" && carte.hidden && viewer.hidden) render();
+});
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => setTimeout(majStatut, 800)).catch(() => {});
