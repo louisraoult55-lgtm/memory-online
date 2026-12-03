@@ -2084,9 +2084,15 @@ function miraReport(rec,msgs){
  /* 4. ce qui était dur : on garde, c'est normal */
  const hard=Object.entries(rec.fb||{}).filter(([,v])=>v==='dur').map(([id])=>EXI[id]&&EXI[id].n).filter(Boolean);
  if(hard.length)L.push({ic:'astuce',b:'Ce qui était dur',x:`${hard.join(', ')} : je l’allège un peu pour la prochaine fois. C’est normal au début : c’est en le refaisant que ça devient facile.`});
+ /* pas de progrès chiffré aujourd'hui : Mira montre ce qui avance quand même (toujours vrai) */
+ if(!ups.length&&!lv.length){const tot=all.reduce((x,y)=>x+(y.secs||0),0),enc=[];
+  enc.push({ic:'fait',b:`${n}${n===1?'re':'e'} séance${rec.complete?', finie jusqu’au bout':''}`,x:`${fmtMin(tot)} de sport depuis le début. Chaque séance s’ajoute aux autres : c’est cette accumulation qui fait progresser.`});
+  if(rec.mood>=4)enc.push({ic:'mood-'+rec.mood,b:'Tu te sens bien après ta séance',x:'C’est l’effet immédiat du sport sur le moral, et il revient à chaque séance.'});
+  else if(n>3&&n<=8)enc.push({ic:'cerveau',b:'Ça progresse aussi sans se voir',x:'En ce moment, ton corps apprend surtout les mouvements : ils deviennent plus sûrs et plus faciles. Les répétitions en plus arrivent juste après.'});
+  L.unshift(...enc);}
  /* titre : à la hauteur de ce qu'elle a vraiment fait */
  const head=ups.length||lv.length?`Waouh ${P}, tu progresses vraiment !`:n<=3?`Bravo ${P}, c’est en train de démarrer !`:`Encore une séance de faite, ${P}. C’est comme ça qu’on avance.`;
- const sub=ups.length||lv.length?'Je ne te le dis pas pour te faire plaisir : regarde tes chiffres.':n<=3?'Dès quelques séances, je pourrai te montrer tes progrès en chiffres.':'Chaque séance compte, même quand on ne la sent pas.';
+ const sub=ups.length||lv.length?'Je ne te le dis pas pour te faire plaisir : regarde tes chiffres.':n<=3?'Dès quelques séances, je pourrai te montrer tes progrès en chiffres.':'Tes chiffres n’ont pas bougé aujourd’hui, et c’est normal : on progresse par paliers. Regarde ce qui avance quand même.';
  /* une seule note scientifique, adaptée au moment */
  const first0=all.map(s=>s.date).sort()[0],days=first0?diffDays(first0,k)+1:1;
  const sci=n<=8?{t:'Tes progrès des premières semaines viennent surtout de ton cerveau, qui apprend à mieux commander tes muscles. Le muscle lui-même se développe ensuite : continue, c’est la bonne étape.',s:SRC.neural}
