@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#B3261E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -467,6 +467,17 @@ details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3
 .near .msg{margin:0;font-size:13px;color:var(--muted)}
 .near .msg.ok{color:var(--ok);font-weight:600}
 .near .ask{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--red);font-weight:700;cursor:pointer;text-align:left}
+
+/* rappels fermables */
+.resas,.ach,.rien,.wx-alert,.go{position:relative}
+.card-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.card-x:active{background:var(--line)}
+.card-x:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.resas .lab,.ach .lab,.rien .lab,.wx-alert .lab,.go .lab{padding-right:34px}
+/* pas de zoom de la page : seules les photos se zooment (dans la visionneuse) */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.viewer .v-img{touch-action:none;overflow:hidden}
+.viewer .v-img img{transform-origin:center center;will-change:transform}
 </style>
 </head>
 <body>
@@ -1349,7 +1360,7 @@ function goHtml(j) {
   const big = r > 0 ? "Il faut partir dans " + dureeTxt(r) : r === 0 ? "C'est l'heure de partir" : "Il fallait partir il y a " + dureeTxt(-r);
   const comment = d.via && d.via !== d.x ? court(d.via.texte) : d.via ? "" : "Direction : " + court(texteAffiche(j, d.x));
   const dest = d.x.lieu && d.x.lieu.zh ? d.x : d.via && d.via.lieu && d.via.lieu.zh ? d.via : null;
-  return '<div id="goA"><section class="card go' + (urgent ? " urgent" : "") + '" role="status"><div class="lab">Départ à ' + hhmm(d.dep) + "</div>" +
+  return '<div id="goA"><section class="card go' + (urgent ? " urgent" : "") + '" role="status"><button type="button" class="card-x" data-parti="' + esc(d.k) + '" aria-label="Fermer ce rappel">✕</button><div class="lab">Départ à ' + hhmm(d.dep) + "</div>" +
     '<div class="big">' + esc(big) + '</div><p class="why">' + esc(d.quoi) + "</p>" + (comment ? '<p class="small">' + esc(comment) + "</p>" : "") +
     (d.estime ? '<p class="est">Calculé avec environ ' + dureeTxt(d.estime.trajet) + " de trajet" + (d.estime.avant ? " et " + dureeTxt(d.estime.avant) + " d'avance" : "") + ".</p>" : "") +
     (function () { const btn = '<button type="button" class="pl-b" data-parti="' + esc(d.k) + '">C\'est bon, on est partis</button>', a = dest ? actionsHtml(j, dest, true) : ""; return a ? a.replace("</div>", btn + "</div>") : '<div class="pl-btns">' + btn + "</div>"; })() + "</section></div>";
@@ -1502,11 +1513,11 @@ function alertesMeteoHtml(c) {
   const js = joursMeteo(), pbx = lirePB();
   return js.map((o) => {
     const pb = problemesMeteo(o.j.dehors, c.d[o.iso]);
-    if (!pb.length) return "";
+    if (!pb.length || masque("meteo-" + o.iso)) return "";
     const options = js.map((x) => echangePossible(o, x, c)).filter(Boolean);
     const bon = options.find((e) => !e.ferme.length), bloque = !bon && options[0];
     const bs = (o.j.activites || []).filter((x) => x && x.b && x.b.texte && !pbx[cleAct(o.j, x)]);
-    let h = '<section class="card wx-alert"><div class="lab">Météo · ' + esc(cap(quandTxt(o.k))) + " · Jour " + o.j.n + "</div>" +
+    let h = '<section class="card wx-alert">' + croix("meteo-" + o.iso) + '<div class="lab">Météo · ' + esc(cap(quandTxt(o.k))) + " · Jour " + o.j.n + "</div>" +
       "<p>On annonce " + esc(pb.join(", ")) + " " + esc(quandTxt(o.k)) + " pour " + esc(o.j.dehors) + ".</p>";
     if (bon) {
       const bil = billetsDuJour(o.j).concat(billetsDuJour(bon.x.j));
@@ -1630,9 +1641,9 @@ function rienHtml(j) {
   const v = lireHotels()[s.k] || {}, lim = minDe((v.depart || "").replace(/\s*h\s*/, ":").replace(/:$/, ":00")), t = maintenant().getHours() * 60 + maintenant().getMinutes();
   if (t >= (lim != null ? lim : 12 * 60) + 30) return "";
   const etat = (store.get(RIEN_KEY, {})[j.date]) || {};
-  if (RIEN.every(([id]) => etat[id])) return "";
+  if (RIEN.every(([id]) => etat[id]) || masque("rien")) return "";
   const hier = JOURS.find((x) => x.n === j.n - 1), nom = (hier.hotel && hier.hotel.nom || "").replace(/\s*\(à réserver\)/, "");
-  return '<section class="card rien" id="rien"><div class="lab">On quitte l\'hôtel · Rien oublié ?</div>' +
+  return '<section class="card rien" id="rien">' + croix("rien") + '<div class="lab">On quitte l\'hôtel · Rien oublié ?</div>' +
     (v.depart ? '<p class="small" style="margin:0 0 4px">Libérer la chambre avant <b>' + esc(v.depart) + "</b></p>" : "") +
     RIEN.map(([id, txt]) => '<label class="check"><input type="checkbox" data-rien="' + id + '"' + (etat[id] ? " checked" : "") + '><span class="t">' + esc(txt) + "</span><span></span></label>").join("") + "</section>";
 }
@@ -1654,6 +1665,20 @@ function hotelHtml(j) {
     '<button type="button" class="pl-b" data-fiche="' + j.sejour + '">Fiche</button></section>';
 }
 
+
+
+/* ---------- Fermer un rappel d'un toucher (jusqu'au lendemain) ---------- */
+const MASQUE_KEY = "chine-masque-v1" + SUF;
+function masque(id) { const o = store.get(MASQUE_KEY, {}); return !!(o[isoOf(today())] || {})[id]; }
+const croix = (id) => '<button type="button" class="card-x" data-masquer="' + id + '" aria-label="Fermer ce rappel pour aujourd\'hui">✕</button>';
+app.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-masquer]"); if (!b) return;
+  const o = store.get(MASQUE_KEY, {}), d = isoOf(today());
+  o[d] = o[d] || {}; o[d][b.dataset.masquer] = 1;
+  Object.keys(o).sort().slice(0, -10).forEach((k) => delete o[k]);
+  store.set(MASQUE_KEY, o);
+  const card = b.closest(".card"); if (card) card.remove();
+});
 
 /* ---------- Le calendrier des réservations ----------
    Vérifié (décembre 2026) : Cité interdite 7 jours avant à 20 h (heure de Pékin), sans billet le jour même ;
@@ -1717,9 +1742,9 @@ function resasHtml(mode) {
   let l = resasCalc();
   // pendant le voyage : ce qui ouvre aujourd'hui ou demain (ou depuis hier), et ce qui n'est pas réservé pour les deux jours qui viennent
   if (mode === "pendant") l = l.filter((o) => { if (o.done || o.passe || o.dans == null) return false; const v = daysBetween(today(), plus(DEP, o.j.n)); return (o.dans >= -1 && o.dans <= 1) || (v >= 1 && v <= 2); });
-  if (!l.length) return "";
+  if (!l.length || masque("resas")) return "";
   const reste = l.filter((o) => !o.done).length;
-  return '<section class="card resas" id="resas"><div class="lab">' + (mode === "pendant" ? (l.length > 1 ? "Réservations à faire" : "Réservation à faire") : "Les réservations · " + (reste ? reste + " à faire" : "tout est réservé")) + "</div>" +
+  return '<section class="card resas" id="resas">' + croix("resas") + '<div class="lab">' + (mode === "pendant" ? (l.length > 1 ? "Réservations à faire" : "Réservation à faire") : "Les réservations · " + (reste ? reste + " à faire" : "tout est réservé")) + "</div>" +
     (mode !== "pendant" && !DEP ? '<p class="small muted" style="margin:0 0 4px">Les dates exactes s\'afficheront dès que la date du départ sera fixée.</p>' : "") +
     l.map((o) => resaLigne(o, mode === "pendant")).join("") + "</section>";
 }
@@ -1879,12 +1904,13 @@ const SOIR_KEY = "chine-soir-v1" + SUF;
 function lireSoir() { try { return JSON.parse(localStorage.getItem(SOIR_KEY)) || {}; } catch (e) { return {}; } }
 function ecrireSoir(o) { try { localStorage.setItem(SOIR_KEY, JSON.stringify(o)); } catch (e) {} }
 const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const PREPA_MATIN = 120;   // 2 h le matin : petit-déjeuner, se préparer, se maquiller
 function reveilPour(j) {
-  // 1 h 15 avant la première activité, arrondi au quart d'heure (on prend son temps le matin)
+  // 2 h avant le premier départ ou la première activité, arrondi au quart d'heure
   const first = (j.activites || []).map((x) => x && minDe(x.heure)).filter((m) => m != null)[0];
   if (first == null) return null;
   const dp = departsDuJour(j)[0], tot = dp && dp.dep < first ? dp.dep : first;
-  const m = Math.floor((tot - 75) / 15) * 15;
+  const m = Math.floor((tot - PREPA_MATIN) / 15) * 15;
   return { reveil: hhmm(Math.max(m, 5 * 60)), debut: hhmm(first), depart: tot < first ? hhmm(tot) : null };
 }
 const ATTEND_BILLET = /TGV|Avion|avion|opéra|Opéra|spectacle|Chant de|Cité interdite|terre cuite|pandas|aquarium|musée|Shanghai Tower|salon/;
@@ -1922,7 +1948,7 @@ function recapHtml(j) {
   if (jd && (jd.activites || []).length) {
     const r = reveilPour(jd), c = lireMeteo(), m = c && c.d && jd.date && c.d[jd.date];
     h += '<hr><div><h2>Demain · Jour ' + jd.n + " · " + esc(jd.ville || "") + "</h2>" +
-      (r ? '<div class="reveil"><span class="small muted">Réveil conseillé</span><b>' + r.reveil + '</b><span class="small muted">' + (r.depart ? "Départ à " + r.depart + " pour être à l'heure à " + r.debut : "Première activité à " + r.debut) + "</span></div>" : "") +
+      (r ? '<div class="reveil"><span class="small muted">Réveil conseillé (2 h pour se préparer)</span><b>' + r.reveil + '</b><span class="small muted">' + (r.depart ? "Départ à " + r.depart + " pour être à l'heure à " + r.debut : "Première activité à " + r.debut) + "</span></div>" : "") +
       (m ? '<p class="wx-l' + (problemesMeteo(jd.dehors, m).length ? " bad" : "") + '" style="font-size:14px">' + esc(jd.meteo.lieu) + " · " + esc(motMeteo(m)) + " · " + deg(m.min) + " / " + deg(m.max) + (m.pp != null ? " · pluie " + Math.round(m.pp) + " %" : "") + "</p>" : "") +
       '<p class="small" style="margin:6px 0 0">Au programme : <b>' + esc(jd.titre || "") + '</b></p><div class="pl-btns" style="margin-top:8px"><button type="button" class="pl-b" data-act="demain">Voir la journée de demain</button></div></div>' +
       '<div><p class="sous" style="color:var(--muted)">À préparer ce soir</p><div class="prep">' +
@@ -2828,6 +2854,7 @@ function ouvrirViewer(list, i) {
 }
 function majViewer() {
   const it = vList[vI]; if (!it) return;
+  if (typeof zReset === "function") zReset();
   $("#vImg").src = it.url;
   $("#vInfo").textContent = it.label + " · " + (vI + 1) + " / " + vList.length;
   $("#vPrev").disabled = vI === 0; $("#vNext").disabled = vI === vList.length - 1;
@@ -2853,12 +2880,42 @@ $("#vDel").addEventListener("click", async () => {
 });
 $("#vPrev").addEventListener("click", vPrev);
 $("#vNext").addEventListener("click", vNext);
-viewer.addEventListener("touchstart", (e) => { vX = e.touches[0].clientX; }, { passive: true });
+/* Zoom sur la photo : pincer pour agrandir, glisser pour se déplacer, double toucher pour revenir.
+   Glisser à gauche ou à droite change de photo seulement quand elle n'est pas agrandie. */
+const Z = { s: 1, x: 0, y: 0, d0: 0, s0: 1, px: 0, py: 0, x0: 0, y0: 0, pinch: false, tap: 0 };
+const vImgEl = $("#vImg");
+function zAppliquer() { vImgEl.style.transform = Z.s > 1 ? "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")" : ""; }
+function zReset() { Z.s = 1; Z.x = 0; Z.y = 0; zAppliquer(); }
+function zBorner() {
+  const r = vImgEl.parentElement.getBoundingClientRect(), mx = (r.width * (Z.s - 1)) / 2, my = (r.height * (Z.s - 1)) / 2;
+  Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));
+}
+const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+viewer.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) { Z.pinch = true; Z.d0 = dist(e.touches); Z.s0 = Z.s; vX = null; return; }
+  const t = e.touches[0]; vX = Z.s > 1 ? null : t.clientX; Z.px = t.clientX; Z.py = t.clientY; Z.x0 = Z.x; Z.y0 = Z.y;
+}, { passive: true });
+viewer.addEventListener("touchmove", (e) => {
+  if (!e.target.closest(".v-img")) return;
+  if (e.touches.length === 2 && Z.pinch) { e.preventDefault(); Z.s = Math.max(1, Math.min(5, Z.s0 * dist(e.touches) / Z.d0)); zBorner(); zAppliquer(); return; }
+  if (e.touches.length === 1 && Z.s > 1) { e.preventDefault(); const t = e.touches[0]; Z.x = Z.x0 + t.clientX - Z.px; Z.y = Z.y0 + t.clientY - Z.py; zBorner(); zAppliquer(); }
+}, { passive: false });
 viewer.addEventListener("touchend", (e) => {
+  if (Z.pinch) { if (e.touches.length < 2) { Z.pinch = false; if (Z.s < 1.05) zReset(); const t = e.touches[0]; if (t) { Z.px = t.clientX; Z.py = t.clientY; Z.x0 = Z.x; Z.y0 = Z.y; } } return; }
+  if (e.target.closest && e.target.closest(".v-img") && e.changedTouches.length === 1) {
+    const now = Date.now();
+    if (now - Z.tap < 300) { Z.tap = 0; vX = null; if (Z.s > 1) zReset(); else { Z.s = 2.5; zAppliquer(); } return; }
+    Z.tap = now;
+  }
   if (vX == null) return;
   const dx = e.changedTouches[0].clientX - vX; vX = null;
   if (Math.abs(dx) > 50) { if (dx < 0) vNext(); else vPrev(); }
 }, { passive: true });
+// iPhone : on bloque le zoom de la page (il décalait la barre du bas au milieu de l'écran)
+["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+// le double toucher ne zoome plus grâce à « touch-action » dans le style
+// après le clavier, l'iPhone laisse parfois la page décalée : on la remet en place
+document.addEventListener("focusout", (e) => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setTimeout(() => { if (!/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) window.scrollTo(window.scrollX, window.scrollY); }, 120); });
 document.addEventListener("keydown", (e) => {
   if (viewer.hidden) return;
   if (e.key === "Escape") fermerViewer();
@@ -3147,9 +3204,9 @@ function achatsDuJour(j) {
 }
 function achatsHtml(j) {
   const { l, derniers } = achatsDuJour(j);
-  if (!l.length) return "";
+  if (!l.length || masque("achats")) return "";
   const titre = derniers.length ? "Dernier jour à " + derniers.map(nomVille).join(" et ") + " : à acheter" : "À acheter ici";
-  return '<section class="card ach' + (derniers.length ? " urgent" : "") + '" id="achA"><div class="lab">' + esc(titre) + '</div>' +
+  return '<section class="card ach' + (derniers.length ? " urgent" : "") + '" id="achA">' + croix("achats") + '<div class="lab">' + esc(titre) + '</div>' +
     l.map((it) => '<label class="check"><input type="checkbox" data-ach="' + esc(it.id) + '"><span class="t">' + esc(it.t) + (it.v === "partout" ? ' <span class="muted small">· avant la fin du voyage</span>' : "") + '</span><span></span></label>').join("") + "</section>";
 }
 app.addEventListener("change", (e) => {
