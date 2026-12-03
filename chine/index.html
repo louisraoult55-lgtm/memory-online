@@ -87,16 +87,28 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .acts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .acts li{display:grid;grid-template-columns:52px 1fr;gap:8px}
 .acts .h{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;padding-top:1px}
-.acts .tx{display:grid;gap:6px;min-width:0}
-.acts .ln{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-.pb-btn{flex:none;font:inherit;font-size:12px;font-weight:700;line-height:1;padding:7px 10px;min-height:30px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
-.pb-btn[aria-expanded="true"]{border-color:var(--red);color:var(--red)}
-.pb-btn:focus-visible,.pb-swap:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.act.is-b .ln>span:first-child::before{content:"Plan B · ";font-weight:700;color:var(--gold)}
-.pb{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;font-size:14px}
-.pb .si{color:var(--muted)}
-.pb-swap{justify-self:start;font:inherit;font-size:14px;font-weight:700;padding:9px 14px;min-height:40px;border-radius:10px;border:0;background:var(--red);color:var(--red-ink);cursor:pointer}
-.pb-swap.back{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.acts .tx{min-width:0}
+.act-btn{display:flex;width:100%;gap:8px;align-items:flex-start;justify-content:space-between;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:24px}
+.act-btn .t{min-width:0;overflow-wrap:anywhere}
+.act-btn .chev{flex:none;color:var(--muted);font-size:13px;line-height:22px;transition:transform .15s}
+.act-btn[aria-expanded="true"] .chev{transform:rotate(90deg);color:var(--red)}
+.act-btn:focus-visible,.pl-b:focus-within,.pl-b:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:6px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.tag.bil{background:var(--red-soft);color:var(--red)}
+.tag.pb{background:var(--gold-soft);color:var(--gold)}
+.pnl{margin-top:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:12px;font-size:14px}
+.pl-sec{display:grid;gap:8px}
+.pl-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pl-zh{font-size:20px;font-weight:600;line-height:1.3;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.pl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pl-b{position:relative;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:14px;font-weight:700;padding:9px 13px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;overflow:hidden}
+.pl-b.main{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.pl-b input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.pl-si{color:var(--muted)}
+.pl-msg{margin:0;font-size:13px;color:var(--ok)}
+.pl-msg.err{color:var(--danger)}
+.pl-msg:empty{display:none}
+.carte .c-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .empty{text-align:center;padding:28px 16px}
 .empty .zh{font-family:var(--serif);font-size:44px;color:var(--red);line-height:1}
 .empty h2{margin:10px 0 6px}
@@ -265,119 +277,119 @@ const VOYAGE = {
       activites: [
         { heure: "Matin", texte: "Arrivée à l'aéroport, puis Didi jusqu'à l'hôtel" },
         { heure: "Midi", texte: "Installation et sieste" },
-        { heure: "14:30", texte: "La mosquée Niujie (ouverte de 8 h à 16 h) et la rue Niujie" },
+        { heure: "14:30", texte: "La mosquée Niujie (ouverte de 8 h à 16 h) et la rue Niujie", lieu: { zh: "牛街礼拜寺", ville: "北京" } },
         { heure: "18:00", texte: "Dîner (restaurant à choisir)" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 2, sem: "mardi", ville: "Pékin", titre: "La Cité interdite",
       activites: [
-        { heure: "07:45", texte: "Didi jusqu'au Temple du Ciel (environ 20 min)" },
-        { heure: "08:05", texte: "Le Temple du Ciel (bâtiments de 8 h à 17 h, fermés le lundi)" },
+        { heure: "07:45", texte: "Didi jusqu'au Temple du Ciel (environ 20 min)", lieu: { zh: "天坛公园", ville: "北京" } },
+        { heure: "08:05", texte: "Le Temple du Ciel (bâtiments de 8 h à 17 h, fermés le lundi)", lieu: { zh: "天坛公园", ville: "北京" } },
         { heure: "10:05", texte: "Didi, contrôle des passeports à Tian'anmen, marche jusqu'à l'entrée" },
-        { heure: "11:00", texte: "La Cité interdite (8 h 30 – 16 h 30, fermée le lundi, billets 7 jours avant)" },
-        { heure: "14:00", texte: "Didi jusqu'au lac Houhai (10 min)" },
+        { heure: "11:00", texte: "La Cité interdite (8 h 30 – 16 h 30, fermée le lundi, billets 7 jours avant)", lieu: { zh: "故宫博物院 午门", ville: "北京" } },
+        { heure: "14:00", texte: "Didi jusqu'au lac Houhai (10 min)", lieu: { zh: "后海", ville: "北京" } },
         { heure: "14:15", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "15:15", texte: "Les hutongs en pousse-pousse" },
-        { heure: "16:30", texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés" },
+        { heure: "16:30", texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés", lieu: { zh: "景山公园", ville: "北京" } },
         { heure: "18:00", texte: "Dîner (restaurant à choisir), puis retour à l'hôtel" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 3, sem: "mercredi", ville: "Pékin", titre: "La Muraille et l'opéra",
       activites: [
-        { heure: "07:30", texte: "Didi jusqu'à Mutianyu (environ 1 h 30)" },
+        { heure: "07:30", texte: "Didi jusqu'à Mutianyu (environ 1 h 30)", lieu: { zh: "慕田峪长城", ville: "北京" } },
         { heure: "09:00", texte: "Billets et navette jusqu'aux remontées" },
         { heure: "09:20", texte: "Télésiège jusqu'à la tour 6 (pas le téléphérique : il monte à la tour 14)" },
         { heure: "09:30", texte: "Balade sur la Muraille autour de la tour 6, à votre rythme" },
         { heure: "11:00", texte: "Descente en luge (redescendre en télésiège si elle est fermée)" },
         { heure: "11:30", texte: "Déjeuner au village de Mutianyu (restaurant à choisir)" },
-        { heure: "13:45", texte: "Les sources chaudes de Jiuhua, sur la route du retour (188 yuans en semaine)" },
+        { heure: "13:45", texte: "Les sources chaudes de Jiuhua, sur la route du retour (188 yuans en semaine)", lieu: { zh: "九华山庄", ville: "北京" } },
         { heure: "16:45", texte: "Retour vers Pékin" },
         { heure: "18:15", texte: "Dîner près du théâtre (restaurant à choisir)" },
-        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)" } ],
+        { heure: "19:30", texte: "L'opéra de Pékin au théâtre Liyuan (du mercredi au samedi seulement, 1 h)", lieu: { zh: "梨园剧场 前门建国饭店", ville: "北京" } } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 4, sem: "jeudi", ville: "Xi'an", titre: "En route pour Xi'an",
       activites: [
-        { heure: "08:30", texte: "Le Palais d'été" },
-        { heure: "11:15", texte: "Didi jusqu'à la gare de Pékin-Ouest (environ 40 min)" },
+        { heure: "08:30", texte: "Le Palais d'été", lieu: { zh: "颐和园", ville: "北京" } },
+        { heure: "11:15", texte: "Didi jusqu'à la gare de Pékin-Ouest (environ 40 min)", lieu: { zh: "北京西站", ville: "北京" } },
         { heure: "12:30", texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)" },
-        { heure: "19:00", texte: "Le quartier musulman le soir" } ],
+        { heure: "19:00", texte: "Le quartier musulman le soir", lieu: { zh: "回民街", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 5, sem: "vendredi", ville: "Xi'an", titre: "La terre cuite et le spectacle Tang",
       activites: [
-        { heure: "08:00", texte: "Didi jusqu'à l'armée de terre cuite (environ 1 h)" },
+        { heure: "08:00", texte: "Didi jusqu'à l'armée de terre cuite (environ 1 h)", lieu: { zh: "秦始皇帝陵博物院 兵马俑", ville: "西安" } },
         { heure: "09:00", texte: "L'armée de terre cuite (billets 7 jours avant, avec le passeport)" },
         { heure: "12:30", texte: "Déjeuner (restaurant à choisir)" },
-        { heure: "14:30", texte: "Le palais Huaqing, à 7 km" },
-        { heure: "18:30", texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)" },
+        { heure: "14:30", texte: "Le palais Huaqing, à 7 km", lieu: { zh: "华清宫", ville: "西安" } },
+        { heure: "18:30", texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)", lieu: { zh: "华清宫 长恨歌", ville: "西安" } },
         { heure: "20:00", texte: "Retour à Xi'an (environ 1 h)" } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 6, sem: "samedi", ville: "Xi'an", titre: "La séance photo en costume",
       activites: [
         { heure: "09:00", texte: "Costume Tang, coiffure et maquillage dans un studio près de la Grande Pagode (80 à 150 yuans ; jamais avec un rabatteur)" },
-        { heure: "10:30", texte: "Les photos autour de la Grande Pagode de l'oie sauvage" },
+        { heure: "10:30", texte: "Les photos autour de la Grande Pagode de l'oie sauvage", lieu: { zh: "大雁塔", ville: "西安" } },
         { heure: "12:30", texte: "Déjeuner (restaurant à choisir)" },
-        { heure: "14:30", texte: "La Grande Mosquée (ouverte de 8 h à 19 h)" },
-        { heure: "16:00", texte: "Rue Shuyuanmen : faire graver le sceau à nos deux prénoms" },
-        { heure: "17:30", texte: "Datang Everbright City : les lumières s'allument vers 17 h 45, spectacles de 19 h 30 à 21 h" } ],
+        { heure: "14:30", texte: "La Grande Mosquée (ouverte de 8 h à 19 h)", lieu: { zh: "化觉巷清真大寺", ville: "西安" } },
+        { heure: "16:00", texte: "Rue Shuyuanmen : faire graver le sceau à nos deux prénoms", lieu: { zh: "书院门", ville: "西安" } },
+        { heure: "17:30", texte: "Datang Everbright City : les lumières s'allument vers 17 h 45, spectacles de 19 h 30 à 21 h", lieu: { zh: "大唐不夜城", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 7, sem: "dimanche", ville: "Chengdu", titre: "L'opéra des visages",
       activites: [
-        { heure: "09:00", texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)" },
+        { heure: "09:00", texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" } },
         { heure: "Après-midi", texte: "Repos" },
-        { heure: "20:00", texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)" } ],
+        { heure: "20:00", texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)", lieu: { zh: "蜀风雅韵 文化公园", ville: "成都" } } ],
       hotel: { nom: "Chunxi Road ou Taikoo Li (à réserver)" } },
     { n: 8, sem: "lundi", ville: "Chengdu → Shanghai", titre: "Les pandas",
       activites: [
-        { heure: "07:30", texte: "Didi jusqu'à la base des pandas (25 à 35 min)" },
+        { heure: "07:30", texte: "Didi jusqu'à la base des pandas (25 à 35 min)", lieu: { zh: "成都大熊猫繁育研究基地", ville: "成都" } },
         { heure: "08:00", texte: "Les pandas dès l'ouverture (8 h en hiver) : actifs jusqu'à 10 h 30, pandas roux, nurserie" },
         { heure: "11:00", texte: "Retour à l'hôtel pour les bagages" },
-        { heure: "11:45", texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30" },
-        { heure: "18:30", texte: "Le Bund illuminé (allumage vers 18 h)" } ],
+        { heure: "11:45", texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30", lieu: { zh: "成都双流国际机场", ville: "成都" } },
+        { heure: "18:30", texte: "Le Bund illuminé (allumage vers 18 h)", lieu: { zh: "外滩", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 9, sem: "mardi", ville: "Shanghai", titre: "Shanghai d'en haut",
       activites: [
         { heure: "09:00", texte: "Commander la qipao chez un tailleur" },
-        { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)" },
-        { heure: "16:15", texte: "La Shanghai Tower : coucher du soleil vers 16 h 55, puis la vue de nuit" } ],
+        { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" } },
+        { heure: "16:15", texte: "La Shanghai Tower : coucher du soleil vers 16 h 55, puis la vue de nuit", lieu: { zh: "上海中心大厦", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 10, sem: "mercredi", ville: "Wuzhen", titre: "Le village sur l'eau",
       activites: [
-        { heure: "09:00", texte: "Le jardin Yu (9 h – 16 h 30, fermé le lundi)" },
+        { heure: "09:00", texte: "Le jardin Yu (9 h – 16 h 30, fermé le lundi)", lieu: { zh: "豫园", ville: "上海" } },
         { heure: "11:30", texte: "Récupérer la qipao" },
-        { heure: "13:30", texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen" },
-        { heure: "17:30", texte: "Xizha illuminé (ouvert jusqu'à 22 h)" } ],
+        { heure: "13:30", texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" } },
+        { heure: "17:30", texte: "Xizha illuminé (ouvert jusqu'à 22 h)", lieu: { zh: "乌镇西栅", ville: "桐乡" } } ],
       hotel: { nom: "Dans le quartier de Xizha (à réserver)" } },
     { n: 11, sem: "jeudi", ville: "Shenzhen", titre: "La ville du futur",
       activites: [
         { heure: "07:30", texte: "Wuzhen au calme, presque vide" },
-        { heure: "10:30", texte: "Taxi jusqu'à l'aéroport de Hongqiao" },
+        { heure: "10:30", texte: "Taxi jusqu'à l'aéroport de Hongqiao", lieu: { zh: "上海虹桥国际机场", ville: "上海" } },
         { heure: "14:00", texte: "Avion Shanghai → Shenzhen (environ 2 h 30)" },
-        { heure: "19:00", texte: "La baie de Shenzhen et ses gratte-ciel illuminés" } ],
+        { heure: "19:00", texte: "La baie de Shenzhen et ses gratte-ciel illuminés", lieu: { zh: "深圳湾公园", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
     { n: 12, sem: "vendredi", ville: "Shenzhen", titre: "Le salon high-tech",
       activites: [
         { heure: "10:00", texte: "Le salon high-tech (si ses dates tombent pendant le voyage)" },
-        { heure: "19:30", texte: "Le parc Talent : spectacle de lumière s'il est annoncé (pas régulier)" } ],
+        { heure: "19:30", texte: "Le parc Talent : spectacle de lumière s'il est annoncé (pas régulier)", lieu: { zh: "深圳人才公园", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
     { n: 13, sem: "samedi", ville: "Shenzhen", titre: "Les robots",
       activites: [
-        { heure: "10:00", texte: "Le centre de robots Unitree, centre commercial Uniworld à Longhua (gratuit)" },
-        { heure: "14:00", texte: "La boutique de robots d'UpperHills, à Futian" },
-        { heure: "16:00", texte: "Le grand magasin DJI, OCT Harbour (10 h – 22 h 30 le samedi)" },
-        { heure: "19:00", texte: "Shenzhen vue d'en haut, depuis la tour Ping An" } ],
+        { heure: "10:00", texte: "Le centre de robots Unitree, centre commercial Uniworld à Longhua (gratuit)", lieu: { zh: "壹方天地", ville: "深圳" } },
+        { heure: "14:00", texte: "La boutique de robots d'UpperHills, à Futian", lieu: { zh: "深业上城", ville: "深圳" } },
+        { heure: "16:00", texte: "Le grand magasin DJI, OCT Harbour (10 h – 22 h 30 le samedi)", lieu: { zh: "大疆旗舰店 欢乐港湾", ville: "深圳" } },
+        { heure: "19:00", texte: "Shenzhen vue d'en haut, depuis la tour Ping An", lieu: { zh: "平安金融中心", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
     { n: 14, sem: "dimanche", ville: "Zhuhai", titre: "L'aquarium géant",
       activites: [
         { heure: "08:15", texte: "Bus par le pont Shenzhen–Zhongshan jusqu'à Hengqin (1 h 30 à 2 h)" },
-        { heure: "10:00", texte: "L'aquarium Chimelong (10 h – 21 h) : pas de nourriture de l'extérieur" },
+        { heure: "10:00", texte: "L'aquarium Chimelong (10 h – 21 h) : pas de nourriture de l'extérieur", lieu: { zh: "珠海长隆海洋王国", ville: "珠海" } },
         { heure: "19:00", texte: "La parade de nuit" },
         { heure: "20:00", texte: "Le grand spectacle : feux d'artifice, flammes sur l'eau et drones" } ],
       hotel: { nom: "Hôtel Chimelong, à Hengqin (à réserver)" } },
     { n: 15, sem: "lundi", ville: "Hong Kong", titre: "Le grand final",
       activites: [
-        { heure: "09:30", texte: "Taxi jusqu'au port du pont Hong Kong–Zhuhai–Macao" },
+        { heure: "09:30", texte: "Taxi jusqu'au port du pont Hong Kong–Zhuhai–Macao", lieu: { zh: "港珠澳大桥珠海公路口岸", ville: "珠海" } },
         { heure: "10:30", texte: "Bus doré du pont (45 à 55 min), deux contrôles de frontière" },
-        { heure: "12:30", texte: "Déjeuner à l'Islamic Centre Canteen, Wan Chai (dim sum halal, souvent le midi seulement)" },
-        { heure: "17:00", texte: "Peak Tram, puis Victoria Peak : coucher du soleil vers 17 h 40 et vue de nuit" },
-        { heure: "19:30", texte: "Départ vers l'aéroport" },
+        { heure: "12:30", texte: "Déjeuner à l'Islamic Centre Canteen, Wan Chai (dim sum halal, souvent le midi seulement)", lieu: { zh: "Islamic Centre Canteen, 40 Oi Kwan Road, Wan Chai", ville: "Hong Kong" } },
+        { heure: "17:00", texte: "Peak Tram, puis Victoria Peak : coucher du soleil vers 17 h 40 et vue de nuit", lieu: { zh: "山顶缆车 花园道总站", ville: "香港" } },
+        { heure: "19:30", texte: "Départ vers l'aéroport", lieu: { zh: "香港国际机场", ville: "香港" } },
         { heure: "22:45", texte: "Vol de nuit vers Paris (Air France 22 h 45 ou Cathay 0 h 30)" } ] },
     { n: 16, sem: "mardi", ville: "Retour", titre: "À la maison",
       activites: [ { heure: "Matin", texte: "Arrivée à Paris entre 6 h et 8 h" } ] }
@@ -627,30 +639,93 @@ const VALISE = [
 /* ---------- Petits outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const app = $("#app");
-app.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-pb],[data-swap]");
-  if (!t || !app.contains(t)) return;
-  if (t.dataset.pb) {
-    const p = document.getElementById(t.dataset.pb);
-    if (!p) return;
-    const ouvrir = p.hidden;
-    p.hidden = !ouvrir;
-    t.setAttribute("aria-expanded", String(ouvrir));
-    return;
-  }
-  const k = t.dataset.swap, pb = lirePB();
-  if (pb[k]) delete pb[k]; else pb[k] = 1;
-  ecrirePB(pb);
-  const li = t.closest("li.act"), ul = li && li.parentElement, idx = ul ? [...ul.children].indexOf(li) : -1;
-  const n = +k.split(":")[0], j = JOURS.find((x) => x.n === n);
+function actDe(k) {
+  const n = +String(k).split("|")[0], j = JOURS.find((x) => x.n === n);
+  const x = j && (j.activites || []).find((y) => y && y.texte && cleAct(j, y) === k);
+  return { j, x };
+}
+function majActs(li, ouvrir, msg, err) {
+  // redessine la liste de la journée en gardant le panneau ouvert
+  const ul = li && li.parentElement, k = li && li.dataset.k;
+  const { j } = actDe(k);
   if (!j || !ul) return;
   const tmp = document.createElement("div");
   tmp.innerHTML = actsHtml(j);
   const neuf = tmp.querySelector(".acts");
   if (!neuf) return;
   ul.replaceWith(neuf);
-  const btn = neuf.children[idx] && neuf.children[idx].querySelector(".pb-btn");
-  if (btn) btn.focus();
+  const li2 = [...neuf.children].find((x) => x.dataset.k === k);
+  if (li2 && ouvrir) {
+    const bt = li2.querySelector(".act-btn"), p = li2.querySelector(".pnl");
+    p.hidden = false; bt.setAttribute("aria-expanded", "true");
+    if (msg) { const m = li2.querySelector(".pl-msg"); m.textContent = msg; m.classList.toggle("err", !!err); }
+    bt.focus();
+  }
+}
+async function copier(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; }
+}
+app.addEventListener("click", async (e) => {
+  const t = e.target.closest(".act-btn,[data-copy],[data-montrer],[data-voir],[data-rmb],[data-swap]");
+  if (!t || !app.contains(t)) return;
+  const li = t.closest("li.act");
+  const msgEl = li && li.querySelector(".pl-msg");
+  const dire = (m, err) => { if (msgEl) { msgEl.textContent = m; msgEl.classList.toggle("err", !!err); } };
+  if (t.classList.contains("act-btn")) {
+    const p = document.getElementById(t.getAttribute("aria-controls"));
+    if (!p) return;
+    const ouvrir = p.hidden;
+    p.hidden = !ouvrir; t.setAttribute("aria-expanded", String(ouvrir));
+    return;
+  }
+  if (t.dataset.copy) {
+    dire((await copier(t.dataset.copy)) ? "Copié. Colle-le dans Didi comme destination." : "Copie impossible : appuie longuement sur le nom chinois pour le copier.", false);
+    return;
+  }
+  if (t.dataset.montrer) {
+    const { x } = actDe(t.dataset.montrer);
+    if (!x || !x.lieu) return;
+    ouvrirCarte('<div class="c-tag">Montrer au chauffeur</div><div class="c-sub" lang="zh-CN">请带我去：</div><div class="c-zh long" lang="zh-CN">' + esc(x.lieu.zh) + '</div><div class="c-fr">' + esc(x.texte) + "</div>", "请带我去" + x.lieu.zh);
+    return;
+  }
+  if (t.dataset.voir) {
+    const d = BILLETS[t.dataset.voir];
+    if (d) ouvrirViewer(d.photos.map((b) => ({ url: urlDe(b), label: d.nom || "Billet" })), 0);
+    return;
+  }
+  if (t.dataset.rmb) {
+    const k = t.dataset.rmb, d = BILLETS[k];
+    if (!d) return;
+    if (t.dataset.sur !== "1") { t.dataset.sur = "1"; t.textContent = "Confirmer : retirer"; dire("Touche encore une fois pour retirer le billet.", true); return; }
+    try { await DB.del(d.id, "docs"); delete BILLETS[k]; majActs(li, true, "Billet retiré."); }
+    catch (err) { dire("Le billet n'a pas pu être retiré.", true); }
+    return;
+  }
+  if (t.dataset.swap) {
+    const k = t.dataset.swap, pb = lirePB();
+    if (pb[k]) delete pb[k]; else pb[k] = 1;
+    ecrirePB(pb);
+    majActs(li, true);
+  }
+});
+app.addEventListener("change", async (e) => {
+  const f = e.target.closest("input[data-add]");
+  if (!f || !app.contains(f)) return;
+  const k = f.dataset.add, li = f.closest("li.act"), { j, x } = actDe(k);
+  const files = Array.from(f.files || []);
+  if (!files.length || !x) return;
+  const msgEl = li && li.querySelector(".pl-msg");
+  if (msgEl) { msgEl.textContent = "Préparation…"; msgEl.classList.remove("err"); }
+  await dbReady;
+  if (!DB.db) { majActs(li, true, "Ce téléphone ne permet pas d'enregistrer les billets. Ouvre l'appli depuis l'écran d'accueil.", true); return; }
+  const ancien = BILLETS[k];
+  const photos = ancien ? ancien.photos.slice() : [];
+  let rates = 0;
+  for (const file of files.slice(0, 6 - photos.length)) { try { photos.push(await compresser(file, 2400, 0.9)); } catch (er) { rates++; } }
+  if (!photos.length) { majActs(li, true, "La photo n'a pas pu être ajoutée.", true); return; }
+  const doc = { id: ancien ? ancien.id : nouvelId(), nom: "Jour " + j.n + " · " + x.texte, cat: "Activités", photos, act: k, maj: Date.now() };
+  try { await DB.put(doc, "docs"); BILLETS[k] = doc; majActs(li, true, rates ? "Billet enregistré, mais une photo n'a pas pu être ajoutée." : "Billet enregistré dans le téléphone. Il s'ouvre aussi sans internet.", !!rates); }
+  catch (er) { majActs(li, true, "L'enregistrement a échoué. Le téléphone est peut-être plein.", true); }
 });
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pad = (n) => String(n).padStart(2, "0");
@@ -743,7 +818,12 @@ function parler(t) {
 }
 $("#carteSpeak").addEventListener("click", () => { if (carteDire) parler(carteDire); });
 if (canSpeak) { try { speechSynthesis.getVoices(); } catch (e) {} }
-carteIn.addEventListener("click", fermerCarte);
+carteIn.addEventListener("click", async (e) => {
+  const c = e.target.closest("[data-copy]");
+  if (c) { $("#carteMsg").textContent = (await copier(c.dataset.copy)) ? "Copié. Colle-le dans Didi comme destination." : "Copie impossible : appuie longuement sur l'adresse pour la copier."; return; }
+  if (e.target.closest("a,button")) return;
+  fermerCarte();
+});
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !carte.hidden) fermerCarte(); });
 
 function cartePhrase(p) {
@@ -762,7 +842,8 @@ function carteHotel() {
     '<div class="c-sub" lang="zh-CN">请带我回这个酒店：</div>' +
     (h.nomZh ? '<div class="c-zh long" lang="zh-CN">' + esc(h.nomZh) + "</div>" : "") +
     '<div class="c-zh long" lang="zh-CN">' + esc(h.adresseZh) + "</div>" +
-    '<div class="c-fr">' + esc(h.nom || "") + (h.adresseFr ? "<br>" + esc(h.adresseFr) : "") + "</div>",
+    '<div class="c-fr">' + esc(h.nom || "") + (h.adresseFr ? "<br>" + esc(h.adresseFr) : "") + "</div>" +
+    '<div class="c-acts"><a class="pl-b main" href="' + esc(mapsUrl({ zh: h.adresseZh })) + '" target="_blank" rel="noopener">Itinéraire dans Plans</a><button type="button" class="pl-b" data-copy="' + esc((h.nomZh ? h.nomZh + " " : "") + h.adresseZh) + '">Copier pour Didi</button></div>',
     "请带我回这个酒店。" + (h.nomZh || "") + " " + h.adresseZh
   );
 }
@@ -1024,24 +1105,47 @@ function majHorloge() {
 setInterval(majHorloge, 15000);
 
 /* ---------- Programme ---------- */
-/* Plans B : on garde en mémoire les activités remplacées (clé "jour:index"). */
+/* Activités : clé stable (jour | heure | texte) pour les plans B et les billets. */
 const PB_KEY = "chine-planb-v1";
 function lirePB() { try { return JSON.parse(localStorage.getItem(PB_KEY)) || {}; } catch (e) { return {}; } }
 function ecrirePB(o) { try { localStorage.setItem(PB_KEY, JSON.stringify(o)); } catch (e) {} }
+const cleAct = (j, x) => j.n + "|" + (x.heure || "") + "|" + x.texte;
+let BILLETS = {};   // clé d'activité -> document du coffre (catégorie « Activités »)
+async function chargerBillets() {
+  await dbReady;
+  if (!DB.db) return;
+  try {
+    const all = await DB.all("docs");
+    const m = {};
+    all.forEach((d) => { if (d && d.act && (d.photos || []).length) m[d.act] = d; });
+    BILLETS = m;
+  } catch (e) {}
+}
+const mapsUrl = (l) => "https://maps.apple.com/?daddr=" + encodeURIComponent((l.ville && !/[A-Za-z]/.test(l.zh) ? l.ville + " " : "") + l.zh);
 function actsHtml(j) {
   const a = (j.activites || []).filter((x) => x && x.texte);
   const pb = lirePB();
   let out = a.length ? '<ul class="acts">' + a.map((x, i) => {
-    const k = j.n + ":" + i, b = x.b && x.b.texte ? x.b : null, estB = !!(b && pb[k]);
-    const id = "pb-" + j.n + "-" + i;
-    return '<li class="act' + (estB ? " is-b" : "") + '"><span class="h">' + esc(x.heure || "") + '</span><div class="tx"><div class="ln"><span>' + esc(estB ? b.texte : x.texte) + "</span>" +
-      (b ? '<button type="button" class="pb-btn" data-pb="' + id + '" aria-expanded="false" aria-controls="' + id + '">' + (estB ? "Plan A" : "Plan B") + "</button>" : "") + "</div>" +
-      (b ? '<div class="pb" id="' + id + '" hidden>' +
-        (estB
-          ? '<div><b>Plan A prévu :</b> ' + esc(x.texte) + '</div><button type="button" class="pb-swap back" data-swap="' + k + '">Revenir au plan A</button>'
-          : (b.si ? '<div class="si">' + esc(b.si) + "</div>" : "") + "<div><b>Plan B :</b> " + esc(b.texte) + '</div><button type="button" class="pb-swap" data-swap="' + k + '">Passer au plan B</button>') +
-        "</div>" : "") +
-      "</div></li>";
+    const k = cleAct(j, x), b = x.b && x.b.texte ? x.b : null, estB = !!(b && pb[k]);
+    const bil = BILLETS[k], nb = bil ? bil.photos.length : 0, id = "pl-" + j.n + "-" + i;
+    const lieu = x.lieu && x.lieu.zh ? x.lieu : null;
+    let pnl = "";
+    if (lieu) pnl += '<div class="pl-sec"><div class="pl-t">Y aller</div><div class="pl-zh" lang="zh-CN">' + esc(lieu.zh) + '</div><div class="pl-btns">' +
+      '<a class="pl-b main" href="' + esc(mapsUrl(lieu)) + '" target="_blank" rel="noopener">Itinéraire dans Plans</a>' +
+      '<button type="button" class="pl-b" data-copy="' + esc(lieu.zh) + '">Copier pour Didi</button>' +
+      '<button type="button" class="pl-b" data-montrer="' + esc(k) + '">Montrer au chauffeur</button></div></div>';
+    pnl += '<div class="pl-sec"><div class="pl-t">Billet</div><div class="pl-btns">' +
+      (nb ? '<button type="button" class="pl-b main" data-voir="' + esc(k) + '">Voir le billet' + (nb > 1 ? " (" + nb + " pages)" : "") + "</button>" : "") +
+      (nb < 6 ? '<span class="pl-b">' + (nb ? "Ajouter une page" : "Ajouter une photo ou une capture") + '<input type="file" accept="image/*" multiple data-add="' + esc(k) + '" aria-label="Ajouter le billet"></span>' : "") +
+      (nb ? '<button type="button" class="pl-b" data-rmb="' + esc(k) + '">Retirer</button>' : "") + "</div></div>";
+    if (b) pnl += '<div class="pl-sec"><div class="pl-t">Plan B</div>' +
+      (estB ? '<div><b>Plan A prévu :</b> ' + esc(x.texte) + '</div><div class="pl-btns"><button type="button" class="pl-b" data-swap="' + esc(k) + '">Revenir au plan A</button></div>'
+            : (b.si ? '<div class="pl-si">' + esc(b.si) + "</div>" : "") + "<div>" + esc(b.texte) + '</div><div class="pl-btns"><button type="button" class="pl-b main" data-swap="' + esc(k) + '">Passer au plan B</button></div>') + "</div>";
+    pnl += '<p class="pl-msg" role="status"></p>';
+    return '<li class="act" data-k="' + esc(k) + '"><span class="h">' + esc(x.heure || "") + '</span><div class="tx">' +
+      '<button type="button" class="act-btn" aria-expanded="false" aria-controls="' + id + '"><span class="t">' + esc(estB ? b.texte : x.texte) +
+      (estB ? '<span class="tag pb">Plan B</span>' : "") + (nb ? '<span class="tag bil">Billet</span>' : "") + '</span><span class="chev" aria-hidden="true">›</span></button>' +
+      '<div class="pnl" id="' + id + '" hidden>' + pnl + "</div></div></li>";
   }).join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
   if (j.hotel && (j.hotel.nom || j.hotel.adresseZh)) {
     out += '<p class="small muted">Hôtel : ' + esc(j.hotel.nom || "") + "</p>";
@@ -1559,7 +1663,7 @@ function rGuide() {
 }
 
 /* ---------- Nos documents ---------- */
-const DOC_CATS = ["Passeports", "Billets de train", "Avion", "Hôtels", "Assurance", "Autre"];
+const DOC_CATS = ["Passeports", "Billets de train", "Avion", "Hôtels", "Activités", "Assurance", "Autre"];
 let dEdit = null;
 let dMsg = "";
 function nouveauDoc() { return { id: null, nom: "", cat: DOC_CATS[0], photos: [], err: "", busy: false, confirmDel: false }; }
@@ -1601,7 +1705,7 @@ async function rDocs() {
   app.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const l = flat[b.dataset.d]; if (l && l.length) ouvrirViewer(l, 0); }));
   app.querySelectorAll("[data-de]").forEach((b) => b.addEventListener("click", () => {
     const d = all.find((x) => x.id === b.dataset.de); if (!d) return;
-    dMsg = ""; dEdit = { id: d.id, nom: d.nom || "", cat: d.cat, photos: (d.photos || []).filter(Boolean).slice(), err: "", busy: false, confirmDel: false };
+    dMsg = ""; dEdit = { id: d.id, act: d.act || "", nom: d.nom || "", cat: d.cat, photos: (d.photos || []).filter(Boolean).slice(), err: "", busy: false, confirmDel: false };
     render(); window.scrollTo(0, 0);
   }));
 }
@@ -1644,7 +1748,10 @@ function rDocForm() {
     if (!DB.db) { showErr("Ce téléphone ne permet pas d'enregistrer les documents."); return; }
     s.busy = true; $("#dSave").disabled = true;
     try {
-      await DB.put({ id: s.id || nouvelId(), nom: s.nom.trim() || s.cat, cat: s.cat, photos: s.photos, maj: Date.now() }, "docs");
+      const rec = { id: s.id || nouvelId(), nom: s.nom.trim() || s.cat, cat: s.cat, photos: s.photos, maj: Date.now() };
+      if (s.act) rec.act = s.act;
+      await DB.put(rec, "docs");
+      if (s.act) BILLETS[s.act] = rec;
       dEdit = null; dMsg = "Document enregistré.";
       render(); window.scrollTo(0, 0);
     } catch (e) {
@@ -1655,13 +1762,14 @@ function rDocForm() {
   const d1 = $("#dDel"); if (d1) d1.addEventListener("click", () => { keep(); s.confirmDel = true; render(); });
   const dn = $("#dDelNo"); if (dn) dn.addEventListener("click", () => { keep(); s.confirmDel = false; render(); });
   const dy = $("#dDelYes"); if (dy) dy.addEventListener("click", async () => {
-    try { await DB.del(s.id, "docs"); dEdit = null; dMsg = "Document supprimé."; } catch (e) { s.err = "La suppression a échoué."; s.confirmDel = false; }
+    try { await DB.del(s.id, "docs"); if (s.act) delete BILLETS[s.act]; dEdit = null; dMsg = "Document supprimé."; } catch (e) { s.err = "La suppression a échoué."; s.confirmDel = false; }
     render(); window.scrollTo(0, 0);
   });
 }
 
 /* ---------- Démarrage ---------- */
 render();
+chargerBillets().then(() => { if (Object.keys(BILLETS).length && (onglet === "programme" || onglet === "accueil") && carte.hidden && viewer.hidden) render(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && onglet === "accueil" && carte.hidden && viewer.hidden) render(); });
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
