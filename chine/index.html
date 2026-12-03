@@ -577,6 +577,21 @@ main{gap:16px;padding-top:18px}
 .test-bar{border-radius:12px}
 .tag{font-weight:650}
 @media (prefers-color-scheme:dark){.mb .c{background:#3A3A3C;border-color:#1C1C1E}.mb .n{background:#2C2C2E}}
+
+/* programme en listes déroulantes */
+.prog-j{display:block;padding:0}
+.prog-j>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.prog-j>summary::-webkit-details-marker{display:none}
+.prog-j>summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px;border-radius:18px}
+.pj-t{flex:1;min-width:0;display:grid;gap:3px}
+.pj-s{overflow-wrap:anywhere}
+.pj-chev{flex:none;color:var(--muted);opacity:.6;font-size:24px;line-height:1;transition:transform .2s}
+.prog-j[open] .pj-chev{transform:rotate(90deg);color:var(--red);opacity:1}
+.prog-j+.prog-j{margin-top:-6px}
+.prog-j>summary h2{font-size:19px}
+.prog-j>.pj-b{display:grid;gap:8px;padding:0 18px 16px;margin-top:-4px}
+.prog-j.passe>summary{opacity:.6}
+@media (prefers-reduced-motion:reduce){.pj-chev{transition:none}}
 </style>
 </head>
 <body>
@@ -2189,7 +2204,7 @@ function rAccueil() {
   on('[data-act="hotel"]', () => { if (hotelCourant()) carteHotel(); else { const jj = jourDu(isoOf(today())), s = jj && (jj.sejour || (sejourQuitte(jj) || {}).k); if (s) ouvrirFicheHotel(s, true); } });
   on('[data-act="urgences"]', ouvrirUrgences);
   on('[data-act="souvenir"]', () => { onglet = "journal"; store.set("chine-onglet", "journal"); jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
-  on('[data-act="demain"]', () => { aller("programme"); const j2 = JOURS.find((x) => x.date === isoOf(plus(today(), 1))); const el = j2 && document.getElementById("wx-j" + j2.n); const card = el && el.closest(".card"); if (card) setTimeout(() => { const h = ($(".top") || {}).offsetHeight || 0; window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - h - 8); }, 80); });
+  on('[data-act="demain"]', () => { const j2 = JOURS.find((x) => x.date === isoOf(plus(today(), 1))); if (j2) { if (!progOuverts) progOuverts = new Set(); progOuverts.add(j2.n); } aller("programme"); const el = j2 && document.getElementById("wx-j" + j2.n); const card = el && el.closest(".card"); if (card) setTimeout(() => { const h = ($(".top") || {}).offsetHeight || 0; window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - h - 8); }, 80); });
   on('[data-act="album"]', () => { jVue = "album"; store.set("chine-jvue", "album"); aller("journal"); });
   on('[data-act="valise"]', () => aller("valise"));
   on('[data-act="test"]', () => testAller(1, "13:45"));
@@ -2362,6 +2377,8 @@ function actsHtml(j) {
   }
   return out;
 }
+/* Le programme en listes déroulantes : seul le jour J est ouvert ; on garde ce qu'on a ouvert pendant la session */
+let progOuverts = null;
 function rProgramme() {
   if (!JOURS.length) {
     app.innerHTML = '<section class="card empty"><div class="zh" lang="zh-CN">日程</div><h2>Le programme arrive bientôt</h2><p class="muted">Les villes, les visites et les hôtels de chaque jour apparaîtront ici.</p></section>';
@@ -2369,17 +2386,20 @@ function rProgramme() {
   }
   const t = isoOf(today());
   const note = DEP ? "" : '<section class="card"><p class="small muted">Les dates seront fixées dès que le salon high-tech de Shenzhen annoncera les siennes. Le programme commence un dimanche soir.</p></section>';
+  if (!progOuverts) { progOuverts = new Set(); const jt = JOURS.find((j) => j.date === t); if (jt) progOuverts.add(jt.n); }
   app.innerHTML = note + JOURS.map((j) => {
-    const isT = !!j.date && j.date === t;
+    const isT = !!j.date && j.date === t, passe = !!j.date && j.date < t;
     const quand = j.date ? cap(fmtShort(parseD(j.date))) : cap(j.sem || "");
-    return '<section class="card day' + (isT ? " today" : "") + '"' + (isT ? ' id="auj"' : "") + '>' +
-      '<div class="day-head"><h2>Jour ' + j.n + " · " + esc(j.ville || "") + "</h2>" + (isT ? '<span class="badge">Aujourd\'hui</span>' : "") + "</div>" +
-      '<p class="muted small">' + esc(quand) + (j.titre ? " · " + esc(j.titre) : "") + "</p>" +
-      '<div id="wx-j' + j.n + '">' + ligneMeteoJour(j) + "</div>" +
+    return '<details class="card day prog-j' + (isT ? " today" : "") + (passe ? " passe" : "") + '" data-pj="' + j.n + '"' + (isT ? ' id="auj"' : "") + (progOuverts.has(j.n) ? " open" : "") + '>' +
+      '<summary><span class="pj-t"><span class="day-head"><h2>Jour ' + j.n + " · " + esc(j.ville || "") + "</h2>" + (isT ? '<span class="badge">Aujourd\'hui</span>' : "") + "</span>" +
+      '<span class="muted small pj-s">' + esc(quand) + (j.titre ? " · " + esc(j.titre) : "") + "</span></span>" +
+      '<span class="pj-chev" aria-hidden="true">›</span></summary>' +
+      '<div class="pj-b"><div id="wx-j' + j.n + '">' + ligneMeteoJour(j) + "</div>" +
       actsHtml(j) +
       (j.hotel && j.hotel.adresseZh ? '<div><button type="button" class="btn alt" data-hotel="' + j.n + '">Montrer l\'adresse de l\'hôtel</button></div>' : "") +
-      "</section>";
+      "</div></details>";
   }).join("");
+  app.querySelectorAll("details.prog-j").forEach((d) => d.addEventListener("toggle", () => { const n = +d.dataset.pj; if (d.open) progOuverts.add(n); else progOuverts.delete(n); }));
   app.querySelectorAll("[data-hotel]").forEach((b) => b.addEventListener("click", () => {
     const j = JOURS.find((x) => x.n === +b.dataset.hotel);
     if (!j || !j.hotel) return;
