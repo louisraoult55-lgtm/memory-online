@@ -263,6 +263,18 @@ textarea.inp{min-height:90px;resize:vertical}
 .wx-foot a{color:inherit}
 .wx-l{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .wx-l.bad{color:var(--gold);font-weight:600}
+.recap{display:grid;gap:12px;border-color:var(--red)}
+.recap h2{margin:0}
+.recap .sous{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0}
+.recap .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.recap .strip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.recap .reveil{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.recap .reveil b{font-family:var(--serif);font-size:26px;font-variant-numeric:tabular-nums}
+.recap .prep label{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.recap .prep label:first-child{border-top:0}
+.recap .prep input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--red)}
+.recap .prep .fait{color:var(--muted);text-decoration:line-through}
+.recap hr{border:0;border-top:1px solid var(--line);margin:0}
 .off-pill{display:none;margin-left:auto;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold);white-space:nowrap}
 body.horsligne .off-pill{display:inline-block}
 .off-note{display:none;margin:0;font-size:13px;color:var(--gold)}
@@ -1245,6 +1257,89 @@ app.addEventListener("click", (e) => {
 });
 window.addEventListener("online", () => { if (onglet === "accueil" || onglet === "programme") majMeteoAffichee(); });
 
+/* ---------- Le récap du soir ----------
+   À partir de 18 h pendant le voyage : la journée en photos, puis tout pour demain
+   (heure du réveil, météo, billets, ce qu'il faut préparer). */
+const SOIR_KEY = "chine-soir-v1";
+function lireSoir() { try { return JSON.parse(localStorage.getItem(SOIR_KEY)) || {}; } catch (e) { return {}; } }
+function ecrireSoir(o) { try { localStorage.setItem(SOIR_KEY, JSON.stringify(o)); } catch (e) {} }
+const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+function reveilPour(j) {
+  // 1 h 15 avant la première activité, arrondi au quart d'heure (on prend son temps le matin)
+  const first = (j.activites || []).map((x) => x && minDe(x.heure)).filter((m) => m != null)[0];
+  if (first == null) return null;
+  const m = Math.floor((first - 75) / 15) * 15;
+  return { reveil: hhmm(Math.max(m, 5 * 60)), debut: hhmm(first) };
+}
+const ATTEND_BILLET = /TGV|Avion|avion|opéra|Opéra|spectacle|Chant de|Cité interdite|terre cuite|pandas|aquarium|musée|Shanghai Tower|salon/;
+function aPreparer(jd, aujJ) {
+  // la liste se construit d'après le programme de demain et sa météo
+  const acts = (jd.activites || []).filter((x) => x && x.texte);
+  const txt = acts.map((x) => x.texte).join(" ");
+  const out = [{ id: "pass", t: "Les deux passeports, dans le sac" }, { id: "batt", t: "Batterie externe et téléphones chargés" }];
+  const avec = acts.filter((x) => BILLETS[cleAct(jd, x)]);
+  const sans = acts.filter((x) => ATTEND_BILLET.test(x.texte) && !BILLETS[cleAct(jd, x)] && !/^Didi|^Taxi|^Retour/.test(x.texte));
+  if (avec.length) out.push({ id: "bil", t: "Billets prêts dans l'appli : " + avec.map((x) => x.texte.split(" (")[0]).join(", ") });
+  sans.forEach((x, i) => out.push({ id: "sans" + i, t: "Pas encore de billet enregistré pour : " + x.texte.split(" (")[0], alerte: true }));
+  const hj = jd.hotel && jd.hotel.nom, ha = aujJ && aujJ.hotel && aujJ.hotel.nom;
+  if (hj !== ha) out.push({ id: "valises", t: "Changement d'hôtel demain : refaire les valises ce soir" });
+  if (/1\s*h\s*30|Mutianyu|Avion|avion|pont/.test(txt.replace(/ /g, " "))) out.push({ id: "mal", t: "Médicament contre le mal des transports pour Kira" });
+  if (/[Mm]osquée/.test(txt)) out.push({ id: "mosq", t: "Tenues couvrantes pour la mosquée" });
+  if (/sources chaudes/.test(txt)) out.push({ id: "maillot", t: "Maillots de bain" });
+  if (/Muraille/.test(txt)) out.push({ id: "froid", t: "Bonnet, gants et coupe-vent pour la Muraille" });
+  if (/aquarium/.test(txt)) out.push({ id: "encas", t: "En-cas halal à manger avant d'entrer à l'aquarium" });
+  if (/qipao/.test(txt)) out.push({ id: "qipao", t: "L'adresse de l'hôtel suivant, si la qipao doit y être envoyée" });
+  const c = lireMeteo(), m = c && c.d && jd.date && c.d[jd.date];
+  if (m) {
+    if ((m.pp != null && m.pp >= 50) || (m.mm != null && m.mm >= 2)) out.push({ id: "pluie", t: "Parapluie ou poncho : pluie prévue (" + Math.round(m.pp || 0) + " %)" });
+    if (m.max != null && m.max <= 5 && !/Muraille/.test(txt)) out.push({ id: "froid2", t: "Vêtements chauds : " + Math.round(m.max) + " °C au plus" });
+  }
+  return out;
+}
+function recapHtml(j) {
+  const jd = JOURS.find((x) => x.n === j.n + 1);
+  const etat = lireSoir()[isoOf(today())] || {};
+  let h = '<section class="card recap" id="recap"><p class="sous">Le récap du soir</p>' +
+    '<div><h2>Aujourd\'hui</h2><div id="recapPh" class="small muted">Photos du jour…</div>' +
+    '<div class="pl-btns" style="margin-top:8px"><button type="button" class="pl-b" data-act="souvenir">Écrire le souvenir du jour</button><button type="button" class="pl-b" data-act="album">Voir l\'album</button></div></div>';
+  if (jd && (jd.activites || []).length) {
+    const r = reveilPour(jd), c = lireMeteo(), m = c && c.d && jd.date && c.d[jd.date];
+    h += '<hr><div><h2>Demain · Jour ' + jd.n + " · " + esc(jd.ville || "") + "</h2>" +
+      (r ? '<div class="reveil"><span class="small muted">Réveil conseillé</span><b>' + r.reveil + '</b><span class="small muted">Première activité à ' + r.debut + "</span></div>" : "") +
+      (m ? '<p class="wx-l' + (problemesMeteo(jd.dehors, m).length ? " bad" : "") + '" style="font-size:14px">' + esc(jd.meteo.lieu) + " · " + esc(motMeteo(m)) + " · " + deg(m.min) + " / " + deg(m.max) + (m.pp != null ? " · pluie " + Math.round(m.pp) + " %" : "") + "</p>" : "") +
+      '<p class="small" style="margin:6px 0 0">Au programme : <b>' + esc(jd.titre || "") + '</b></p><div class="pl-btns" style="margin-top:8px"><button type="button" class="pl-b" data-act="demain">Voir la journée de demain</button></div></div>' +
+      '<div><p class="sous" style="color:var(--muted)">À préparer ce soir</p><div class="prep">' +
+      aPreparer(jd, j).map((it) => '<label><input type="checkbox" data-soir="' + it.id + '"' + (etat[it.id] ? " checked" : "") + '><span class="' + (etat[it.id] ? "fait" : "") + '"' + (it.alerte ? ' style="color:var(--gold);font-weight:600"' : "") + ">" + esc(it.t) + "</span></label>").join("") +
+      "</div></div>";
+  } else {
+    h += '<hr><div><h2>Demain</h2><p class="small">Retour à la maison. Pensez aux passeports et aux souvenirs !</p></div>';
+  }
+  return h + "</section>";
+}
+async function remplirRecapPhotos() {
+  const box = $("#recapPh");
+  if (!box) return;
+  await dbReady;
+  if (!DB.db) { box.textContent = ""; return; }
+  const iso = isoOf(today());
+  let blobs = [];
+  try {
+    (await DB.all("photos")).filter((x) => !x.supprime && x.date === iso).forEach((x) => blobs.push(x.blob));
+    (await DB.all()).filter((x) => !x.supprime && x.date === iso).forEach((x) => (x.photos || []).forEach((b) => b && blobs.push(b)));
+  } catch (e) {}
+  if (!$("#recapPh")) return;
+  box.innerHTML = blobs.length ? '<p class="small" style="margin:0 0 6px">' + blobs.length + (blobs.length > 1 ? " photos" : " photo") + " aujourd'hui</p>" + '<div class="strip">' + blobs.slice(-4).map((b) => '<img alt="" src="' + urlDe(b) + '">').join("") + "</div>" : '<p class="small muted" style="margin:0">Pas encore de photo aujourd\'hui.</p>';
+}
+app.addEventListener("change", (e) => {
+  const c = e.target.closest("input[data-soir]");
+  if (!c) return;
+  const o = lireSoir(), iso = isoOf(today());
+  o[iso] = o[iso] || {};
+  if (c.checked) o[iso][c.dataset.soir] = 1; else delete o[iso][c.dataset.soir];
+  ecrireSoir(o);
+  const sp = c.nextElementSibling; if (sp) sp.classList.toggle("fait", c.checked);
+});
+
 function ouvrirUrgences() { aller("phrases"); phrCat = "urgences"; rPhrases(); window.scrollTo(0, 0); }
 
 function rAccueil() {
@@ -1258,6 +1353,8 @@ function rAccueil() {
       '<div class="tm"><b id="hCn">' + heureDe("Asia/Shanghai") + '</b><span>En France <span id="hFr">' + heureDe("Europe/Paris") + "</span></span></div></section>";
     if (j && (j.activites || []).length) html += nxHtml(j);
     html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + "</div>";
+    const soir = new Date().getHours() >= 18 && j;
+    if (soir) html += recapHtml(j);
     html += shootHtml();
     html += '<div class="tiles small">' +
       '<button type="button" class="tile" data-act="halal"><span class="zh" lang="zh-CN">清真</span><b>Je mange halal</b></button>' +
@@ -1265,12 +1362,11 @@ function rAccueil() {
       '<button type="button" class="tile" data-act="urgences"><span class="zh" lang="zh-CN">求助</span><b>Urgences</b></button>' +
       '<button type="button" class="tile" data-act="docs"><span class="zh" lang="zh-CN">证件</span><b>Nos documents</b></button>' +
       "</div>";
-    if (new Date().getHours() >= 18) html += '<button type="button" class="btn alt wide" data-act="souvenir">Écrire le souvenir du jour</button>';
     html += '<div id="wxS">' + stripMeteoHtml(lireMeteo()) + "</div>";
     html += convHtml();
     if (j && (j.activites || []).length) html += '<section class="card"><details class="jour"><summary>Toute la journée · ' + esc(j.titre || j.ville || "") + "</summary>" + actsHtml(j) + "</details></section>";
     html += '<div class="liens"><button type="button" class="btn ghost" data-act="valise">La valise</button><button type="button" class="btn ghost" data-act="guide">Guide pratique</button>' +
-      (new Date().getHours() >= 18 ? "" : '<button type="button" class="btn ghost" data-act="souvenir">Un souvenir</button>') + "</div>";
+      (soir ? "" : '<button type="button" class="btn ghost" data-act="souvenir">Un souvenir</button>') + "</div>";
   } else {
     let hero;
     if (ph.k === "sansdate") hero = '<div class="kicker">Bientôt</div><div class="mid">La Chine nous attend</div><p>La date du départ sera ajoutée bientôt.</p>';
@@ -1297,6 +1393,7 @@ function rAccueil() {
   on('[data-act="hotel"]', () => { if (hotelCourant()) carteHotel(); });
   on('[data-act="urgences"]', ouvrirUrgences);
   on('[data-act="souvenir"]', () => { onglet = "journal"; store.set("chine-onglet", "journal"); jEdit = nouveauSouvenir(); render(); window.scrollTo(0, 0); });
+  on('[data-act="demain"]', () => { aller("programme"); const j2 = JOURS.find((x) => x.date === isoOf(plus(today(), 1))); const el = j2 && document.getElementById("wx-j" + j2.n); const card = el && el.closest(".card"); if (card) setTimeout(() => { const h = ($(".top") || {}).offsetHeight || 0; window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - h - 8); }, 80); });
   on('[data-act="album"]', () => { jVue = "album"; store.set("chine-jvue", "album"); aller("journal"); });
   on('[data-act="valise"]', () => aller("valise"));
   on('[data-act="guide"]', () => aller("guide"));
@@ -1305,6 +1402,7 @@ function rAccueil() {
   if (ib) ib.addEventListener("click", () => { store.set("chine-install-vu", true); render(); });
   majStatut();
   majMeteoAffichee();
+  remplirRecapPhotos();
 }
 app.addEventListener("click", (e) => { if (e.target.closest('[data-act2="hotel"]') && hotelCourant()) carteHotel(); });
 function majConnexion() { document.body.classList.toggle("horsligne", navigator.onLine === false); }
