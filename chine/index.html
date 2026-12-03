@@ -105,6 +105,8 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .pl-b.main{background:var(--red);color:var(--red-ink);border-color:var(--red)}
 .pl-b input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .pl-si{color:var(--muted)}
+.rf{display:grid;gap:10px}
+.rf .inp{font-size:16px;background:var(--surface)}
 .pl-msg{margin:0;font-size:13px;color:var(--ok)}
 .pl-msg.err{color:var(--danger)}
 .pl-msg:empty{display:none}
@@ -791,6 +793,22 @@ app.addEventListener("click", async (e) => {
     if (p) cartePhrase(p);
     return;
   }
+  const rs = e.target.closest("[data-rsave],[data-redit],[data-rdel]");
+  if (rs && app.contains(rs)) {
+    const li = rs.closest("li.act"), r = lireRestos(), ancien = rs.dataset.redit ? r[rs.dataset.redit] : null;
+    if (rs.dataset.rsave) {
+      const nom = (li.querySelector("[data-rnom]").value || "").trim(), zh = (li.querySelector("[data-rzh]").value || "").trim();
+      const m = li.querySelector(".pl-msg");
+      if (!zh) { m.textContent = "Il manque le nom ou l'adresse en chinois : c'est lui qui sert pour y aller."; m.classList.add("err"); li.querySelector("[data-rzh]").focus(); return; }
+      r[rs.dataset.rsave] = { nom: nom.slice(0, 80), zh: zh.slice(0, 160) };
+    } else if (rs.dataset.rdel && rs.dataset.sur !== "1") { rs.dataset.sur = "1"; rs.textContent = "Confirmer : retirer"; return; }
+    else delete r[rs.dataset.redit || rs.dataset.rdel];
+    try { localStorage.setItem(RESTO_KEY, JSON.stringify(r)); } catch (er) {}
+    appliquerRestos();
+    majActs(li, true, rs.dataset.rsave ? "Restaurant enregistré." : rs.dataset.redit ? "Entre le nouveau restaurant." : "Restaurant retiré.");
+    if (rs.dataset.redit) { const k = rs.dataset.redit, nl = [...app.querySelectorAll("li.act")].find((x) => x.dataset.k === k); const inp = nl && nl.querySelector("[data-rnom]"); if (inp) { if (ancien) { inp.value = ancien.nom || ""; nl.querySelector("[data-rzh]").value = ancien.zh || ""; } inp.focus(); } }
+    return;
+  }
   const t = e.target.closest(".act-btn,[data-copy],[data-montrer],[data-voir],[data-rmb],[data-swap]");
   if (!t || !app.contains(t)) return;
   const li = t.closest("li.act");
@@ -811,7 +829,7 @@ app.addEventListener("click", async (e) => {
   if (t.dataset.montrer) {
     const { x } = actDe(t.dataset.montrer);
     if (!x || !x.lieu) return;
-    ouvrirCarte('<div class="c-tag">Montrer au chauffeur</div><div class="c-sub" lang="zh-CN">请带我去：</div><div class="c-zh long" lang="zh-CN">' + esc(x.lieu.zh) + '</div><div class="c-fr">' + esc(x.texte) + "</div>", "请带我去" + x.lieu.zh);
+    ouvrirCarte('<div class="c-tag">Montrer au chauffeur</div><div class="c-sub" lang="zh-CN">请带我去：</div><div class="c-zh long" lang="zh-CN">' + esc(x.lieu.zh) + '</div><div class="c-fr">' + esc(texteResto(x)) + "</div>", "请带我去" + x.lieu.zh);
     return;
   }
   if (t.dataset.voir) {
@@ -897,6 +915,28 @@ const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const JOURS = (VOYAGE.jours || []).filter((j) => j && Number.isInteger(j.n) && j.n >= 0).slice().sort((a, b) => a.n - b.n)
   .map((j) => Object.assign({}, j, { date: DEP ? isoOf(plus(DEP, j.n)) : "" }));
 const NMAX = JOURS.length ? JOURS[JOURS.length - 1].n : 0;
+/* Restaurants choisis : sur chaque repas « (restaurant à choisir) », on peut enregistrer le restaurant retenu
+   (nom + nom ou adresse en chinois). Il devient un vrai lieu : Y aller, Copier pour Didi, Montrer au chauffeur. */
+const RESTO_KEY = "chine-restos-v1";   // vrais choix : visibles aussi en mode test
+const A_CHOISIR = /\s*\(restaurant à choisir\)/;
+const VILLE_ZH = { "Pékin": "北京", "Xi'an": "西安", "Chengdu": "成都", "Shanghai": "上海", "Wuzhen": "桐乡", "Shenzhen": "深圳", "Zhuhai": "珠海", "Hong Kong": "香港" };
+const estRepas = (x) => !!(x && A_CHOISIR.test(x.texte || ""));
+function villeZhRepas(j, x) {
+  const a = (j.activites || []).filter((y) => y && y.texte), i = a.indexOf(x);
+  for (let k = i - 1; k >= 0; k--) if (a[k].lieu && a[k].lieu.ville && !a[k].resto) return a[k].lieu.ville;
+  for (let k = i + 1; k < a.length; k++) if (a[k].lieu && a[k].lieu.ville && !a[k].resto) return a[k].lieu.ville;
+  return (j.meteo && VILLE_ZH[j.meteo.ville]) || "";
+}
+function lireRestos() { try { return JSON.parse(localStorage.getItem(RESTO_KEY)) || {}; } catch (e) { return {}; } }
+function appliquerRestos() {
+  const r = lireRestos();
+  JOURS.forEach((j) => (j.activites || []).forEach((x) => {
+    if (!estRepas(x)) return;
+    const v = r[cleAct(j, x)];
+    if (v && v.zh) { x.resto = v.nom || ""; x.lieu = { zh: v.zh, ville: villeZhRepas(j, x) }; }
+    else if (x.resto != null) { delete x.resto; delete x.lieu; }
+  }));
+}
 /* Phrases liées à une activité : « Où se trouve ce lieu ? » (à partir du nom chinois) + celles prévues pour l'activité. */
 function phrasesAct(x) {
   const out = [];
@@ -1196,7 +1236,8 @@ function maintenantEnsuite(j) {
   acts.forEach((a) => { if (a.m <= t) cur = a; else if (!next) next = a; });
   return { cur, next, t };
 }
-function texteAffiche(j, x) { const pb = lirePB(); return x.b && x.b.texte && pb[cleAct(j, x)] ? x.b.texte : x.texte; }
+function texteResto(x) { return x.resto != null && x.lieu ? x.texte.replace(A_CHOISIR, x.resto ? " chez " + x.resto : " (restaurant choisi)") : x.texte; }
+function texteAffiche(j, x) { const pb = lirePB(); return x.b && x.b.texte && pb[cleAct(j, x)] ? x.b.texte : texteResto(x); }
 function actionsHtml(j, x, court) {
   const k = cleAct(j, x), l = x.lieu && x.lieu.zh ? x.lieu : null, bil = BILLETS[k];
   let h = "";
@@ -1773,6 +1814,14 @@ function actsHtml(j) {
       '<button type="button" class="pl-b" data-copy="' + esc(lieu.zh) + '">Copier pour Didi</button>' +
       '<button type="button" class="pl-b" data-montrer="' + esc(k) + '">Montrer au chauffeur</button></div>' +
       '<p class="off-note">Sans internet, Plans et Didi ne marchent pas : utilise « Montrer au chauffeur ».</p></div>';
+    if (estRepas(x)) {
+      pnl += '<div class="pl-sec"><div class="pl-t">Le restaurant</div>' + (x.resto != null && x.lieu
+        ? '<div><b>' + esc(x.resto || "Restaurant choisi") + '</b></div><div class="pl-btns"><button type="button" class="pl-b" data-redit="' + esc(k) + '">Changer</button><button type="button" class="pl-b" data-rdel="' + esc(k) + '">Retirer</button></div>'
+        : '<div class="rf"><label class="f2">Nom du restaurant<input class="inp" data-rnom placeholder="ex. Donglaishun" autocomplete="off"></label>' +
+          '<label class="f2">Son nom ou son adresse en chinois<input class="inp" data-rzh lang="zh-CN" placeholder="colle-le ici depuis Amap" autocomplete="off"></label>' +
+          '<div class="pl-btns"><button type="button" class="pl-b main" data-rsave="' + esc(k) + '">Enregistrer</button></div>' +
+          '<p class="pl-si">Le chinois sert pour Plans, Didi et « Montrer au chauffeur ». Copie-le depuis la fiche du restaurant dans Amap.</p></div>') + "</div>";
+    }
     const phs = phrasesAct(x);
     if (phs.length) pnl += '<div class="pl-sec"><div class="pl-t">Phrases à montrer</div><div class="list">' +
       phs.map((ph, pi) => '<button type="button" class="row" data-phr="' + esc(k) + "#" + pi + '"><span class="fr">' + esc(ph.fr) + '<span class="zh" lang="zh-CN">' + esc(ph.zh) + '</span></span><span class="go" aria-hidden="true">›</span></button>').join("") + "</div></div>";
@@ -1785,7 +1834,7 @@ function actsHtml(j) {
             : (b.si ? '<div class="pl-si">' + esc(b.si) + "</div>" : "") + "<div>" + esc(b.texte) + '</div><div class="pl-btns"><button type="button" class="pl-b main" data-swap="' + esc(k) + '">Passer au plan B</button></div>') + "</div>";
     pnl += '<p class="pl-msg" role="status"></p>';
     return '<li class="act" data-k="' + esc(k) + '"><span class="h">' + esc(x.heure || "") + '</span><div class="tx">' +
-      '<button type="button" class="act-btn" aria-expanded="false" aria-controls="' + id + '"><span class="t">' + esc(estB ? b.texte : x.texte) +
+      '<button type="button" class="act-btn" aria-expanded="false" aria-controls="' + id + '"><span class="t">' + esc(estB ? b.texte : texteResto(x)) +
       (estB ? '<span class="tag pb">Plan B</span>' : "") + (nb ? '<span class="tag bil">Billet</span>' : "") + '</span><span class="chev" aria-hidden="true">›</span></button>' +
       '<div class="pnl" id="' + id + '" hidden>' + pnl + "</div></div></li>";
   }).join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
@@ -2872,6 +2921,7 @@ if (TEST) {
   setInterval(() => { $("#testTxt").textContent = texteTest(); }, 15000);
 }
 
+appliquerRestos();
 render();
 chargerBillets().then(() => { if (Object.keys(BILLETS).length && (onglet === "programme" || onglet === "accueil") && carte.hidden && viewer.hidden) render(); });
 document.addEventListener("visibilitychange", () => {
