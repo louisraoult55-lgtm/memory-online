@@ -94,6 +94,9 @@ details.fold summary:after{content:"›";margin-left:auto;color:#5e6573;font-siz
 @keyframes bgin{from{opacity:0}}
 .sheet{width:100%;max-width:620px;margin:0 auto;max-height:92vh;overflow:auto;background:#12151b;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(40%)}}
+.sheet-xw{position:sticky;top:0;height:0;z-index:5;display:flex;justify-content:flex-end}
+.sheet-x{margin:-2px -4px 0 0;width:34px;height:34px;border-radius:50%;border:0;background:#262b35;color:#d6dbe3;font-size:15px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sheet-x:active{background:#333a46}
 .grab{width:42px;height:5px;border-radius:3px;background:#3a404c;margin:2px auto 14px}
 .steps{list-style:none;counter-reset:s;margin:6px 0 10px}
 .steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;font-size:15px;border-bottom:1px solid var(--line)}
@@ -862,8 +865,14 @@ function saveFile(blob,name){
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 /* Feuilles (fenêtres du bas) */
-function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheetBg';bg.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;
- bg.addEventListener('click',e=>{if(e.target===bg)closeSheet();});document.body.appendChild(bg);document.body.style.overflow='hidden';}
+function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheetBg';bg.innerHTML=`<div class="sheet" role="dialog"><div class="sheet-xw"><button class="sheet-x" type="button" aria-label="Fermer" onclick="closeSheet()">✕</button></div>${html}</div>`;
+ bg.addEventListener('click',e=>{if(e.target===bg)closeSheet();});document.body.appendChild(bg);document.body.style.overflow='hidden';
+ /* glisser vers le bas pour fermer (seulement quand la feuille est tout en haut) */
+ const sh=bg.querySelector('.sheet');let y0=null,dy=0,t0=0;
+ sh.addEventListener('touchstart',e=>{if(e.touches.length!==1||sh.scrollTop>0||e.target.closest('input,textarea,select,.noswipe')){y0=null;return;}y0=e.touches[0].clientY;dy=0;t0=Date.now();sh.style.transition='none';},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||sh.scrollTop>0){sh.style.transform='';if(dy<-6||sh.scrollTop>0)y0=null;return;}e.preventDefault();sh.style.transform=`translateY(${dy}px)`;},{passive:false});
+ sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;const v=dy/Math.max(1,Date.now()-t0);sh.style.transition='transform .2s ease-out';
+  if(dy>110||(dy>40&&v>.5)){sh.style.transform='translateY(110%)';setTimeout(closeSheet,180);}else sh.style.transform='';});}
 function closeSheet(){if(typeof stopRead==='function')stopRead();const b=el('sheetBg');if(b)b.remove();if(!el('lg'))document.body.style.overflow='';}
 /* Son */
 let AC=null;function audioInit(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
@@ -1137,6 +1146,7 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
 
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
+  <button class="btn ghost" data-a="day" data-d="${sd}" style="margin-top:6px">Voir les exercices</button>
   ${S.cur?'':`<button class="btn ghost small skipbtn" data-a="skip">${catchUp?'Je me repose aujourd’hui':'Pas possible aujourd’hui'}</button>`}
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
  else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest ban" ${bgBan('seance-reportee')}><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
@@ -1211,8 +1221,8 @@ function volBars(V,planned){const max=24;return Object.keys(MU).map(m=>{const v=
  return `<div class="vb"><span>${MU[m]}</span><div class="vbar"><i class="zone"></i><b class="${z}" style="width:${p}%"></b></div><em>${String(v).replace('.',',')}</em></div>`;}).join('');}
 function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><div class="sheetban"><img src="${sImg('banniere-'+d)}" alt=""></div><h2>${esc(DAYS[d].t)}</h2><p class="hint" style="margin-bottom:10px">${esc(DAYS[d].st)} · environ ${fmtDur(estDur(d))}</p>
  <div class="card">${its.map(it=>{const e=EXI[it.id],sg=suggest(it);return `<button class="exrow" data-ex="${it.id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets} × ${it.min}–${it.max} · repos ${fmtRest(it.rest)} · RIR ${it.rir.replace('-',' à ')} · tempo ${it.tempo}${+sg.w>0?' · '+wLabel(e,sg.w):''}</span>${it.id!==it.base?`<span class="hint">Remplace : ${esc(EXI[it.base].n)}</span>`:''}</div><span class="go">›</span></button>`;}).join('')}</div>
- <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button>`);
- document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">Retour à la séance</button>`));}
+ <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Fermer</button>`);
+ document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">‹ Retour aux exercices</button>`));}
 
 /* ================= Carnet de séance ================= */
 let restTimer=null;
