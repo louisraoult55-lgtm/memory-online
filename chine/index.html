@@ -96,6 +96,8 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
 .tag.bil{background:var(--red-soft);color:var(--red)}
 .tag.pb{background:var(--gold-soft);color:var(--gold)}
+.tag.pp{background:#E3ECF5;color:#2F5A85}
+@media (prefers-color-scheme:dark){.tag.pp{background:#1D2C3B;color:#9EC3E8}}
 .pnl{margin-top:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:12px;font-size:14px}
 .pl-sec{display:grid;gap:8px}
 .pl-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -490,7 +492,7 @@ const VOYAGE = {
   depart: "",   // la date du dimanche du vol, ex. "2027-11-14"
   jours: [
     { n: 0, sem: "dimanche", ville: "Départ", titre: "Vol de nuit vers Pékin",
-      activites: [ { heure: "Soir", texte: "Vol de nuit vers Pékin" } ] },
+      activites: [ { heure: "Soir", passeport: true, texte: "Vol de nuit vers Pékin" } ] },
     { n: 1, sem: "lundi", meteo: { lieu: "Pékin", lat: 39.9, lon: 116.41, ville: "Pékin" }, ville: "Pékin", titre: "Arrivée",
       activites: [
         { heure: "Matin", texte: "Arrivée à l'aéroport, puis Didi jusqu'à l'hôtel" },
@@ -501,19 +503,19 @@ const VOYAGE = {
     { n: 2, sem: "mardi", meteo: { lieu: "Pékin", lat: 39.9, lon: 116.41, ville: "Pékin" }, plein: true, dehors: "le Temple du Ciel, les hutongs et le parc Jingshan", ville: "Pékin", titre: "La Cité interdite",
       activites: [
         { heure: "07:45", texte: "Didi jusqu'au Temple du Ciel (environ 20 min)", lieu: { zh: "天坛公园", ville: "北京" } },
-        { heure: "08:05", texte: "Le Temple du Ciel (bâtiments de 8 h à 17 h, fermés le lundi)", lieu: { zh: "天坛公园", ville: "北京" }, ouvert: [0, 2, 3, 4, 5, 6] },
-        { heure: "10:05", texte: "Didi, contrôle des passeports à Tian'anmen, marche jusqu'à l'entrée" },
-        { heure: "11:00", texte: "La Cité interdite (8 h 30 – 16 h 30, fermée le lundi, billets 7 jours avant)", lieu: { zh: "故宫博物院 午门", ville: "北京" }, ouvert: [0, 2, 3, 4, 5, 6] },
+        { heure: "08:05", passeport: true, texte: "Le Temple du Ciel (bâtiments de 8 h à 17 h, fermés le lundi)", lieu: { zh: "天坛公园", ville: "北京" }, ouvert: [0, 2, 3, 4, 5, 6] },
+        { heure: "10:05", passeport: true, texte: "Didi, contrôle des passeports à Tian'anmen, marche jusqu'à l'entrée" },
+        { heure: "11:00", passeport: true, texte: "La Cité interdite (8 h 30 – 16 h 30, fermée le lundi, billets 7 jours avant)", lieu: { zh: "故宫博物院 午门", ville: "北京" }, ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "14:00", texte: "Didi jusqu'au lac Houhai (10 min)", lieu: { zh: "后海", ville: "北京" } },
         { heure: "14:15", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "15:15", texte: "Les hutongs en pousse-pousse", phr: [["Un tour des hutongs en pousse-pousse pour deux, c'est combien ?", "坐三轮车逛胡同，两个人多少钱？", "Zuò sānlúnchē guàng hútòng, liǎng ge rén duōshao qián?"]] },
-        { heure: "16:30", fixe: { t: "soleil", trajet: 15, avant: 0, quoi: "Le coucher du soleil est vers 16 h 55, il faut le temps de monter en haut du parc" }, texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés", lieu: { zh: "景山公园", ville: "北京" } },
+        { heure: "16:30", fixe: { t: "soleil", trajet: 15, avant: 0, quoi: "Le coucher du soleil est vers 16 h 55, il faut le temps de monter en haut du parc" }, passeport: true, texte: "Le parc Jingshan : coucher du soleil vers 16 h 55 sur les toits dorés", lieu: { zh: "景山公园", ville: "北京" } },
         { heure: "18:00", texte: "Dîner (restaurant à choisir), puis retour à l'hôtel" } ],
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 3, sem: "mercredi", meteo: { lieu: "Mutianyu", lat: 40.43, lon: 116.56, ville: "Pékin" }, plein: true, dehors: "la Grande Muraille et la luge", ville: "Pékin", titre: "La Muraille et l'opéra",
       activites: [
         { heure: "07:30", texte: "Didi jusqu'à Mutianyu (environ 1 h 30)", lieu: { zh: "慕田峪长城", ville: "北京" } },
-        { heure: "09:00", texte: "Billets et navette jusqu'aux remontées", phr: [["Où est la navette vers les remontées ?", "去索道的摆渡车在哪里？", "Qù suǒdào de bǎidùchē zài nǎlǐ?"], ["Nous voulons monter en télésiège et descendre en luge.", "我们想坐吊椅上去，坐滑道下来。", "Wǒmen xiǎng zuò diàoyǐ shàngqu, zuò huádào xiàlai."]] },
+        { heure: "09:00", passeport: true, texte: "Billets et navette jusqu'aux remontées", phr: [["Où est la navette vers les remontées ?", "去索道的摆渡车在哪里？", "Qù suǒdào de bǎidùchē zài nǎlǐ?"], ["Nous voulons monter en télésiège et descendre en luge.", "我们想坐吊椅上去，坐滑道下来。", "Wǒmen xiǎng zuò diàoyǐ shàngqu, zuò huádào xiàlai."]] },
         { heure: "09:20", texte: "Télésiège jusqu'à la tour 6 (pas le téléphérique : il monte à la tour 14)" },
         { heure: "09:30", texte: "Balade sur la Muraille autour de la tour 6, à votre rythme" },
         { heure: "11:00", texte: "Descente en luge (redescendre en télésiège si elle est fermée)", phr: [["Où est le départ de la luge ?", "滑道在哪里？", "Huádào zài nǎlǐ?"]] },
@@ -525,15 +527,15 @@ const VOYAGE = {
       hotel: { nom: "Dongcheng, près des hutongs (à réserver)" } },
     { n: 4, sem: "jeudi", meteo: { lieu: "Pékin", lat: 39.99, lon: 116.27, ville: "Pékin" }, dehors: "le Palais d'été", ville: "Xi'an", titre: "En route pour Xi'an",
       activites: [
-        { heure: "08:30", texte: "Le Palais d'été", lieu: { zh: "颐和园", ville: "北京" } },
+        { heure: "08:30", passeport: true, texte: "Le Palais d'été", lieu: { zh: "颐和园", ville: "北京" } },
         { heure: "11:15", texte: "Didi jusqu'à la gare de Pékin-Ouest (environ 40 min)", lieu: { zh: "北京西站", ville: "北京" } },
-        { heure: "12:30", fixe: { t: "train", quoi: "Le TGV pour Xi'an part à 12 h 30" }, texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)", phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
+        { heure: "12:30", fixe: { t: "train", quoi: "Le TGV pour Xi'an part à 12 h 30" }, passeport: true, texte: "TGV Pékin-Ouest → Xi'an-Nord (4 h 10 à 6 h selon le train : prendre un rapide)", phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "19:00", texte: "Le quartier musulman le soir", lieu: { zh: "回民街", ville: "西安" } } ],
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 5, sem: "vendredi", meteo: { lieu: "Lintong", lat: 34.37, lon: 109.21, ville: "Xi'an" }, plein: true, dehors: "le spectacle en plein air du palais Huaqing", ville: "Xi'an", titre: "La terre cuite et le spectacle Tang",
       activites: [
         { heure: "08:00", texte: "Didi jusqu'à l'armée de terre cuite (environ 1 h)", lieu: { zh: "秦始皇帝陵博物院 兵马俑", ville: "西安" } },
-        { heure: "09:00", texte: "L'armée de terre cuite (billets 7 jours avant, avec le passeport)", phr: [["Où est la fosse numéro 1 ?", "一号坑在哪里？", "Yī hào kēng zài nǎlǐ?"]] },
+        { heure: "09:00", passeport: true, texte: "L'armée de terre cuite (billets 7 jours avant, avec le passeport)", phr: [["Où est la fosse numéro 1 ?", "一号坑在哪里？", "Yī hào kēng zài nǎlǐ?"]] },
         { heure: "12:30", texte: "Déjeuner (restaurant à choisir)" },
         { heure: "14:30", texte: "Le palais Huaqing, à 7 km", lieu: { zh: "华清宫", ville: "西安" } },
         { heure: "18:30", fixe: { t: "spectacle", trajet: 5, avant: 15, quoi: "Le spectacle commence à 18 h 30" }, texte: "Le Chant de l'éternel regret, en plein air au palais Huaqing (70 min)", lieu: { zh: "华清宫 长恨歌", ville: "西安" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."], ["Où est l'entrée du spectacle ?", "《长恨歌》演出入口在哪里？", "《Chánghèngē》 yǎnchū rùkǒu zài nǎlǐ?"]] },
@@ -550,7 +552,7 @@ const VOYAGE = {
       hotel: { nom: "Dans les remparts, près de la tour de la Cloche (à réserver)" } },
     { n: 7, sem: "dimanche", meteo: { lieu: "Chengdu", lat: 30.66, lon: 104.07, ville: "Chengdu" }, ville: "Chengdu", titre: "L'opéra des visages",
       activites: [
-        { heure: "09:00", fixe: { t: "train", trajet: 40, avant: 30, quoi: "Le TGV pour Chengdu part à 9 h" }, texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
+        { heure: "09:00", fixe: { t: "train", trajet: 40, avant: 30, quoi: "Le TGV pour Chengdu part à 9 h" }, passeport: true, texte: "TGV Xi'an-Nord → Chengdu-Est (environ 3 h 30)", lieu: { zh: "西安北站", ville: "西安" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "Après-midi", texte: "Repos" },
         { heure: "20:00", fixe: { t: "spectacle", trajet: 20, avant: 15, quoi: "L'opéra du Sichuan commence à 20 h" }, texte: "L'opéra du Sichuan à Shufeng Yayun (tous les soirs, 1 h 30)", lieu: { zh: "蜀风雅韵 文化公园", ville: "成都" }, phr: [["Nous avons deux places réservées, voici la confirmation.", "我们订了两张票，这是确认信息。", "Wǒmen dìng le liǎng zhāng piào, zhè shì quèrèn xìnxī."]] } ],
       hotel: { nom: "Chunxi Road ou Taikoo Li (à réserver)" } },
@@ -559,27 +561,27 @@ const VOYAGE = {
         { heure: "07:30", texte: "Didi jusqu'à la base des pandas (25 à 35 min)", lieu: { zh: "成都大熊猫繁育研究基地", ville: "成都" } },
         { heure: "08:00", texte: "Les pandas dès l'ouverture (8 h en hiver) : actifs jusqu'à 10 h 30, pandas roux, nurserie", phr: [["Où est la nurserie des bébés pandas ?", "月亮产房在哪里？", "Yuèliang chǎnfáng zài nǎlǐ?"], ["Où sont les pandas roux ?", "小熊猫在哪里？", "Xiǎo xióngmāo zài nǎlǐ?"]] },
         { heure: "11:00", fixe: { t: "pour", quoi: "Il faut récupérer les bagages avant de partir à l'aéroport à 11 h 45" }, texte: "Retour à l'hôtel pour les bagages" },
-        { heure: "11:45", fixe: { t: "pour", quoi: "Le vol pour Shanghai décolle vers 13 h 30" }, texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30", lieu: { zh: "成都双流国际机场", ville: "成都" } },
+        { heure: "11:45", fixe: { t: "pour", quoi: "Le vol pour Shanghai décolle vers 13 h 30" }, passeport: true, texte: "Aéroport de Shuangliu (40 à 50 min), vol vers Shanghai Hongqiao vers 13 h 30", lieu: { zh: "成都双流国际机场", ville: "成都" } },
         { heure: "18:30", texte: "Le Bund illuminé (allumage vers 18 h)", lieu: { zh: "外滩", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 9, sem: "mardi", meteo: { lieu: "Shanghai", lat: 31.23, lon: 121.47, ville: "Shanghai" }, plein: true, dehors: "la vue de la Shanghai Tower", ville: "Shanghai", titre: "Shanghai d'en haut",
       activites: [
         { heure: "09:00", texte: "Commander la qipao chez un tailleur", phr: [["Je voudrais faire faire une qipao sur mesure.", "我想定做一件旗袍。", "Wǒ xiǎng dìngzuò yí jiàn qípáo."], ["Quand sera-t-elle prête ?", "什么时候可以做好？", "Shénme shíhou kěyǐ zuò hǎo?"], ["Pouvez-vous l'envoyer à cette adresse ?", "可以寄到这个地址吗？", "Kěyǐ jì dào zhège dìzhǐ ma?"]] },
-        { heure: "12:30", texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" }, phr: [["Deux billets, s'il vous plaît. Voici nos passeports.", "请给我们两张票，这是我们的护照。", "Qǐng gěi wǒmen liǎng zhāng piào, zhè shì wǒmen de hùzhào."]], ouvert: [0, 2, 3, 4, 5, 6] },
+        { heure: "12:30", passeport: true, texte: "Le musée des sciences et techniques (9 h – 17 h, fermé le lundi, passeports)", lieu: { zh: "上海科技馆", ville: "上海" }, phr: [["Deux billets, s'il vous plaît. Voici nos passeports.", "请给我们两张票，这是我们的护照。", "Qǐng gěi wǒmen liǎng zhāng piào, zhè shì wǒmen de hùzhào."]], ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "16:15", fixe: { t: "soleil", trajet: 20, avant: 0, quoi: "Le coucher du soleil est vers 16 h 55, il faut le temps de monter dans la tour" }, texte: "La Shanghai Tower : coucher du soleil vers 16 h 55, puis la vue de nuit", lieu: { zh: "上海中心大厦", ville: "上海" } } ],
       hotel: { nom: "Près du Bund ou de la rue de Nankin Est (à réserver)" } },
     { n: 10, sem: "mercredi", meteo: { lieu: "Wuzhen", lat: 30.74, lon: 120.49, ville: "Wuzhen" }, dehors: "le village sur l'eau", ville: "Wuzhen", titre: "Le village sur l'eau",
       activites: [
         { heure: "09:00", texte: "Le jardin Yu (9 h – 16 h 30, fermé le lundi)", lieu: { zh: "豫园", ville: "上海" }, ouvert: [0, 2, 3, 4, 5, 6] },
         { heure: "11:30", texte: "Récupérer la qipao" },
-        { heure: "13:30", fixe: { t: "train", trajet: 45, avant: 30, quoi: "Le TGV pour Tongxiang part à 13 h 30" }, texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
+        { heure: "13:30", fixe: { t: "train", trajet: 45, avant: 30, quoi: "Le TGV pour Tongxiang part à 13 h 30" }, passeport: true, texte: "TGV Hongqiao → Tongxiang, puis taxi jusqu'à Wuzhen", lieu: { zh: "上海虹桥站", ville: "上海" }, phr: [["Nous avons acheté les billets en ligne, nous entrons avec nos passeports.", "我们在网上买了票，用护照进站。", "Wǒmen zài wǎngshàng mǎi le piào, yòng hùzhào jìn zhàn."], ["Quelle porte d'embarquement pour ce train ?", "这趟车在哪个检票口？", "Zhè tàng chē zài nǎge jiǎnpiàokǒu?"]] },
         { heure: "17:30", texte: "Xizha illuminé (ouvert jusqu'à 22 h)", lieu: { zh: "乌镇西栅", ville: "桐乡" }, phr: [["Nous dormons dans un hôtel à l'intérieur de Xizha.", "我们住在西栅景区里面的酒店。", "Wǒmen zhù zài Xīzhà jǐngqū lǐmiàn de jiǔdiàn."]] } ],
       hotel: { nom: "Dans le quartier de Xizha (à réserver)" } },
     { n: 11, sem: "jeudi", meteo: { lieu: "Shenzhen", lat: 22.52, lon: 113.94, ville: "Shenzhen" }, ville: "Shenzhen", titre: "La ville du futur",
       activites: [
         { heure: "07:30", texte: "Wuzhen au calme, presque vide" },
         { heure: "10:30", texte: "Taxi jusqu'à l'aéroport de Hongqiao", lieu: { zh: "上海虹桥国际机场", ville: "上海" } },
-        { heure: "14:00", fixe: { t: "avion", quoi: "L'avion pour Shenzhen décolle vers 14 h" }, texte: "Avion Shanghai → Shenzhen (environ 2 h 30)" },
+        { heure: "14:00", fixe: { t: "avion", quoi: "L'avion pour Shenzhen décolle vers 14 h" }, passeport: true, texte: "Avion Shanghai → Shenzhen (environ 2 h 30)" },
         { heure: "19:00", texte: "La baie de Shenzhen et ses gratte-ciel illuminés", lieu: { zh: "深圳湾公园", ville: "深圳" } } ],
       hotel: { nom: "Nanshan, près de Houhai (à réserver)" } },
     { n: 12, sem: "vendredi", meteo: { lieu: "Shenzhen", lat: 22.52, lon: 113.94, ville: "Shenzhen" }, plein: true, ville: "Shenzhen", titre: "Le salon high-tech",
@@ -604,11 +606,11 @@ const VOYAGE = {
     { n: 15, sem: "lundi", meteo: { lieu: "Hong Kong", lat: 22.27, lon: 114.15, ville: "Hong Kong" }, dehors: "la vue de Victoria Peak", ville: "Hong Kong", titre: "Le grand final",
       activites: [
         { heure: "09:30", texte: "Taxi jusqu'au port du pont Hong Kong–Zhuhai–Macao", lieu: { zh: "港珠澳大桥珠海公路口岸", ville: "珠海" }, phr: [["Où prend-on le bus pour Hong Kong ?", "去香港的穿梭巴士在哪里坐？", "Qù Xiānggǎng de chuānsuō bāshì zài nǎlǐ zuò?"]] },
-        { heure: "10:30", texte: "Bus doré du pont (45 à 55 min), deux contrôles de frontière" },
+        { heure: "10:30", passeport: true, texte: "Bus doré du pont (45 à 55 min), deux contrôles de frontière" },
         { heure: "12:30", texte: "Déjeuner à l'Islamic Centre Canteen, Wan Chai (dim sum halal, souvent le midi seulement)", lieu: { zh: "Islamic Centre Canteen, 40 Oi Kwan Road, Wan Chai", ville: "Hong Kong" } },
         { heure: "17:00", fixe: { t: "soleil", trajet: 20, avant: 0, quoi: "Le coucher du soleil est vers 17 h 40 à Victoria Peak" }, texte: "Peak Tram, puis Victoria Peak : coucher du soleil vers 17 h 40 et vue de nuit", lieu: { zh: "山顶缆车 花园道总站", ville: "香港" } },
         { heure: "19:30", texte: "Départ vers l'aéroport", lieu: { zh: "香港国际机场", ville: "香港" } },
-        { heure: "22:45", fixe: { t: "avion", quoi: "Le vol de nuit décolle à 22 h 45" }, texte: "Vol de nuit vers Paris (Air France 22 h 45 ou Cathay 0 h 30)" } ] },
+        { heure: "22:45", fixe: { t: "avion", quoi: "Le vol de nuit décolle à 22 h 45" }, passeport: true, texte: "Vol de nuit vers Paris (Air France 22 h 45 ou Cathay 0 h 30)" } ] },
     { n: 16, sem: "mardi", ville: "Retour", titre: "À la maison",
       activites: [ { heure: "Matin", texte: "Arrivée à Paris entre 6 h et 8 h" } ] }
   ],
@@ -1346,14 +1348,17 @@ app.addEventListener("click", (e) => {
   store.set(PARTIS_KEY, o);
   const g = $("#goA"); if (g) { const tmp = document.createElement("div"); tmp.innerHTML = goHtml(j); g.replaceWith(tmp.firstElementChild); }
 });
+// Passeport obligatoire : vérifié pour les parcs municipaux de Pékin, la Cité interdite, Mutianyu,
+// les trains, les avions, la frontière de Hong Kong, l'armée de terre cuite et le musée des sciences.
+const ppTag = (j, x) => x && x.passeport && !(x.b && lirePB()[cleAct(j, x)]) ? ' <span class="tag pp">Passeport</span>' : "";
 function nxHtml(j) {
   const { cur, next, t } = maintenantEnsuite(j);
   let h = '<section class="card nx" id="nx">';
-  if (cur) h += '<div class="lab"><span>Maintenant</span><span>' + esc(cur.x.heure) + "</span></div>" + '<div class="nx-t">' + esc(texteAffiche(j, cur.x)) + "</div>" + actionsHtml(j, cur.x, false);
+  if (cur) h += '<div class="lab"><span>Maintenant</span><span>' + esc(cur.x.heure) + "</span></div>" + '<div class="nx-t">' + esc(texteAffiche(j, cur.x)) + ppTag(j, cur.x) + "</div>" + actionsHtml(j, cur.x, false);
   if (next) {
     const dans = next.m - t, txt = dans < 60 ? "dans " + dans + " min" : "à " + next.x.heure;
     h += (cur ? '<hr class="sep">' : "") + '<div class="lab"><span>' + (cur ? "Ensuite" : "Pour commencer") + "</span><span>" + esc(txt) + "</span></div>" +
-      '<div class="' + (cur ? "nx-t2" : "nx-t") + '">' + esc(texteAffiche(j, next.x)) + "</div>" + actionsHtml(j, next.x, !!cur);
+      '<div class="' + (cur ? "nx-t2" : "nx-t") + '">' + esc(texteAffiche(j, next.x)) + ppTag(j, next.x) + "</div>" + actionsHtml(j, next.x, !!cur);
   } else {
     h += (cur ? '<hr class="sep">' : "") + '<div class="lab"><span>Fin de la journée</span><span></span></div><div class="nx-t2">' + (hotelCourant() ? "Il ne reste qu'à rentrer à l'hôtel." : "Plus rien de prévu aujourd'hui.") + "</div>" +
       (hotelCourant() ? '<div class="pl-btns"><button type="button" class="pl-b main" data-act2="hotel">Rentrer à l\'hôtel</button></div>' : "");
@@ -1653,7 +1658,8 @@ function aPreparer(jd, aujJ) {
   // la liste se construit d'après le programme de demain et sa météo
   const acts = (jd.activites || []).filter((x) => x && x.texte);
   const txt = acts.map((x) => x.texte).join(" ");
-  const out = [{ id: "pass", t: "Les deux passeports, dans le sac" }, { id: "batt", t: "Batterie externe et téléphones chargés" }];
+  const pp = acts.filter((x) => x.passeport && !/^Didi/.test(x.texte)).map((x) => /^Billets et navette/.test(x.texte) ? "la Grande Muraille" : court(x.texte));
+  const out = [{ id: "pass", t: pp.length ? "Les deux passeports, obligatoires demain pour : " + pp.slice(0, 4).join(", ") + (pp.length > 4 ? "…" : "") : "Les deux passeports, dans le sac" }, { id: "batt", t: "Batterie externe et téléphones chargés" }];
   const avec = acts.filter((x) => BILLETS[cleAct(jd, x)]);
   const sans = acts.filter((x) => ATTEND_BILLET.test(x.texte) && !BILLETS[cleAct(jd, x)] && !/^Didi|^Taxi|^Retour/.test(x.texte));
   if (avec.length) out.push({ id: "bil", t: "Billets prêts dans l'appli : " + avec.map((x) => x.texte.split(" (")[0]).join(", ") });
@@ -1979,7 +1985,7 @@ function actsHtml(j) {
     pnl += '<p class="pl-msg" role="status"></p>';
     return '<li class="act" data-k="' + esc(k) + '"><span class="h">' + esc(x.heure || "") + '</span><div class="tx">' +
       '<button type="button" class="act-btn" aria-expanded="false" aria-controls="' + id + '"><span class="t">' + esc(estB ? b.texte : texteResto(x)) +
-      (estB ? '<span class="tag pb">Plan B</span>' : "") + (nb ? '<span class="tag bil">Billet</span>' : "") + '</span><span class="chev" aria-hidden="true">›</span></button>' +
+      (estB ? '<span class="tag pb">Plan B</span>' : "") + (x.passeport && !estB ? '<span class="tag pp">Passeport</span>' : "") + (nb ? '<span class="tag bil">Billet</span>' : "") + '</span><span class="chev" aria-hidden="true">›</span></button>' +
       '<div class="pnl" id="' + id + '" hidden>' + pnl + "</div></div></li>";
   }).join("") + "</ul>" : '<p class="muted small">Journée libre.</p>';
   if (j.hotel && (j.hotel.nom || j.hotel.adresseZh)) {
