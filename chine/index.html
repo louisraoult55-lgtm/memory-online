@@ -547,29 +547,63 @@ const VALISE = [
   { id: "demarches", t: "Avant le départ", items: [
     ["d-passeport", "Passeports valides au moins 6 mois après le retour"],
     ["d-visa", "Vérifier si l'entrée sans visa est prolongée en 2027 (elle s'arrête fin 2026), sinon demander le visa"],
-    ["d-copies", "Photos des passeports enregistrées dans le téléphone"],
     ["d-assurance", "Assurance voyage"],
     ["d-banque", "Prévenir la banque du voyage"],
     ["d-esim", "Acheter une eSIM avec internet pour la Chine"],
     ["d-alipay", "Installer Alipay et y ajouter une carte bancaire"],
+    ["d-didi", "Préparer Didi dans Alipay et l'essayer une fois en France"],
     ["d-traduire", "Télécharger le chinois dans l'app Traduire d'Apple, pour l'utiliser hors ligne"],
+    ["d-voix", "Installer la voix chinoise : Réglages, Accessibilité, Contenu énoncé, Voix, Chinois"],
     ["d-trains", "Réserver les trains à grande vitesse entre les villes"],
+    ["d-copies", "Photos des passeports dans Nos documents"],
+    ["d-billets", "Ajouter les billets et QR codes à chaque activité du programme"],
+    ["d-arrivee", "Remplir la carte d'arrivée en ligne (appli NIA 12367 ou s.nia.gov.cn), sinon elle se fait à l'aéroport"],
     ["d-appli", "Ouvrir cette appli avec internet la veille du départ, pour la mettre à jour"]
   ]},
-  { id: "valise", t: "Dans la valise", items: [
-    ["v-passeports", "Passeports"],
-    ["v-adaptateur", "Adaptateur de prise universel"],
-    ["v-batterie", "Batterie externe avec le logo 3C (sans lui, elle est confisquée à l'aéroport)"],
+  { id: "papiers", t: "Papiers et argent, à garder sur vous", items: [
+    ["v-passeports", "Passeports : toujours sur vous, les trains, les sites et les hôtels les demandent"],
+    ["p-copies", "Une photocopie papier de chaque passeport, rangée à part"],
+    ["p-cartes", "Deux cartes bancaires Visa ou Mastercard, dont une de secours rangée ailleurs"],
+    ["v-especes", "Un peu d'argent liquide en yuans, pour les taxis de rue et les petits stands"],
+    ["p-assurance", "L'attestation d'assurance voyage"],
+    ["p-stylo", "Un stylo"]
+  ]},
+  { id: "elec", t: "Électronique", items: [
+    ["v-adaptateur", "Adaptateur universel : prises chinoises (A, C, I) et prise anglaise de Hong Kong (G)"],
+    ["v-chargeurs", "Chargeurs et câbles des téléphones"],
+    ["e-multi", "Un chargeur à plusieurs ports USB, pour tout recharger la nuit sur une seule prise"],
+    ["v-batterie", "Batterie externe avec le logo 3C, 20 000 mAh au plus, en bagage à main : sinon elle est saisie aux vols intérieurs"],
+    ["e-camera", "La caméra pour filmer le voyage, avec cartes mémoire et chargeur"],
+    ["e-ecouteurs", "Écouteurs pour l'avion"]
+  ]},
+  { id: "sante", t: "Santé et hygiène", items: [
+    ["s-transports", "Médicaments contre le mal des transports pour Kira (routes de montagne vers la Muraille, avions, bus)"],
+    ["v-medicaments", "Médicaments habituels, avec l'ordonnance"],
+    ["s-douleur", "Antidouleurs, pour les règles et les maux de tête"],
+    ["s-ventre", "Médicament contre la diarrhée et sachets de réhydratation"],
+    ["s-pansements", "Pansements pour ampoules : 6 à 7 km à pied certains jours"],
+    ["s-masques", "Quelques masques FFP2, pour les jours de pollution à Pékin"],
+    ["v-mouchoirs", "Paquets de mouchoirs : les toilettes publiques n'ont souvent pas de papier"],
+    ["s-lingettes", "Lingettes"],
+    ["v-gel", "Gel hydroalcoolique"]
+  ]},
+  { id: "habits", t: "Vêtements particuliers", items: [
+    ["v-vetements", "Vêtements en couches : environ 0 à 10 °C à Pékin, 17 à 25 °C à Shenzhen et Hong Kong"],
+    ["h-froid", "Bonnet, gants et coupe-vent pour la Grande Muraille"],
+    ["v-chaussures", "Chaussures confortables et antidérapantes, déjà portées"],
+    ["h-mosquee", "Tenues couvrantes pour les mosquées : bras et jambes couverts, pas de short ni de jupe courte"],
+    ["h-maillot", "Maillots de bain pour les sources chaudes"],
+    ["h-pluie", "Petit parapluie ou poncho : il pleut souvent à Shanghai et dans le Sud"],
+    ["v-soleil", "Lunettes de soleil et crème solaire pour le Sud"]
+  ]},
+  { id: "valise", t: "Pratique et confort", items: [
     ["v-isotherme", "Bouteille isotherme, pour l'eau chaude potable gratuite partout"],
-    ["v-chargeurs", "Chargeurs de téléphone"],
-    ["v-medicaments", "Médicaments habituels"],
-    ["v-mouchoirs", "Mouchoirs en papier, beaucoup"],
-    ["v-gel", "Gel hydroalcoolique"],
-    ["v-chaussures", "Chaussures confortables pour marcher"],
-    ["v-vetements", "Vêtements en couches : environ 0 °C à Pékin, 25 °C à Shenzhen"],
-    ["v-soleil", "Lunettes de soleil et crème solaire"],
+    ["c-snacks", "Des en-cas halal pour les longs trajets, et pour manger avant l'aquarium, où rien n'est annoncé halal"],
+    ["c-sac", "Un petit sac à dos qui ferme bien, pour les journées"],
+    ["c-nuit", "Bouchons d'oreilles et masque pour dormir dans l'avion"],
+    ["c-pliables", "Deux sacs pliables, pour les achats et le linge sale"],
     ["v-cadenas", "Petit cadenas pour les bagages"],
-    ["v-especes", "Un peu d'argent liquide en yuans"]
+    ["c-surprises", "Les surprises du 23 novembre, si le voyage tombe ce jour-là"]
   ]}
 ];
 
