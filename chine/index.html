@@ -108,6 +108,20 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .pl-b input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .pl-si{color:var(--muted)}
 .rf{display:grid;gap:10px}
+.resas{display:grid;gap:0}
+.resas .lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.resa{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:4px}
+.resa:first-of-type{border-top:0}
+.resa-h{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;cursor:pointer}
+.resa-h input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
+.resa-h b{display:block;font-size:15px}
+.resa-q{display:block;font-size:13px;color:var(--muted)}
+.resa-h em{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--paper);color:var(--muted);white-space:nowrap}
+.resa.ok .resa-h em{background:transparent;color:var(--ok)}
+.resa.ok b{color:var(--muted);text-decoration:line-through}
+.resa.bientot .resa-h em{background:var(--gold-soft);color:var(--gold)}
+.resa.urgent .resa-h em{background:var(--red);color:var(--red-ink)}
+.resa-n{margin:0 0 0 30px;font-size:13px;color:var(--muted)}
 .fh{display:grid;gap:0}
 .fh-l{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
 .fh-l:first-child{border-top:0}
@@ -1638,6 +1652,83 @@ function hotelHtml(j) {
     '<button type="button" class="pl-b" data-fiche="' + j.sejour + '">Fiche</button></section>';
 }
 
+
+/* ---------- Le calendrier des réservations ----------
+   Vérifié (décembre 2026) : Cité interdite 7 jours avant à 20 h (heure de Pékin), sans billet le jour même ;
+   trains 15 jours avant ; terre cuite 5 à 7 jours avant selon les sources ; pandas jusqu'à 14 jours avant,
+   réservation obligatoire ; musée des sciences de Shanghai jusqu'à une semaine avant, sur WeChat. */
+const RESA_KEY = "chine-resas-v1" + SUF;
+const RESAS = [
+  { id: "tgv4", m: /^TGV Pékin-Ouest/, titre: "TGV Pékin → Xi'an", avant: 15, note: "Dans l'appli Railway 12306, avec les passeports. Après avoir choisi la date, l'appli affiche l'heure exacte d'ouverture et peut mettre un rappel." },
+  { id: "tgv7", m: /^TGV Xi'an-Nord/, titre: "TGV Xi'an → Chengdu", avant: 15, note: "Dans l'appli Railway 12306, avec les passeports." },
+  { id: "pandas", m: /^Les pandas dès/, titre: "La base des pandas", avant: 14, note: "Réservation en ligne obligatoire, sur le site officiel de la base, avec les passeports." },
+  { id: "tgv10", m: /^TGV Hongqiao/, titre: "TGV Shanghai → Tongxiang (Wuzhen)", avant: 15, note: "Dans l'appli Railway 12306, avec les passeports." },
+  { id: "cite", m: /^La Cité interdite/, titre: "La Cité interdite", avant: 7, h: "20:00", note: "Sur le site officiel du Palais (version anglaise), avec les passeports. Pas de billet le jour même, et les places partent vite : être prêts à l'heure pile." },
+  { id: "terre", m: /^L'armée de terre cuite/, titre: "L'armée de terre cuite", avant: 7, note: "Sur le site ou le compte WeChat officiel du musée, avec les passeports. Les sources disent 5 ou 7 jours avant : regarder dès 7 jours avant. Presque rien sur place." },
+  { id: "musee", m: /^Le musée des sciences/, titre: "Le musée des sciences de Shanghai", avant: 7, note: "Sur le compte WeChat officiel « Shanghai Science and Technology Museum », jusqu'à une semaine avant. Les créneaux populaires partent vite." }
+];
+function resasCalc() {
+  const fait = store.get(RESA_KEY, {}), t = DEP ? today() : null;
+  return RESAS.map((r) => {
+    let j = null, x = null;
+    JOURS.some((jj) => { const y = (jj.activites || []).find((z) => z && r.m.test(z.texte || "")); if (y) { j = jj; x = y; } return !!y; });
+    if (!j) return null;
+    const off = j.n - r.avant, billet = !!BILLETS[cleAct(j, x)];
+    const o = { r, j, x, off, done: !!fait[r.id] || billet, billet };
+    if (DEP) { o.ouvre = plus(DEP, off); o.dans = daysBetween(t, o.ouvre); o.passe = daysBetween(t, plus(DEP, j.n)) < 0; }
+    return o;
+  }).filter(Boolean).sort((a, b) => a.off - b.off || a.r.titre.localeCompare(b.r.titre));
+}
+function heuresResa(o) {
+  // 20 h à Pékin → heure en France ce jour-là (heure d'hiver ou d'été)
+  if (!o.r.h) return "";
+  const [hh, mm] = o.r.h.split(":").map(Number);
+  let fr = "";
+  if (o.ouvre) {
+    const inst = Date.UTC(o.ouvre.getFullYear(), o.ouvre.getMonth(), o.ouvre.getDate(), hh, mm) - 8 * 3600e3;
+    try { fr = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "numeric", minute: "2-digit" }).format(new Date(inst)).replace(":00", " h").replace(":", " h "); } catch (e) {}
+  }
+  return " à " + hh + " h heure de Chine" + (fr ? " (" + fr + " en France)" : "");
+}
+function quandResa(o) {
+  if (o.ouvre) return cap(fmtShort(o.ouvre)) + heuresResa(o);
+  const rel = o.off < 0 ? -o.off + " jours avant le départ" : o.off === 0 ? "Le jour du départ" : "Le jour " + o.off + " du voyage";
+  return rel + heuresResa(o) + " · pour le jour " + o.j.n;
+}
+function etatResa(o) {
+  if (o.done) return { c: "ok", t: o.billet ? "Billet enregistré" : "Réservé" };
+  if (o.dans == null) return { c: "", t: "" };
+  if (o.passe) return { c: "", t: "" };
+  if (o.dans > 1) return { c: "", t: "Dans " + o.dans + " jours" };
+  if (o.dans === 1) return { c: "bientot", t: "Demain" };
+  if (o.dans === 0) return { c: "urgent", t: "Aujourd'hui" };
+  return { c: "urgent", t: "Ouvert : à réserver" };
+}
+function resaLigne(o) {
+  const e = etatResa(o);
+  return '<div class="resa ' + e.c + '"><label class="resa-h"><input type="checkbox" data-resa="' + o.r.id + '"' + (o.done ? " checked" : "") + (o.billet ? " disabled" : "") + '><span><b>' + esc(o.r.titre) + "</b>" +
+    '<span class="resa-q">' + esc(quandResa(o)) + "</span></span>" + (e.t ? '<em>' + esc(e.t) + "</em>" : "") + "</label>" +
+    (o.done ? "" : '<p class="resa-n">' + esc(o.r.note) + "</p>") + "</div>";
+}
+function resasHtml(mode) {
+  // mode « avant » : toute la liste ; « pendant » : seulement ce qui est ouvert et pas encore réservé
+  let l = resasCalc();
+  // pendant le voyage : ce qui ouvre aujourd'hui ou demain (ou depuis hier), et ce qui n'est pas réservé pour les deux jours qui viennent
+  if (mode === "pendant") l = l.filter((o) => { if (o.done || o.passe || o.dans == null) return false; const v = daysBetween(today(), plus(DEP, o.j.n)); return (o.dans >= -1 && o.dans <= 1) || (v >= 1 && v <= 2); });
+  if (!l.length) return "";
+  const reste = l.filter((o) => !o.done).length;
+  return '<section class="card resas" id="resas"><div class="lab">' + (mode === "pendant" ? (l.length > 1 ? "Réservations à faire" : "Réservation à faire") : "Les réservations · " + (reste ? reste + " à faire" : "tout est réservé")) + "</div>" +
+    (mode !== "pendant" && !DEP ? '<p class="small muted" style="margin:0 0 4px">Les dates exactes s\'afficheront dès que la date du départ sera fixée.</p>' : "") +
+    l.map(resaLigne).join("") + "</section>";
+}
+app.addEventListener("change", (e) => {
+  const c = e.target.closest("input[data-resa]"); if (!c) return;
+  const f = store.get(RESA_KEY, {});
+  if (c.checked) f[c.dataset.resa] = 1; else delete f[c.dataset.resa];
+  store.set(RESA_KEY, f);
+  const box = $("#resas"); if (box) { const tmp = document.createElement("div"); tmp.innerHTML = resasHtml(phase().k === "pendant" ? "pendant" : "avant") || "<div></div>"; box.replaceWith(tmp.firstElementChild); }
+});
+
 /* ---------- Le récap du soir ----------
    À partir de 18 h pendant le voyage : la journée en photos, puis tout pour demain
    (heure du réveil, météo, billets, ce qu'il faut préparer). */
@@ -1775,6 +1866,7 @@ function rAccueil() {
     if (j && (j.activites || []).length) html += goHtml(j) + nxHtml(j);
     html += '<div id="wxA">' + alertesMeteoHtml(lireMeteo()) + "</div>";
     if (j) html += rienHtml(j);
+    html += resasHtml("pendant");
     const achH = j ? achatsHtml(j) : "", achUrg = achH.indexOf("ach urgent") > 0;
     if (achUrg) html += achH;
     const soir = maintenant().getHours() >= 18 && j;
@@ -1800,6 +1892,7 @@ function rAccueil() {
     else if (ph.k === "avant") hero = '<div class="kicker">Avant le départ</div><div class="big">' + ph.n + "</div><p>" + (ph.n === 1 ? "jour. On part demain !" : "jours") + '</p><p class="small" style="opacity:.85">Départ le ' + esc(fmtLong(DEP)) + "</p>";
     else hero = '<div class="kicker">De retour</div><div class="mid">Le voyage est fini</div><p>Tous nos souvenirs sont dans le journal.</p>';
     html += '<section class="card hero">' + hero + "</section>" + installHtml();
+    if (ph.k !== "apres") html += resasHtml("avant");
     if (ph.k === "apres") {
       html += '<button type="button" class="btn wide" data-act="album">Revoir nos photos</button>';
     }
