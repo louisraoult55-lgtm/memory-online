@@ -741,7 +741,7 @@ const VALISE = [
     ["d-esim", "Acheter une eSIM avec internet pour la Chine"],
     ["d-alipay", "Installer Alipay et y ajouter une carte bancaire"],
     ["d-didi", "Préparer Didi dans Alipay et l'essayer une fois en France"],
-    ["d-amap", "Installer Amap (高德地图) et l'ouvrir une fois : il sert aux boutons « Restaurants halal » et « Toilettes » de l'accueil"],
+    ["d-amap", "Installer Amap (高德地图) et l'ouvrir une fois : il sert aux boutons « Autour de nous » de l'accueil (halal, toilettes, pharmacie, hôpital)"],
     ["d-traduire", "Télécharger le chinois dans l'app Traduire d'Apple, pour l'utiliser hors ligne"],
     ["d-voix", "Installer la voix chinoise : Réglages, Accessibilité, Contenu énoncé, Voix, Chinois"],
     ["d-trains", "Réserver les trains à grande vitesse entre les villes"],
@@ -1962,18 +1962,23 @@ app.addEventListener("change", (e) => {
 
 /* ---------- Autour de nous : restaurants halal et toilettes ----------
    Vérifié : dans Amap, chercher 清真餐厅 montre les restaurants halal autour de soi,
-   et 公厕 les toilettes publiques (conseil du site officiel de Shanghai).
+   et 公厕 les toilettes publiques (conseil du site officiel de Shanghai) ; 药店 (pharmacie) et 医院 (hôpital)
+   sont les mots conseillés par un guide d'Amap pour étrangers.
    Le bouton copie le mot et ouvre Amap sur notre position (iosamap://myLocation, lien officiel d'Amap). */
 const PHRASE_WC = (CATS.flatMap((c) => c.items || [])).find((p) => p && p.zh === "洗手间在哪里？");
 function nearHtml() {
   return '<section class="card near" id="near"><div class="near-h"><b>Autour de nous</b><span class="small muted">avec Amap</span></div>' +
     '<div class="near-b"><button type="button" class="near-btn" data-near="清真餐厅" data-nom="Restaurants halal"><span class="zh" lang="zh-CN">清真</span><b>Restaurants halal</b></button>' +
-    '<button type="button" class="near-btn" data-near="公厕" data-nom="Toilettes"><span class="zh" lang="zh-CN">公厕</span><b>Toilettes</b></button></div>' +
+    '<button type="button" class="near-btn" data-near="公厕" data-nom="Toilettes"><span class="zh" lang="zh-CN">公厕</span><b>Toilettes</b></button>' +
+    '<button type="button" class="near-btn" data-near="药店" data-nom="Pharmacie"><span class="zh" lang="zh-CN">药店</span><b>Pharmacie</b></button>' +
+    '<button type="button" class="near-btn" data-near="医院" data-nom="Hôpital"><span class="zh" lang="zh-CN">医院</span><b>Hôpital</b></button></div>' +
     '<p class="msg" id="nearMsg">Ouvre Amap sur votre position et copie le mot à chercher : touchez la barre de recherche, puis « Coller ».</p></section>';
 }
 app.addEventListener("click", async (e) => {
   const a = e.target.closest("[data-ask-wc]");
   if (a && PHRASE_WC) { cartePhrase(PHRASE_WC); return; }
+  const ac = e.target.closest("[data-ask-cat]");
+  if (ac) { aller("phrases"); phrCat = ac.dataset.askCat; rPhrases(); window.scrollTo(0, 0); return; }
   const b = e.target.closest("[data-near]");
   if (!b) return;
   const mot = b.dataset.near, msg = $("#nearMsg");
@@ -1982,7 +1987,9 @@ app.addEventListener("click", async (e) => {
     msg.className = "msg ok";
     msg.innerHTML = (ok ? "« " + esc(mot) + " » est copié. Dans Amap, touchez la recherche puis « Coller »." : "Dans Amap, tapez dans la recherche : " + esc(mot)) +
       (navigator.onLine === false ? '<br><span style="color:var(--gold)">Sans internet, Amap ne pourra pas chercher.</span>' : "") +
-      (mot === "公厕" && PHRASE_WC ? '<br><button type="button" class="ask" data-ask-wc>Ou le demander à quelqu\'un en chinois</button>' : "");
+      (mot === "公厕" && PHRASE_WC ? '<br><button type="button" class="ask" data-ask-wc>Ou le demander à quelqu\'un en chinois</button>' : "") +
+      (mot === "药店" ? '<br><button type="button" class="ask" data-ask-cat="sante">Les phrases à montrer au pharmacien</button>' : "") +
+      (mot === "医院" ? '<br><button type="button" class="ask" data-ask-cat="urgences">Numéros d\'urgence et phrases à montrer</button>' : "");
   }
   let parti = false;
   const vu = () => { if (document.hidden) parti = true; };
