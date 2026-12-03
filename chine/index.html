@@ -247,6 +247,12 @@ textarea.inp{min-height:90px;resize:vertical}
 .trash .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .prot{font-size:13px;color:var(--muted);margin:0 2px}
 .cat.prog{border-color:var(--red)}
+.off-pill{display:none;margin-left:auto;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold);white-space:nowrap}
+body.horsligne .off-pill{display:inline-block}
+.off-note{display:none;margin:0;font-size:13px;color:var(--gold)}
+body.horsligne .off-note{display:block}
+body.horsligne .pl-b[href^="https://maps.apple.com"],body.horsligne .pl-b[data-copy]{background:var(--surface);color:var(--muted);border-color:var(--line)}
+body.horsligne .pl-b[data-montrer]{background:var(--red);color:var(--red-ink);border-color:var(--red)}
 .ph-t{font-size:14px;font-weight:600;line-height:1.35;margin:16px 2px 6px;color:var(--ink)}
 .ph-t .h{color:var(--red);font-variant-numeric:tabular-nums;font-weight:700}
 .band{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--hero);color:var(--hero-ink);border:0;padding:14px 16px}
@@ -281,7 +287,7 @@ details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><h1 id="titre">Notre voyage</h1><span class="seal" aria-hidden="true">中国</span></div></header>
+<header class="top"><div class="top-in"><h1 id="titre">Notre voyage</h1><span class="seal" aria-hidden="true">中国</span><span class="off-pill" id="offPill" role="status">Sans internet</span></div></header>
 <main id="app" aria-live="polite"></main>
 <nav class="tabs" aria-label="Menu"><div class="tabs-in">
   <button type="button" data-tab="accueil"><span class="zh" aria-hidden="true">家</span><span class="lb">Accueil</span></button>
@@ -996,7 +1002,7 @@ function actionsHtml(j, x, court) {
   if (l) h += '<a class="pl-b' + (court ? "" : " main") + '" href="' + esc(mapsUrl(l)) + '" target="_blank" rel="noopener">Y aller</a>' +
     (court ? "" : '<button type="button" class="pl-b" data-copy="' + esc(l.zh) + '">Copier pour Didi</button><button type="button" class="pl-b" data-montrer="' + esc(k) + '">Montrer</button>');
   if (bil) h += '<button type="button" class="pl-b' + (l ? "" : " main") + '" data-voir="' + esc(k) + '">Voir le billet</button>';
-  return h ? '<div class="pl-btns">' + h + "</div>" : "";
+  return h ? '<div class="pl-btns">' + h + "</div>" + (l && !court ? '<p class="off-note">Sans internet, Plans et Didi ne marchent pas : utilise « Montrer ».</p>' : "") : "";
 }
 function nxHtml(j) {
   const { cur, next, t } = maintenantEnsuite(j);
@@ -1080,6 +1086,10 @@ function rAccueil() {
   majStatut();
 }
 app.addEventListener("click", (e) => { if (e.target.closest('[data-act2="hotel"]') && hotelCourant()) carteHotel(); });
+function majConnexion() { document.body.classList.toggle("horsligne", navigator.onLine === false); }
+window.addEventListener("online", majConnexion);
+window.addEventListener("offline", majConnexion);
+majConnexion();
 function installHtml() {
   const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   if (standalone || store.get("chine-install-vu", false)) return "";
@@ -1204,7 +1214,8 @@ function actsHtml(j) {
     if (lieu) pnl += '<div class="pl-sec"><div class="pl-t">Y aller</div><div class="pl-zh" lang="zh-CN">' + esc(lieu.zh) + '</div><div class="pl-btns">' +
       '<a class="pl-b main" href="' + esc(mapsUrl(lieu)) + '" target="_blank" rel="noopener">Itinéraire dans Plans</a>' +
       '<button type="button" class="pl-b" data-copy="' + esc(lieu.zh) + '">Copier pour Didi</button>' +
-      '<button type="button" class="pl-b" data-montrer="' + esc(k) + '">Montrer au chauffeur</button></div></div>';
+      '<button type="button" class="pl-b" data-montrer="' + esc(k) + '">Montrer au chauffeur</button></div>' +
+      '<p class="off-note">Sans internet, Plans et Didi ne marchent pas : utilise « Montrer au chauffeur ».</p></div>';
     const phs = phrasesAct(x);
     if (phs.length) pnl += '<div class="pl-sec"><div class="pl-t">Phrases à montrer</div><div class="list">' +
       phs.map((ph, pi) => '<button type="button" class="row" data-phr="' + esc(k) + "#" + pi + '"><span class="fr">' + esc(ph.fr) + '<span class="zh" lang="zh-CN">' + esc(ph.zh) + '</span></span><span class="go" aria-hidden="true">›</span></button>').join("") + "</div></div>";
