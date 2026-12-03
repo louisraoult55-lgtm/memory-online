@@ -367,6 +367,50 @@ details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3
 .map-foot{margin:0;padding:10px 14px 12px;font-size:13px;color:var(--muted);background:var(--surface);border-top:1px solid var(--line)}
 .c-grp{display:grid;gap:8px}
 .c-grp + .c-grp{margin-top:12px}
+
+/* tri du soir */
+.tri{position:fixed;inset:0;z-index:31;background:#111;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.tri[hidden]{display:none}
+.tri-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tri-top b{font-size:15px}
+.tri-top span{font-size:13px;color:#bbb;display:block}
+.tri button{font:inherit;cursor:pointer}
+.tri-x{background:#333;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
+.tri-zone{position:relative;min-height:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.tri-card{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+.tri-card.anim{transition:transform .22s ease-out,opacity .22s ease-out}
+.tri-card img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;display:block;pointer-events:none;-webkit-user-drag:none}
+.tri-tag{position:absolute;top:16px;padding:6px 12px;border-radius:10px;font-weight:800;font-size:22px;border:3px solid;opacity:0;background:rgba(0,0,0,.35);pointer-events:none}
+.tri-tag.k{left:16px;color:#7BD6A8;border-color:#7BD6A8;transform:rotate(-10deg)}
+.tri-tag.s{right:16px;color:#FF9A90;border-color:#FF9A90;transform:rotate(10deg)}
+.tri-bas{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.tri-b{border:0;border-radius:14px;min-height:56px;font-weight:800;font-size:17px;padding:10px}
+.tri-b.s{background:#4A1F1B;color:#FFB0A8}
+.tri-b.k{background:#1C4630;color:#9BE6BF}
+.tri-b.u{background:#2A2A2A;color:#ddd;min-height:48px;padding:10px 14px;font-size:15px}
+.tri-b.v{background:#B3261E;color:#fff;grid-column:1/-1}
+.tri-b:disabled{opacity:.3}
+.tri-b:focus-visible,.tri-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tri-grp{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.tri-grp p{margin:0;font-size:15px;text-align:center}
+.tri-big{min-height:0;display:grid;place-items:center;position:relative}
+.tri-big img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;display:block}
+.tri-big .etat{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:99px;font-weight:800;font-size:14px;white-space:nowrap}
+.tri-big .etat.k{background:#1C4630;color:#9BE6BF}
+.tri-big .etat.s{background:#4A1F1B;color:#FFB0A8}
+.tri-th{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
+.tri-th button{position:relative;flex:none;width:72px;height:72px;padding:0;border:3px solid transparent;border-radius:12px;background:#222;overflow:hidden}
+.tri-th button.f{border-color:#fff}
+.tri-th img{width:100%;height:100%;object-fit:cover;display:block}
+.tri-th button.off img{opacity:.35}
+.tri-th i{position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:13px;font-weight:800;line-height:22px;text-align:center}
+.tri-th button.on i{background:#2E9E64;color:#fff}
+.tri-th button.off i{background:#B3261E;color:#fff}
+.tri-fin{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:0 10px}
+.tri-fin h2{margin:0;font-family:var(--serif);font-size:30px;font-weight:600}
+.tri-fin p{margin:0;color:#ccc;max-width:32ch}
+.tri-fin .btn{min-width:240px}
+.tri-fin .btn.alt{color:#fff;border-color:#444}
 </style>
 </head>
 <body>
@@ -387,6 +431,11 @@ details.jour>summary:focus-visible{outline:2px solid var(--red);outline-offset:3
   </div>
 </div>
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Mode test"><div class="sheet-in" id="sheetIn"></div></div>
+<div id="tri" class="tri" hidden role="dialog" aria-modal="true" aria-label="Tri des photos">
+  <div class="tri-top"><div><b id="triTitre">Tri du soir</b><span id="triInfo"></span></div><button type="button" class="tri-x" id="triFin">Terminer</button></div>
+  <div class="tri-zone" id="triZone"></div>
+  <div class="tri-bas" id="triBas"></div>
+</div>
 <div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <div class="v-top"><span id="vInfo"></span><span class="v-acts"><button type="button" id="vDel" hidden>Corbeille</button><button type="button" id="vClose">Fermer</button></span></div>
   <div class="v-img"><img id="vImg" alt=""></div>
@@ -1212,7 +1261,7 @@ function nxHtml(j) {
 }
 function majNx() {
   // met à jour « Il faut partir » et « Maintenant / Ensuite » chaque minute, sans toucher au reste de l'écran
-  if (onglet !== "accueil" || !carte.hidden || !viewer.hidden) return;
+  if (onglet !== "accueil" || !carte.hidden || !viewer.hidden || !tri.hidden) return;
   const j = jourDu(isoOf(today()));
   if (!j) return;
   const g = $("#goA");
@@ -1435,7 +1484,7 @@ function recapHtml(j) {
   const etat = lireSoir()[isoOf(today())] || {};
   let h = '<section class="card recap" id="recap"><p class="sous">Le récap du soir</p>' +
     '<div><h2>Aujourd\'hui</h2><div id="recapPh" class="small muted">Photos du jour…</div>' +
-    '<div class="pl-btns" style="margin-top:8px"><button type="button" class="pl-b" data-act="souvenir">Écrire le souvenir du jour</button><button type="button" class="pl-b" data-act="album">Voir l\'album</button></div></div>';
+    '<div class="pl-btns" id="recapBtns" style="margin-top:8px"><button type="button" class="pl-b" data-act="souvenir">Écrire le souvenir du jour</button><button type="button" class="pl-b" data-act="album">Voir l\'album</button></div></div>';
   if (jd && (jd.activites || []).length) {
     const r = reveilPour(jd), c = lireMeteo(), m = c && c.d && jd.date && c.d[jd.date];
     h += '<hr><div><h2>Demain · Jour ' + jd.n + " · " + esc(jd.ville || "") + "</h2>" +
@@ -1456,12 +1505,14 @@ async function remplirRecapPhotos() {
   await dbReady;
   if (!DB.db) { box.textContent = ""; return; }
   const iso = isoOf(today());
-  let blobs = [];
+  let blobs = [], aTrier = 0;
   try {
-    (await DB.all("photos")).filter((x) => vis(x) && !x.supprime && x.date === iso).forEach((x) => blobs.push(x.blob));
+    (await DB.all("photos")).filter((x) => vis(x) && !x.supprime && x.date === iso).forEach((x) => { blobs.push(x.blob); if (!x.vu) aTrier++; });
     (await DB.all()).filter((x) => vis(x) && !x.supprime && x.date === iso).forEach((x) => (x.photos || []).forEach((b) => b && blobs.push(b)));
   } catch (e) {}
   if (!$("#recapPh")) return;
+  const rb = $("#recapBtns");
+  if (rb && aTrier && !rb.querySelector("[data-tri]")) rb.insertAdjacentHTML("afterbegin", '<button type="button" class="pl-b main" data-tri="' + iso + '">Trier les photos (' + aTrier + ")</button>");
   box.innerHTML = blobs.length ? '<p class="small" style="margin:0 0 6px">' + blobs.length + (blobs.length > 1 ? " photos" : " photo") + " aujourd'hui</p>" + '<div class="strip">' + blobs.slice(-4).map((b) => '<img alt="" src="' + urlDe(b) + '">').join("") + "</div>" : '<p class="small muted" style="margin:0">Pas encore de photo aujourd\'hui.</p>';
 }
 app.addEventListener("change", (e) => {
@@ -1957,8 +2008,10 @@ function albumHtml(all, flat, rapides, groupsOut) {
   if (!flat.length) {
     return '<section class="card empty"><div class="zh" lang="zh-CN">相册</div><h2>Aucune photo pour l\'instant</h2><p class="muted">Les photos prises avec le bouton « Prendre une photo » et celles du journal se rangent ici, jour par jour.</p></section>';
   }
+  const nt = {}; (rapides || []).forEach((r) => { if (!r.vu) nt[r.date] = (nt[r.date] || 0) + 1; });
   return '<p class="muted small" style="margin:0 2px">' + flat.length + (flat.length === 1 ? " photo" : " photos") + "</p>" +
-    groups.map((g, gi) => '<section class="card"><div class="alb-h"><b>' + esc(g.titre) + '</b><span class="muted small">' + g.items.length + '</span></div><div class="album">' +
+    groups.map((g, gi) => '<section class="card"><div class="alb-h"><b>' + esc(g.titre) + '</b><span class="muted small">' + g.items.length + "</span></div>" +
+      (nt[g.date] ? '<button type="button" class="btn wide" data-tri="' + g.date + '" style="margin:8px 0 10px">Trier ces photos (' + nt[g.date] + " pas encore triées)</button>" : "") + '<div class="album">' +
       g.items.map((it) => '<button type="button" data-ph="' + it.i + '" aria-label="Voir la photo ' + (it.i + 1) + '"><img alt="" loading="lazy" src="' + it.url + '"></button>').join("") + "</div>" +
       '<div style="margin-top:10px"><button type="button" class="btn ghost" data-galerie="' + gi + '">Enregistrer ces photos dans Photos</button></div></section>').join("");
 }
@@ -2075,6 +2128,201 @@ function rCarte(souvenirs, photos) {
   }));
   app.querySelectorAll("[data-cph]").forEach((b) => b.addEventListener("click", () => ouvrirViewer(flat, +b.dataset.cph)));
 }
+
+
+/* ---------- Le tri du soir ----------
+   Les photos du jour, une par une : glisser à droite pour garder, à gauche pour supprimer.
+   Les photos presque identiques prises à la suite sont montrées ensemble ; la plus nette est déjà choisie.
+   Supprimer met à la corbeille (rien n'est perdu), et chaque geste peut être annulé. */
+const tri = $("#tri"), triZone = $("#triZone"), triBas = $("#triBas");
+const SIG_KEY = "chine-tri-sig-v1";
+let T = null;
+function petiteImage(blob, w, h) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => { try { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; URL.revokeObjectURL(u); res(d); } catch (e) { URL.revokeObjectURL(u); rej(e); } };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("illisible")); };
+    img.src = u;
+  });
+}
+const gris = (d, i) => d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+async function signature(rec, cache) {
+  if (cache[rec.id]) return cache[rec.id];
+  let s = { h: "", n: 0 };
+  try {
+    const a = await petiteImage(rec.blob, 9, 8);            // empreinte : 64 comparaisons de luminosité
+    let bits = "";
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += gris(a, y * 9 + x) > gris(a, y * 9 + x + 1) ? "1" : "0";
+    const b = await petiteImage(rec.blob, 96, 96);          // netteté : variance du laplacien
+    const g = new Float32Array(96 * 96); for (let i = 0; i < g.length; i++) g[i] = gris(b, i);
+    let m = 0, m2 = 0, k = 0;
+    for (let y = 1; y < 95; y++) for (let x = 1; x < 95; x++) { const i = y * 96 + x, l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - 96] - g[i + 96]; m += l; m2 += l * l; k++; }
+    s = { h: bits, n: Math.round(m2 / k - (m / k) * (m / k)) };
+  } catch (e) {}
+  cache[rec.id] = s;
+  return s;
+}
+const ecart = (a, b) => { if (!a || !b || a.length !== b.length) return 99; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+async function ouvrirTri(iso) {
+  await dbReady;
+  if (!DB.db) return;
+  let list = [];
+  try { list = (await DB.all("photos")).filter((x) => vis(x) && !x.supprime && !x.vu && x.date === iso).sort((a, b) => (a.maj || 0) - (b.maj || 0)); } catch (e) {}
+  if (!list.length) return;
+  T = { iso, cartes: [], i: 0, hist: [], etat: {}, recs: {}, urls: [] };
+  list.forEach((r) => { T.recs[r.id] = r; });
+  tri.hidden = false; document.body.style.overflow = "hidden";
+  $("#triTitre").textContent = "Tri du soir · " + titreJour(iso);
+  triBas.innerHTML = "";
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem(SIG_KEY)) || {}; } catch (e) {}
+  const sig = {};
+  for (let k = 0; k < list.length; k++) {
+    $("#triInfo").textContent = "Préparation… " + (k + 1) + " / " + list.length;
+    triZone.innerHTML = '<div class="tri-fin"><p>On regroupe les photos presque pareilles…</p></div>';
+    sig[list[k].id] = await signature(list[k], cache);
+    if (tri.hidden) return;
+  }
+  try { const garder = {}; Object.keys(cache).slice(-3000).forEach((k) => { garder[k] = cache[k]; }); localStorage.setItem(SIG_KEY, JSON.stringify(garder)); } catch (e) {}
+  // regroupe les photos prises à moins de 2 min d'écart et presque identiques
+  let g = [list[0]];
+  for (let k = 1; k < list.length; k++) {
+    const a = list[k - 1], b = list[k];
+    if ((b.maj || 0) - (a.maj || 0) <= 120000 && ecart(sig[a.id].h, sig[b.id].h) <= 12) g.push(b);
+    else { T.cartes.push(g); g = [b]; }
+  }
+  T.cartes.push(g);
+  T.cartes = T.cartes.map((ids) => {
+    if (ids.length === 1) return { ids: [ids[0].id] };
+    let best = ids[0]; ids.forEach((r) => { if (sig[r.id].n > sig[best.id].n) best = r; });
+    return { ids: ids.map((r) => r.id), garde: new Set([best.id]), focus: best.id };
+  });
+  carteTri();
+}
+function libTri() { (T && T.urls || []).forEach((u) => URL.revokeObjectURL(u)); if (T) T.urls = []; }
+function urlTri(id) { const u = URL.createObjectURL(T.recs[id].blob); T.urls.push(u); return u; }
+function compteTri() {
+  let k = 0, s = 0; Object.values(T.etat).forEach((v) => { if (v === "k") k++; else s++; });
+  return { k, s, reste: T.cartes.slice(T.i).reduce((n, c) => n + c.ids.length, 0) };
+}
+function infoTri() {
+  const c = compteTri();
+  $("#triInfo").textContent = c.reste ? c.reste + (c.reste > 1 ? " photos à trier" : " photo à trier") + " · " + c.k + " gardée" + (c.k > 1 ? "s" : "") + " · " + c.s + " supprimée" + (c.s > 1 ? "s" : "") : "Terminé";
+}
+function carteTri() {
+  libTri();
+  infoTri();
+  const c = T.cartes[T.i];
+  if (!c) return finTri();
+  const undo = '<button type="button" class="tri-b u" id="triUndo"' + (T.hist.length ? "" : " disabled") + ">Annuler</button>";
+  if (c.ids.length === 1) {
+    triZone.innerHTML = '<div class="tri-card" id="triCard"><img alt="" src="' + urlTri(c.ids[0]) + '"><span class="tri-tag k">GARDER</span><span class="tri-tag s">SUPPRIMER</span></div>';
+    triBas.innerHTML = '<button type="button" class="tri-b s" id="triS">Supprimer</button>' + undo + '<button type="button" class="tri-b k" id="triK">Garder</button>';
+    $("#triS").addEventListener("click", () => decider(false));
+    $("#triK").addEventListener("click", () => decider(true));
+    glisser($("#triCard"));
+  } else {
+    const f = c.focus, on = c.garde.has(f);
+    triZone.innerHTML = '<div class="tri-grp"><p>' + c.ids.length + " photos presque pareilles. Touchez une photo pour la voir, puis choisissez celles à garder.</p>" +
+      '<div class="tri-big"><img alt="" src="' + urlTri(f) + '"><span class="etat ' + (on ? "k" : "s") + '">' + (on ? "Gardée" : "Supprimée") + "</span></div>" +
+      '<div class="tri-th">' + c.ids.map((id, n) => '<button type="button" data-tf="' + id + '" class="' + (id === f ? "f " : "") + (c.garde.has(id) ? "on" : "off") + '" aria-label="Photo ' + (n + 1) + (c.garde.has(id) ? ", gardée" : ", supprimée") + '"><img alt="" src="' + urlTri(id) + '"><i>' + (c.garde.has(id) ? "✓" : "✕") + "</i></button>").join("") + "</div></div>";
+    const nk = c.garde.size, ns = c.ids.length - nk;
+    triBas.innerHTML = '<button type="button" class="tri-b ' + (on ? "s" : "k") + '" id="triT">' + (on ? "Supprimer celle-ci" : "Garder celle-ci") + "</button>" + undo +
+      '<button type="button" class="tri-b k" id="triAll">' + (nk === c.ids.length ? "Tout supprimer sauf 1" : "Tout garder") + "</button>" +
+      '<button type="button" class="tri-b v" id="triV">Valider : ' + (nk ? "garder " + nk : "") + (nk && ns ? ", " : "") + (ns ? "supprimer " + ns : "") + "</button>";
+    triZone.querySelectorAll("[data-tf]").forEach((b) => b.addEventListener("click", () => { c.focus = b.dataset.tf; carteTri(); }));
+    $("#triT").addEventListener("click", () => { if (c.garde.has(f)) c.garde.delete(f); else c.garde.add(f); carteTri(); });
+    $("#triAll").addEventListener("click", () => { if (c.garde.size === c.ids.length) { c.garde = new Set([c.focus]); } else c.garde = new Set(c.ids); carteTri(); });
+    $("#triV").addEventListener("click", () => appliquer(c.ids.map((id) => [id, c.garde.has(id)])));
+  }
+  const u = $("#triUndo"); if (u) u.addEventListener("click", annulerTri);
+}
+async function appliquer(choix) {
+  // choix : [[id, garder], …] ; enregistré tout de suite, pour ne rien perdre si on ferme
+  const avant = choix.map(([id]) => ({ id, vu: T.recs[id].vu, supprime: T.recs[id].supprime }));
+  for (const [id, k] of choix) {
+    const r = T.recs[id];
+    if (k) { r.vu = 1; delete r.supprime; } else { r.supprime = Date.now(); delete r.vu; }
+    T.etat[id] = k ? "k" : "s";
+    try { await DB.put(r, "photos"); } catch (e) {}
+  }
+  T.hist.push({ i: T.i, avant });
+  T.i++;
+  carteTri();
+}
+async function annulerTri() {
+  const h = T.hist.pop(); if (!h) return;
+  for (const a of h.avant) {
+    const r = T.recs[a.id];
+    if (a.vu) r.vu = a.vu; else delete r.vu;
+    if (a.supprime) r.supprime = a.supprime; else delete r.supprime;
+    delete T.etat[a.id];
+    try { await DB.put(r, "photos"); } catch (e) {}
+  }
+  T.i = h.i;
+  carteTri();
+}
+function decider(k) {
+  const card = $("#triCard"), c = T.cartes[T.i];
+  if (!card || !c || T.occupe) return;
+  T.occupe = true;
+  card.classList.add("anim");
+  card.style.transform = "translateX(" + (k ? 130 : -130) + "%) rotate(" + (k ? 14 : -14) + "deg)";
+  card.style.opacity = "0";
+  setTimeout(() => { T.occupe = false; appliquer([[c.ids[0], k]]); }, 200);
+}
+function glisser(card) {
+  let x0 = null, dx = 0, id = null;
+  const tags = [card.querySelector(".tri-tag.k"), card.querySelector(".tri-tag.s")];
+  card.addEventListener("pointerdown", (e) => { x0 = e.clientX; dx = 0; id = e.pointerId; card.classList.remove("anim"); try { card.setPointerCapture(id); } catch (er) {} });
+  card.addEventListener("pointermove", (e) => {
+    if (x0 == null || e.pointerId !== id) return;
+    dx = e.clientX - x0;
+    card.style.transform = "translateX(" + dx + "px) rotate(" + dx / 22 + "deg)";
+    tags[0].style.opacity = Math.max(0, Math.min(1, dx / 90)); tags[1].style.opacity = Math.max(0, Math.min(1, -dx / 90));
+  });
+  const fin = () => {
+    if (x0 == null) return;
+    x0 = null;
+    if (dx > 80) decider(true);
+    else if (dx < -80) decider(false);
+    else { card.classList.add("anim"); card.style.transform = ""; tags.forEach((t) => { t.style.opacity = 0; }); }
+  };
+  card.addEventListener("pointerup", fin);
+  card.addEventListener("pointercancel", fin);
+}
+function finTri() {
+  const c = compteTri(), sup = Object.keys(T.etat).filter((id) => T.etat[id] === "s");
+  $("#triInfo").textContent = "";
+  triBas.innerHTML = "";
+  triZone.innerHTML = '<div class="tri-fin"><h2>C\'est trié !</h2><p>' + c.k + " photo" + (c.k > 1 ? "s gardées" : " gardée") + " · " + c.s + " à la corbeille</p>" +
+    (sup.length ? '<p class="small">Les photos supprimées restent dans la corbeille, en bas de l\'album, au cas où. Pour libérer de la place sur le téléphone, vous pouvez les effacer pour de bon.</p><button type="button" class="btn alt" id="triPurge">Effacer pour toujours ces ' + sup.length + " photos</button>" : "") +
+    '<button type="button" class="btn" id="triOk">Fermer</button>' + (T.hist.length ? '<button type="button" class="btn ghost" id="triUndo2" style="color:#ddd">Annuler le dernier choix</button>' : "") + "</div>";
+  $("#triOk").addEventListener("click", fermerTri);
+  const u2 = $("#triUndo2"); if (u2) u2.addEventListener("click", annulerTri);
+  const pg = $("#triPurge");
+  if (pg) pg.addEventListener("click", async () => {
+    if (pg.dataset.sur !== "1") { pg.dataset.sur = "1"; pg.textContent = "Confirmer : effacer pour toujours"; return; }
+    for (const id of sup) { try { await DB.del(id, "photos"); } catch (e) {} delete T.etat[id]; }
+    T.hist = [];
+    pg.remove();
+    triZone.querySelector(".tri-fin p.small").textContent = sup.length + (sup.length > 1 ? " photos effacées" : " photo effacée") + " pour toujours.";
+    const u3 = $("#triUndo2"); if (u3) u3.remove();
+  });
+  $("#triOk").focus();
+}
+function fermerTri() {
+  libTri(); T = null;
+  tri.hidden = true; document.body.style.overflow = "";
+  triZone.innerHTML = ""; triBas.innerHTML = "";
+  render();
+}
+$("#triFin").addEventListener("click", () => { if (!T) return fermerTri(); if (T.cartes.length && T.i < T.cartes.length && Object.keys(T.etat).length) finTri(); else if (!Object.keys(T.etat).length) fermerTri(); else finTri(); });
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-tri]"); if (b && tri.hidden) ouvrirTri(b.dataset.tri); });
+document.addEventListener("keydown", (e) => {
+  if (tri.hidden || !T) return;
+  const c = T.cartes[T.i];
+  if (c && c.ids.length === 1) { if (e.key === "ArrowRight") decider(true); else if (e.key === "ArrowLeft") decider(false); }
+});
 
 /* ---------- Visionneuse de photos ---------- */
 const viewer = $("#viewer");
