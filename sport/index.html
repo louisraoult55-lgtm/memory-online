@@ -948,11 +948,11 @@ function sessionSeconds(sess){
 function stepOf(e){return e.u==='reps'?(e.r[1]-e.r[0]>=8?2:1):5;}
 function applyFeedback(id,fb,slot){
  const e=EXI[id];if(!e||e.cat==='echauffement'||e.cat==='etirement'||e.cat==='cardio')return null;
- const p=S.prog[id]||(S.prog[id]={t:target(e),hist:[]});p.hist=(p.hist||[]).concat({d:todayKey(),fb}).slice(-12);
+ const p=S.prog[id]||(S.prog[id]={t:target(e),t0:target(e),hist:[]});if(p.t0==null)p.t0=p.hist&&p.hist.length?null:p.t;p.hist=(p.hist||[]).concat({d:todayKey(),fb}).slice(-12);
  const max=e.u==='reps'?e.r[1]:e.s[1],min=e.u==='reps'?e.r[0]:e.s[0],st=stepOf(e);let msg=null;
  if(fb==='facile'){
   if(p.t+st<=max){p.t+=st;msg=`${e.n} : on passe à ${targetTxt(e,p.t)}.`;}
-  else if(e.harder&&EXI[e.harder]&&okEx(EXI[e.harder])&&slot){const h=EXI[e.harder];S.chosen[slot]=h.id;S.prog[h.id]=S.prog[h.id]||{t:h.u==='reps'?h.r[0]:h.s[0],hist:[]};msg=`Nouveau niveau débloqué : ${h.n} !`;}
+  else if(e.harder&&EXI[e.harder]&&okEx(EXI[e.harder])&&slot){const h=EXI[e.harder];S.chosen[slot]=h.id;S.prog[h.id]=S.prog[h.id]||{t:h.u==='reps'?h.r[0]:h.s[0],t0:h.u==='reps'?h.r[0]:h.s[0],hist:[]};msg=`Nouveau niveau débloqué : ${h.n} !`;}
   else{p.t=max;}
  }else if(fb==='dur'){
   if(p.t-st>=min){p.t-=st;msg=`${e.n} : on redescend à ${targetTxt(e,p.t)}.`;}
@@ -1263,7 +1263,7 @@ function finishSession(complete,partial){
  const secs=Math.round((Date.now()-PL.start)/1000);const sess=PL.sess;const doneIds=Object.keys(PL.doneMain);
  const ov=el('pl');if(ov)ov.remove();
  if(!complete&&!partial){PL=null;document.body.style.overflow='';toast('Séance arrêtée. Pas grave, on se retrouve la prochaine fois.');render();return;}
- const rec={id:'s'+Date.now(),date:todayKey(),kind:sess.kind,secs,rounds:sess.rounds,items:sess.main.map(m=>({id:m.id,slot:m.slot,n:PL.doneMain[m.id]||0})),done:true,complete:!!complete};
+ const rec={id:'s'+Date.now(),date:todayKey(),kind:sess.kind,secs,rounds:sess.rounds,items:sess.main.map(m=>({id:m.id,slot:m.slot,n:PL.doneMain[m.id]||0,t:S.prog[m.id]?S.prog[m.id].t:(EXI[m.id]?target(EXI[m.id]):null)})),done:true,complete:!!complete};
  PL=null;if(!S.startDate)S.startDate=todayKey();S.sessions.push(rec);save();if(complete){ding();say(msg('bravo'));}
  const fbList=sess.kind==='doux'?[]:rec.items.filter(x=>x.n>0&&EXI[x.id].cat!=='cardio');
  let html=`<div class="grab"></div><div class="fin">${canImg('bravo','can-big')}<h2 style="font-size:28px">${complete?'Séance terminée !':'Bien joué quand même !'}</h2><p class="hint" style="margin:4px 0 0">${esc(msg('fait'))}</p>
@@ -1277,8 +1277,7 @@ function finishSession(complete,partial){
    const msgs=[];rec.fb={};
    s.querySelectorAll('.fbrow').forEach(r=>{const v=(r.querySelector('.chip.on')||{}).dataset;const fb=v?v.v:'ok';rec.fb[r.dataset.id]=fb;const m=applyFeedback(r.dataset.id,fb,r.dataset.slot);if(m)msgs.push(m);});
    save();closeSheet();render();
-   if(msgs.length)setTimeout(()=>openSheet(`<div class="grab"></div><div class="cannelle">${canImg('fier')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b>J’ai adapté ta prochaine séance !</div></div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div><button class="btn" onclick="closeSheet()">Super</button>`),250);
-   else toast('Séance enregistrée ✓');
+   setTimeout(()=>miraReport(rec,msgs),250);
   };
  });
  if(complete)confetti();
@@ -2058,6 +2057,47 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='focus'){e.stopPropagation();const g=b.dataset.g;S.focus={g,until:addDays(todayKey(),27),from:todayKey()};save();
   b.outerHTML=`<span class="pill ok">✓ Renforcé jusqu’au ${fmtShort(S.focus.until)}</span>`;toast('Mira donne plus de place à ce point faible pendant 4 semaines');}
  else if(a==='unfocus'){e.stopPropagation();S.focus=null;save();render();toast('Programme normal');}},true);
+
+/* =====================================================================
+   LE COMPTE RENDU DE MIRA, à la fin de chaque séance
+   Court, encourageant et vrai : chaque phrase s'appuie sur ses chiffres
+   (répétitions gagnées depuis le début, travail total comparé à sa première
+   séance du même type, régularité de la semaine). Une seule note scientifique,
+   avec sa source. S'il n'y a pas encore assez de séances, Mira le dit.
+   ===================================================================== */
+const repsOf=s=>(s.items||[]).reduce((a,it)=>{const e=EXI[it.id];return a+(e&&e.u==='reps'&&it.t?it.n*it.t:0);},0);
+function miraReport(rec,msgs){
+ const P=esc((S.profile&&S.profile.prenom)||''),all=S.sessions.filter(s=>s.done),n=all.length,k=rec.date;
+ const L=[];
+ /* 1. progrès par exercice depuis sa première fois */
+ const ups=[];rec.items.forEach(it=>{const e=EXI[it.id],p=S.prog[it.id];if(!e||!p||!['force','gainage'].includes(e.cat)||it.n<1)return;
+  const t0=p.t0!=null?p.t0:(e.u==='reps'?e.r[0]:e.s[0]);if(p.t>t0)ups.push({e,t0,t:p.t,g:(p.t-t0)/t0});});
+ ups.sort((a,b)=>b.g-a.g).slice(0,2).forEach(u=>L.push({ic:'objectifs',b:`${u.e.n} : +${Math.round(u.g*100)} %`,x:`${targetTxt(u.e,u.t0)} au début, ${targetTxt(u.e,u.t)} maintenant.`}));
+ const lv=msgs.filter(m=>/Nouveau niveau/.test(m));lv.forEach(m=>L.push({ic:'badge-niveau3',b:'Niveau supérieur débloqué',x:m.replace(/^Nouveau niveau débloqué : /,'Tu passes à : ')}));
+ /* 2. travail total comparé à la première séance du même type */
+ const first=all.find(s=>s.kind===rec.kind&&s.id!==rec.id&&repsOf(s)>0),rNow=repsOf(rec);
+ if(first&&rNow){const g=(rNow-repsOf(first))/repsOf(first);
+  if(g>=0.05)L.push({ic:'semaine',b:`+${Math.round(g*100)} % de travail`,x:`${rNow} répétitions au total aujourd’hui, contre ${repsOf(first)} à ta première ${KIND[rec.kind].t.toLowerCase()} (${fmtShort(first.date)}).`});}
+ /* 3. régularité de la semaine */
+ const ws=weekStart(k),wd=all.filter(s=>s.date>=ws&&s.date<=k).length,wp=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)).filter(d=>isPlanned(d)).length;
+ if(wp)L.push({ic:'calendrier',b:`${Math.min(wd,wp)} séance${Math.min(wd,wp)>1?'s':''} sur ${wp} cette semaine`,x:wd>=wp?'Semaine complète, bravo !':`Encore ${wp-wd} et ta semaine est complète.`});
+ /* 4. ce qui était dur : on garde, c'est normal */
+ const hard=Object.entries(rec.fb||{}).filter(([,v])=>v==='dur').map(([id])=>EXI[id]&&EXI[id].n).filter(Boolean);
+ if(hard.length)L.push({ic:'astuce',b:'Ce qui était dur',x:`${hard.join(', ')} : je l’allège un peu pour la prochaine fois. C’est normal au début : c’est en le refaisant que ça devient facile.`});
+ /* titre : à la hauteur de ce qu'elle a vraiment fait */
+ const head=ups.length||lv.length?`Waouh ${P}, tu progresses vraiment !`:n<=3?`Bravo ${P}, c’est en train de démarrer !`:`Encore une séance de faite, ${P}. C’est comme ça qu’on avance.`;
+ const sub=ups.length||lv.length?'Je ne te le dis pas pour te faire plaisir : regarde tes chiffres.':n<=3?'Dès quelques séances, je pourrai te montrer tes progrès en chiffres.':'Chaque séance compte, même quand on ne la sent pas.';
+ /* une seule note scientifique, adaptée au moment */
+ const first0=all.map(s=>s.date).sort()[0],days=first0?diffDays(first0,k)+1:1;
+ const sci=n<=8?{t:'Tes progrès des premières semaines viennent surtout de ton cerveau, qui apprend à mieux commander tes muscles. Le muscle lui-même se développe ensuite : continue, c’est la bonne étape.',s:SRC.neural}
+  :wd>=2?{t:'Deux séances de renforcement par semaine ou plus : c’est exactement ce que recommande l’OMS pour la santé.',s:SRC.who}
+  :days<66?{t:`Jour ${days} de ton habitude : en moyenne, il en faut 66 pour que le sport devienne automatique. Rater un jour ne casse rien.`,s:SRC.lally}
+  :{t:'Une seule séance suffit déjà à améliorer l’humeur et à faire baisser l’anxiété.',s:SRC.weinstein};
+ openSheet(`<div class="grab"></div><div class="cannelle">${canImg(ups.length||lv.length?'fier':'bravo')}<div class="bubble"><b style="display:block;font-size:12.5px;margin-bottom:2px">Mira</b><b style="display:block;font-size:16px">${head}</b>${sub}</div></div>
+  ${L.length?`<div class="sec-t">Ta séance en chiffres</div>${L.map(l=>`<div class="card an ok rp-l"><span class="an-i">${E(l.ic)}</span><div class="an-b"><b>${esc(l.b)}</b><p>${esc(l.x)}</p></div></div>`).join('')}`:''}
+  ${msgs.length?`<div class="sec-t">J’ai adapté ta prochaine séance</div><div class="card">${msgs.map(m=>`<div class="fbrow">✨ ${esc(m)}</div>`).join('')}</div>`:''}
+  <div class="card an info"><span class="an-i">${E('science')}</span><div class="an-b"><b>Le savais-tu ?</b><p>${esc(sci.t)}</p><details class="an-src"><summary>Source</summary><span>${esc(sci.s)}</span></details></div></div>
+  <button class="btn" onclick="closeSheet()">Merci Mira</button>`);}
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
 /* ================= Recettes halal riches en protéines + liste de courses =================
