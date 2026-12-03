@@ -13,14 +13,14 @@
 :root{
   --paper:#F6F5F1; --surface:#FFFFFF; --ink:#1C1E22; --muted:#6B6F78; --line:#E3E2DC;
   --accent:#2F4B7C; --accent-ink:#FFFFFF; --accent-soft:#E6ECF6; --ok:#2E7D5B; --warn:#8A5D00; --warn-soft:#F6ECD3; --danger:#B3261E;
-  --p-zone:#C25B12; --p-chine:#B3261E; --p-kira:#B0367A; --p-cannelle:#7A4E2D; --p-muscu:#2E6F9E;
+  --p-argent:#2E7D5B; --p-zone:#C25B12; --p-chine:#B3261E; --p-kira:#B0367A; --p-cannelle:#7A4E2D; --p-muscu:#2E6F9E;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
   --paper:#141518; --surface:#1E2024; --ink:#ECEDEF; --muted:#A3A7B0; --line:#33363C;
   --accent:#8FB0E8; --accent-ink:#0F1726; --accent-soft:#22304A; --ok:#6CC59A; --warn:#E0B04A; --warn-soft:#3A2F17; --danger:#F08A80;
-  --p-zone:#F0995A; --p-chine:#EE7A6F; --p-kira:#E68BBE; --p-cannelle:#C99A73; --p-muscu:#7DB6E0;
+  --p-argent:#6CC59A; --p-zone:#F0995A; --p-chine:#EE7A6F; --p-kira:#E68BBE; --p-cannelle:#C99A73; --p-muscu:#7DB6E0;
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -93,6 +93,7 @@ const PROJETS = [
   { id: "chine", nom: "La Chine", c: "var(--p-chine)", mots: ["chine", "chinois", "pekin", "xian", "xi'an", "shanghai", "chengdu", "shenzhen", "zhuhai", "hong kong", "wuzhen", "voyage", "vol", "vols", "avion", "hotel", "hotels", "visa", "muraille", "panda", "pandas", "amap", "alipay", "didi", "esim", "valise", "qipao", "tgv", "skyscanner", "halal en chine"] },
   { id: "kira", nom: "Cadeaux de Kira", c: "var(--p-kira)", mots: ["cadeau", "cadeaux", "anniversaire", "anniv", "surprise", "bijou", "bijoux", "poterie", "ceramique", "gres", "offrir", "23 ans"] },
   { id: "cannelle", nom: "Cannelle World", c: "var(--p-cannelle)", mots: ["cannelle", "site", "blog", "jeu", "jeux", "mini-jeu", "mini jeu", "enigme", "enigmes", "course", "boutique", "cabane", "world", "land", "niveau", "niveaux", "otome", "amour sucre", "clairval"] },
+  { id: "argent", nom: "Business", c: "var(--p-argent)", mots: ["argent", "business", "gagner", "revenu", "revenus", "vendre", "commercant", "commercants", "freelance", "tiktok", "video", "videos", "abonnement", "abonnements", "boutique en ligne", "client potentiel", "prospect", "prospects", "facture", "devis"] },
   { id: "muscu", nom: "Muscu", c: "var(--p-muscu)", mots: ["muscu", "musculation", "seance", "salle", "exercice", "exercices", "pecs", "pectoraux", "bras", "epaules", "jambes", "mollets", "dos", "biceps", "triceps", "squat", "developpe", "traction", "tractions", "dips", "proteine", "proteines", "serie", "series", "repetitions", "charge", "kilos", "prise de masse"] }
 ];
 const $ = (s) => document.querySelector(s);
@@ -261,6 +262,16 @@ $("#st").addEventListener("click", () => synchro());
 window.addEventListener("online", synchro);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) synchro(); });
 setInterval(() => { if (!document.hidden) synchro(); }, 30000);
+/* Idées ajoutées par Claude pendant un appel (une seule fois, même si on les supprime ensuite) */
+const SEEDS = [
+  { id: "c-2026-12-03-sites", t: "Créer des sites ou des petites applis pour les commerçants du quartier (restaurants, salons, boutiques). Méthode : repérer sur Google Maps ceux qui n'ont pas de site, préparer une maquette avec leur nom et leurs photos avant de les contacter, puis passer les voir pour la montrer sur le téléphone. Pas de pub à payer, le client paie avant le travail.", p: "argent", ts: Date.UTC(2026, 11, 3, 16, 30) },
+  { id: "c-2026-12-03-videos", t: "Vidéos d'écran sur TikTok, sans montrer ma tête : « Je crée des applis avec l'IA sans être développeur » (l'appli du voyage en Chine, le site d'anniversaire de Kira, l'appli de ma zone). Ensuite, gagner de l'argent avec les gens qui veulent la même chose, ou avec la plateforme. Demande de la régularité : plusieurs vidéos par semaine pendant des mois.", p: "argent", ts: Date.UTC(2026, 11, 3, 16, 33) }
+];
+try {
+  const faits = JSON.parse(localStorage.getItem("idees-seeds") || "[]");
+  SEEDS.forEach((s) => { if (faits.includes(s.id)) return; if (!D.notes[s.id]) { D.notes[s.id] = { t: s.t, p: s.p, ts: s.ts, m: Date.now() }; sale.add(s.id); } faits.push(s.id); });
+  localStorage.setItem("idees-seeds", JSON.stringify(faits)); save();
+} catch (e) {}
 render();
 synchro();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
