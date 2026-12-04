@@ -155,7 +155,7 @@ function render(){document.querySelectorAll('nav button').forEach(b=>b.classList
  if(view==='market'){const i=$('#q');if(i){i.addEventListener('input',e=>{q=e.target.value;const l=$('#mlist');l.innerHTML=marketList();});}}}
 function startHTML(){return `<h1 style="margin-top:40px">Bourse fictive</h1><div class="big" style="font-size:32px;margin-bottom:10px">Teste tes idées sans risquer un euro.</div>
  <p class="mute" style="line-height:1.5">Tu reçois un capital fictif. Tu achètes et vends de vraies actions à leurs vrais cours de clôture, avec 1 € de frais par ordre. En face, l’appli place le même capital dans un ETF MSCI World le premier jour, sans jamais y toucher. Au bout de quelques mois, tu sauras si tes choix battent le marché.</p>
- <label class="note">Capital de départ</label><input class="field" id="cap" inputmode="numeric" value="10000">
+ <label class="note">Capital de départ</label><input class="field" id="cap" inputmode="numeric" value="30000">
  <button class="btn" style="width:100%" id="go">Commencer</button>`;}
 function homeHTML(){const ser=series(),b=benchSeries(),v=ser.length?ser[ser.length-1][1]:S.cap,g=v-S.cap,bv=b.length?b[b.length-1][1]:S.cap;
  const cs=cut(ser),cb=cut(b),rg=cs.length?cs[cs.length-1][1]-cs[0][1]:0,rp=cs.length?rg/cs[0][1]:0;CH.home=cb.map(x=>x[1]);
