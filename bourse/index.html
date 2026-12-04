@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bourse fictive">
+<meta name="theme-color" content="#000000">
+<title>Bourse fictive</title>
+<style>
+:root{--bg:#000;--card:#111214;--line:#1f2125;--tx:#fff;--mute:#8a8f98;--up:#2ecc71;--down:#ff5a5f;--acc:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,input{font-family:inherit}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 84px)}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+h1{font-size:15px;font-weight:600;color:var(--mute);margin:14px 0 2px}
+.big{font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.chg{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
+.chart{position:relative;margin:14px -20px 6px;height:210px;touch-action:pan-y}
+.chart svg{width:100%;height:100%;display:block}
+.ranges{display:flex;gap:6px;justify-content:space-between;margin:6px 0 18px}
+.ranges button{flex:1;border:0;background:none;color:var(--mute);font-weight:600;font-size:13px;padding:9px 0;border-radius:99px}
+.ranges button.on{background:#1c1d20;color:#fff}
+.sec{font-size:20px;font-weight:700;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sec small{font-size:13px;color:var(--mute);font-weight:500}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;text-align:left}
+.row:last-child{border-bottom:0}
+.av{width:40px;height:40px;border-radius:50%;background:#1c1d20;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:#d7d9de}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t span{font-size:13px;color:var(--mute)}
+.row .r{text-align:right;font-variant-numeric:tabular-nums}.row .r b{display:block;font-weight:600}.row .r span{font-size:13px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:10px 0}
+.vs{display:flex;gap:10px}.vs>div{flex:1;background:var(--card);border-radius:16px;padding:14px}
+.vs small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:4px}.vs b{font-size:19px;font-variant-numeric:tabular-nums}
+.verdict{font-size:14px;color:#cfd2d8;margin-top:10px;line-height:1.45}
+.search{width:100%;background:#1c1d20;border:0;border-radius:14px;color:#fff;font:inherit;padding:13px 14px;margin:12px 0 6px;outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:6px -20px 4px;padding:0 20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{border:0;background:#1c1d20;color:#cfd2d8;border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;white-space:nowrap}
+.chips button.on{background:#fff;color:#000}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;padding:8px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mute);font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+nav button svg{width:24px;height:24px}
+nav button.on{color:#fff}
+.top{display:flex;align-items:center;gap:10px;margin-top:6px}
+.back{border:0;background:#1c1d20;color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;line-height:1}
+.btns{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 66px);padding:10px 20px;display:flex;gap:10px;max-width:560px;margin:0 auto;background:linear-gradient(transparent,#000 30%)}
+.btn{flex:1;border:0;border-radius:99px;padding:16px;font-weight:700;font-size:16px;background:#fff;color:#000}
+.btn.sec2{background:#1c1d20;color:#fff}
+.btn:disabled{opacity:.35}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}.kv span{color:var(--mute)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;opacity:0;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#121315;border-radius:24px 24px 0 0;z-index:21;padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);max-width:560px;margin:0 auto;transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.9,.3,1);max-height:92vh;overflow:auto}
+.sheet.on{transform:none}.sheet-bg.on{opacity:1}
+.grab{width:38px;height:5px;border-radius:9px;background:#3a3c41;margin:0 auto 14px}
+.seg{display:flex;background:#1c1d20;border-radius:99px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;padding:10px;border-radius:99px}
+.seg button.on{background:#fff;color:#000}
+.amt{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:16px 0 4px}
+.amt input{background:none;border:0;color:#fff;font-weight:700;font-size:46px;line-height:1;width:2ch;max-width:80%;padding:0;text-align:center;outline:none;font-variant-numeric:tabular-nums}
+.quick{display:flex;gap:8px;justify-content:center;margin:10px 0 16px}
+.quick button{border:0;background:#1c1d20;color:#fff;border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px}
+.note{font-size:12.5px;color:var(--mute);line-height:1.45}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-140%);background:#fff;color:#000;padding:11px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:40;transition:transform .3s;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+.empty{color:var(--mute);text-align:center;padding:26px 10px;font-size:15px;line-height:1.5}
+.tip{position:absolute;top:0;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.field{width:100%;background:#1c1d20;border:0;border-radius:14px;color:#fff;font:inherit;padding:13px 14px;margin:6px 0 14px;outline:none}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<nav id="nav">
+ <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Portefeuille</button>
+ <button data-v="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Marché</button>
+ <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ordres</button>
+ <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Compte</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+/* =====================================================================
+   BOURSE FICTIVE — argent fictif, vrais cours de clôture (mis à jour chaque soir de semaine)
+   Les ordres s'exécutent au dernier cours de clôture connu, avec 1 € de frais par ordre.
+   Comparaison permanente avec un ETF MSCI World (CW8) acheté le premier jour.
+   ===================================================================== */
+const BENCH='CW8.PA',FEE=1,KEY='bourseFictive.v1';
+let D=null,S=null,view='home',stock=null,range='1M',mfilter='all',q='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=(v,d=2)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+const cls=v=>v>0?'up':v<0?'down':'mute';
+const fdate=k=>{const [y,m,d]=k.split('-');return `${+d} ${['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][m-1]} ${y}`;};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- cours ---------- */
+let FXI=null;
+function prep(){const fx=(D.fx&&D.fx['EURUSD=X'])||[];FXI=new Map(fx);D.dates=D.t[BENCH]?D.t[BENCH].h.map(x=>x[0]):[];
+ Object.values(D.t).forEach(t=>{t.m=new Map(t.h);});D.last=D.dates[D.dates.length-1];}
+function fxAt(d){if(!FXI.size)return 1.08;if(FXI.has(d))return FXI.get(d);let best=null;for(const [k,v] of FXI){if(k<=d)best=v;else break;}return best||FXI.values().next().value;}
+/* cours en euros à une date (dernier cours connu à cette date) */
+function px(s,d){const t=D.t[s];if(!t)return null;let v=null;if(d&&t.m.has(d))v=t.m.get(d);else{for(const [k,c] of t.h){if(!d||k<=d)v=c;else break;}if(v==null)v=t.h[0][1];}
+ return t.c==='USD'?v/fxAt(d||t.h[t.h.length-1][0]):v;}
+function lastPx(s){const t=D.t[s];return px(s,t.h[t.h.length-1][0]);}
+function dayChg(s){const t=D.t[s],h=t.h;if(h.length<2)return 0;const a=px(s,h[h.length-2][0]),b=px(s,h[h.length-1][0]);return b/a-1;}
+const dispDate=s=>D.t[s].h[D.t[s].h.length-1][0];
+
+/* ---------- portefeuille ---------- */
+function holdings(upTo){const H={};let cash=S.cap;
+ S.tr.forEach(t=>{if(upTo&&t.d>upTo)return;H[t.s]=H[t.s]||{q:0,cost:0};
+  if(t.side==='buy'){H[t.s].q+=t.q;H[t.s].cost+=t.q*t.p+t.fee;cash-=t.q*t.p+t.fee;}
+  else{const avg=H[t.s].q?H[t.s].cost/H[t.s].q:0;H[t.s].cost-=avg*t.q;H[t.s].q-=t.q;cash+=t.q*t.p-t.fee;if(H[t.s].q<1e-7){H[t.s].q=0;H[t.s].cost=0;}}});
+ Object.keys(H).forEach(k=>{if(!H[k].q)delete H[k];});return {H,cash};}
+function valueAt(d){const {H,cash}=holdings(d);let v=cash;for(const s in H)v+=H[s].q*px(s,d);return v;}
+function series(){const ds=D.dates.filter(d=>d>=S.start);return ds.map(d=>[d,valueAt(d)]);}
+function benchSeries(){const b0=px(BENCH,S.start);return D.dates.filter(d=>d>=S.start).map(d=>[d,S.cap*px(BENCH,d)/b0]);}
+
+/* ---------- graphique façon appli de courtier : ligne fine, glisser le doigt pour lire ---------- */
+function cut(arr){if(range==='MAX')return arr;const n={'1S':5,'1M':22,'3M':64,'6M':127,'1A':253}[range]||22;return arr.slice(-n-1);}
+function chartSVG(arr,cmp,id){if(arr.length<2)return `<div class="empty" style="padding:70px 10px">La courbe apparaîtra dès le prochain jour de bourse.</div>`;
+ const W=400,Hh=200,all=arr.map(x=>x[1]).concat(cmp?cmp.map(x=>x[1]):[]),mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.12||1;
+ const X=i=>i/(arr.length-1)*W,Y=v=>Hh-14-((v-(mn-pad))/((mx+pad)-(mn-pad)))*(Hh-28);
+ const up=arr[arr.length-1][1]>=arr[0][1],col=up?'var(--up)':'var(--down)';
+ const p=a=>a.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join(' ');
+ return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" data-chart="${id}">
+ <line x1="0" x2="${W}" y1="${Y(arr[0][1])}" y2="${Y(arr[0][1])}" stroke="#2a2c31" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
+ ${cmp?`<path d="${p(cmp)}" fill="none" stroke="#6b7079" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`:''}
+ <path d="${p(arr)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+ <line class="cur" x1="0" x2="0" y1="0" y2="${Hh}" stroke="#555" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
+ <circle class="dot" r="4" fill="${col}" style="display:none"/></svg><div class="tip" style="display:none"></div>`;}
+let CH={};
+function bindChart(id,arr,onMove){const box=document.querySelector(`[data-chart="${id}"]`);if(!box)return;const wrap=box.parentNode,cur=box.querySelector('.cur'),dot=box.querySelector('.dot'),tip=wrap.querySelector('.tip');
+ const vals=arr.map(x=>x[1]),mn=Math.min(...vals.concat(CH[id]||[])),mx=Math.max(...vals.concat(CH[id]||[]));
+ const move=e=>{const r=box.getBoundingClientRect(),x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width;const i=Math.max(0,Math.min(arr.length-1,Math.round(x*(arr.length-1))));
+  const X=i/(arr.length-1)*400;cur.setAttribute('x1',X);cur.setAttribute('x2',X);cur.style.display='';
+  const path=box.querySelectorAll('path');const lp=path[path.length-1];const pt=lp.getPointAtLength?null:null;
+  tip.style.display='';tip.style.left=(i/(arr.length-1)*100)+'%';tip.textContent=fdate(arr[i][0]);onMove(i);};
+ const end=()=>{cur.style.display='none';tip.style.display='none';onMove(null);};
+ wrap.addEventListener('touchstart',move,{passive:true});wrap.addEventListener('touchmove',move,{passive:true});wrap.addEventListener('touchend',end);
+ wrap.addEventListener('mousemove',move);wrap.addEventListener('mouseleave',end);}
+const rangeBtns=()=>`<div class="ranges">${['1S','1M','3M','6M','1A','MAX'].map(r=>`<button data-r="${r}" class="${r===range?'on':''}">${r==='MAX'?'Max':r}</button>`).join('')}</div>`;
+const initials=n=>n.replace(/\(.*?\)/g,'').split(/[\s\-’']+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+/* ---------- écrans ---------- */
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(stock?'market':view)));
+ const app=$('#app');
+ if(!D){app.innerHTML=`<div class="empty" style="margin-top:30vh">${window._derr?'Les cours ne sont pas encore disponibles.<br>Ils arrivent chaque soir de semaine.':'Chargement des cours…'}</div>`;return;}
+ if(!S){app.innerHTML=startHTML();return;}
+ if(stock){app.innerHTML=stockHTML();bindStock();return;}
+ app.innerHTML=view==='home'?homeHTML():view==='market'?marketHTML():view==='hist'?histHTML():setHTML();
+ if(view==='home')bindHome();
+ if(view==='market'){const i=$('#q');if(i){i.addEventListener('input',e=>{q=e.target.value;const l=$('#mlist');l.innerHTML=marketList();});}}}
+function startHTML(){return `<h1 style="margin-top:40px">Bourse fictive</h1><div class="big" style="font-size:32px;margin-bottom:10px">Teste tes idées sans risquer un euro.</div>
+ <p class="mute" style="line-height:1.5">Tu reçois un capital fictif. Tu achètes et vends de vraies actions à leurs vrais cours de clôture, avec 1 € de frais par ordre. En face, l’appli place le même capital dans un ETF MSCI World le premier jour, sans jamais y toucher. Au bout de quelques mois, tu sauras si tes choix battent le marché.</p>
+ <label class="note">Capital de départ</label><input class="field" id="cap" inputmode="numeric" value="10000">
+ <button class="btn" style="width:100%" id="go">Commencer</button>`;}
+function homeHTML(){const ser=series(),b=benchSeries(),v=ser.length?ser[ser.length-1][1]:S.cap,g=v-S.cap,bv=b.length?b[b.length-1][1]:S.cap;
+ const cs=cut(ser),cb=cut(b),rg=cs.length?cs[cs.length-1][1]-cs[0][1]:0,rp=cs.length?rg/cs[0][1]:0;CH.home=cb.map(x=>x[1]);
+ const {H,cash}=holdings();const pos=Object.entries(H).map(([s,h])=>({s,h,v:h.q*lastPx(s)})).sort((a,b)=>b.v-a.v);
+ const days=D.dates.filter(d=>d>=S.start).length-1,diff=(v-bv)/S.cap;
+ return `<h1>Portefeuille</h1><div class="big" id="hv">${eur(v)}</div>
+ <div class="chg ${cls(rg)}" id="hc">${sgn(rg)} € (${pct(rp)}) <span class="mute" style="font-weight:500">${range==='MAX'?'depuis le début':'sur '+{'1S':'1 semaine','1M':'1 mois','3M':'3 mois','6M':'6 mois','1A':'1 an'}[range]}</span></div>
+ <div class="chart">${chartSVG(cs,cb,'home')}</div>${rangeBtns()}
+ <div class="note" style="margin:-8px 0 8px">— Ton portefeuille &nbsp; ┄ ETF MSCI World avec le même capital</div>
+ <div class="sec">Toi contre le marché <small>depuis le ${fdate(S.start)}</small></div>
+ <div class="vs"><div><small>Tes choix</small><b class="${cls(g)}">${pct(g/S.cap)}</b></div><div><small>ETF MSCI World</small><b class="${cls(bv-S.cap)}">${pct((bv-S.cap)/S.cap)}</b></div></div>
+ <div class="verdict">${days<20?`Encore trop tôt pour conclure (${Math.max(0,days)} jour${days>1?'s':''} de bourse). Sur quelques semaines, le hasard pèse plus que tes choix : regarde le résultat après 3 mois au moins.`:diff>0?`Tu fais mieux que l’ETF de ${(diff*100).toFixed(2).replace('.',',')} points, sur ${days} jours de bourse. Vois si ça tient dans la durée : c’est là que la plupart décrochent.`:diff<0?`L’ETF fait mieux que toi de ${(-diff*100).toFixed(2).replace('.',',')} points, sur ${days} jours de bourse. C’est le résultat le plus fréquent, même chez les professionnels.`:'Égalité parfaite avec l’ETF pour l’instant.'}</div>
+ <div class="sec">Positions <small>${eur(cash)} disponibles</small></div>
+ ${pos.length?`<div>${pos.map(p=>{const perf=(p.v-p.h.cost)/p.h.cost,t=D.t[p.s];return `<button class="row" data-s="${p.s}"><div class="av">${initials(t.n)}</div><div class="t"><b>${esc(t.n)}</b><span>${p.h.q.toLocaleString('fr-FR',{maximumFractionDigits:4})} titre${p.h.q>1?'s':''}</span></div><div class="r"><b>${eur(p.v)}</b><span class="${cls(perf)}">${pct(perf)}</span></div></button>`;}).join('')}</div>`
+ :`<div class="empty">Aucune position. Va dans Marché pour acheter ta première action.</div>`}
+ <p class="note" style="margin-top:18px">Cours de clôture du ${fdate(D.last)}, mis à jour chaque soir de semaine. Argent fictif : rien n’est réellement acheté.</p>`;}
+function bindHome(){const ser=cut(series()),hv=$('#hv'),hc=$('#hc'),v0=hv.textContent,c0=hc.innerHTML;
+ bindChart('home',ser,i=>{if(i==null){hv.textContent=v0;hc.innerHTML=c0;return;}const g=ser[i][1]-ser[0][1];hv.textContent=eur(ser[i][1]);hc.innerHTML=`<span class="${cls(g)}">${sgn(g)} € (${pct(g/ser[0][1])})</span>`;});}
+const GROUPS={all:'Tout',etf:'ETF',fr:'France',eu:'Europe',us:'États-Unis',mine:'Mes actions'};
+const grp=s=>/ETF/.test(D.t[s].n)?'etf':/\.PA$/.test(s)?'fr':/\.(AS|DE)$/.test(s)?'eu':'us';
+function marketList(){const {H}=holdings();const qq=q.trim().toLowerCase();
+ const L=Object.keys(D.t).filter(s=>(mfilter==='all'||(mfilter==='mine'?H[s]:grp(s)===mfilter))&&(!qq||D.t[s].n.toLowerCase().includes(qq)||s.toLowerCase().includes(qq))).sort((a,b)=>D.t[a].n.localeCompare(D.t[b].n,'fr'));
+ return L.length?L.map(s=>{const t=D.t[s],c=dayChg(s);return `<button class="row" data-s="${s}"><div class="av">${initials(t.n)}</div><div class="t"><b>${esc(t.n)}</b><span>${s.replace(/\..*$/,'')}</span></div><div class="r"><b>${eur(lastPx(s))}</b><span class="${cls(c)}">${pct(c)}</span></div></button>`;}).join(''):`<div class="empty">Aucun résultat.</div>`;}
+function marketHTML(){return `<h1>Marché</h1><div class="big" style="font-size:30px">Actions et ETF</div>
+ <input class="search" id="q" placeholder="Rechercher (LVMH, Apple, Nvidia…)" value="${esc(q)}" autocomplete="off">
+ <div class="chips">${Object.entries(GROUPS).map(([k,v])=>`<button data-f="${k}" class="${k===mfilter?'on':''}">${v}</button>`).join('')}</div>
+ <div id="mlist">${marketList()}</div><p class="note">Variation du jour : dernier cours de clôture comparé à la veille. Les cours américains sont convertis en euros.</p>`;}
+function stockHTML(){const s=stock,t=D.t[s],p=lastPx(s),arr=cut(t.h.map(x=>[x[0],px(s,x[0])])),g=arr.length>1?arr[arr.length-1][1]-arr[0][1]:0;CH.st=null;
+ const {H,cash}=holdings(),h=H[s];
+ return `<div class="top"><button class="back" data-back>‹</button></div>
+ <h1>${esc(t.n)} · ${s.replace(/\..*$/,'')}</h1><div class="big" id="sv">${eur(p)}</div>
+ <div class="chg ${cls(g)}" id="sc">${sgn(g)} € (${pct(arr.length?g/arr[0][1]:0)}) <span class="mute" style="font-weight:500">${range==='MAX'?'sur 2 ans':'sur '+{'1S':'1 semaine','1M':'1 mois','3M':'3 mois','6M':'6 mois','1A':'1 an'}[range]}</span></div>
+ <div class="chart">${chartSVG(arr,null,'st')}</div>${rangeBtns()}
+ ${h?`<div class="sec">Ta position</div><div class="card"><div class="kv"><span>Titres</span><b>${h.q.toLocaleString('fr-FR',{maximumFractionDigits:4})}</b></div><div class="kv"><span>Valeur</span><b>${eur(h.q*p)}</b></div><div class="kv"><span>Prix de revient moyen</span><b>${eur(h.cost/h.q)}</b></div><div class="kv"><span>Plus ou moins-value</span><b class="${cls(h.q*p-h.cost)}">${sgn(h.q*p-h.cost)} € (${pct((h.q*p-h.cost)/h.cost)})</b></div></div>`:''}
+ <div class="sec">Infos</div><div class="card"><div class="kv"><span>Dernière clôture</span><b>${fdate(dispDate(s))}</b></div><div class="kv"><span>Devise de cotation</span><b>${t.c}${t.c==='USD'?' (converti en €)':''}</b></div><div class="kv"><span>Variation du jour</span><b class="${cls(dayChg(s))}">${pct(dayChg(s))}</b></div></div>
+ <div style="height:90px"></div>
+ <div class="btns"><button class="btn sec2" data-order="sell" ${h?'':'disabled'}>Vendre</button><button class="btn" data-order="buy" ${cash>FEE+1?'':'disabled'}>Acheter</button></div>`;}
+function bindStock(){const s=stock,arr=cut(D.t[s].h.map(x=>[x[0],px(s,x[0])])),sv=$('#sv'),sc=$('#sc'),v0=sv.textContent,c0=sc.innerHTML;
+ bindChart('st',arr,i=>{if(i==null){sv.textContent=v0;sc.innerHTML=c0;return;}const g=arr[i][1]-arr[0][1];sv.textContent=eur(arr[i][1]);sc.innerHTML=`<span class="${cls(g)}">${sgn(g)} € (${pct(g/arr[0][1])})</span>`;});}
+function histHTML(){const L=S.tr.slice().reverse();return `<h1>Ordres</h1><div class="big" style="font-size:30px">Historique</div>
+ ${L.length?`<div style="margin-top:10px">${L.map(t=>`<button class="row" data-s="${t.s}"><div class="av" style="color:${t.side==='buy'?'var(--up)':'var(--down)'}">${t.side==='buy'?'A':'V'}</div><div class="t"><b>${t.side==='buy'?'Achat':'Vente'} · ${esc(D.t[t.s]?D.t[t.s].n:t.s)}</b><span>${fdate(t.d)} · ${t.q.toLocaleString('fr-FR',{maximumFractionDigits:4})} × ${eur(t.p)}</span></div><div class="r"><b>${t.side==='buy'?'−':'+'}${eur(t.side==='buy'?t.q*t.p+t.fee:t.q*t.p-t.fee)}</b><span class="mute">frais ${eur(t.fee)}</span></div></button>`).join('')}</div>`:`<div class="empty">Pas encore d’ordre.</div>`}`;}
+function setHTML(){const fees=S.tr.reduce((a,t)=>a+t.fee,0);return `<h1>Compte</h1><div class="big" style="font-size:30px">Réglages</div>
+ <div class="card"><div class="kv"><span>Capital de départ</span><b>${eur(S.cap,0)}</b></div><div class="kv"><span>Début</span><b>${fdate(S.start)}</b></div><div class="kv"><span>Ordres passés</span><b>${S.tr.length}</b></div><div class="kv"><span>Frais payés</span><b>${eur(fees)}</b></div></div>
+ <div class="sec">Comment ça marche</div><div class="card note" style="font-size:14px">
+ Les ordres s’exécutent au dernier cours de clôture connu, comme si tu passais l’ordre juste à la clôture. Chaque ordre coûte 1 € de frais, comme chez un courtier en ligne. Tu peux acheter des fractions d’action.<br><br>
+ La courbe en pointillés montre ce qu’aurait donné le même capital placé en une fois dans l’ETF Amundi MSCI World le premier jour, sans rien toucher. C’est ta référence : si tu ne fais pas mieux sur plusieurs mois, choisir des actions ne t’apporte rien de plus.</div>
+ <button class="btn sec2" style="width:100%;margin-top:14px;color:var(--down)" id="reset">Tout recommencer</button>`;}
+
+/* ---------- ordre ---------- */
+let side='buy';
+function openOrder(sd){side=sd;const bg=document.createElement('div');bg.className='sheet-bg';const sh=document.createElement('div');sh.className='sheet';document.body.append(bg,sh);
+ const close=()=>{sh.classList.remove('on');bg.classList.remove('on');setTimeout(()=>{sh.remove();bg.remove();},250);};bg.onclick=close;
+ const draw=()=>{const s=stock,p=lastPx(s),{H,cash}=holdings(),h=H[s],maxBuy=Math.max(0,cash-FEE),maxSell=h?h.q*p:0;
+  sh.innerHTML=`<div class="grab"></div><div class="seg"><button data-sd="buy" class="${side==='buy'?'on':''}">Acheter</button><button data-sd="sell" class="${side==='sell'?'on':''}" ${h?'':'disabled'}>Vendre</button></div>
+  <div style="text-align:center"><b>${esc(D.t[s].n)}</b><div class="note">${eur(p)} par titre · clôture du ${fdate(dispDate(s))}</div></div>
+  <div class="amt"><input id="am" inputmode="decimal" placeholder="0" autocomplete="off"><span style="font-size:30px;font-weight:700">€</span></div>
+  <div class="quick">${side==='buy'?[100,500,1000].filter(v=>v<=maxBuy).map(v=>`<button data-am="${v}">${v} €</button>`).join('')+`<button data-am="${Math.floor(maxBuy*100)/100}">Max</button>`:`<button data-am="${(maxSell/2).toFixed(2)}">La moitié</button><button data-am="all">Tout</button>`}</div>
+  <div class="card" id="pv"></div>
+  <button class="btn" style="width:100%" id="ok" disabled>${side==='buy'?'Acheter':'Vendre'}</button>
+  <p class="note" style="text-align:center;margin-top:10px">${side==='buy'?`Disponible : ${eur(cash)}`:`Ta position : ${eur(maxSell)}`}</p>`;
+  const am=sh.querySelector('#am'),pv=sh.querySelector('#pv'),ok=sh.querySelector('#ok');let all=false;
+  const upd=()=>{am.style.width=Math.max(1,(am.value||'0').length)+0.6+'ch';const a=parseFloat((am.value||'').replace(',','.'))||0,qty=all&&h?h.q:a/p;let err='';
+   if(side==='buy'&&a+FEE>cash+1e-9)err='Pas assez de liquidités (frais de 1 € compris).';
+   if(side==='sell'&&h&&qty>h.q+1e-9)err='Tu n’as pas autant de titres.';
+   if(a>0&&a<FEE*2&&!all)err='Montant trop petit par rapport aux frais.';
+   pv.innerHTML=`<div class="kv"><span>Titres</span><b>${qty?qty.toLocaleString('fr-FR',{maximumFractionDigits:4}):'0'}</b></div><div class="kv"><span>Frais</span><b>${eur(FEE)}</b></div><div class="kv"><span>${side==='buy'?'Total débité':'Total crédité'}</span><b>${eur(side==='buy'?a+FEE:Math.max(0,(all&&h?h.q*p:a)-FEE))}</b></div>${err?`<div class="note" style="color:var(--down);padding-top:8px">${err}</div>`:''}`;
+   ok.disabled=!(a>0||all)||!!err;ok._q=qty;};
+  am.addEventListener('input',()=>{all=false;upd();});upd();setTimeout(()=>am.focus(),300);
+  sh.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{if(b.dataset.am==='all'){all=true;am.value=(h.q*p).toFixed(2).replace('.',',');}else{all=false;am.value=String(b.dataset.am).replace('.',',');}upd();});
+  sh.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{if(b.disabled)return;side=b.dataset.sd;draw();});
+  ok.onclick=()=>{const qty=ok._q;if(!(qty>0))return;S.tr.push({d:D.last>=S.start?D.last:S.start,s,side,q:Math.round(qty*1e6)/1e6,p,fee:FEE,at:Date.now()});save();close();
+   toast(side==='buy'?'Achat exécuté':'Vente exécutée');render();};};
+ draw();requestAnimationFrame(()=>{sh.classList.add('on');bg.classList.add('on');});}
+
+/* ---------- clics ---------- */
+document.addEventListener('click',e=>{const t=e.target;
+ const nv=t.closest('nav button');if(nv){view=nv.dataset.v;stock=null;scrollTo(0,0);render();return;}
+ const r=t.closest('[data-r]');if(r){range=r.dataset.r;render();return;}
+ const f=t.closest('[data-f]');if(f){mfilter=f.dataset.f;render();return;}
+ const s=t.closest('[data-s]');if(s&&!t.closest('.sheet')){stock=s.dataset.s;scrollTo(0,0);render();return;}
+ if(t.closest('[data-back]')){stock=null;render();return;}
+ const o=t.closest('[data-order]');if(o&&!o.disabled){openOrder(o.dataset.order);return;}
+ if(t.id==='go'){const c=Math.round(parseFloat(($('#cap').value||'').replace(/\s/g,'').replace(',','.')));if(!(c>=100)){toast('Mets au moins 100 €');return;}S={cap:c,start:D.last,tr:[]};save();render();return;}
+ if(t.id==='reset'){if(t.dataset.sure){localStorage.removeItem(KEY);S=null;view='home';render();}else{t.dataset.sure=1;t.textContent='Touche encore pour tout effacer';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Tout recommencer';}},3000);}}});
+
+/* ---------- démarrage : cours en cache d'abord, puis la version du jour ---------- */
+load();
+try{const c=localStorage.getItem(KEY+'.prix');if(c){D=JSON.parse(c);prep();}}catch(e){D=null;}
+render();
+fetch('prices.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{D=j;prep();try{localStorage.setItem(KEY+'.prix',JSON.stringify(j));}catch(e){}render();})
+ .catch(()=>{window._derr=1;if(!D)render();});
+</script></body></html>
