@@ -2664,6 +2664,8 @@ if(!S.migTest1){const D0='2026-11-29';const had=(S.sessions||[]).some(x=>x.date<
  if(had){Object.keys(S.prog||{}).forEach(id=>{const p=S.prog[id];p.hist=(p.hist||[]).filter(h=>h.d>D0);if(!p.hist.length)delete S.prog[id];});
   if(!Object.keys(S.prog).length){S.chosen={};delete S.seen;}}
  S.migTest1=1;save();}
+/* 7 déc. 2026 : nouveau départ. Les jours manqués avant aujourd’hui ne comptent plus (régularité, analyses, rattrapages). */
+if(!S.migRestart1&&S.profile&&!localStorage.getItem('monSport.v2demo')){if(!S.startDate||S.startDate<'2026-12-07')S.startDate='2026-12-07';S.migRestart1=1;save();}
 /* ================= Progrès ================= */
 let calMonth=null;
 function renderProg(){
