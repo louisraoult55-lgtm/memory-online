@@ -391,6 +391,17 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .phseg button{flex:1;border:0;background:none;color:inherit;opacity:.65;font:inherit;font-weight:700;font-size:14px;padding:9px;border-radius:99px}
 .phseg button.on{background:var(--acc,#ff7a3d);color:#fff;opacity:1}
 .abs-bar{position:relative;height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.abs-bar .zone{position:absolute;top:0;bottom:0;background:rgba(61,220,151,.18)}.abs-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--mute)}.abs-bar b.ok{background:var(--ok)}.abs-bar b.hi{background:var(--acc2)}
+
+/* suivi du jour */
+.ftot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}.ftot b{font-size:22px;font-weight:800}.ftot small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 6px}
+.fbar{height:7px}.fbar b{background:var(--acc)}.fbar b.ok{background:var(--ok)}.fbar b.hi{background:var(--warn)}
+.fm{display:flex;align-items:center;gap:12px;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0;color:inherit;font:inherit;text-align:left}
+.fm.on{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
+.fm .tx{flex:1;display:flex;flex-direction:column}.fm .tx span{font-size:13px;color:var(--mute)}
+.fck{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:#0e1014;flex:none}
+.fm.on .fck{background:var(--ok);border-color:var(--ok)}
+.fdel{border:0;background:none;color:var(--mute);font-size:16px;padding:6px}
+.fxl{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}.fxl .pill{cursor:pointer}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1727,6 +1738,7 @@ function renderNut(){const T=nutTargets();let html=`<div class="hero ban" ${bgBa
  html+=`<div class="card bg-objectifs"><div class="phseg"><button data-a="phase" data-v="seche" class="${PH()==='seche'?'on':''}">Sèche</button><button data-a="phase" data-v="masse" class="${PH()==='masse'?'on':''}">Prise de masse</button></div><b>${E('objectifs')} Tes objectifs par jour</b>${T?`<div class="tgts"><div class="big"><b>${T.kcal}</b><small>kcal</small></div><div><b>${T.pr} g</b><small>protéines min.</small></div><div><b>${T.carb} g</b><small>glucides</small></div><div><b>${T.fat} g</b><small>lipides</small></div></div>
  <div class="hint">Calcul pour ${fmtKg(T.w)} kg : tu dépenses environ ${T.maint} kcal par jour avec 6 séances par semaine, ${T.cut?`moins ${-T.adj} kcal pour perdre du gras sans perdre de muscle.`:`plus ${T.adj} kcal pour construire du muscle.`} ${(()=>{const tr=bwTrend();return tr?bwAdvice(tr):'Après 2 semaines de pesées, l’appli te dira s’il faut ajuster.';})()}</div>
  <div class="row" style="margin-top:10px"><button class="btn small ghost" data-a="kcal" data-v="-150">− 150 kcal</button><button class="btn small ghost" data-a="kcal" data-v="150">+ 150 kcal</button></div>`:`<p class="hint">Indique ta taille et ton âge dans les réglages pour calculer tes besoins.</p>`}</div>`;
+ if(T)html+=foodCard(T);
  if(T)html+=planCard(T);
  html+=recCard();
  html+=`<div class="sec-t">Les règles qui comptent</div>`+nutList().map(n=>`<details class="card nut bg-bandeau" data-nut="${n.id}"${NUT_OPEN.has(n.id)?' open':''}><summary><span class="ne">${E(n.ic)}</span><b>${esc(n.t)}</b></summary>
@@ -1773,6 +1785,27 @@ function openCart(){const items=cartItems(),chk=S.cartChk;
  el('cartClear').onclick=()=>{S.cart=[];S.cartChk={};save();closeSheet();renderNut();toast('Liste vidée');};
  el('cartShare').onclick=async()=>{const txt='Liste de courses\n'+Object.keys(RAYT).map(rk=>{const L=items.filter(i=>i.r===rk);return L.length?'\n'+RAYT[rk]+'\n'+L.map(i=>'- '+i.n+' : '+fmtQ(i.q,i.u)).join('\n'):'';}).join('\n');
   try{if(navigator.share){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(txt);toast('Liste copiée');}catch(e){toast('Impossible de partager ici');}};}
+
+/* ---------- Suivi du jour : cocher les repas de la journée type, ajouter un écart en un appui ----------
+ S.food[date] = {m:{pdj:1,...}, x:[[titre,kcal,prot],...]}. Les valeurs des écarts sont des estimations. */
+const FX=[['Repas léger en plus',500,30],['Repas normal en plus',800,40],['Kebab-frites ou fast-food',1100,45],['Grignotage sucré',300,4],['Shaker de protéines',120,25],['Skyr en plus',150,25]];
+function foodDay(k){const P=mealPlan(nutTargets().kcal,nutTargets().cut?MEALS_CUT:MEALS),F=(S.food||{})[k]||{m:{},x:[]};let kc=0,pr=0;
+ P.forEach(m=>{if(F.m[m.id]){kc+=m.k;pr+=m.p;}});(F.x||[]).forEach(x=>{kc+=x[1];pr+=x[2];});return {P,F,kc:Math.round(kc),pr:Math.round(pr),n:Object.keys(F.m).length+(F.x||[]).length};}
+function foodWeek(){const k=todayKey();let n=0,kc=0,pr=0;for(let o=1;o<=7;o++){const d=addDays(k,-o);const f=(S.food||{})[d];if(!f)continue;const r=foodDay(d);if(!r.n)continue;n++;kc+=r.kc;pr+=r.pr;}return n?{n,kc:Math.round(kc/n),pr:Math.round(pr/n)}:null;}
+function foodCard(T){const k=todayKey(),r=foodDay(k),W=foodWeek();const bar=(v,t)=>`<div class="vbar fbar"><b class="${v>=t*0.95&&v<=t*1.08?'ok':v>t*1.08?'hi':''}" style="width:${Math.min(100,v/t*100)}%"></b></div>`;
+ return `<div class="sec-t">Aujourd’hui</div><div class="card bg-objectifs">
+ <div class="ftot"><div><b>${r.kc}</b><small>/ ${T.kcal} kcal</small>${bar(r.kc,T.kcal)}</div><div><b>${r.pr} g</b><small>/ ${T.pr} g de protéines</small>${bar(r.pr,T.pr)}</div></div>
+ <p class="hint" style="margin:8px 0 6px">Coche ce que tu as mangé de ta journée type. Si tu as mangé autre chose, ajoute-le en dessous.</p>
+ ${r.P.map(m=>`<button class="fm ${r.F.m[m.id]?'on':''}" data-a="fm" data-id="${m.id}"><span class="fck">${r.F.m[m.id]?'✓':''}</span><div class="tx"><b>${esc(m.t)}</b><span>${Math.round(m.k/10)*10} kcal · ${Math.round(m.p)} g de protéines</span></div></button>`).join('')}
+ ${(r.F.x||[]).map((x,i)=>`<div class="fm on fx"><span class="fck">+</span><div class="tx"><b>${esc(x[0])}</b><span>environ ${x[1]} kcal · ${x[2]} g de protéines</span></div><button class="fdel" data-a="fxdel" data-i="${i}" aria-label="Retirer">✕</button></div>`).join('')}
+ <details class="meal"><summary><span class="ne">${E('ajouter')}</span><div class="tx"><b>Ajouter autre chose</b><span>Un écart, un repas en plus, une collation</span></div></summary><div class="fxl">${FX.map((x,i)=>`<button class="pill" data-a="fx" data-i="${i}">${esc(x[0])}</button>`).join('')}</div><p class="hint" style="margin:6px 0 0">Valeurs moyennes estimées : ça suffit pour voir ta tendance.</p></details>
+ ${W?`<p class="hint" style="margin:10px 0 0">${W.n>1?`Moyenne de tes ${W.n} derniers jours remplis`:'Ton dernier jour rempli'} : <b>${W.kc} kcal</b> et <b>${W.pr} g de protéines</b>${W.pr<T.pr*0.9?' : il te manque des protéines, ajoute un skyr ou un shaker.':W.kc>T.kcal*1.1&&T.cut?' : au-dessus de ton objectif, c’est souvent les écarts qui font la différence.':' : c’est bon.'}</p>`:''}</div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=fm],[data-a=fx],[data-a=fxdel]');if(!b)return;const k=todayKey();S.food=S.food||{};const F=S.food[k]=S.food[k]||{m:{},x:[]};
+ if(b.dataset.a==='fm'){const id=b.dataset.id;if(F.m[id])delete F.m[id];else F.m[id]=1;}
+ else if(b.dataset.a==='fx'){const x=FX[+b.dataset.i];F.x.push([x[0],x[1],x[2]]);toast(x[0]+' ajouté');}
+ else F.x.splice(+b.dataset.i,1);
+ /* on ne garde que 60 jours */const ks=Object.keys(S.food).sort();while(ks.length>60)delete S.food[ks.shift()];
+ save();const y=scrollY;renderNut();scrollTo(0,y);});
 
 /* À deux : ce que l'appli de Louis partage avec Kira (séances seulement : dates, noms, durées) */
 const DUO_CFG={viewAct:true,testCopy:true,off:()=>DEMO_ON,me:'louis',myName:'Louis',otTg:3,pushLabel:'🔔 Recevoir les messages de Kira et le défi en notification',ot:'kira',otName:'Kira',fem:true,
