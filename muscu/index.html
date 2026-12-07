@@ -94,9 +94,6 @@ details.fold summary:after{content:"›";margin-left:auto;color:#5e6573;font-siz
 @keyframes bgin{from{opacity:0}}
 .sheet{width:100%;max-width:620px;margin:0 auto;max-height:92vh;overflow:auto;background:#12151b;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(40%)}}
-.sheet-xw{position:sticky;top:0;height:0;z-index:5;display:flex;justify-content:flex-end}
-.sheet-x{margin:-2px -4px 0 0;width:34px;height:34px;border-radius:50%;border:0;background:#262b35;color:#d6dbe3;font-size:15px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.sheet-x:active{background:#333a46}
 .grab{width:42px;height:5px;border-radius:3px;background:#3a404c;margin:2px auto 14px}
 .steps{list-style:none;counter-reset:s;margin:6px 0 10px}
 .steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;font-size:15px;border-bottom:1px solid var(--line)}
@@ -388,6 +385,12 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .rk-in{display:flex;gap:8px;flex:none}.rk-in label{display:flex;flex-direction:column;align-items:center;font-size:11.5px;opacity:.75;gap:3px}
 .rk-in input{width:58px;text-align:center;font-size:18px;font-weight:800;padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.14);outline:none}.rk-in input:focus{border-color:var(--acc,#ff7a3d)}.rk-in input::placeholder{color:rgba(255,255,255,.35)}
 .rirq .rq-t{display:block;margin-bottom:6px;font-size:13px;opacity:.85}.rirq .rq-t b{font-variant-numeric:tabular-nums}
+
+/* sèche / prise de masse */
+.phseg{display:flex;background:rgba(255,255,255,.07);border-radius:99px;padding:4px;margin:0 0 12px}
+.phseg button{flex:1;border:0;background:none;color:inherit;opacity:.65;font:inherit;font-weight:700;font-size:14px;padding:9px;border-radius:99px}
+.phseg button.on{background:var(--acc,#ff7a3d);color:#fff;opacity:1}
+.abs-bar{position:relative;height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.abs-bar .zone{position:absolute;top:0;bottom:0;background:rgba(61,220,151,.18)}.abs-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--mute)}.abs-bar b.ok{background:var(--ok)}.abs-bar b.hi{background:var(--acc2)}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -472,7 +475,7 @@ const ALL_IMGS=["img/ex/adducteurs-poulie.webp", "img/ex/barre-front.webp", "img
 /* ================= Exercices =================
  m : muscles principaux (1 série comptée), s : muscles secondaires (½ série comptée)
  inc : palier d’augmentation en kg · per : 'h' = poids par haltère · bw : exercice au poids du corps (la charge = lest ajouté) */
-const MU={pecs:'Pectoraux',epaules:'Épaules (côtés)',avant:'Avant des épaules',arriere:'Arrière des épaules',triceps:'Triceps',dos:'Dos (largeur et épaisseur)',trapezes:'Trapèzes',biceps:'Biceps',avantbras:'Avant-bras',cou:'Cou',quadri:'Quadriceps',ischios:'Ischio-jambiers',fessiers:'Fessiers',adducteurs:'Adducteurs',mollets:'Mollets'};
+const MU={pecs:'Pectoraux',epaules:'Épaules (côtés)',avant:'Avant des épaules',arriere:'Arrière des épaules',triceps:'Triceps',dos:'Dos (largeur et épaisseur)',trapezes:'Trapèzes',biceps:'Biceps',avantbras:'Avant-bras',cou:'Cou',abdos:'Abdominaux',quadri:'Quadriceps',ischios:'Ischio-jambiers',fessiers:'Fessiers',adducteurs:'Adducteurs',mollets:'Mollets'};
 const X=(id,n,eq,m,s,inc,o)=>Object.assign({id,n,eq,m,s,inc},o);
 const EX=[
 /* ---------- Pectoraux ---------- */
@@ -525,6 +528,10 @@ X('el-poulie','Élévations latérales à la poulie','poulie',['epaules'],[],1.2
  tips:['La poulie garde la tension en bas du mouvement, là où les haltères n’en ont presque plus.']}),
 X('el-machine','Élévations latérales à la machine','machine',['epaules'],[],2.5,{req:[['latmach']],alt:['el-halteres','el-poulie'],
  steps:['Règle le siège : l’axe de la machine au niveau de tes épaules.','Coudes contre les coussins.','Monte les bras sur les côtés jusqu’à hauteur des épaules.','Redescends lentement.'],tips:[]}),
+X('releve-jambes','Relevé de jambes suspendu','pdc',['abdos'],[],2.5,{req:[['traction']],bw:true,alt:['crunch-poulie'],
+ steps:['Suspendu à la barre de traction, bras tendus, épaules engagées.','Monte les genoux (ou les jambes tendues quand ça devient facile) en enroulant le bassin vers ta poitrine.','Le bas du dos doit s’arrondir : c’est l’enroulement du bassin qui fait travailler les abdos, pas seulement la montée des jambes.','Redescends en 2 secondes sans te balancer.'],tips:['Commence genoux pliés ; passe jambes tendues quand tu fais 15 répétitions propres.','Plus tard, ajoute un petit haltère entre les pieds pour continuer à progresser.']}),
+X('crunch-poulie','Crunch à genoux à la poulie haute','poulie',['abdos'],[],2.5,{req:[['ph'],['poulie']],alt:['releve-jambes'],
+ steps:['Corde accrochée à la poulie haute, à genoux face à la poulie, mains de chaque côté de la tête.','Hanches fixes : elles ne bougent pas pendant tout le mouvement.','Enroule le dos en amenant les coudes vers les cuisses, comme pour regarder ton nombril.','Remonte lentement jusqu’à sentir les abdos s’étirer.'],tips:['Ce n’est pas une flexion de hanches : c’est le dos qui s’enroule.','Comme pour les autres muscles, monte la charge quand tu fais le haut de la fourchette.']}),
 X('face-pull','Face pull à la poulie','poulie',['arriere'],['trapezes'],2.5,{req:[['ph'],['poulie']],alt:['reverse-deck','oiseau','face-pull-elastique'],
  steps:['Poulie haute, corde tenue avec les pouces vers l’arrière.','Recule d’un pas, bras tendus.','Tire la corde vers ton visage en écartant les mains, coudes hauts.','Finis mains à côté des oreilles, puis reviens lentement.'],
  tips:['Excellent pour des épaules larges et en bonne santé.']}),
@@ -865,14 +872,8 @@ function saveFile(blob,name){
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 /* Feuilles (fenêtres du bas) */
-function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheetBg';bg.innerHTML=`<div class="sheet" role="dialog"><div class="sheet-xw"><button class="sheet-x" type="button" aria-label="Fermer" onclick="closeSheet()">✕</button></div>${html}</div>`;
- bg.addEventListener('click',e=>{if(e.target===bg)closeSheet();});document.body.appendChild(bg);document.body.style.overflow='hidden';
- /* glisser vers le bas pour fermer (seulement quand la feuille est tout en haut) */
- const sh=bg.querySelector('.sheet');let y0=null,dy=0,t0=0;
- sh.addEventListener('touchstart',e=>{if(e.touches.length!==1||sh.scrollTop>0||e.target.closest('input,textarea,select,.noswipe')){y0=null;return;}y0=e.touches[0].clientY;dy=0;t0=Date.now();sh.style.transition='none';},{passive:true});
- sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||sh.scrollTop>0){sh.style.transform='';if(dy<-6||sh.scrollTop>0)y0=null;return;}e.preventDefault();sh.style.transform=`translateY(${dy}px)`;},{passive:false});
- sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;const v=dy/Math.max(1,Date.now()-t0);sh.style.transition='transform .2s ease-out';
-  if(dy>110||(dy>40&&v>.5)){sh.style.transform='translateY(110%)';setTimeout(closeSheet,180);}else sh.style.transform='';});}
+function openSheet(html){closeSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheetBg';bg.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;
+ bg.addEventListener('click',e=>{if(e.target===bg)closeSheet();});document.body.appendChild(bg);document.body.style.overflow='hidden';}
 function closeSheet(){if(typeof stopRead==='function')stopRead();const b=el('sheetBg');if(b)b.remove();if(!el('lg'))document.body.style.overflow='';}
 /* Son */
 let AC=null;function audioInit(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
@@ -908,6 +909,13 @@ const DAYS={
  pushB:{t:'Push B',st:'Épaules larges, pecs, triceps, mollets, avant-bras',ex:[['dm-halteres',4,6,10,150,'2-1',10,'2-0-1'],['dc-barre',3,6,10,180,'2-1',50,'3-0-1'],['ecarte-incline',3,10,15,90,'1-0',10,'3-1-1'],['el-halteres',4,12,20,90,'1-0',4,'2-0-1'],['ext-tri-couche',3,10,12,90,'1-0',null,'3-0-1'],['pushdown',2,12,15,90,'1-0',null,'2-0-1'],['mollets-assis-barre',3,10,15,90,'1-0',null,'2-2-1'],['reverse-curl',3,10,15,90,'1-0',8,'2-0-1'],['curl-poignets',3,12,20,60,'1-0',10,'2-1-1']]},
  pullB:{t:'Pull B',st:'Épaisseur du dos, épaules, trapèzes, bras, avant-bras, cou',ex:[['row-barre',4,6,10,150,'2-1',34,'2-1-1'],['tractions-sup',3,6,10,180,'2-1',0,'2-0-1'],['row-poulie',3,10,12,90,'1-0',null,'2-1-1'],['el-poulie',3,12,20,90,'1-0',null,'2-0-1'],['oiseau-poulie',3,12,20,90,'1-0',null,'2-0-1'],['shrugs-halt',3,10,15,90,'1-0',null,'2-0-1'],['curl-barre',3,8,12,90,'1-0',10,'3-0-1'],['curl-marteau',2,10,12,90,'1-0',16,'2-0-1'],['curl-poignets',2,12,20,60,'1-0',10,'2-1-1'],['cou-extension',2,15,20,90,'2-1',2.5,'2-1-1']]}
 };
+/* Séance libre d’abdos : hors programme, lancée quand Louis veut depuis l’accueil. Ses séances vont dans S.absLogs
+   pour ne jamais compter comme une des 6 séances de la semaine. Cible : 10 à 15 séries par semaine. */
+DAYS.abdos={t:'Abdos',st:'Séance libre, quand tu veux',ex:[['releve-jambes',3,8,15,75,'1-0',0,'2-0-1'],['crunch-poulie',3,10,15,75,'1-0',null,'2-1-1']]};
+const ABS_LO=10,ABS_HI=15;
+const allLogs=()=>S.logs.concat(S.absLogs||[]);
+function pushLog(l){if(l.day==='abdos')(S.absLogs=S.absLogs||[]).push(l);else S.logs.push(l);}
+function absWeekSets(k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return (S.absLogs||[]).filter(l=>l.date>=ws&&l.date<=we).reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.filter(s=>s.done).length,0),0);}
 const ORDER=['legsA','pushA','pullA','legsB','pushB','pullB'];
 /* Les 6 séances se suivent du lundi au dimanche, en sautant le jour de repos.
  Repos le samedi (par défaut) : lun Jambes A, mar Push A, mer Pull A, jeu Jambes B, ven Push B, dim Pull B. */
@@ -952,7 +960,7 @@ function dayItems(day){const used=new Set();return DAYS[day].ex.map((_,i)=>{cons
 function adaptations(){const L=[];ORDER.forEach(d=>{const used=new Set();DAYS[d].ex.forEach((a,i)=>{const sw=(S.swap||{})[d+':'+i];const it=itemOf(d,i,used);if(it)used.add(it.id);
  if(!it)L.push({d,base:a[0],id:null});else if(it.id!==a[0]&&!(sw&&sw===it.id))L.push({d,base:a[0],id:it.id});});});return L;}
 /* ---------- Historique ---------- */
-function histOf(id){const H=[];S.logs.forEach(l=>l.ex.forEach(x=>{if(x.id===id){const d=x.sets.filter(s=>s.done&&s.r>0);if(d.length)H.push({date:l.date,sets:d,min:x.min,max:x.max});}}));return H;}
+function histOf(id){const H=[];allLogs().forEach(l=>l.ex.forEach(x=>{if(x.id===id){const d=x.sets.filter(s=>s.done&&s.r>0);if(d.length)H.push({date:l.date,sets:d,min:x.min,max:x.max});}}));return H;}
 function lastOf(id){const H=histOf(id);return H[H.length-1]||null;}
 const e1rm=(w,r)=>w*(1+r/30);
 function bestOf(id){let b=null;const e=EXI[id];histOf(id).forEach(h=>h.sets.forEach(s=>{const v=e1rm(e?realW(e,s.w):(+s.w||0),s.r);if(!b||v>b.v)b={v,w:s.w,r:s.r,date:h.date};}));return b;}
@@ -988,7 +996,7 @@ function platesTxt(e,w){const k=loadKind(e);if(!k||w==null||w==='')return '';w=+
  const ok=rest<0.01;return (ok?'':'≈ ')+'Par côté : '+(out.length?out.map(fmtKg).join(' + '):'rien')+(k==='h'?' (sur chaque haltère)':'')+(ok?'':' · pas faisable pile avec tes disques');}
 /* Réglage du matériel, en une ligne (affiché pendant le repos avant l’exercice) */
 const SETUP={'leg-ext-poulie':'Poulie basse · sangle de cheville · banc dos à la poulie','leg-curl-poulie':'Poulie basse · sangle de cheville · banc face à la poulie','adducteurs-poulie':'Poulie basse · sangle de cheville',
- 'el-poulie':'Poulie basse · poignée simple · de profil','face-pull':'Poulie haute · corde','ext-tri-poulie':'Poulie haute · corde · dos à la poulie','pushdown':'Poulie haute · corde ou barre droite',
+ 'el-poulie':'Poulie basse · poignée simple · de profil','face-pull':'Poulie haute · corde','crunch-poulie':'Poulie haute · corde · à genoux face à la poulie','releve-jambes':'Barre de traction','ext-tri-poulie':'Poulie haute · corde · dos à la poulie','pushdown':'Poulie haute · corde ou barre droite',
  'tirage-genou':'Poulie haute · poignée en V · assis sur le banc','pullover-poulie':'Poulie haute · barre droite ou corde','row-poulie':'Poulie basse · poignée en V (prise serrée)','row-poulie-large':'Poulie basse · barre longue, prise large',
  'curl-poulie':'Poulie basse · barre droite','curl-corde':'Poulie basse · corde','oiseau-poulie':'Poulie haute · poignée simple · un bras',
  squat:'Rack · supports au haut de la poitrine, sécurités juste sous ta position basse','squat-talons':'Rack · 2 petits disques sous les talons','mollets-barre':'Rack · barre sur le dos · disque épais sous l’avant des pieds',
@@ -1001,7 +1009,7 @@ const setupTxt=e=>[SETUP[e.id]||'',typeof rackTxt==='function'?rackTxt(e):''].fi
 function pulleyTxt(e,w){if(e.eq!=='poulie'||!(+w>0))return '';const L=plates().pb.slice().sort((a,b)=>b-a);const out=[];let r=Math.round(+w/2*100)/100;L.forEach(pl=>{let n=0;while(r>=pl-0.001&&n<6){r=Math.round((r-pl)*100)/100;n++;out.push(pl);}});return (r<0.01?'':'≈ ')+'Par côté de la poulie : '+(out.length?out.map(fmtKg).join(' + '):'rien')+(r<0.01?'':' · pas faisable pile avec tes disques');}
 const loadTxt=(e,w)=>platesTxt(e,w)||pulleyTxt(e,w);
 /* Charges de départ estimées (poids total, barre et poignée comprises) pour les exercices sans charge prévue */
-const START={'leg-ext-poulie':10,'leg-curl-poulie':10,'adducteurs-poulie':10,'el-poulie':5,'ext-tri-poulie':10,'pushdown':15,'tirage-genou':30,'pullover-poulie':10,'curl-poulie':10,'curl-corde':10,'face-pull':10,'row-poulie':25,'row-poulie-large':25,'oiseau-poulie':3,
+const START={'crunch-poulie':20,'leg-ext-poulie':10,'leg-curl-poulie':10,'adducteurs-poulie':10,'el-poulie':5,'ext-tri-poulie':10,'pushdown':15,'tirage-genou':30,'pullover-poulie':10,'curl-poulie':10,'curl-corde':10,'face-pull':10,'row-poulie':25,'row-poulie-large':25,'oiseau-poulie':3,
  'mollets-barre':60,'squat-talons':50,'mollets-assis-barre':40,'shrugs-barre':60,'dm-barre':30,'barre-front':20,'reverse-curl':20,
  'row-halt':24,'mollets-halt':20,'ext-tri-couche':10,'shrugs-halt':26,'goblet-squat':16,'fentes':10,'rdl-halt':20,'curl-halt':10,'oiseau':4,'di-halteres':16,'ext-tri-halt':14,'pullover-halt':14,'sumo-halt':20,'rdl-unijambe':10,'fentes-laterales':8,'ecarte-sol':10,'mollets-assis':20,'cou-flexion':3,'cou-iso':0,
  'dc-machine':40,'di-smith':30,'dips-machine':40,'ecarte-poulie':7,'pec-deck':30,'dm-machine':30,'el-machine':20,'reverse-deck':20,'tractions-assist':30,'tirage-large':40,'tirage-neutre':40,'tirage-sup':40,'row-machine':40,'curl-pupitre':20,'hack-squat':40,'presse':80,'leg-ext':30,'leg-curl-assis':25,'leg-curl-allonge':20,'adducteurs':30,'mollets-debout':40,'mollets-presse':60};
@@ -1010,7 +1018,7 @@ function progW0(id){for(const d of ORDER){const r=DAYS[d].ex.find(x=>x[0]===id&&
 /* RIR visé : '2-1' → 1 à 2 reps en réserve */
 function rirOf(it){const p=String(it.rir||'2-1').split('-').map(Number);return {hi:Math.max(p[0],p[1]||0),lo:Math.min(p[0],p[1]==null?p[0]:p[1])};}
 /* Historique utilisé pour la progression : sans les semaines allégées */
-function histProg(id){const H=[];S.logs.forEach(l=>{if(l.dl)return;l.ex.forEach(x=>{if(x.id===id){const d=x.sets.filter(s=>s.done&&s.r>0);if(d.length)H.push({date:l.date,sets:d,min:x.min,max:x.max});}});});return H;}
+function histProg(id){const H=[];allLogs().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(l=>{if(l.dl)return;l.ex.forEach(x=>{if(x.id===id){const d=x.sets.filter(s=>s.done&&s.r>0);if(d.length)H.push({date:l.date,sets:d,min:x.min,max:x.max});}});});return H;}
 function workOf(h,nSets){const w=Math.max(...h.sets.map(s=>+s.w||0));const ws=h.sets.filter(s=>(+s.w||0)===w).slice(0,nSets);return {w,ws,tot:ws.reduce((a,s)=>a+s.r,0)};}
 const effR=(s,lo)=>s.r+(s.rir!=null?s.rir:lo);
 /* Charge pour viser tR reps avec lo reps en réserve, d’après la force moyenne de tes séries (Epley) */
@@ -1146,7 +1154,6 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
 
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
-  <button class="btn ghost" data-a="day" data-d="${sd}" style="margin-top:6px">Voir les exercices</button>
   ${S.cur?'':`<button class="btn ghost small skipbtn" data-a="skip">${catchUp?'Je me repose aujourd’hui':'Pas possible aujourd’hui'}</button>`}
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
  else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest ban" ${bgBan('seance-reportee')}><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
@@ -1160,6 +1167,12 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  const ws=weekStart(pre?S.profile.start:k);if(pre)W=weekProj(S.profile.start);
  html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} ${pre?'Ta première semaine':'Cette semaine'}</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
   return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small>${(x.done&&x.done.length)||x.plan?sThumb((x.done&&x.done.length)?x.done[0]:x.plan):''}<i>${x.done&&x.done.length?'✓':(x.miss||x.skip)?'✗':x.plan?'':'–'}</i></div>`;}).join('')}</div></div>`;
+ // abdos : séance libre, hors des 6 séances
+ {const n=absWeekSets(k),L=(S.absLogs||[]),last=L[L.length-1],z=n>=ABS_LO&&n<=ABS_HI?'ok':n>ABS_HI?'hi':'lo';
+ html+=`<div class="card abs-c"><div class="row-b"><b>${E('muscle')} Abdos</b><span class="pill ${z==='ok'?'ok':z==='hi'?'acc':'gray'}">${n} / ${ABS_LO}–${ABS_HI} séries</span></div>
+ <div class="vbar abs-bar"><i class="zone" style="left:${ABS_LO/20*100}%;width:${(ABS_HI-ABS_LO)/20*100}%"></i><b class="${z}" style="width:${Math.min(100,n/20*100)}%"></b></div>
+ <p class="hint" style="margin:8px 0 10px">${n>=ABS_LO?(n>ABS_HI?'Au-dessus de la fourchette cette semaine : pas besoin d’en faire plus.':'Dans la fourchette cette semaine. Bien joué.'):`Encore ${ABS_LO-n} série${ABS_LO-n>1?'s':''} pour être dans la fourchette cette semaine. Une séance = 6 séries, environ 10 minutes.`}${last?` Dernière fois : ${last.date===k?'aujourd’hui':fmtShort(last.date)}.`:''}</p>
+ <button class="btn small ${n>=ABS_LO?'ghost':''}" data-a="abs">Faire des abdos</button></div>`;}
  // poids de corps
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card bg-poids"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
@@ -1171,7 +1184,11 @@ function nextHint(k){const W=weekProj(k);for(let o=1;o<=7;o++){const d=addDays(k
 /* ---------- Poids de corps ---------- */
 function bwAvg(from,to){const v=Object.entries(S.bw).filter(([d])=>d>=from&&d<=to).map(([,w])=>w);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
 function bwTrend(){const k=todayKey();const a=bwAvg(addDays(k,-6),k),b=bwAvg(addDays(k,-20),addDays(k,-14));if(a==null||b==null)return null;return {d:(a-b)/2,avg:a};}
-function bwAdvice(tr){const lo=tr.avg*0.0025,hi=tr.avg*0.005;
+function bwAdvice(tr){if(PH()==='seche'){const lo=tr.avg*0.005,hi=tr.avg*0.01,l=-tr.d;
+  if(l<lo*0.5)return `Tu perds moins de ${fmtKg(Math.round(lo*100)/100)} kg par semaine : enlève environ 150 kcal par jour.`;
+  if(l>hi)return `Tu perds plus de ${fmtKg(Math.round(hi*100)/100)} kg par semaine : ajoute environ 150 kcal par jour pour protéger tes muscles.`;
+  return `Bon rythme de sèche (environ ${fmtKg(Math.round(lo*100)/100)} kg par semaine) : continue comme ça.`;}
+ const lo=tr.avg*0.0025,hi=tr.avg*0.005;
  if(tr.d<lo*0.5)return `Tu prends moins de ${fmtKg(Math.round(lo*100)/100)} kg par semaine : ajoute environ 150 kcal par jour.`;
  if(tr.d>hi*1.3)return `Tu prends plus de ${fmtKg(Math.round(hi*100)/100)} kg par semaine : enlève environ 150 kcal par jour pour limiter le gras.`;
  return `Rythme idéal (entre ${fmtKg(Math.round(lo*100)/100)} et ${fmtKg(Math.round(hi*100)/100)} kg par semaine) : continue comme ça.`;}
@@ -1191,6 +1208,7 @@ const CHANGES=()=>[
  ['Le V du dos','Tractions, tirage vertical assis à la poulie haute, pull-over à la poulie et rowing : environ 25 séries pour le dos, surtout pour les grands dorsaux qui élargissent la silhouette.'],
  ['Épaules larges','11 séries directes d’élévations latérales (poulie basse et haltères) et 6 pour l’arrière des épaules, plus les développés. C’est la largeur des épaules qui donne l’effet massif.'],
  ['Pecs et bras',`Haut des pecs en premier exercice le ${dn('pushA')}.`+' Triceps travaillés bras au-dessus de la tête et étirés, biceps en curl incliné : les positions étirées font plus grossir.'],
+ ['Abdos',`Séance libre, hors de tes 6 séances : bouton « Faire des abdos » sur l’accueil, quand tu veux (relevé de jambes suspendu puis crunch à la poulie, 3 séries chacun). Vise 10 à 15 séries par semaine, soit 2 séances : il n’existe pas d’étude propre aux abdos, c’est la recommandation générale pour faire grossir un muscle. Évite juste de les faire juste avant un squat ou un soulevé de terre, qui ont besoin d’une gaine abdominale fraîche. Faire des abdos ne fait pas fondre le gras du ventre : dans une étude, 6 semaines d’abdos 5 jours par semaine n’ont rien changé au gras abdominal. Ce qui les rend visibles, c’est la sèche ; les entraîner les rend plus épais et mieux dessinés une fois le gras parti.`],
  ['Avant-bras',`2 fois par semaine, en fin de séance. Le ${dn('pushB')} : reverse curl puis curl poignets, avec des avant-bras frais puisque les développés ne fatiguent pas la prise. Le ${dn('pullB')} : curl marteau puis curl poignets. Toujours à la fin, pour ne pas affaiblir ta prise sur les tirages de la séance, et le reverse curl avant le curl poignets pour qu’il ne soit pas gêné par des poignets déjà fatigués.`],
  ['Tempo','Chaque exercice a un tempo : descente contrôlée en 2 à 4 secondes, pause en bas sur certains exercices, montée en 1 seconde. Ça garde la tension sur le muscle et protège les articulations.']];
 const SCI=[
@@ -1217,12 +1235,12 @@ function renderPlan(){const plan=weekPlan(),k=todayKey();let html=`<div class="t
  html+=`<details class="card fold bg-bandeau"><summary>${E('science')} <b>Pourquoi ça marche</b></summary>${SCI.map(c=>`<div class="chg"><b>${esc(c[0])}</b><p>${esc(c[1])}</p><small>${esc(c[2])}</small></div>`).join('')}</details>`;
  html+=`<details class="card fold bg-bandeau"><summary>${E('astuce')} <b>Comment lire le programme</b></summary><div class="chg"><b>3 × 6–10</b><p>3 séries de 6 à 10 répétitions.</p></div><div class="chg"><b>RIR 2 à 1</b><p>« Répétitions en réserve » : arrête la série quand tu aurais encore pu en faire 1 ou 2. RIR 0 = tu ne pouvais plus en faire une seule.</p></div><div class="chg"><b>Tempo 3-1-1</b><p>Descente en 3 secondes, pause de 1 seconde en bas, montée en 1 seconde. Le 0 au milieu veut dire pas de pause.</p></div><div class="chg"><b>La charge monte toute seule</b><p>L’appli monte la charge quand toutes tes séries touchent le haut de la fourchette, ou quand tu es au plafond à 1 rep près 2 séances de suite. Si tu dépasses le plafond de 2 reps ou plus, ou si tu notes 4+ reps en réserve, elle calcule un saut plus grand d’après ta force.</p></div><div class="chg"><b>Pendant la séance</b><p>Après chaque série, si c’est trop facile ou trop lourd, une proposition de charge apparaît pour les séries suivantes : un appui sur « Appliquer » suffit.</p></div><div class="chg"><b>Reps en réserve</b><p>Après ✓, touche combien de reps tu aurais encore pu faire (0 à 4+). La série est validée à ce moment-là. L’appli s’en sert pour régler la charge.</p></div><div class="chg"><b>Si ça bloque</b><p>2 séances sous la fourchette, ou 3 séances à la même charge sans gagner une rep : la charge redescend d’environ 10 % et tu remontes.</p></div><div class="chg"><b>Semaine allégée</b><p>Seulement si tu stagnes sur plusieurs exercices : l’appli te la propose. La faire à date fixe n’apporte rien pour le muscle (Coleman 2024).</p></div></details>`;
  el('v-plan').innerHTML=html;}
-function volBars(V,planned){const max=24;return Object.keys(MU).map(m=>{const v=Math.round(V[m]*2)/2;const p=Math.min(100,v/max*100);const z=v>=10&&v<=20?'ok':v>20?'hi':'lo';
+function volBars(V,planned){const max=24;return Object.keys(MU).filter(m=>m!=='abdos').map(m=>{const v=Math.round(V[m]*2)/2;const p=Math.min(100,v/max*100);const z=v>=10&&v<=20?'ok':v>20?'hi':'lo';
  return `<div class="vb"><span>${MU[m]}</span><div class="vbar"><i class="zone"></i><b class="${z}" style="width:${p}%"></b></div><em>${String(v).replace('.',',')}</em></div>`;}).join('');}
 function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><div class="sheetban"><img src="${sImg('banniere-'+d)}" alt=""></div><h2>${esc(DAYS[d].t)}</h2><p class="hint" style="margin-bottom:10px">${esc(DAYS[d].st)} · environ ${fmtDur(estDur(d))}</p>
  <div class="card">${its.map(it=>{const e=EXI[it.id],sg=suggest(it);return `<button class="exrow" data-ex="${it.id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets} × ${it.min}–${it.max} · repos ${fmtRest(it.rest)} · RIR ${it.rir.replace('-',' à ')} · tempo ${it.tempo}${+sg.w>0?' · '+wLabel(e,sg.w):''}</span>${it.id!==it.base?`<span class="hint">Remplace : ${esc(EXI[it.base].n)}</span>`:''}</div><span class="go">›</span></button>`;}).join('')}</div>
- <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Fermer</button>`);
- document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">‹ Retour aux exercices</button>`));}
+ <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button>`);
+ document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">Retour à la séance</button>`));}
 
 /* ================= Carnet de séance ================= */
 let restTimer=null;
@@ -1362,7 +1380,7 @@ function curToLog(C,end){return {date:C.date,day:C.day,st:C.start,sl:C.sl,dl:C.d
 /* Séance oubliée (pas appuyé sur Terminer) : enregistrée toute seule le lendemain ou après 4 h sans rien valider */
 function autoCloseStale(){const C=S.cur;if(!C||el('lg'))return false;const last=C.act||C.start;if(C.date>=todayKey()&&Date.now()-last<4*3600e3)return false;
  const n=C.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0);S.cur=null;
- if(n){S.logs.push(curToLog(C,last));save();toast(`${DAYS[C.day].t} du ${fmtShort(C.date)} était restée ouverte : enregistrée (${n} série${n>1?'s':''})`);}else save();return true;}
+ if(n){pushLog(curToLog(C,last));save();toast(`${DAYS[C.day].t} du ${fmtShort(C.date)} était restée ouverte : enregistrée (${n} série${n>1?'s':''})`);}else save();return true;}
 /* Sommeil de la nuit : 1 appui au début de la séance, le coach le croise avec ta force */
 const SLEEP=['moins de 6 h','6 à 7 h','7 à 8 h','plus de 8 h'];
 function askSleep(){openSheet(`<div class="grab"></div><h2>${E('sommeil')} Tu as dormi combien cette nuit&nbsp;?</h2><p class="lead">Le coach compare ta force selon ton sommeil.</p><div class="sl-ch">${SLEEP.map((t,i)=>`<button data-sl="${i}">${t}</button>`).join('')}</div><button class="lnk" id="slSkip" style="display:block;margin:12px auto 0">Passer</button>`);el('sheetBg').style.zIndex=80;
@@ -1373,7 +1391,7 @@ function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.se
  if(left&&!C.confirmEnd){C.confirmEnd=true;openSheet(`<div class="grab"></div><h2>Il reste ${left} série${left>1?'s':''}</h2><p class="lead">Les séries non validées ne seront pas enregistrées.</p><button class="btn" onclick="closeSheet();finishWorkout()">Terminer quand même</button><button class="btn ghost" style="margin-top:8px" onclick="S.cur.confirmEnd=false;closeSheet()">Continuer la séance</button>`);el('sheetBg').style.zIndex=80;return;}
  const before={};C.items.forEach(it=>{before[it.id]=bestOf(it.id);});
  const log=curToLog(C,Date.now());
- S.logs.push(log);S.cur=null;save();el('toast').classList.remove('show');
+ pushLog(log);S.cur=null;save();el('toast').classList.remove('show');
  const prs=[];log.ex.forEach(x=>{const e=EXI[x.id];if(e.band||(e.bw&&x.sets.every(s=>!s.w)))return;const b=before[x.id];const best=x.sets.reduce((m,s)=>{const v=e1rm(realW(e,s.w),s.r);return !m||v>m.v?{v,w:s.w,r:s.r}:m;},null);if(best&&b&&best.v>b.v+0.01)prs.push({e,best});});
  const sets=log.ex.reduce((a,x)=>a+x.sets.length,0),ton=log.ex.reduce((a,x)=>a+(EXI[x.id].bw||EXI[x.id].band?0:x.sets.reduce((b,s)=>b+realW(EXI[x.id],s.w)*s.r*(EXI[x.id].per==='h'?2:1),0)),0);
  const nexts=log.dl?[]:log.ex.map(x=>{const it=dayItems(log.day).find(y=>y.id===x.id);if(!it)return null;const sg=suggest(it);return (sg.up||sg.down)?{e:EXI[x.id],w:sg.w,up:sg.up}:null;}).filter(Boolean);const ups=nexts.filter(u=>u.up),downs=nexts.filter(u=>!u.up);
@@ -1430,12 +1448,12 @@ function renderProg(){const k=todayKey();let html=`<div class="hero ban" ${bgBan
  // Poids : moyennes par semaine
  const wk={};Object.entries(S.bw).forEach(([d,w])=>{const s=weekStart(d);(wk[s]=wk[s]||[]).push(w);});const wpts=Object.keys(wk).sort().map(s=>({x:s,y:wk[s].reduce((a,b)=>a+b,0)/wk[s].length}));
  const tr=bwTrend();
- html+=`<div class="card bg-gpoids"><div class="row-b"><b>${E('poids')} Poids (moyenne par semaine)</b><button class="btn small ghost" data-a="weigh">Me peser</button></div>${lineChart(wpts,{empty:'Pèse-toi quelques matins par semaine : la courbe apparaîtra après 2 semaines.',label:'Moyenne de la semaine',goal:0.0035,goalLabel:'Rythme visé (+0,35 %/sem.)',noBest:true})}${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
+ html+=`<div class="card bg-gpoids"><div class="row-b"><b>${E('poids')} Poids (moyenne par semaine)</b><button class="btn small ghost" data-a="weigh">Me peser</button></div>${lineChart(wpts,{empty:'Pèse-toi quelques matins par semaine : la courbe apparaîtra après 2 semaines.',label:'Moyenne de la semaine',goal:PH()==='seche'?-0.005:0.0035,goalLabel:PH()==='seche'?'Rythme visé (−0,5 %/sem.)':'Rythme visé (+0,35 %/sem.)',noBest:true})}${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
  // Volume sur 7 jours
  html+=`<div class="sec-t">Séries faites sur les 7 derniers jours</div><div class="card bg-volume">${volBars(weekVolume())}<div class="hint" style="margin-top:8px">Vert : 10 à 20 séries, la zone efficace. Orange : plus de 20, voulu sur tes priorités (dos, bras) : encore un peu de gain, mais plus de fatigue. Gris : moins de 10, muscles travaillés en complément. Les muscles secondaires comptent pour une demi-série.</div></div>`;
  // Force : tous les exercices faits, rangés par séance
  const shown=new Set();const groups=ORDER.map(d=>[d,dayItems(d).map(it=>it.id).filter(id=>histOf(id).length&&!shown.has(id)&&shown.add(id))]).filter(g=>g[1].length);
- const extra=[...new Set(S.logs.flatMap(l=>l.ex.map(x=>x.id)))].filter(id=>EXI[id]&&!shown.has(id));
+ const extra=[...new Set(allLogs().flatMap(l=>l.ex.map(x=>x.id)))].filter(id=>EXI[id]&&!shown.has(id));
  html+=`<div class="sec-t">${E('courbe')} Force par exercice</div><div class="card bg-force">${groups.length||extra.length?groups.map(([d,ids])=>`<div class="grp">${esc(DAYS[d].t)}</div>`+ids.map(exRow).join('')).join('')+(extra.length?`<div class="grp">Exercices remplacés</div>`+extra.map(exRow).join(''):''):'<div class="hint">Tes courbes de force apparaîtront après ta première séance.</div>'}
  <div class="hint" style="margin-top:6px">Le % compare ta force estimée de la 1re séance à la dernière.</div></div>`;
  // Mensurations
@@ -1471,6 +1489,7 @@ const CO_SRC={
  restLong:'Singer 2024 : au-delà de 90 s, pas de différence nette sur le muscle.',
  rir:'Robinson 2024 (méta-analyse) : plus on s’approche de l’échec, plus le muscle grossit, l’échec complet en plus ne rapporte presque rien.',
  weight:'Iraki 2019 (revue) : en prise de masse, viser +0,25 à 0,5 % du poids de corps par semaine.',
+ cut:'Helms 2014 (revue, pratiquants naturels) : en sèche, perdre 0,5 à 1 % du poids par semaine pour garder un maximum de muscle.',
  time:'Grgic 2019 (méta-analyse) : le muscle grossit autant le matin que le soir ; ton corps s’adapte à l’heure à laquelle tu t’entraînes souvent.',
  volume:'Pelland 2024 (méta-analyse) : plus de séries par muscle = plus de muscle, avec des gains qui ralentissent.',
  freq:'Une séance ratée = du volume en moins pour les muscles du jour (Pelland 2024).',
@@ -1528,7 +1547,7 @@ function coachData(){const k=todayKey(),L=coLogs(),start=S.profile&&S.profile.st
  const W=L.filter(l=>l.date>addDays(k,-28));const byEx={};W.forEach(l=>l.ex.forEach(x=>{const b=coBest(x);if(b>0)(byEx[x.id]=byEx[x.id]||[]).push(b);}));
  const mus={};Object.entries(byEx).forEach(([id,v])=>{if(v.length<3)return;const a=avg(v.slice(0,2)),b=avg(v.slice(-2));const m=EXI[id].m[0];(mus[m]=mus[m]||[]).push((b/a-1)*100);});
  const ME=Object.entries(mus).map(([m,v])=>[m,avg(v)]).sort((a,b)=>b[1]-a[1]);
- const MEp=ME.filter(x=>!['cou','avantbras'].includes(x[0]));
+ const MEp=ME.filter(x=>!['cou','avantbras','abdos'].includes(x[0]));
  if(ME.length>=3){const top=MEp[0]||ME[0],low=ME.filter(x=>x[1]<=0.5);
   if(top[1]>1)I.push({lvl:'good',pri:35,ico:'muscle',t:`Muscle qui progresse le plus : ${MU[top[0]]}`,d:`Force estimée ${pct(top[1])} en 4 semaines. Suivent : ${MEp.filter(x=>x!==top).slice(0,2).filter(x=>x[1]>0).map(x=>MU[x[0]]+' '+pct(x[1])).join(', ')||'—'}.`});
   if(low.length)I.push({lvl:'warn',pri:72,ico:'muscle',t:`Ça bloque : ${low.slice(0,3).map(x=>MU[x[0]]).join(', ')}`,d:`Pas de progrès de force sur ${low.length>1?'ces muscles':'ce muscle'} depuis 4 semaines.`,a:'Vérifie que tu pousses jusqu’à 1–2 reps en réserve, que tes repos sont complets et que ton poids monte. Si ça bloque encore, change d’exercice avec « Changer ».',src:CO_SRC.prog});}
@@ -1538,10 +1557,21 @@ function coachData(){const k=todayKey(),L=coLogs(),start=S.profile&&S.profile.st
  const n7=Object.keys(S.bw).filter(d=>d>addDays(k,-7)).length;
  if(ws.length>=3){const a=avg(wk[ws[ws.length-3]]),b=avg(wk[ws[ws.length-1]]);const perW=((b/a)-1)*100/2;
   const strUp=ME.length?avg(ME.map(x=>x[1])):null;
-  if(perW<0.15)I.push({lvl:'warn',pri:85,ico:'poids',t:'Ton poids ne monte pas assez',d:`${pct(perW)} par semaine alors que la prise de masse vise +0,25 à 0,5 %.${strUp!=null&&strUp<1?' Et ta force stagne aussi : il te manque sûrement des calories.':''}`,a:'Ajoute 150 kcal par jour (onglet Nutrition), puis regarde la tendance dans 2 semaines.',src:CO_SRC.weight});
+  if(PH()==='seche'){
+   if(perW>-0.2)I.push({lvl:'warn',pri:85,ico:'poids',t:'Tu ne perds pas encore de gras',d:`${pct(perW)} par semaine alors que la sèche vise −0,5 % environ.`,a:'Retire 150 kcal par jour (onglet Nutrition), puis regarde la tendance dans 2 semaines.',src:CO_SRC.cut});
+   else if(perW<-1)I.push({lvl:'warn',pri:84,ico:'poids',t:'Tu perds du poids trop vite',d:`${pct(perW)} par semaine : au-delà de 1 %, tu risques de perdre du muscle.`,a:'Ajoute 150 kcal par jour (onglet Nutrition).',src:CO_SRC.cut});
+   else I.push({lvl:'good',pri:32,ico:'poids',t:'Sèche au bon rythme',d:`${pct(perW)} par semaine : tu perds du gras sans mettre tes muscles en danger.${strUp!=null&&strUp>=0?' Et ta force tient : c’est le signe que tu gardes ton muscle.':''}`,src:CO_SRC.cut});
+   if(strUp!=null&&strUp<-2)I.push({lvl:'warn',pri:80,ico:'muscle',t:'Ta force baisse pendant la sèche',d:'Sur tes exercices principaux, tu soulèves moins qu’il y a quelques semaines.',a:'Ajoute 150 kcal par jour, vérifie ton sommeil et tes protéines (2,2 g par kilo).',src:CO_SRC.cut});
+  }
+  else if(perW<0.15)I.push({lvl:'warn',pri:85,ico:'poids',t:'Ton poids ne monte pas assez',d:`${pct(perW)} par semaine alors que la prise de masse vise +0,25 à 0,5 %.${strUp!=null&&strUp<1?' Et ta force stagne aussi : il te manque sûrement des calories.':''}`,a:'Ajoute 150 kcal par jour (onglet Nutrition), puis regarde la tendance dans 2 semaines.',src:CO_SRC.weight});
   else if(perW>0.6)I.push({lvl:'tip',pri:65,ico:'poids',t:'Tu prends du poids trop vite',d:`${pct(perW)} par semaine : au-delà de 0,5 %, une bonne partie est du gras.`,a:'Retire 150 kcal par jour (onglet Nutrition).',src:CO_SRC.weight});
   else I.push({lvl:'good',pri:32,ico:'poids',t:'Prise de poids idéale',d:`${pct(perW)} par semaine, pile dans la zone qui construit du muscle sans trop de gras.`,src:CO_SRC.weight});}
  else need.push('Poids : '+(3-ws.length)+' semaine'+(3-ws.length>1?'s':'')+' de pesées');
+ /* tour de taille en sèche : le meilleur signe que c’est du gras qui part */
+ if(PH()==='seche'){const T=(S.meas||[]).filter(m=>m.taille!=null);if(T.length>=2){const a=T[T.length-2],b=T[T.length-1],dd=Math.round((b.taille-a.taille)*10)/10;
+  if(dd<0)I.push({lvl:'good',pri:34,ico:'mesures',t:'Ton tour de taille baisse',d:`${fmtKg(-dd)} cm de moins depuis la mesure du ${fmtShort(a.d)} : c’est du gras qui part.`});
+  else if(diffDays(a.d,b.d)>=14)I.push({lvl:'tip',pri:60,ico:'mesures',t:'Ton tour de taille ne baisse pas',d:'Pas de baisse entre tes deux dernières mesures.',a:'Si ton poids ne baisse pas non plus, retire 150 kcal par jour.'});}
+  else need.push('Tour de taille : '+(2-T.length)+' mesure'+(2-T.length>1?'s':'')+' (onglet Progrès)');}
  if(n7<2&&S.logs.length)I.push({lvl:'tip',pri:40,ico:'poids',t:'Pèse-toi plus souvent',d:`${n7} pesée${n7>1?'s':''} cette semaine. Le poids varie de 1 kg d’un jour à l’autre : il faut 3 à 4 pesées pour une moyenne fiable.`,a:'Le matin, après les toilettes, avant de manger.',src:CO_SRC.weight});
  // 7. Heure de la séance et 8. enchaînement de jours
  const L42=L.filter(l=>l.date>addDays(k,-42));const IX=coIndex(L42);
@@ -1614,7 +1644,18 @@ function openCoach(){const {I,need}=coachData(),td=coToday(),wk=coWeek();
  openSheet(h);}
 
 const sucre=r=>{const t=r.ing.map(i=>i.n).join(' ').toLowerCase();return /miel|banane|fruits rouges|cacao|chocolat|sucre|confiture|sirop|dattes?/.test(t)&&!/poulet|thon|œuf|oeuf|saumon|bœuf|boeuf|sardine|tomate|oignon|\bail\b|emmental|feta|lentille|pois chiche|riz|pâtes|légume|épinard|kefta|viande|dinde|haricot/.test(t);};
-/* ================= Nutrition (prise de masse) ================= */
+/* ================= Nutrition : sèche ou prise de masse =================
+ S.phase : 'seche' (perdre du gras en gardant le muscle) ou 'masse'. S.cutAdj : déficit en sèche, S.kcalAdj : surplus en masse. */
+const PH=()=>S.phase==='seche'?'seche':'masse';
+const NUT_CUT={deficit:{id:'deficit',ic:'calories',t:'Manger un peu moins que ce que tu dépenses',
+ why:'Pour perdre du gras sans perdre de muscle, la référence chez les pratiquants naturels est de perdre 0,5 à 1 % de son poids par semaine. Plus vite, on perd davantage de muscle. C’est ton entraînement lourd qui dit à ton corps de garder ses muscles : ton programme ne change pas.',
+ todo:['Vise environ 400 kcal de moins que ce que tu dépenses (le calcul est ci-dessus).','Rythme visé : perdre environ 0,5 % de ton poids par semaine, soit 0,3 à 0,4 kg.','Pèse-toi plusieurs matins par semaine et regarde la moyenne, pas une pesée isolée.','Mesure ton tour de taille au nombril toutes les 2 semaines : s’il baisse, c’est du gras qui part.'],
+ src:'Helms et al., JISSN, 2014'},
+ satiete:{id:'satiete',ic:'appetit',t:'Ce qui fait prendre du gras, et comment ne pas avoir faim',
+ why:'Aucun aliment ne fait grossir à lui seul : on stocke du gras quand on mange plus de calories qu’on en dépense sur la journée. Mais certains aliments apportent beaucoup de calories pour peu de volume, et rendent cet excès très facile.',
+ todo:['À réduire : mayonnaise, huile, beurre de cacahuète, kebabs, frites, sodas, gâteaux, viennoiseries.','À la base de tes repas : viande maigre, poisson, thon, œufs, skyr, légumes, fruits, et des féculents en portion mesurée.','Une grosse source de protéines à chaque repas.','Ajoute des crudités ou des légumes à tes sandwichs et à ton dîner : beaucoup de volume pour très peu de calories.','Si tu as faim l’après-midi, garde ton skyr pour ce moment-là plutôt qu’en dessert.','Kebab : un par semaine au maximum.'],
+ src:'Principes de base de la nutrition (bilan énergétique)'}};
+function nutList(){if(PH()!=='seche')return NUT;return NUT.map(n=>n.id==='surplus'?NUT_CUT.deficit:n.id==='appetit'?NUT_CUT.satiete:n.id==='proteines'?Object.assign({},n,{todo:['En sèche, vise environ 2,2 g de protéines par kilo et par jour : c’est ce qui protège tes muscles quand tu manges moins.'].concat(n.todo.slice(1))}):n);}
 const NUT=[
 {id:'surplus',ic:'calories',t:'Manger un peu plus que ce que tu dépenses',
  why:'Pour construire du muscle, il faut un léger excès de calories. Les études qui comparent un petit et un gros excès trouvent autant de muscle gagné, mais beaucoup plus de gras avec le gros excès.',
@@ -1649,39 +1690,46 @@ const NUT=[
  why:'Même une petite déshydratation fait baisser les performances. Avec la créatine et plus de nourriture, tu as besoin de plus d’eau.',
  todo:['Une gourde à la salle, bois entre les séries.','Une urine jaune clair indique que tu bois assez.'],src:'Recommandations générales de nutrition sportive'}];
 function nutTargets(){const P=S.profile,w=lastBw()||P.weight;if(!w||!P.height||!P.age)return null;
- const bmr=10*w+6.25*P.height-5*P.age+5,maint=Math.round(bmr*1.55/10)*10,kcal=maint+(S.kcalAdj||300);
- const pr=Math.round(w*2),fat=Math.round(w*1),carb=Math.round((kcal-pr*4-fat*9)/4);return {w,maint,kcal,pr,fat,carb};}
+ const bmr=10*w+6.25*P.height-5*P.age+5,maint=Math.round(bmr*1.55/10)*10,cut=PH()==='seche',adj=cut?-(S.cutAdj!=null?S.cutAdj:400):(S.kcalAdj||300),kcal=maint+adj;
+ const pr=Math.round(w*(cut?2.2:2)),fat=Math.round(w*(cut?0.8:1)),carb=Math.round((kcal-pr*4-fat*9)/4);return {w,maint,kcal,pr,fat,carb,adj,cut};}
 /* ---------- Plan repas : une journée type qui atteint tes objectifs ----------
  Valeurs pour 100 g (table Ciqual, Anses) : [kcal, protéines]. Les féculents (s:1) s’ajustent pour coller à ton objectif de calories. */
-const FOOD={avoine:[370,13.5],lait:[46,3.3],banane:[90,1.1],cacahuete:[600,25],riz:[350,8],poulet:[110,23.5],legumes:[30,1.5],huile:[900,0],pomme:[53,0.3],skyr:[60,10],amandes:[600,21],pates:[355,12.5],boeuf:[125,21],sauce:[40,1.4],parmesan:[400,33],fromageblanc:[76,7.6],miel:[320,0.3],noix:[650,15]};
+const FOOD={whey:[380,78],pain:[270,9],thon:[116,26],oeuf:[140,12.5],crudites:[20,1],avoine:[370,13.5],lait:[46,3.3],banane:[90,1.1],cacahuete:[600,25],riz:[350,8],poulet:[110,23.5],legumes:[30,1.5],huile:[900,0],pomme:[53,0.3],skyr:[60,10],amandes:[600,21],pates:[355,12.5],boeuf:[125,21],sauce:[40,1.4],parmesan:[400,33],fromageblanc:[76,7.6],miel:[320,0.3],noix:[650,15]};
 const MEALS=[
  {id:'pdj',t:'Petit-déjeuner',h:'Au réveil',ic:'nut-seance',it:[['avoine',90,'g','flocons d’avoine',1],['lait',300,'ml','lait demi-écrémé'],['banane',120,'g','banane (1 moyenne)'],['cacahuete',30,'g','beurre de cacahuète (2 c. à soupe)']]},
  {id:'dej',t:'Déjeuner',h:'Midi',ic:'assiette',it:[['riz',125,'g','riz basmati (poids cru)',1],['poulet',180,'g','blanc de poulet (poids cru)'],['legumes',200,'g','légumes au choix'],['huile',10,'g','huile d’olive (1 c. à soupe)'],['pomme',150,'g','pomme ou autre fruit']]},
  {id:'col',t:'Collation',h:'1 à 2 h avant la séance',ic:'calories',it:[['skyr',250,'g','skyr nature'],['banane',120,'g','banane'],['amandes',25,'g','amandes (une poignée)']]},
  {id:'din',t:'Dîner',h:'Après la séance',ic:'nut-proteines',it:[['pates',130,'g','pâtes (poids cru)',1],['boeuf',150,'g','bœuf haché 5 %'],['sauce',150,'g','sauce tomate'],['parmesan',15,'g','parmesan']]},
  {id:'cou',t:'Avant de dormir',h:'Le soir',ic:'sommeil',it:[['fromageblanc',250,'g','fromage blanc'],['miel',15,'g','miel'],['noix',15,'g','cerneaux de noix']]}];
-function mealPlan(target){const all=MEALS.flatMap(m=>m.it);const kc=i=>FOOD[i[0]][0]*i[1]/100;const base=all.reduce((a,i)=>a+kc(i),0);
+/* Journée type en sèche, construite sur tes habitudes : shaker le matin, sandwich thon le midi, poulet curry le soir, skyr */
+const MEALS_CUT=[
+ {id:'pdj',t:'Petit-déjeuner',h:'Au réveil · ton shaker allégé',ic:'nut-seance',it:[['avoine',50,'g','flocons d’avoine',1],['lait',300,'ml','lait demi-écrémé'],['banane',120,'g','banane (1 moyenne)'],['whey',30,'g','protéine en poudre (1 dose)'],['cacahuete',10,'g','beurre de cacahuète (1 c. à café, pas plus)']]},
+ {id:'dej',t:'Déjeuner',h:'Midi · ton sandwich thon',ic:'assiette',it:[['pain',125,'g','pain (une demi-baguette)',1],['thon',140,'g','thon au naturel (1 boîte égouttée)'],['oeuf',100,'g','2 œufs durs'],['crudites',150,'g','crudités dans le sandwich (tomate, salade, concombre) à la place de la mayonnaise']]},
+ {id:'col',t:'Collation',h:'L’après-midi, quand la faim arrive',ic:'calories',it:[['skyr',250,'g','skyr nature'],['pomme',150,'g','pomme ou autre fruit']]},
+ {id:'din',t:'Dîner',h:'Le soir · ton poulet curry',ic:'nut-proteines',it:[['riz',70,'g','riz (poids cru)',1],['poulet',200,'g','blanc de poulet (poids cru)'],['legumes',250,'g','légumes (dans le curry ou à côté)'],['huile',5,'g','huile (1 c. à café) pour la cuisson']]},
+ {id:'cou',t:'Dessert ou avant de dormir',h:'Le soir',ic:'sommeil',it:[['fromageblanc',250,'g','fromage blanc ou 2e skyr']]}];
+function mealPlan(target,MEALS){const all=MEALS.flatMap(m=>m.it);const kc=i=>FOOD[i[0]][0]*i[1]/100;const base=all.reduce((a,i)=>a+kc(i),0);
  const sc=all.filter(i=>i[4]),scK=sc.reduce((a,i)=>a+kc(i),0);const f=Math.max(0.4,1+(target-base)/scK);
  return MEALS.map(m=>{const it=m.it.map(i=>{const q=i[4]?Math.round(i[1]*f/5)*5:i[1];return {n:i[3],q,u:i[2],k:FOOD[i[0]][0]*q/100,p:FOOD[i[0]][1]*q/100};});return Object.assign({},m,{items:it,k:it.reduce((a,x)=>a+x.k,0),p:it.reduce((a,x)=>a+x.p,0)});});}
 const SWAPS=[['Féculents','125 g de riz cru = 125 g de pâtes crues = 125 g de semoule ou quinoa = 550 g de pommes de terre = 170 g de pain'],
  ['Viandes et poissons','180 g de poulet = 180 g de dinde = 160 g de bœuf 5 % = 180 g de saumon (plus gras, plus de calories) = 2 boîtes de thon = 6 œufs'],
  ['Laitages','250 g de skyr = 350 g de fromage blanc = 2 yaourts grecs = 30 g de protéine en poudre + 300 ml de lait'],
  ['Fruits','1 banane = 1 pomme = 2 kiwis = 1 grosse poignée de raisin = 30 g de fruits secs']];
-function planCard(T){const P=mealPlan(T.kcal);const tk=P.reduce((a,m)=>a+m.k,0),tp=P.reduce((a,m)=>a+m.p,0);
+function planCard(T){const P=mealPlan(T.kcal,T.cut?MEALS_CUT:MEALS);const tk=P.reduce((a,m)=>a+m.k,0),tp=P.reduce((a,m)=>a+m.p,0);
  return `<div class="sec-t">Ta journée type</div><div class="card bg-journee"><p class="hint" style="margin:0 0 4px">${Math.round(tk/10)*10} kcal et ${Math.round(tp)} g de protéines, réglés sur ton objectif. Les quantités de féculents s’ajustent toutes seules si tu changes ton objectif de calories.</p>
  ${P.map(m=>`<details class="meal"><summary><span class="ne">${E(m.ic)}</span><div class="tx"><b>${m.t}</b><span>${m.h} · ${Math.round(m.k/10)*10} kcal · ${Math.round(m.p)} g de protéines</span></div></summary>
  ${m.items.map(x=>`<div class="mi2"><span>${esc(x.n)}</span><b>${x.q} ${x.u}</b></div>`).join('')}</details>`).join('')}
  <details class="meal"><summary><span class="ne">${E('remplacer')}</span><div class="tx"><b>Équivalences pour varier</b><span>Remplace un aliment par un autre sans rien recalculer</span></div></summary>${SWAPS.map(s=>`<div class="chg"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('')}</details>
- <div class="hint" style="margin-top:10px">Les jours de repos, mange pareil : les muscles se construisent surtout ces jours-là. Ajoute 3 à 5 g de créatine par jour, et bois 2,5 à 3 litres d’eau.</div></div>`;}
+ <div class="hint" style="margin-top:10px">Les jours de repos, mange pareil${T.cut?' : garder le même apport chaque jour est plus simple à tenir':' : les muscles se construisent surtout ces jours-là'}. Ajoute 3 à 5 g de créatine par jour, et bois 2,5 à 3 litres d’eau.</div></div>`;}
 
 let NUT_OPEN=new Set();
-function renderNut(){const T=nutTargets();let html=`<div class="hero ban" ${bgBan('banniere-nutrition')}><h1>Nutrition</h1><div class="sub">Prise de masse propre, basée sur les études</div></div>`;
- html+=`<div class="card bg-objectifs"><b>${E('objectifs')} Tes objectifs par jour</b>${T?`<div class="tgts"><div class="big"><b>${T.kcal}</b><small>kcal</small></div><div><b>${T.pr} g</b><small>protéines min.</small></div><div><b>${T.carb} g</b><small>glucides</small></div><div><b>${T.fat} g</b><small>lipides</small></div></div>
- <div class="hint">Calcul pour ${fmtKg(T.w)} kg : tu dépenses environ ${T.maint} kcal par jour avec 6 séances par semaine, plus ${S.kcalAdj||300} kcal pour construire du muscle. ${(()=>{const tr=bwTrend();return tr?bwAdvice(tr):'Après 2 semaines de pesées, l’appli te dira s’il faut ajuster.';})()}</div>
+function renderNut(){const T=nutTargets();let html=`<div class="hero ban" ${bgBan('banniere-nutrition')}><h1>Nutrition</h1><div class="sub">${PH()==='seche'?'Sèche : perdre du gras en gardant tes muscles':'Prise de masse propre, basée sur les études'}</div></div>`;
+ html+=`<div class="card bg-objectifs"><div class="phseg"><button data-a="phase" data-v="seche" class="${PH()==='seche'?'on':''}">Sèche</button><button data-a="phase" data-v="masse" class="${PH()==='masse'?'on':''}">Prise de masse</button></div><b>${E('objectifs')} Tes objectifs par jour</b>${T?`<div class="tgts"><div class="big"><b>${T.kcal}</b><small>kcal</small></div><div><b>${T.pr} g</b><small>protéines min.</small></div><div><b>${T.carb} g</b><small>glucides</small></div><div><b>${T.fat} g</b><small>lipides</small></div></div>
+ <div class="hint">Calcul pour ${fmtKg(T.w)} kg : tu dépenses environ ${T.maint} kcal par jour avec 6 séances par semaine, ${T.cut?`moins ${-T.adj} kcal pour perdre du gras sans perdre de muscle.`:`plus ${T.adj} kcal pour construire du muscle.`} ${(()=>{const tr=bwTrend();return tr?bwAdvice(tr):'Après 2 semaines de pesées, l’appli te dira s’il faut ajuster.';})()}</div>
  <div class="row" style="margin-top:10px"><button class="btn small ghost" data-a="kcal" data-v="-150">− 150 kcal</button><button class="btn small ghost" data-a="kcal" data-v="150">+ 150 kcal</button></div>`:`<p class="hint">Indique ta taille et ton âge dans les réglages pour calculer tes besoins.</p>`}</div>`;
  if(T)html+=planCard(T);
  html+=recCard();
- html+=`<div class="sec-t">Les règles qui comptent</div>`+NUT.map(n=>`<details class="card nut bg-bandeau" data-nut="${n.id}"${NUT_OPEN.has(n.id)?' open':''}><summary><span class="ne">${E(n.ic)}</span><b>${esc(n.t)}</b></summary>
+ html+=`<div class="sec-t">Les règles qui comptent</div>`+nutList().map(n=>`<details class="card nut bg-bandeau" data-nut="${n.id}"${NUT_OPEN.has(n.id)?' open':''}><summary><span class="ne">${E(n.ic)}</span><b>${esc(n.t)}</b></summary>
  <div class="sec-t">Pourquoi</div><p class="nl">${esc(n.why)}</p><div class="sec-t">Ce que tu fais</div><ul class="nlist">${n.todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  ${n.foods?`<div class="sec-t">Repères</div><ul class="nlist">${n.foods.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="src">${E('science')} ${esc(n.src)}</div></details>`).join('');
  el('v-nut').innerHTML=html;el('v-nut').querySelectorAll('details.nut').forEach(d=>d.addEventListener('toggle',()=>{d.open?NUT_OPEN.add(d.dataset.nut):NUT_OPEN.delete(d.dataset.nut);}));}
@@ -1704,7 +1752,7 @@ const REC=[
 ];
 const RECI=Object.fromEntries(REC.map(r=>[r.id,r]));
 const recImg=(r,cls)=>imgTag('img/rec/'+r.id+'.webp',r.e,(cls||'')+' rec');
-function recCard(){const n=S.cart.length;return `<div class="sec-t">Recettes</div><div class="card bg-recettes"><p class="hint" style="margin:0 0 6px">12 recettes simples, riches en calories et en protéines. Quantités pour 1 grosse portion.</p>
+function recCard(){const n=S.cart.length;return `<div class="sec-t">Recettes</div><div class="card bg-recettes"><p class="hint" style="margin:0 0 6px">${PH()==='seche'?'<b>En sèche, ces recettes sont lourdes : prends une demi-portion, ou garde-les pour un repas plaisir.</b> ':''}12 recettes simples, riches en calories et en protéines. Quantités pour 1 grosse portion.</p>
  ${REC.map(r=>`<button class="exrow" data-a="rec" data-id="${r.id}">${recImg(r,'th')}<div class="tx"><b>${esc(r.t)}</b><span>${r.k} kcal · ${r.p} g de protéines · ${r.min} min${S.cart.includes(r.id)?' · '+E('panier'):''}</span></div><span class="go">›</span></button>`).join('')}
  <button class="btn ${n?'':'ghost'}" data-a="cart" style="margin-top:12px">${E('panier')} Ma liste de courses${n?' ('+n+')':''}</button></div>`;}
 const PLU={'boîte':'boîtes','petite boîte':'petites boîtes'};
@@ -2104,13 +2152,14 @@ function openRemind(){const key=remindKey(),changed=S.remind&&S.remind!==key;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){show(t.dataset.tab);return;}
  const b=e.target.closest('[data-a]');if(!b||b.closest('#lg'))return;const a=b.dataset.a;
  if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};save();render();}else if(a==='coach')openCoach();else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
- else if(a==='weigh')openWeigh();else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
+ else if(a==='weigh')openWeigh();else if(a==='abs')startWorkout('abdos');else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
  else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='hist')openHist();else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
- else if(a==='kcal'){S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}});
+ else if(a==='kcal'){if(PH()==='seche'){S.cutAdj=Math.max(0,Math.min(800,(S.cutAdj!=null?S.cutAdj:400)-(+b.dataset.v)));save();renderNut();toast(S.cutAdj?'Objectif : −'+S.cutAdj+' kcal sous ton entretien':'Objectif : ton entretien');}else{S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}}
+ else if(a==='phase'){S.phase=b.dataset.v;save();renderNut();toast(S.phase==='seche'?'Mode sèche : perdre du gras en gardant tes muscles':'Mode prise de masse');}});
 /* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
 function genDemo(){const real=S;const st=emptyState();st.profile=JSON.parse(JSON.stringify(real.profile));st.settings=JSON.parse(JSON.stringify(real.settings));st.swap=JSON.parse(JSON.stringify(real.swap||{}));
- st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.mig6=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
+ st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.mig6=1;st.mig7=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
  const k=todayKey(),ws=weekStart(k),start=addDays(ws,-7);st.profile.start=start;
  const W0={squat:60,'di-barre':45,rdl:70,'dc-barre':60,'row-barre':50,'dm-halteres':16,'dc-halteres':22,'curl-incline':10,'curl-barre':25,'curl-marteau':14,'ecarte-incline':10,'el-halteres':7,'cou-extension':5,bulgare:12,
   'leg-ext-poulie':15,'leg-curl-poulie':12,'mollets-barre':60,'el-poulie':6,'ext-tri-poulie':15,'tirage-genou':35,'row-halt':24,'pullover-poulie':15,'curl-poulie':12,'face-pull':15,'squat-talons':50,'adducteurs-poulie':12,'mollets-halt':20,'ext-tri-couche':10,'pushdown':17,'row-poulie':30,'oiseau-poulie':5,'shrugs-halt':26};
@@ -2137,6 +2186,8 @@ if(!S.mig4){const fix=x=>{const e=EXI[x.id];const B=e?baseOf(e):0;if(B)x.sets.fo
 if(!S.mig5&&!DEMO_ON){const D0='2026-11-30';if(S.profile){S.profile.start=D0;}S.logs=S.logs.filter(l=>l.date>=D0);if(S.cur&&S.cur.date<D0)S.cur=null;if(S.skip)Object.keys(S.skip).forEach(d=>{if(d<D0)delete S.skip[d];});S.mig5=1;save();}
 /* Louis commence finalement le mardi 1er décembre : lundi 30 ne compte pas pour la muscu,
    mais compte exceptionnellement comme une séance faite dans le défi à deux */
+/* déc. 2026 : Louis passe en sèche légère jusqu’à voir ses abdos */
+if(!S.mig7&&!DEMO_ON&&S.profile){S.phase='seche';if(S.cutAdj==null)S.cutAdj=400;S.mig7=1;save();}
 if(!S.mig6&&!DEMO_ON){const D1='2026-12-01',D0='2026-11-30';if(S.profile)S.profile.start=D1;S.logs=S.logs.filter(l=>l.date>=D1);if(S.cur&&S.cur.date<D1)S.cur=null;if(S.skip)Object.keys(S.skip).forEach(d=>{if(d<D1)delete S.skip[d];});
  S.duoBonus={[D0]:'Jambes A'};S.mig6=1;save();}
 if(S.profile)autoCloseStale();
