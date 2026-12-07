@@ -929,10 +929,12 @@ const DAYS={
    pour ne jamais compter comme une des 6 séances de la semaine. Cible : 10 à 15 séries par semaine. */
 DAYS.abdos={t:'Abdos',st:'Séance libre, sans matériel, quand tu veux',ex:[['releve-jambes-sol',3,10,20,60,'1-0',0,'3-0-1'],['crunch-sol',3,12,20,60,'1-0',0,'3-1-1']]};
 const ABS_LO=10,ABS_HI=15;
-const allLogs=()=>S.logs.concat(S.absLogs||[]);
+/* seedLogs : dernières charges d’avant le nouveau départ du 7 déc., gardées seulement pour proposer le bon poids */
+const allLogs=()=>(S.seedLogs||[]).concat(S.logs,S.absLogs||[]);
 function pushLog(l){if(l.day==='abdos')(S.absLogs=S.absLogs||[]).push(l);else S.logs.push(l);}
 function absWeekSets(k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return (S.absLogs||[]).filter(l=>l.date>=ws&&l.date<=we).reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.filter(s=>s.done).length,0),0);}
-const ORDER=['legsA','pushA','pullA','legsB','pushB','pullB'];
+/* Ordre de la semaine (déc. 2026) : Jambes A le dimanche, après le repos du samedi, pour la séance la plus dure ; Jambes B le mercredi. */
+const ORDER=['pushA','pullA','legsB','pushB','pullB','legsA'];
 /* Les 6 séances se suivent du lundi au dimanche, en sautant le jour de repos.
  Repos le samedi (par défaut) : lun Jambes A, mar Push A, mer Pull A, jeu Jambes B, ven Push B, dim Pull B. */
 function weekPlan(){const r=S.profile&&S.profile.rest!=null?S.profile.rest:6;const plan={};let i=0;[1,2,3,4,5,6,0].forEach(wd=>{plan[wd]=wd===r?null:ORDER[i++];});return plan;}
@@ -1216,6 +1218,7 @@ function openWeigh(){const k=todayKey();openSheet(`<div class="grab"></div><h2>$
 const dn=d=>{const P=weekPlan();const wd=[1,2,3,4,5,6,0].find(w=>P[w]===d);return JOURS[wd];};
 const dlist=L=>{const P=weekPlan();const o=[1,2,3,4,5,6,0].filter(w=>L.includes(P[w])).map(w=>JOURS[w]);return cap(o.slice(0,-1).join(', ')+(o.length>1?' et ':'')+o[o.length-1]);};
 const CHANGES=()=>[
+ ['Ordre de la semaine',`${(()=>{const P=weekPlan();return [1,2,3,4,5,6,0].map(w=>cap(JOURS[w])+' : '+(P[w]?DAYS[P[w]].t:'repos')).join(' · ');})()}. Jambes A, la séance la plus dure, tombe juste après ton jour de repos : tu l’attaques frais. Jambes B arrive 3 jours plus tard, et entre les deux, le haut du corps alterne poussée et tirage pour que chaque muscle ait au moins 48 h de repos.`],
  ['Les jambes en priorité',`Jambes A le ${dn('legsA')} et Jambes B le ${dn('legsB')}, bien espacées pour récupérer, et chaque fois une séance entière pour elles.`+' Environ 15 séries par semaine pour les quadriceps, 13 pour les ischios et 15 pour les mollets.'],
  ['Quadriceps avec ton matériel','Squat, fentes bulgares, squat talons surélevés et leg extension à la poulie basse avec la sangle de cheville. Le leg extension fait travailler le droit fémoral, que le squat sollicite peu.'],
  ['Ischios sans machine','Soulevé de terre roumain, leg curl assis à la poulie basse (hanche pliée, ischios étirés : c’est ce qui les fait le plus grossir) et nordic curl, les chevilles bloquées sous la barre du rack.'],
@@ -1469,7 +1472,7 @@ function renderProg(){const k=todayKey();let html=`<div class="hero ban" ${bgBan
  html+=`<div class="sec-t">Séries faites sur les 7 derniers jours</div><div class="card bg-volume">${volBars(weekVolume())}<div class="hint" style="margin-top:8px">Vert : 10 à 20 séries, la zone efficace. Orange : plus de 20, voulu sur tes priorités (dos, bras) : encore un peu de gain, mais plus de fatigue. Gris : moins de 10, muscles travaillés en complément. Les muscles secondaires comptent pour une demi-série.</div></div>`;
  // Force : tous les exercices faits, rangés par séance
  const shown=new Set();const groups=ORDER.map(d=>[d,dayItems(d).map(it=>it.id).filter(id=>histOf(id).length&&!shown.has(id)&&shown.add(id))]).filter(g=>g[1].length);
- const extra=[...new Set(allLogs().flatMap(l=>l.ex.map(x=>x.id)))].filter(id=>EXI[id]&&!shown.has(id));
+ const extra=[...new Set(S.logs.concat(S.absLogs||[]).flatMap(l=>l.ex.map(x=>x.id)))].filter(id=>EXI[id]&&!shown.has(id));
  html+=`<div class="sec-t">${E('courbe')} Force par exercice</div><div class="card bg-force">${groups.length||extra.length?groups.map(([d,ids])=>`<div class="grp">${esc(DAYS[d].t)}</div>`+ids.map(exRow).join('')).join('')+(extra.length?`<div class="grp">Exercices remplacés</div>`+extra.map(exRow).join(''):''):'<div class="hint">Tes courbes de force apparaîtront après ta première séance.</div>'}
  <div class="hint" style="margin-top:6px">Le % compare ta force estimée de la 1re séance à la dernière.</div></div>`;
  // Mensurations
@@ -2207,7 +2210,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  else if(a==='phase'){if(b.dataset.v==='seche'&&S.phase!=='seche')S.cutStartW=lastBw();S.phase=b.dataset.v;save();renderNut();toast(S.phase==='seche'?'Mode sèche : perdre du gras en gardant tes muscles':'Mode prise de masse');}});
 /* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
 function genDemo(){const real=S;const st=emptyState();st.profile=JSON.parse(JSON.stringify(real.profile));st.settings=JSON.parse(JSON.stringify(real.settings));st.swap=JSON.parse(JSON.stringify(real.swap||{}));
- st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.mig6=1;st.mig7=1;st.mig8=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
+ st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.mig6=1;st.mig7=1;st.mig8=1;st.mig9=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
  const k=todayKey(),ws=weekStart(k),start=addDays(ws,-7);st.profile.start=start;
  const W0={squat:60,'di-barre':45,rdl:70,'dc-barre':60,'row-barre':50,'dm-halteres':16,'dc-halteres':22,'curl-incline':10,'curl-barre':25,'curl-marteau':14,'ecarte-incline':10,'el-halteres':7,'cou-extension':5,bulgare:12,
   'leg-ext-poulie':15,'leg-curl-poulie':12,'mollets-barre':60,'el-poulie':6,'ext-tri-poulie':15,'tirage-genou':35,'row-halt':24,'pullover-poulie':15,'curl-poulie':12,'face-pull':15,'squat-talons':50,'adducteurs-poulie':12,'mollets-halt':20,'ext-tri-couche':10,'pushdown':17,'row-poulie':30,'oiseau-poulie':5,'shrugs-halt':26};
@@ -2236,6 +2239,8 @@ if(!S.mig5&&!DEMO_ON){const D0='2026-11-30';if(S.profile){S.profile.start=D0;}S.
    mais compte exceptionnellement comme une séance faite dans le défi à deux */
 /* déc. 2026 : Louis passe en sèche légère jusqu’à voir ses abdos */
 if(!S.mig7&&!DEMO_ON&&S.profile){S.phase='seche';if(S.cutAdj==null)S.cutAdj=400;S.mig7=1;save();}
+/* 7 déc. 2026 : nouveau départ. Séances effacées, dernières charges gardées pour les propositions de poids. */
+if(!S.mig9&&!DEMO_ON&&S.profile){const D='2026-12-07';const old=S.logs.filter(l=>l.date<D);S.seedLogs=(S.seedLogs||[]).concat(old.map(l=>Object.assign({},l,{seed:1})));S.logs=S.logs.filter(l=>l.date>=D);S.absLogs=(S.absLogs||[]).filter(l=>l.date>=D);S.profile.start=D;S.skip={};if(S.cur&&S.cur.date<D)S.cur=null;delete S.deload;S.mig9=1;save();}
 if(!S.mig8&&!DEMO_ON&&S.profile){if(!S.cutGoal)S.cutGoal=72;if(!S.cutStartW)S.cutStartW=76;S.mig8=1;save();}
 if(!S.mig6&&!DEMO_ON){const D1='2026-12-01',D0='2026-11-30';if(S.profile)S.profile.start=D1;S.logs=S.logs.filter(l=>l.date>=D1);if(S.cur&&S.cur.date<D1)S.cur=null;if(S.skip)Object.keys(S.skip).forEach(d=>{if(d<D1)delete S.skip[d];});
  S.duoBonus={[D0]:'Jambes A'};S.mig6=1;save();}
