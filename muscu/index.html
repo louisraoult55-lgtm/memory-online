@@ -402,6 +402,7 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .fm.on .fck{background:var(--ok);border-color:var(--ok)}
 .fdel{border:0;background:none;color:var(--mute);font-size:16px;padding:6px}
 .fxl{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}.fxl .pill{cursor:pointer}
+.goalb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.gbtn{display:flex;gap:6px}.gbtn button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;font-weight:800;font-size:17px}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1573,6 +1574,7 @@ function coachData(){const k=todayKey(),L=coLogs(),start=S.profile&&S.profile.st
  if(ws.length>=3){const a=avg(wk[ws[ws.length-3]]),b=avg(wk[ws[ws.length-1]]);const perW=((b/a)-1)*100/2;
   const strUp=ME.length?avg(ME.map(x=>x[1])):null;
   if(PH()==='seche'){
+   const gl=goalLeft();if(gl!=null&&gl<=0)I.push({lvl:'good',pri:95,ico:'objectifs',t:`Tu as atteint ${fmtKg(S.cutGoal||72)} kg`,d:'Ta sèche est terminée : ton visage et tes abdos sont au plus sec de ce plan.',a:'Passe en « Prise de masse » dans l’onglet Nutrition pour gagner du volume sans reprendre de gras.'});
    if(perW>-0.2)I.push({lvl:'warn',pri:85,ico:'poids',t:'Tu ne perds pas encore de gras',d:`${pct(perW)} par semaine alors que la sèche vise −0,5 % environ.`,a:'Retire 150 kcal par jour (onglet Nutrition), puis regarde la tendance dans 2 semaines.',src:CO_SRC.cut});
    else if(perW<-1)I.push({lvl:'warn',pri:84,ico:'poids',t:'Tu perds du poids trop vite',d:`${pct(perW)} par semaine : au-delà de 1 %, tu risques de perdre du muscle.`,a:'Ajoute 150 kcal par jour (onglet Nutrition).',src:CO_SRC.cut});
    else I.push({lvl:'good',pri:32,ico:'poids',t:'Sèche au bon rythme',d:`${pct(perW)} par semaine : tu perds du gras sans mettre tes muscles en danger.${strUp!=null&&strUp>=0?' Et ta force tient : c’est le signe que tu gardes ton muscle.':''}`,src:CO_SRC.cut});
@@ -1741,7 +1743,7 @@ let NUT_OPEN=new Set();
 function renderNut(){const T=nutTargets();let html=`<div class="hero ban" ${bgBan('banniere-nutrition')}><h1>Nutrition</h1><div class="sub">${PH()==='seche'?'Sèche : perdre du gras en gardant tes muscles':'Prise de masse propre, basée sur les études'}</div></div>`;
  html+=`<div class="card bg-objectifs"><div class="phseg"><button data-a="phase" data-v="seche" class="${PH()==='seche'?'on':''}">Sèche</button><button data-a="phase" data-v="masse" class="${PH()==='masse'?'on':''}">Prise de masse</button></div><b>${E('objectifs')} Tes objectifs par jour</b>${T?`<div class="tgts"><div class="big"><b>${T.kcal}</b><small>kcal</small></div><div><b>${T.pr} g</b><small>protéines min.</small></div><div><b>${T.carb} g</b><small>glucides</small></div><div><b>${T.fat} g</b><small>lipides</small></div></div>
  <div class="hint">Calcul pour ${fmtKg(T.w)} kg : tu dépenses environ ${T.maint} kcal par jour avec 6 séances par semaine, ${T.cut?`moins ${-T.adj} kcal pour perdre du gras sans perdre de muscle.`:`plus ${T.adj} kcal pour construire du muscle.`} ${(()=>{const tr=bwTrend();return tr?bwAdvice(tr):'Après 2 semaines de pesées, l’appli te dira s’il faut ajuster.';})()}</div>
- <div class="row" style="margin-top:10px"><button class="btn small ghost" data-a="kcal" data-v="-150">− 150 kcal</button><button class="btn small ghost" data-a="kcal" data-v="150">+ 150 kcal</button></div>`:`<p class="hint">Indique ta taille et ton âge dans les réglages pour calculer tes besoins.</p>`}</div>`;
+ <div class="row" style="margin-top:10px"><button class="btn small ghost" data-a="kcal" data-v="-150">− 150 kcal</button><button class="btn small ghost" data-a="kcal" data-v="150">+ 150 kcal</button></div>${T.cut?goalBlock():''}`:`<p class="hint">Indique ta taille et ton âge dans les réglages pour calculer tes besoins.</p>`}</div>`;
  if(T)html+=foodCard(T);
  if(T)html+=planCard(T);
  html+=recCard();
@@ -1810,6 +1812,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=fm],[dat
  else F.x.splice(+b.dataset.i,1);
  /* on ne garde que 60 jours */const ks=Object.keys(S.food).sort();while(ks.length>60)delete S.food[ks.shift()];
  save();const y=scrollY;renderNut();scrollTo(0,y);});
+
+/* ---------- Poids d'arrivée de la sèche (72 kg par défaut) ---------- */
+const curBw=()=>{const t=bwTrend();return t?t.avg:lastBw();};
+function goalLeft(){const g=S.cutGoal||72,w=curBw();return w==null?null:Math.round((w-g)*10)/10;}
+function goalBlock(){const g=S.cutGoal||72,w=curBw(),st=S.cutStartW||w,left=goalLeft();const p=st>g&&w!=null?Math.max(0,Math.min(100,(st-w)/(st-g)*100)):0;
+ return `<div class="goalb"><div class="row-b"><b>Arrivée de la sèche : ${fmtKg(g)} kg</b><span class="gbtn"><button data-a="cgoal" data-v="-1" aria-label="1 kg de moins">−</button><button data-a="cgoal" data-v="1" aria-label="1 kg de plus">+</button></span></div>
+ <div class="vbar fbar" style="margin:8px 0 6px"><b class="ok" style="width:${p}%"></b></div>
+ <small class="hint">${left==null?'Pèse-toi pour voir ta progression.':left>0?`Encore ${fmtKg(left)} kg (départ ${fmtKg(st)} kg). Au rythme visé, environ ${Math.max(1,Math.round(left/0.35))} semaines.`:'Tu y es : passe en « Prise de masse » en haut de cette carte.'}</small></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=cgoal]');if(!b)return;S.cutGoal=Math.max(55,Math.min(95,(S.cutGoal||72)+(+b.dataset.v)));save();const y=scrollY;renderNut();scrollTo(0,y);toast('Arrivée de la sèche : '+S.cutGoal+' kg');});
 
 /* À deux : ce que l'appli de Louis partage avec Kira (séances seulement : dates, noms, durées) */
 const DUO_CFG={viewAct:true,testCopy:true,off:()=>DEMO_ON,me:'louis',myName:'Louis',otTg:3,pushLabel:'🔔 Recevoir les messages de Kira et le défi en notification',ot:'kira',otName:'Kira',fem:true,
@@ -2193,10 +2204,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
  else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='hist')openHist();else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
  else if(a==='kcal'){if(PH()==='seche'){S.cutAdj=Math.max(0,Math.min(800,(S.cutAdj!=null?S.cutAdj:400)-(+b.dataset.v)));save();renderNut();toast(S.cutAdj?'Objectif : −'+S.cutAdj+' kcal sous ton entretien':'Objectif : ton entretien');}else{S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}}
- else if(a==='phase'){S.phase=b.dataset.v;save();renderNut();toast(S.phase==='seche'?'Mode sèche : perdre du gras en gardant tes muscles':'Mode prise de masse');}});
+ else if(a==='phase'){if(b.dataset.v==='seche'&&S.phase!=='seche')S.cutStartW=lastBw();S.phase=b.dataset.v;save();renderNut();toast(S.phase==='seche'?'Mode sèche : perdre du gras en gardant tes muscles':'Mode prise de masse');}});
 /* ---------- Semaine d’exemple (tes vraies données restent à part, intactes) ---------- */
 function genDemo(){const real=S;const st=emptyState();st.profile=JSON.parse(JSON.stringify(real.profile));st.settings=JSON.parse(JSON.stringify(real.settings));st.swap=JSON.parse(JSON.stringify(real.swap||{}));
- st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.mig6=1;st.mig7=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
+ st.mig2=1;st.mig3=1;st.mig4=1;st.mig5=1;st.mig6=1;st.mig7=1;st.mig8=1;st.remind=real.remind||'demo';st.notes={squat:'Barre sur les trapèzes, pieds largeur d’épaules'};
  const k=todayKey(),ws=weekStart(k),start=addDays(ws,-7);st.profile.start=start;
  const W0={squat:60,'di-barre':45,rdl:70,'dc-barre':60,'row-barre':50,'dm-halteres':16,'dc-halteres':22,'curl-incline':10,'curl-barre':25,'curl-marteau':14,'ecarte-incline':10,'el-halteres':7,'cou-extension':5,bulgare:12,
   'leg-ext-poulie':15,'leg-curl-poulie':12,'mollets-barre':60,'el-poulie':6,'ext-tri-poulie':15,'tirage-genou':35,'row-halt':24,'pullover-poulie':15,'curl-poulie':12,'face-pull':15,'squat-talons':50,'adducteurs-poulie':12,'mollets-halt':20,'ext-tri-couche':10,'pushdown':17,'row-poulie':30,'oiseau-poulie':5,'shrugs-halt':26};
@@ -2225,6 +2236,7 @@ if(!S.mig5&&!DEMO_ON){const D0='2026-11-30';if(S.profile){S.profile.start=D0;}S.
    mais compte exceptionnellement comme une séance faite dans le défi à deux */
 /* déc. 2026 : Louis passe en sèche légère jusqu’à voir ses abdos */
 if(!S.mig7&&!DEMO_ON&&S.profile){S.phase='seche';if(S.cutAdj==null)S.cutAdj=400;S.mig7=1;save();}
+if(!S.mig8&&!DEMO_ON&&S.profile){if(!S.cutGoal)S.cutGoal=72;if(!S.cutStartW)S.cutStartW=76;S.mig8=1;save();}
 if(!S.mig6&&!DEMO_ON){const D1='2026-12-01',D0='2026-11-30';if(S.profile)S.profile.start=D1;S.logs=S.logs.filter(l=>l.date>=D1);if(S.cur&&S.cur.date<D1)S.cur=null;if(S.skip)Object.keys(S.skip).forEach(d=>{if(d<D1)delete S.skip[d];});
  S.duoBonus={[D0]:'Jambes A'};S.mig6=1;save();}
 if(S.profile)autoCloseStale();
