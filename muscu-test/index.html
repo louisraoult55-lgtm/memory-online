@@ -946,6 +946,7 @@ const allLogs=()=>(S.seedLogs||[]).concat(S.logs,S.absLogs||[],Object.values(S.f
 function pushLog(l){if(FREE_DAYS.includes(l.day))freeArr(l.day).push(l);else S.logs.push(l);}
 function freeWeekSets(day,k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return freeArr(day).filter(l=>l.date>=ws&&l.date<=we).reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.filter(s=>s.done).length,0),0);}
 function absWeekSets(k){return freeWeekSets('abdos',k);}
+function freeWeekDays(day,k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return new Set(freeArr(day).filter(l=>l.date>=ws&&l.date<=we).map(l=>l.date)).size;}
 /* Ordre de la semaine (déc. 2026) : Jambes A le dimanche, après le repos du samedi, pour la séance la plus dure ; Jambes B le mercredi. */
 const ORDER=['pushA','pullA','legsB','pushB','pullB','legsA'];
 /* Les 6 séances se suivent du lundi au dimanche, en sautant le jour de repos.
@@ -1199,17 +1200,15 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} ${pre?'Ta première semaine':'Cette semaine'}</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
   return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small>${(x.done&&x.done.length)||x.plan?sThumb((x.done&&x.done.length)?x.done[0]:x.plan):''}<i>${x.done&&x.done.length?'✓':(x.miss||x.skip)?'✗':x.plan?'':'–'}</i></div>`;}).join('')}</div></div>`;
  // abdos : séance libre, hors des 6 séances
- {const n=absWeekSets(k),L=(S.absLogs||[]),last=L[L.length-1],z=n>=ABS_LO&&n<=ABS_HI?'ok':n>ABS_HI?'hi':'lo';
- html+=`<div class="card abs-c"><div class="row-b"><b>${E('muscle')} Abdos</b><span class="pill ${z==='ok'?'ok':z==='hi'?'acc':'gray'}">${n} / ${ABS_LO}–${ABS_HI} séries</span></div>
- <div class="vbar abs-bar"><i class="zone" style="left:${ABS_LO/20*100}%;width:${(ABS_HI-ABS_LO)/20*100}%"></i><b class="${z}" style="width:${Math.min(100,n/20*100)}%"></b></div>
- <p class="hint" style="margin:8px 0 10px">${n>=ABS_LO?(n>ABS_HI?'Au-dessus de la fourchette cette semaine : pas besoin d’en faire plus.':'Dans la fourchette cette semaine. Bien joué.'):`Encore ${ABS_LO-n} série${ABS_LO-n>1?'s':''} pour être dans la fourchette cette semaine. Une séance = 6 séries, environ 10 minutes.`}${last?` Dernière fois : ${last.date===k?'aujourd’hui':fmtShort(last.date)}.`:''}</p>
- <button class="btn small ${n>=ABS_LO?'ghost':''}" data-a="abs">Faire des abdos</button></div>`;}
- // séances libres cou et avant-bras (comme les abdos)
- ['cou','avantbras'].forEach(fd=>{const cfg=FREE_CFG[fd],n=freeWeekSets(fd,k),z=n>=cfg.lo&&n<=cfg.hi?'ok':n>cfg.hi?'hi':'lo';
+ // séances libres (abdos, cou, avant-bras) : hors des 6 séances. Objectif de séries/semaine + répartition sur plusieurs jours.
+ ['abdos','cou','avantbras'].forEach(fd=>{const cfg=FREE_CFG[fd],n=freeWeekSets(fd,k),nd=freeWeekDays(fd,k),z=n>=cfg.lo&&n<=cfg.hi?'ok':n>cfg.hi?'hi':'lo';
+  const msg=n>=cfg.lo?(n>cfg.hi?'Au-dessus de la fourchette cette semaine : pas besoin d’en faire plus.':'Dans la fourchette cette semaine. Bien joué.'):`Encore ${cfg.lo-n} série${cfg.lo-n>1?'s':''} pour être dans la fourchette cette semaine.`;
+  const spread=nd>1?` Réparti sur ${nd} jours, c’est bien.`:(nd===1&&n>=cfg.hi?' Tout sur un seul jour : étale un peu plus la prochaine fois, le muscle grossit mieux.':'');
+  const verb=fd==='abdos'?'Faire des abdos':fd==='cou'?'Faire le cou':'Faire les avant-bras';
   html+=`<div class="card abs-c"><div class="row-b"><b>${E(cfg.ic)} ${esc(cfg.t)}</b><span class="pill ${z==='ok'?'ok':z==='hi'?'acc':'gray'}">${n} / ${cfg.lo}–${cfg.hi} séries</span></div>
   <div class="vbar abs-bar"><i class="zone" style="left:${cfg.lo/20*100}%;width:${(cfg.hi-cfg.lo)/20*100}%"></i><b class="${z}" style="width:${Math.min(100,n/20*100)}%"></b></div>
-  <p class="hint" style="margin:8px 0 10px">${n>=cfg.lo?(n>cfg.hi?'Au-dessus de la fourchette cette semaine : pas besoin d’en faire plus.':'Dans la fourchette cette semaine. Bien joué.'):`Encore ${cfg.lo-n} série${cfg.lo-n>1?'s':''} pour être dans la fourchette cette semaine.`}</p>
-  <button class="btn small ${n>=cfg.lo?'ghost':''}" data-a="free" data-d="${fd}">Faire ${fd==='cou'?'le cou':'les avant-bras'}</button></div>`;});
+  <p class="hint" style="margin:8px 0 10px">${msg}${spread}</p>
+  <button class="btn small ${n>=cfg.lo?'ghost':''}" data-a="free" data-d="${fd}">${verb}</button></div>`;});
  // poids de corps
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card bg-poids"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
@@ -1339,6 +1338,7 @@ function restView(){const C=S.cur,left=(C.restEnd-Date.now())/1000;const nx=next
  const R=92,c=2*Math.PI*R;
  return `<div class="fx-phase">Repos</div><div class="fx-ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" class="rg-bg"/><circle id="rgFg" cx="110" cy="110" r="${R}" class="rg-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*Math.max(0,Math.min(1,1-left/C.restTot))).toFixed(1)}"/></svg><b id="rbT">${fmtClock(left)}</b></div>
  <div class="fx-rc"><button data-l="restminus">−15 s</button><button data-l="restplus">+15 s</button><button data-l="restskip" class="sk">Passer</button></div>
+ <div class="fx-rc2">${C.last&&C.items[C.last.i]&&C.items[C.last.i].sets[C.last.j]&&C.items[C.last.i].sets[C.last.j].done?`<button class="lnk" data-l="fixlast">✎ Corriger la série précédente</button>`:''}${nx?`<button class="lnk" data-l="swapnext" data-i="${nx.i}">⇄ Changer l’exercice suivant</button>`:''}</div>
  ${adv?`<div class="adv ${adv.k}"><span>${esc(adv.txt)}</span>${adv.w!=null?`<button data-l="advok" data-i="${C.last.i}">Appliquer</button>`:''}<button class="x" data-l="advx" data-i="${C.last.i}" aria-label="Ignorer">×</button></div>`:''}
  ${nx?prepCard(nx.it,nx.j,true):''}`;}
 function lgInput(ev){const t=ev.target;if(!S.cur)return;
@@ -1372,6 +1372,8 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b||b.disabled)ret
   el('exNoteOk').onclick=()=>{S.notes=S.notes||{};const v=el('exNote').value.trim();if(v)S.notes[it.id]=v;else delete S.notes[it.id];save();closeSheet();drawWorkout();toast(v?'Note enregistrée':'Note effacée');};
 }
  else if(a==='swap')openSwap(i);
+ else if(a==='swapnext'){if(i>=0&&i<C.items.length)openSwap(i);}
+ else if(a==='fixlast'){if(!C.last)return;const i2=C.last.i,j2=C.last.j,it=C.items[i2],s=it&&it.sets[j2];if(!s||!s.done)return;openSheet(`<div class="grab"></div><h2>Corriger la série ${j2+1} ?</h2><p class="lead">${esc(EXI[it.id].n)} : ${wLabel(EXI[it.id],s.w)} × ${s.r}${s.rir!=null?', '+s.rir+' en réserve':''}. Elle redevient à faire, avec ces valeurs déjà remplies.</p><button class="btn" id="undoOk">Corriger</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);el('sheetBg').style.zIndex=80;el('undoOk').onclick=()=>{s.done=false;delete s.rir;it.adv=null;it.pq=null;C.pos=i2;C.restEnd=0;if(C.last&&C.last.i===i2)C.last=null;save();closeSheet();drawWorkout();};}
  else if(a==='restplus'){C.restEnd+=15000;C.restTot+=15;save();lgTick();}
  else if(a==='restminus'){C.restEnd=Math.max(Date.now()+1000,C.restEnd-15000);save();lgTick();}
  else if(a==='restskip')endRest();
