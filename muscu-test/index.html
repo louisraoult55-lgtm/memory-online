@@ -935,11 +935,17 @@ const DAYS={
 /* Séance libre d’abdos : hors programme, lancée quand Louis veut depuis l’accueil. Ses séances vont dans S.absLogs
    pour ne jamais compter comme une des 6 séances de la semaine. Cible : 10 à 15 séries par semaine. */
 DAYS.abdos={t:'Abdos',st:'Séance libre, sans matériel, quand tu veux',ex:[['crunch-sol',3,12,20,60,'1-0',0,'3-1-1'],['releve-jambes-sol',3,10,20,60,'1-0',0,'3-0-1']]};
+DAYS.cou={t:'Cou',st:'Séance libre, pour un cou épais, quand tu veux',ex:[['cou-extension',3,10,15,60,'2-1',1.25,'2-1-1'],['cou-flexion',3,10,15,60,'2-1',1.25,'2-1-1']]};
+DAYS.avantbras={t:'Avant-bras',st:'Séance libre, à une pause ou à la maison',ex:[['curl-poignets',3,12,20,60,'1-0',1.25,'2-1-1'],['reverse-curl',3,10,15,60,'1-0',2.5,'2-0-1']]};
 const ABS_LO=10,ABS_HI=15;
+const FREE_DAYS=['abdos','cou','avantbras'];
+const FREE_CFG={abdos:{t:'Abdos',ic:'muscle',lo:10,hi:15},cou:{t:'Cou',ic:'muscle',lo:6,hi:10},avantbras:{t:'Avant-bras',ic:'muscle',lo:8,hi:12}};
 /* seedLogs : dernières charges d’avant le nouveau départ du 7 déc., gardées seulement pour proposer le bon poids */
-const allLogs=()=>(S.seedLogs||[]).concat(S.logs,S.absLogs||[]);
-function pushLog(l){if(l.day==='abdos')(S.absLogs=S.absLogs||[]).push(l);else S.logs.push(l);}
-function absWeekSets(k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return (S.absLogs||[]).filter(l=>l.date>=ws&&l.date<=we).reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.filter(s=>s.done).length,0),0);}
+const freeArr=d=>d==='abdos'?(S.absLogs=S.absLogs||[]):((S.freeLogs=S.freeLogs||{})[d]=(S.freeLogs[d]||[]));
+const allLogs=()=>(S.seedLogs||[]).concat(S.logs,S.absLogs||[],Object.values(S.freeLogs||{}).reduce((a,b)=>a.concat(b),[]));
+function pushLog(l){if(FREE_DAYS.includes(l.day))freeArr(l.day).push(l);else S.logs.push(l);}
+function freeWeekSets(day,k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return freeArr(day).filter(l=>l.date>=ws&&l.date<=we).reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.filter(s=>s.done).length,0),0);}
+function absWeekSets(k){return freeWeekSets('abdos',k);}
 /* Ordre de la semaine (déc. 2026) : Jambes A le dimanche, après le repos du samedi, pour la séance la plus dure ; Jambes B le mercredi. */
 const ORDER=['pushA','pullA','legsB','pushB','pullB','legsA'];
 /* Les 6 séances se suivent du lundi au dimanche, en sautant le jour de repos.
@@ -1198,6 +1204,12 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  <div class="vbar abs-bar"><i class="zone" style="left:${ABS_LO/20*100}%;width:${(ABS_HI-ABS_LO)/20*100}%"></i><b class="${z}" style="width:${Math.min(100,n/20*100)}%"></b></div>
  <p class="hint" style="margin:8px 0 10px">${n>=ABS_LO?(n>ABS_HI?'Au-dessus de la fourchette cette semaine : pas besoin d’en faire plus.':'Dans la fourchette cette semaine. Bien joué.'):`Encore ${ABS_LO-n} série${ABS_LO-n>1?'s':''} pour être dans la fourchette cette semaine. Une séance = 6 séries, environ 10 minutes.`}${last?` Dernière fois : ${last.date===k?'aujourd’hui':fmtShort(last.date)}.`:''}</p>
  <button class="btn small ${n>=ABS_LO?'ghost':''}" data-a="abs">Faire des abdos</button></div>`;}
+ // séances libres cou et avant-bras (comme les abdos)
+ ['cou','avantbras'].forEach(fd=>{const cfg=FREE_CFG[fd],n=freeWeekSets(fd,k),z=n>=cfg.lo&&n<=cfg.hi?'ok':n>cfg.hi?'hi':'lo';
+  html+=`<div class="card abs-c"><div class="row-b"><b>${E(cfg.ic)} ${esc(cfg.t)}</b><span class="pill ${z==='ok'?'ok':z==='hi'?'acc':'gray'}">${n} / ${cfg.lo}–${cfg.hi} séries</span></div>
+  <div class="vbar abs-bar"><i class="zone" style="left:${cfg.lo/20*100}%;width:${(cfg.hi-cfg.lo)/20*100}%"></i><b class="${z}" style="width:${Math.min(100,n/20*100)}%"></b></div>
+  <p class="hint" style="margin:8px 0 10px">${n>=cfg.lo?(n>cfg.hi?'Au-dessus de la fourchette cette semaine : pas besoin d’en faire plus.':'Dans la fourchette cette semaine. Bien joué.'):`Encore ${cfg.lo-n} série${cfg.lo-n>1?'s':''} pour être dans la fourchette cette semaine.`}</p>
+  <button class="btn small ${n>=cfg.lo?'ghost':''}" data-a="free" data-d="${fd}">Faire ${fd==='cou'?'le cou':'les avant-bras'}</button></div>`;});
  // poids de corps
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card bg-poids"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
@@ -1852,10 +1864,10 @@ DUO_CFG.live=function(){const C=S.cur;if(!C||!el('lg'))return {a:'on'};const i=c
 /* ================= À deux : Louis (Ma muscu) ⇄ Kira (Ma coach sportive) =================
    Même fichier dans les deux applis. Chaque appli définit DUO_CFG avant ce fichier :
    {me, ot, otName, fem (l'autre est une fille ?), mine() → {n,tg,st,wk,d,wc}, home() → true si l'accueil est affiché, rerender()} */
-const DUO_URL='https://duo-sport-default-rtdb.europe-west1.firebasedatabase.app';
+const DUO_URL='https://A-REMPLIR-test.invalid';
 const DUO_CODE='j8f0bmbjlprst01ws22lf6';
-const DUO_KEY='duo.v1';
-const DUO_PUSH='https://duo-push.louis-raoult-55.workers.dev';
+const DUO_KEY='duoTEST.v1';
+const DUO_PUSH='https://A-REMPLIR-test.invalid';
 const DUO_VAPID='BIyn1wTL9vy1fj9q0bzevN-xKBmcdXuG2PPSQDl1a1y9F3py--8g-ewFdQ5huRHI8Mf-cimPcBMJTx0VdXPZje0';
 let DUO=(()=>{try{return Object.assign({ot:null,at:0,inbox:[],last:''},JSON.parse(localStorage.getItem(DUO_KEY))||{});}catch(e){return {ot:null,at:0,inbox:[],last:''};}})();
 const duoSave=()=>{try{localStorage.setItem(DUO_KEY,JSON.stringify(DUO));}catch(e){}};
@@ -2210,7 +2222,7 @@ function openRemind(){const key=remindKey(),changed=S.remind&&S.remind!==key;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){show(t.dataset.tab);return;}
  const b=e.target.closest('[data-a]');if(!b||b.closest('#lg'))return;const a=b.dataset.a;
  if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};save();render();}else if(a==='coach')openCoach();else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
- else if(a==='weigh')openWeigh();else if(a==='abs')startWorkout('abdos');else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
+ else if(a==='weigh')openWeigh();else if(a==='abs')startWorkout('abdos');else if(a==='free')startWorkout(b.dataset.d);else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
  else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='hist')openHist();else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
  else if(a==='kcal'){if(PH()==='seche'){S.cutAdj=Math.max(0,Math.min(800,(S.cutAdj!=null?S.cutAdj:400)-(+b.dataset.v)));save();renderNut();toast(S.cutAdj?'Objectif : −'+S.cutAdj+' kcal sous ton entretien':'Objectif : ton entretien');}else{S.kcalAdj=Math.max(0,Math.min(900,(S.kcalAdj||300)+(+b.dataset.v)));save();renderNut();toast('Objectif : +'+S.kcalAdj+' kcal au-dessus de ton entretien');}}
