@@ -12,6 +12,16 @@ DOSSIER = os.path.dirname(os.path.abspath(__file__))
 
 
 def appel(methode, chemin, corps=None, attente=60):
+    for essai in range(5):
+        try:
+            return _appel(methode, chemin, corps, attente)
+        except Exception as e:                # coupure passagère du service : on réessaie
+            if essai == 4:
+                raise
+            time.sleep(15 * (essai + 1))
+
+
+def _appel(methode, chemin, corps=None, attente=60):
     url = API + chemin + ("&" if "?" in chemin else "?") + "token=" + TOKEN
     data = json.dumps(corps).encode() if corps is not None else None
     req = urllib.request.Request(url, data=data, method=methode, headers={"Content-Type": "application/json"})
@@ -20,6 +30,16 @@ def appel(methode, chemin, corps=None, attente=60):
 
 
 def lancer(entree):
+    """Lance une recherche ; la refait (3 fois au plus) si Google n'a pas répondu."""
+    for essai in range(3):
+        run, items = _lancer(entree)
+        if any(i.get("status") == "ok" for i in items):
+            return run, items
+        time.sleep(20)
+    return run, items
+
+
+def _lancer(entree):
     run = appel("POST", "/acts/" + ACTEUR + "/runs", entree)["data"]
     rid = run["id"]
     for _ in range(120):                     # 20 min au plus
@@ -34,7 +54,7 @@ def lancer(entree):
 if __name__ == "__main__":
     if not TOKEN:
         sys.exit("APIFY_TOKEN manquant")
-    base = {"adults": 2, "currency": "EUR", "language": "fr", "country": "fr"}
+    base = {"adults": 2, "currency": "EUR", "language": "fr", "country": "fr", "maxAttempts": 8}
     F = dict(base, mode="flights", departureDate="2027-10-28", maxResultsPerSearch=4, sortBy="price")
     essais = [
         dict(F, origin="BRU", destination="CAN"),
