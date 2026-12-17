@@ -1596,8 +1596,6 @@ function renderProg(){const k=todayKey();let html=`<div class="hero ban" ${bgBan
  const wk={};Object.entries(S.bw).forEach(([d,w])=>{const s=weekStart(d);(wk[s]=wk[s]||[]).push(w);});const wpts=Object.keys(wk).sort().map(s=>({x:s,y:wk[s].reduce((a,b)=>a+b,0)/wk[s].length}));
  const tr=bwTrend();
  html+=`<div class="card bg-gpoids"><div class="row-b"><b>${E('poids')} Poids (moyenne par semaine)</b><button class="btn small ghost" data-a="weigh">Me peser</button></div>${lineChart(wpts,{empty:'Pèse-toi quelques matins par semaine : la courbe apparaîtra après 2 semaines.',label:'Moyenne de la semaine',goal:PH()==='seche'?-0.005:0.0035,goalLabel:PH()==='seche'?'Rythme visé (−0,5 %/sem.)':'Rythme visé (+0,35 %/sem.)',noBest:true})}${tr?`<div class="hint">${bwAdvice(tr)}</div>`:''}</div>`;
- // Volume sur 7 jours
- html+=`<div class="sec-t">Séries faites sur les 7 derniers jours</div><div class="card bg-volume">${volBars(weekVolume())}<div class="hint" style="margin-top:8px">Vert : 10 à 20 séries, la zone efficace. Orange : plus de 20, voulu sur tes priorités (dos, bras) : encore un peu de gain, mais plus de fatigue. Gris : moins de 10, muscles travaillés en complément. Les muscles secondaires comptent pour une demi-série.</div></div>`;
  // Force : tous les exercices faits, rangés par séance
  const shown=new Set();const groups=ORDER.map(d=>[d,dayItems(d).map(it=>it.id).filter(id=>histOf(id).length&&!shown.has(id)&&shown.add(id))]).filter(g=>g[1].length);
  const extra=[...new Set(S.logs.concat(S.absLogs||[]).flatMap(l=>l.ex.map(x=>x.id)))].filter(id=>EXI[id]&&!shown.has(id));
