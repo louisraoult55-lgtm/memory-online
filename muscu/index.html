@@ -943,10 +943,10 @@ const hasS=n=>typeof ALL_IMGS!=='undefined'&&ALL_IMGS.includes('img/s/'+n+'.webp
  Chaque exercice : [id, séries, reps min, reps max, repos (s), RIR visé, charge de départ (kg) ou null] */
 /* [id, séries, reps min, reps max, repos (s), RIR, charge de départ (kg) ou null, tempo « descente-pause en bas-montée » en secondes] */
 const DAYS={
- legsA:{t:'Jambes A',st:'Quadriceps, ischios, mollets, tibias',ex:[['squat',4,6,10,180,'2-1',20,'3-0-1'],['bulgare',3,8,12,120,'2-1',0,'2-1-1'],['leg-ext-poulie',3,12,20,90,'1-0',null,'2-0-1'],['leg-curl-poulie',3,10,15,90,'1-0',null,'3-0-1'],['mollets-assis-barre',4,8,12,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,90,'1-0',0,'1-0-1']]},
+ legsA:{t:'Jambes A',st:'Quadriceps, ischios, mollets, tibias',ex:[['squat',4,6,10,180,'2-1',20,'3-0-1'],['bulgare',3,8,12,120,'2-1',0,'2-1-1'],['leg-ext-poulie',3,12,20,90,'1-0',null,'2-0-1'],['leg-curl-poulie',3,10,15,90,'1-0',null,'3-0-1'],['mollets-halt',4,8,12,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,90,'1-0',0,'1-0-1']]},
  pushA:{t:'Push A',st:'Haut des pecs, épaules, triceps',ex:[['di-barre',4,6,10,180,'2-1',30,'3-0-1'],['dc-halteres',3,8,12,120,'2-1',20,'3-1-1'],['dips',3,8,12,120,'2-1',0,'2-1-1'],['el-poulie',4,12,20,90,'1-0',null,'2-0-1'],['ext-tri-poulie',3,10,15,90,'1-0',null,'2-1-1']]},
  pullA:{t:'Pull A',st:'Largeur du dos (le V), biceps, cou',ex:[['tractions-pro',4,6,10,180,'2-1',0,'2-0-1'],['tirage-genou',3,10,12,120,'2-1',null,'2-1-1'],['row-halt',3,8,12,120,'2-1',null,'2-1-1'],['pullover-poulie',3,12,15,90,'1-0',null,'2-1-1'],['curl-incline',3,8,12,90,'1-0',8,'3-0-1'],['curl-poulie',2,12,15,90,'1-0',null,'2-0-1'],['face-pull',3,15,20,90,'1-0',null,'2-0-1'],['cou-extension',2,15,20,90,'2-1',2.5,'2-1-1']]},
- legsB:{t:'Jambes B',st:'Ischios, quadriceps, adducteurs, mollets',ex:[['rdl',4,6,10,180,'2-1',24,'3-1-1'],['squat-talons',3,8,12,150,'2-1',null,'3-0-1'],['nordic',3,4,8,120,'2-1',0,'4-0-1'],['leg-ext-poulie',2,12,20,90,'1-0',null,'2-0-1'],['leg-curl-poulie',3,12,15,90,'1-0',null,'2-0-1'],['adducteurs-poulie',2,12,15,90,'1-0',null,'2-0-1'],['mollets-assis-barre',4,10,15,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,90,'1-0',0,'1-0-1']]},
+ legsB:{t:'Jambes B',st:'Ischios, quadriceps, adducteurs, mollets',ex:[['rdl',4,6,10,180,'2-1',24,'3-1-1'],['squat-talons',3,8,12,150,'2-1',null,'3-0-1'],['leg-ext-poulie',2,12,20,90,'1-0',null,'2-0-1'],['leg-curl-poulie',5,12,15,90,'1-0',null,'2-0-1'],['adducteurs-poulie',2,12,15,90,'1-0',null,'2-0-1'],['mollets-halt',4,10,15,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,90,'1-0',0,'1-0-1']]},
  pushB:{t:'Push B',st:'Épaules larges, pecs, triceps, mollets, avant-bras',ex:[['dm-halteres',4,6,10,150,'2-1',10,'2-0-1'],['dc-barre',3,6,10,180,'2-1',50,'3-0-1'],['ecarte-incline',3,10,15,90,'1-0',10,'3-1-1'],['el-halteres',4,12,20,90,'1-0',4,'2-0-1'],['ext-tri-couche',3,10,12,90,'1-0',null,'3-0-1'],['pushdown',2,12,15,90,'1-0',null,'2-0-1'],['mollets-assis-barre',3,10,15,90,'1-0',null,'2-2-1'],['reverse-curl',3,10,15,90,'1-0',8,'2-0-1'],['curl-poignets',3,12,20,60,'1-0',10,'2-1-1']]},
  pullB:{t:'Pull B',st:'Épaisseur du dos, épaules, trapèzes, bras, avant-bras, cou',ex:[['row-barre',4,6,10,150,'2-1',34,'2-1-1'],['tractions-sup',3,6,10,180,'2-1',0,'2-0-1'],['row-poulie',3,10,12,90,'1-0',null,'2-1-1'],['el-poulie',3,12,20,90,'1-0',null,'2-0-1'],['oiseau-poulie',3,12,20,90,'1-0',null,'2-0-1'],['shrugs-halt',3,10,15,90,'1-0',null,'2-0-1'],['curl-barre',3,8,12,90,'1-0',10,'3-0-1'],['curl-marteau',2,10,12,90,'1-0',16,'2-0-1'],['curl-poignets',2,12,20,60,'1-0',10,'2-1-1'],['cou-extension',2,15,20,90,'2-1',2.5,'2-1-1']]}
 };
@@ -1067,7 +1067,11 @@ function resolveEx(base,used){const seen=new Set([base]),Q=[base],ok=[];while(Q.
  return ok.find(id=>!used||!used.has(id))||ok[0]||null;}
 /* Exercice réellement utilisé (remplacement choisi, ou adaptation au matériel) */
 function exFor(day,i,used){const sw=(S.swap||{})[day+':'+i];if(sw&&avail(sw))return sw;return resolveEx(DAYS[day].ex[i][0],used);}
-function itemOf(day,i,used){const a=DAYS[day].ex[i];const id=exFor(day,i,used);if(!id)return null;return {id,base:a[0],sets:a[1],min:a[2],max:a[3],rest:a[4],rir:a[5],w0:a[6],tempo:a[7]||'2-0-1',day,i};}
+/* Un exercice de remplacement garde le nombre de séries de la place, mais prend SES propres reps, repos, RIR et tempo
+ s'il existe ailleurs dans le programme (ex. nordic 4–8 remplacé par leg curl : 10–15 comme dans Jambes A). */
+function paramsFor(day,i,id){const a=DAYS[day].ex[i];let r=a;if(id&&id!==a[0]){const o=ORDER.concat(Object.keys(DAYS).filter(d=>!ORDER.includes(d))).map(d=>DAYS[d].ex.find(x=>x[0]===id)).find(Boolean);if(o)r=o;}
+ return {min:r[2],max:r[3],rest:r[4],rir:r[5],tempo:r[7]||'2-0-1'};}
+function itemOf(day,i,used){const a=DAYS[day].ex[i];const id=exFor(day,i,used);if(!id)return null;return Object.assign({id,base:a[0],sets:a[1],w0:a[6],day,i},paramsFor(day,i,id));}
 function dayItems(day){const used=new Set();return DAYS[day].ex.map((_,i)=>{const it=itemOf(day,i,used);if(it)used.add(it.id);return it;}).filter(Boolean);}
 function adaptations(){const L=[];ORDER.forEach(d=>{const used=new Set();DAYS[d].ex.forEach((a,i)=>{const sw=(S.swap||{})[d+':'+i];const it=itemOf(d,i,used);if(it)used.add(it.id);
  if(!it)L.push({d,base:a[0],id:null});else if(it.id!==a[0]&&!(sw&&sw===it.id))L.push({d,base:a[0],id:it.id});});});return L;}
@@ -1141,7 +1145,7 @@ function estW(e,ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(realW(e,s.w),effR(s,lo
  ou une série à 2 reps (ou plus) au-dessus du plafond / 4+ reps en réserve (saut calculé sur ta force).
  Baisse si : 2 séances de suite sous la fourchette ; ou une série très en dessous ;
  ou 3 séances à la même charge sans gagner une seule rep (on repart à −10 %). */
-function suggest(it){const e=EXI[it.id];const inc=incOf(e);const {hi,lo}=rirOf(it);const R=it.min+'–'+it.max;
+function suggest(it){if(Array.isArray(it.sets))it=Object.assign({},it,{sets:it.sets.length});const e=EXI[it.id];const inc=incOf(e);const {hi,lo}=rirOf(it);const R=it.min+'–'+it.max;
  const all=histProg(it.id);const H=all.filter(h=>h.max===it.max&&h.min===it.min);const last=H[H.length-1]||all[all.length-1];
  if(!last){const w0=it.w0!=null&&it.id===it.base?it.w0:START[it.id]!=null?START[it.id]:progW0(it.id);if(w0!=null&&!e.band&&!e.bw)return {w:snapW(e,Math.max(0,w0-baseOf(e)),0),why:'Charge de départ : ajuste-la dès la 1re série si c’est trop facile ou trop dur',reps:R,first:true};
   if(e.band)return {w:1,why:'Note le niveau de ton élastique : 1 = le plus léger',reps:R,first:true};
@@ -1219,7 +1223,7 @@ function plannedVolume(){const V={};Object.keys(MU).forEach(m=>V[m]=0);ORDER.for
 const RACK=[['squat',1],['squat-talons',1],['mollets-barre',0],['di-barre',1],['dc-barre',1],['rdl',0],['row-barre',0],['curl-barre',0],['dm-barre',0],['shrugs-barre',0],['reverse-curl',0],['dips',0,'Poignées']];
 const rackLbl=id=>{const r=RACK.find(x=>x[0]===id);return r&&r[2]||'Supports';};
 const RACK_IDS=new Set(RACK.map(r=>r[0]));
-const rackOf=id=>(S.rack||{})[id]||{};
+const rackOf=id=>{const r=Object.assign({},(S.rack||{})[id]||{});if(r.p==='0')delete r.p;return r;};
 function rackTxt(e){if(!e||!RACK_IDS.has(e.id))return '';const r=rackOf(e.id);
  if(!r.s&&!r.p)return '';
  return e.id==='dips'?'Rack : poignées de dips n°'+(r.s||'?'):'Rack : supports n°'+(r.s||'?')+(r.p?' · sécurités n°'+r.p:'');}
@@ -1510,7 +1514,7 @@ function applySwap(i,nid,keep){const C=S.cur,it=C.items[i];if(!it||!EXI[nid])ret
   const rest=it.sets.filter(s=>!s.done);it.sets=it.sets.filter(s=>s.done);it.pq=null;it.adv=null;
   tgt=Object.assign({},JSON.parse(JSON.stringify(it)),{sets:rest});ti=i+1;C.items.splice(ti,0,tgt);if(C.last&&C.last.i>i)C.last.i++;
   if(C.pair){const np={};Object.keys(C.pair).forEach(a=>{let x=+a,y=C.pair[a];if(x===i)x=ti;else if(x>i)x++;if(y===i)y=ti;else if(y>i)y++;np[x]=y;});C.pair=np;}}
- tgt.id=nid;tgt.sg=suggest(tgt);tgt.adv=null;tgt.pq=null;tgt.sets.forEach(s=>{if(!s.done){s.w=tgt.sg.w!=null?tgt.sg.w:'';s.r='';}});
+ tgt.id=nid;if(DAYS[tgt.day]&&DAYS[tgt.day].ex[tgt.i])Object.assign(tgt,paramsFor(tgt.day,tgt.i,nid));tgt.sg=suggest(tgt);tgt.adv=null;tgt.pq=null;tgt.sets.forEach(s=>{if(!s.done){s.w=tgt.sg.w!=null?tgt.sg.w:'';s.r='';}});
  C.pos=ti;if(!wasRest)C.restEnd=0;save();closeSheet();drawWorkout();toast('Exercice changé : '+EXI[nid].n+(keep?' (gardé pour les prochaines séances)':''));}
 /* Exercice que tu choisis souvent à la place (2 fois ou plus) : proposé directement */
 function swapHint(it){if(!it||(S.swap||{})[it.day+':'+it.i])return null;const c=(S.swapCnt||{})[it.day+':'+it.i];if(!c)return null;let best=null,bv=0;Object.keys(c).forEach(n=>{if(c[n]>bv&&n!==it.id&&EXI[n]&&avail(n)){bv=c[n];best=n;}});return bv>=2?best:null;}
@@ -2374,6 +2378,16 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* Profil de Louis déjà rempli : pas de questionnaire */
 if(!S.mig2){if(!S.profile)S.profile={prenom:'Louis',hour:'18:30',rest:6,start:todayKey()};Object.assign(S.profile,{weight:75,height:185,age:23,eq:LOUIS_EQ.slice()});S.swap={};if(!Object.keys(S.bw).length)S.bw[todayKey()]=75;S.mig2=1;save();}
 if(!S.mig3){if(S.profile)S.profile.rest=6;S.mig3=1;save();}
+/* séance en cours : un exercice remplacé prend ses propres reps (corrige un remplacement fait avant ce correctif) */
+if(S.cur&&S.cur.items){let ch=0;S.cur.items.forEach(it=>{if(it.id!==it.base&&DAYS[it.day]&&DAYS[it.day].ex[it.i]&&!it.sets.some(x=>x.done)){const P=paramsFor(it.day,it.i,it.id);if(P.min!==it.min||P.max!==it.max){Object.assign(it,P);it.sg=suggest(it);it.sets.forEach(s=>{if(!s.done&&!s.wEd){s.w=it.sg.w!=null?it.sg.w:'';}});ch=1;}}});if(ch)save();}
+/* 17 déc. : nordic retiré de Jambes B (leg curl passe à 5 séries), mollets debout sur une marche dans les 2 séances de jambes,
+   et la séance de mollets debout du 13/12 (mal faite) effacée. Les numéros des exercices de Jambes B après le nordic reculent d'un cran. */
+if(!S.migLegsB1){const remap=o=>{if(!o)return o;const n={};Object.keys(o).forEach(k=>{const m=/^legsB:(\d+)$/.exec(k);if(!m){n[k]=o[k];return;}const i=+m[1];if(i===2)return;n['legsB:'+(i>2?i-1:i)]=o[k];});return n;};
+ S.swap=remap(S.swap||{});S.swapCnt=remap(S.swapCnt||{});
+ Object.keys(S.swap).forEach(k=>{if(S.swap[k]==='nordic'||S.swap[k]==='mollets-halt')delete S.swap[k];});
+ Object.keys(S.swapCnt).forEach(k=>{const c=S.swapCnt[k];delete c.nordic;delete c['mollets-halt'];if(!Object.keys(c).length)delete S.swapCnt[k];});
+ S.logs.forEach(l=>{if(l.date==='2026-12-13')l.ex=l.ex.filter(x=>x.id!=='mollets-halt');});
+ S.migLegsB1=1;save();}
 if(!S.migNoSkip){S.skip={};S.half={};S.migNoSkip=1;save();}
 /* Charges notées = disques seuls : on retire la barre / la poignée des anciennes séances */
 if(!S.mig4){const fix=x=>{const e=EXI[x.id];const B=e?baseOf(e):0;if(B)x.sets.forEach(st=>{if(st.w!==''&&st.w!=null)st.w=Math.max(0,Math.round((+st.w-B)*100)/100);});};S.logs.forEach(l=>l.ex.forEach(fix));if(S.cur)S.cur.items.forEach(it=>{fix(it);if(it.sg&&it.sg.w!=null&&baseOf(EXI[it.id]))it.sg.w=Math.max(0,it.sg.w-baseOf(EXI[it.id]));});S.mig4=1;save();}
