@@ -1321,12 +1321,17 @@ const SCI=[
  ['Ischios','Le leg curl hanche pliée (assis) fait grossir les ischios plus que couché. Le nordic curl les fait aussi grossir, surtout le semi-tendineux.','Maeo et al., 2021 · Bourne et al., 2017'],
  ['Cou','Des extensions de la nuque chargées ont augmenté le volume des muscles du cou de 13 %, alors que la musculation classique seule ne l’a pas fait grossir.','Conley et al., 1997'],
  ['Double progression','On monte la charge seulement quand toutes les séries atteignent le haut de la fourchette : c’est la surcharge progressive, le moteur de la prise de muscle.','Principe de surcharge progressive (ACSM, 2009)']];
-function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPlan(k,true),ws=weekStart(k);let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${R==null?`6 séances sur 6 jours · repos le ${JOURS[restDay()]}`:`6 séances sur 4 jours · doubles le ${JOURS[R]} et le dimanche`}</div></div></div>`;
- const row=(d,wd,lab,isT)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(DAYS[d].src?'repos':d)}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])}${lab} · ${esc(DAYS[d].t)}</b><span>${esc(DAYS[d].st)} · ${dayItems(d).length} exercices</span></div><span class="go">›</span></button>`;
- html+=`<div class="card bg-programme">${[1,2,3,4,5,6,0].map(wd=>{const L=sl[wd],isT=parseKey(k).getDay()===wd,dd=addDays(ws,(wd+6)%7);
-  if(L.length===2)return row(L[0],wd,' matin',isT)+row(L[1],wd,' soir',isT);
-  if(L.length===1)return row(L[0],wd,'',isT);
-  const b=bp[dd];return b?row(b,wd,' · bonus',isT):`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · Repos</b><span>Récupération</span></div></div>`;}).join('')}
+function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPlan(k),W=weekProj(k),ws=weekStart(k);let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${R==null?`6 séances sur 6 jours · repos le ${JOURS[restDay()]}`:`6 séances sur 4 jours · doubles le ${JOURS[R]} et le dimanche`}</div></div></div>`;
+ const row=(d,wd,lab,isT,ok,ms)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(DAYS[d].src?'repos':d)}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])}${lab} · ${esc(DAYS[d].t)}${ok?' ✓':''}</b><span>${ok?'Faite':ms?'Pas faite : décalée plus loin':esc(DAYS[d].st)+' · '+dayItems(d).length+' exercices'}</span></div><span class="go">›</span></button>`;
+ const off=(wd,t,sub)=>`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · ${t}</b><span>${sub}</span></div></div>`;
+ html+=`<div class="sec-t">Cette semaine, avec ce que tu as déjà fait</div><div class="card bg-programme">${[0,1,2,3,4,5,6].map(o=>{const dd=addDays(ws,o),wd=parseKey(dd).getDay(),x=W.days[dd]||{},isT=dd===k;
+  const L=[].concat((x.done||[]).map(d=>[d,1]),[x.plan,x.plan2].filter(Boolean).map(d=>[d,0]));
+  if(L.length===2)return row(L[0][0],wd,' matin',isT,L[0][1])+row(L[1][0],wd,' soir',isT,L[1][1]);
+  if(L.length===1)return row(L[0][0],wd,'',isT,L[0][1]);
+  if(x.miss)return off(wd,'Séance ratée','Elle se décale sur un jour suivant');
+  if(x.skip)return off(wd,'Pas de séance','Décalée');
+  if(dd<k)return off(wd,bonusDoneOn(dd)?'Bonus fait ✓':'Soirée libre',bonusDoneOn(dd)?'Séance bonus':'Pas de séance prévue');
+  const b=bp[dd];return b?row(b,wd,' · bonus',isT,0):off(wd,'Repos','Récupération');}).join('')}
   <button class="btn small ghost" data-a="offday" style="margin-top:10px">Changer mon jour off ou passer sans double séance</button></div>`;
  const AD=adaptations();
  if(AD.length)html+=`<details class="card fold bg-bandeau" open><summary>${E('remplacer')} <b>Adapté à ton matériel (${AD.length})</b></summary>${AD.map(a=>`<div class="chg"><b>${esc(DAYS[a.d].t)}</b><p>${a.id?esc(EXI[a.base].n)+' → <b>'+esc(EXI[a.id].n)+'</b>':esc(EXI[a.base].n)+' : retiré, aucun exercice possible avec ton matériel'}</p></div>`).join('')}<button class="btn small ghost" data-a="equip" style="margin-top:10px">Modifier mon matériel</button></details>`;
