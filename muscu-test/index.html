@@ -404,6 +404,8 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .fxl{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}.fxl .pill{cursor:pointer}
 .goalb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.gbtn{display:flex;gap:6px}.gbtn button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;font-weight:800;font-size:17px}
 .fx-rc2{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:4px 0 6px}
+
+.offline{display:block;width:100%;margin:8px 0 2px;padding:6px 0;background:none;border:0;color:var(--mut,#aab);font:inherit;font-size:13px;text-align:left}.offline b{color:var(--tx,#fff)}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -960,43 +962,68 @@ DAYS.abdos={t:'Abdos',st:'Séance libre, sans matériel, quand tu veux',ex:[['cr
 DAYS.cou={t:'Cou',st:'Séance libre, pour un cou épais, quand tu veux',ex:[['cou-extension',3,10,15,60,'2-1',1.25,'2-1-1'],['cou-flexion',3,10,15,60,'2-1',1.25,'2-1-1']]};
 DAYS.avantbras={t:'Avant-bras',st:'Séance libre, à une pause ou à la maison',ex:[['curl-poignets',3,12,20,60,'1-0',1.25,'2-1-1'],['reverse-curl',3,10,15,60,'1-0',2.5,'2-0-1']]};
 DAYS.boxe={t:'Boxe',st:'Séance libre : vitesse et puissance des coups, environ 20 minutes',ex:[['shadow-boxing',1,3,3,30,'4-3',0,'1-0-1'],['pompes-explosives',3,5,8,90,'2-1',0,'1-0-1'],['sac-frappe',4,2,2,60,'2-1',0,'1-0-1']]};
+/* Soirées libres : une seule séance bonus regroupée. src = séance libre où chaque exercice est compté (objectifs de la semaine). */
+DAYS.bonusBoxe={t:'Bonus boxe + abdos',st:'Soirée libre · vitesse et puissance des coups, puis abdos · environ 30 min',ex:[['shadow-boxing',1,3,3,30,'4-3',0,'1-0-1'],['pompes-explosives',3,5,8,90,'2-1',0,'1-0-1'],['sac-frappe',4,2,2,60,'2-1',0,'1-0-1'],['crunch-sol',3,12,20,60,'1-0',0,'3-1-1'],['releve-jambes-sol',2,10,20,60,'1-0',0,'3-0-1']],src:['boxe','boxe','boxe','abdos','abdos']};
+DAYS.bonusRenfo={t:'Bonus cou, avant-bras, abdos',st:'Soirée libre · cou épais, avant-bras, abdos · environ 30 min',ex:[['cou-extension',3,10,15,60,'2-1',1.25,'2-1-1'],['cou-flexion',3,10,15,60,'2-1',1.25,'2-1-1'],['curl-poignets',4,12,20,60,'1-0',1.25,'2-1-1'],['reverse-curl',4,10,15,60,'1-0',2.5,'2-0-1'],['crunch-sol',3,12,20,60,'1-0',0,'3-1-1'],['releve-jambes-sol',2,10,20,60,'1-0',0,'3-0-1']],src:['cou','cou','avantbras','avantbras','abdos','abdos']};
+const BONUS=['bonusBoxe','bonusRenfo'];
 const ABS_LO=10,ABS_HI=15;
 const FREE_DAYS=['abdos','cou','avantbras','boxe'];
 const FREE_CFG={abdos:{t:'Abdos',ic:'muscle',lo:10,hi:15},cou:{t:'Cou',ic:'muscle',lo:6,hi:10},avantbras:{t:'Avant-bras',ic:'muscle',lo:8,hi:12},boxe:{t:'Boxe',ic:'muscle',lo:2,hi:2,sess:true}};
 /* seedLogs : dernières charges d’avant le nouveau départ du 7 déc., gardées seulement pour proposer le bon poids */
 const freeArr=d=>d==='abdos'?(S.absLogs=S.absLogs||[]):((S.freeLogs=S.freeLogs||{})[d]=(S.freeLogs[d]||[]));
 const allLogs=()=>(S.seedLogs||[]).concat(S.logs,S.absLogs||[],Object.values(S.freeLogs||{}).reduce((a,b)=>a.concat(b),[]));
-function pushLog(l){if(FREE_DAYS.includes(l.day))freeArr(l.day).push(l);else S.logs.push(l);}
+function bonusSrc(day,id){const D=DAYS[day];let i=D.ex.findIndex(a=>a[0]===id);if(i<0)i=D.ex.findIndex(a=>EXI[a[0]]&&(EXI[a[0]].alt||[]).includes(id));return D.src[i<0?0:i];}
+function pushLog(l){if(DAYS[l.day]&&DAYS[l.day].src){const g={};l.ex.forEach(x=>{const d=bonusSrc(l.day,x.id);(g[d]=g[d]||[]).push(x);});Object.keys(g).forEach(d=>freeArr(d).push(Object.assign({},l,{day:d,bonus:l.day,ex:g[d]})));return;}
+ if(FREE_DAYS.includes(l.day))freeArr(l.day).push(l);else S.logs.push(l);}
+const bonusDoneOn=k=>FREE_DAYS.some(d=>freeArr(d).some(l=>l.date===k));
 function freeWeekSets(day,k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return freeArr(day).filter(l=>l.date>=ws&&l.date<=we).reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.filter(s=>s.done).length,0),0);}
 function absWeekSets(k){return freeWeekSets('abdos',k);}
 function freeWeekSessions(day,k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return freeArr(day).filter(l=>l.date>=ws&&l.date<=we).length;}
 function freeWeekDays(day,k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);return new Set(freeArr(day).filter(l=>l.date>=ws&&l.date<=we).map(l=>l.date)).size;}
-/* Ordre de la semaine (déc. 2026) : Jambes A le dimanche, après le repos du samedi, pour la séance la plus dure ; Jambes B le mercredi. */
-const ORDER=['pushA','pullA','legsB','pushB','pullB','legsA'];
-/* Les 6 séances se suivent du lundi au dimanche, en sautant le jour de repos.
- Repos le samedi (par défaut) : lun Jambes A, mar Push A, mer Pull A, jeu Jambes B, ven Push B, dim Pull B. */
-function weekPlan(){const r=S.profile&&S.profile.rest!=null?S.profile.rest:6;const plan={};let i=0;[1,2,3,4,5,6,0].forEach(wd=>{plan[wd]=wd===r?null:ORDER[i++];});return plan;}
-function dayOf(k){return weekPlan()[parseKey(k).getDay()];}
+/* Planning (déc. 2026) : 6 séances sur 4 jours. Doubles séances le jour off du travail (mar. à ven., change chaque semaine)
+ et le dimanche : jambes le matin, haut du corps le soir. Les deux tirages tombent entre les deux. Les 3 autres soirs = séance bonus.
+ Ordre de la semaine : Pull A · Jambes B + Push B · Pull B · Jambes A + Push A (le même cycle qu'avant, décalé). */
+const ORDER=['pullA','legsB','pushB','pullB','legsA','pushA'];
+const OFF_OK=[2,3,4,5];
+function offDay(k){const ws=weekStart(k||todayKey());const o=(S.offWk||{})[ws];const d=o!=null?o:(S.profile&&S.profile.off!=null?S.profile.off:3);return OFF_OK.includes(+d)?+d:3;}
+/* séances prévues par jour de la semaine (0 = dimanche) */
+function weekSlots(k){const R=offDay(k),pa=Math.round(R/2),pb=Math.round((R+7)/2),sl={0:['legsA','pushA'],1:[],2:[],3:[],4:[],5:[],6:[]};sl[pa]=['pullA'];sl[R]=['legsB','pushB'];sl[pb]=['pullB'];return sl;}
+function weekPlan(k){const sl=weekSlots(k),plan={};[0,1,2,3,4,5,6].forEach(wd=>plan[wd]=sl[wd][0]||null);return plan;}
+const slotsOn=d=>weekSlots(d)[parseKey(d).getDay()];
+function dayOf(k){return weekPlan(k)[parseKey(k).getDay()];}
 function plannedOn(k){return dayOf(k);}
-/* Semaine glissante : les séances se font dans l’ordre. Une séance ratée n’est pas perdue,
- elle passe au jour d’entraînement suivant et tout se décale. Ce qui ne rentre plus dans la semaine saute. */
-function weekProj(k){k=k||todayKey();const ws=weekStart(k),plan=weekPlan(),days={};
+const legsFirst=pl=>{if(pl.length===2&&!/^legs/.test(pl[0])&&/^legs/.test(pl[1]))pl.reverse();return pl;};
+/* Semaine glissante : les séances se font dans l'ordre. Une séance ratée n'est pas perdue : elle passe au jour d'entraînement suivant,
+ et s'il n'y a plus assez de place, elle prend la place d'une soirée bonus (une séance max ce soir-là). */
+function weekProj(k){k=k||todayKey();const ws=weekStart(k),sl=weekSlots(k),days={};
  const logs=S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)&&!(l.date>k));
  const doneSet=new Set(logs.map(l=>l.day));let pending=ORDER.filter(d=>!doneSet.has(d));
- /* semaine de départ : les séances prévues avant ton premier jour ne comptent pas comme ratées */
- const st=S.profile&&S.profile.start;if(st&&st>ws){const before=new Set();for(let o=0;o<7;o++){const d=addDays(ws,o);if(d>=st)break;const pd=plan[parseKey(d).getDay()];if(pd)before.add(pd);}pending=pending.filter(d=>!before.has(d));}
+ const st=S.profile&&S.profile.start;if(st&&st>ws){const before=new Set();for(let o=0;o<7;o++){const d=addDays(ws,o);if(d>=st)break;sl[parseKey(d).getDay()].forEach(x=>before.add(x));}pending=pending.filter(d=>!before.has(d));}
  if(S.cur&&S.cur.date===k&&pending.includes(S.cur.day))pending=[S.cur.day].concat(pending.filter(d=>d!==S.cur.day));
+ const capOf=d=>{const c=sl[parseKey(d).getDay()].length;return d===k&&(S.half||{})[k]&&c===2?1:c;};
+ const od={};for(let o=0;o<7;o++){const d=addDays(ws,o);sl[parseKey(d).getDay()].forEach(x=>od[x]=d);}
  let restAhead=false;const pend=pending.slice();
- for(let o=0;o<7;o++){const d=addDays(ws,o),wd=parseKey(d).getDay(),tr=plan[wd]!=null;const dn=logs.filter(l=>l.date===d).map(l=>l.day);
-  if(d<k)days[d]={done:dn,miss:tr&&!dn.length&&(!S.profile.start||d>=S.profile.start)};
-  else if(d===k){const dbl=tr&&(S.dbl||{})[k];
-   if(dn.length&&!dbl)days[d]={done:dn};
-   else if((S.skip||{})[k]&&!dn.length)days[d]={skip:true,rest:!tr};
-   else if(dbl){const pl=[];for(let n=dn.length;n<2&&pending.length;n++)pl.push(pending.shift());if(pl.length===2&&!/^legs/.test(pl[0])&&/^legs/.test(pl[1]))pl.reverse();days[d]={done:dn,plan:pl[0]||null,plan2:pl[1]||null,dbl:true,rest:false};}
-   else days[d]={plan:tr&&pending.length?pending.shift():null,rest:!tr};}
-  else{if(!tr)restAhead=true;const dbl=tr&&(S.dbl||{})[d];const pl=[];if(tr&&pending.length)pl.push(pending.shift());if(dbl&&pending.length)pl.push(pending.shift());if(pl.length===2&&!/^legs/.test(pl[0])&&/^legs/.test(pl[1]))pl.reverse();days[d]={plan:pl[0]||null,plan2:pl[1]||null,dbl:!!dbl,rest:!tr};}}
- /* double journée : "jambes le matin, l'autre séance le soir" */
+ for(let o=0;o<7;o++){const d=addDays(ws,o),wd=parseKey(d).getDay(),c0=sl[wd].length,cap=capOf(d);const dn=logs.filter(l=>l.date===d).map(l=>l.day);
+  if(d<k){days[d]={done:dn,miss:c0>0&&!dn.length&&(!st||d>=st),dbl:c0===2,free:c0===0};continue;}
+  if(d===k&&(S.skip||{})[k]&&!dn.length){days[d]={skip:true,rest:!c0,free:!c0};continue;}
+  let after=0;for(let q=o+1;q<7;q++)after+=capOf(addDays(ws,q));
+  let take=Math.max(0,cap-dn.length);
+  if(!c0&&!dn.length&&(pending.length>after||(pending.length&&od[pending[0]]<d)))take=1;
+  if(d>k&&!c0)restAhead=true;
+  /* plus assez de place d'ici dimanche : on garde les jambes (ta priorité), c'est un haut du corps qui saute */
+  let pick=pending.slice(0,take);if(pending.length>take+after){const lg=pending.filter(x=>/^legs/.test(x)).slice(0,1);pick=lg.concat(pending.filter(x=>!/^legs/.test(x))).slice(0,take);}
+  if(pick.length===2&&/^legs/.test(pick[0])&&/^legs/.test(pick[1])){const up=pending.find(x=>!/^legs/.test(x));pick=up?[pick[0],up]:[pick[0]];}
+  pending=pending.filter(x=>!pick.includes(x));const pl=legsFirst(pick);
+  days[d]={done:dn,plan:pl[0]||null,plan2:pl[1]||null,dbl:c0===2&&cap===2,free:!c0,extra:!c0&&pl.length>0,rest:!c0&&!pl.length};}
  return {days,left:pending,restAhead,pend};}
+/* Séance bonus de chaque soirée libre : 2 boxe + 1 renfo (cou, avant-bras, abdos) par semaine.
+ On évite la boxe la veille d'un Push (épaules, triceps), le renfo la veille d'un tirage (la poigne), et deux boxes d'affilée. */
+function bonusPlan(k,ideal){const ws=weekStart(k||todayKey());let W;if(ideal){const sl=weekSlots(k);W={days:{}};for(let o=0;o<7;o++){const d=addDays(ws,o),L=sl[parseKey(d).getDay()];W.days[d]={plan:L[0]||null,plan2:L[1]||null,free:!L.length};}}else W=weekProj(k);const free=[];for(let o=0;o<7;o++){const d=addDays(ws,o),x=W.days[d];if(x.free&&!x.extra)free.push(d);}
+ const n=free.length,types=n>=3?['bonusRenfo','bonusBoxe','bonusBoxe']:n===2?['bonusRenfo','bonusBoxe']:n===1?['bonusRenfo']:[];
+ const next=d=>{const t=addDays(d,1),x=W.days[t]||{};const pl=t<=addDays(ws,6)?[x.plan,x.plan2].concat(x.done||[]):slotsOn(t);return pl.filter(Boolean);};
+ let best=null,bs=1e9;const perms=[];const P=(a,r)=>{if(!a.length){perms.push(r);return;}a.forEach((x,i)=>P(a.slice(0,i).concat(a.slice(i+1)),r.concat(x)));};P(types,[]);
+ perms.forEach(pm=>{let sc=0;pm.forEach((t,i)=>{const nx=next(free[i]);if(t==='bonusBoxe'&&nx.some(x=>/^push/.test(x)))sc+=2;if(t==='bonusRenfo'&&nx.some(x=>/^pull/.test(x)))sc+=1;if(t==='bonusBoxe'&&i>0&&pm[i-1]==='bonusBoxe'&&addDays(free[i-1],1)===free[i])sc+=1;});if(sc<bs){bs=sc;best=pm;}});
+ const r={};free.forEach((d,i)=>{if(best&&best[i]&&i<types.length)r[d]=best[i];});return r;}
 /* Tempo lisible */
 function tempoTxt(t){const [d,p,m]=String(t||'2-0-1').split('-').map(Number);return `descente ${d} s${p?`, pause ${p} s en bas`:''}, montée ${m} s`;}
 /* ---------- Matériel ---------- */
@@ -1211,17 +1238,24 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  else if(done.length&&!dblRem){const l=done[done.length-1];const sets=l.ex.reduce((a,x)=>a+x.sets.length,0);
   html+=`<div class="card today done ban" ${bgBan('banniere-'+l.day)}><div class="tag ok">${E('fait')} Séance faite</div><h2>${esc(DAYS[l.day].t)}</h2><p class="sub">${sets} séries · ${fmtDur(l.dur)}</p>${nextHint(k)}</div>`;}
  else if(sd){const its=dayItems(sd);
-  html+=`<div class="card today ban" ${bgBan('banniere-'+sd)}>${T.dbl?`<div class="tag">⚡ Double séance${dblRem?' · 2e séance':''}</div>`:catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
-  ${catchUp?`<p class="hint" style="margin:6px 0 10px;max-width:68%">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:6px 0 10px;max-width:68%">Tu as raté une séance : le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
-  ${T.dbl?`<p class="hint" style="margin:6px 0 10px;max-width:68%">${dblRem?'1re séance faite ✓. Reste celle-ci, de préférence ce soir.':T.plan2?`Matin : ${esc(DAYS[sd].t)} · Soir : ${esc(DAYS[T.plan2].t)}. Laisse au moins 6 h et un vrai repas entre les deux.`:''}</p>`:''}
+  html+=`<div class="card today ban" ${bgBan('banniere-'+sd)}>${T.dbl?`<div class="tag">⚡ Double séance${dblRem?' · 2e séance':''}</div>`:T.extra?`<div class="tag warn">Séance à rattraper</div>`:catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><p class="sub">${esc(DAYS[sd].st)}</p>
+  ${T.extra?`<p class="hint" style="margin:6px 0 10px;max-width:68%">Tu as raté une séance : elle prend la place de ta séance bonus de ce soir, pour garder tes 6 séances de la semaine.</p>`:catchUp?`<p class="hint" style="margin:6px 0 10px;max-width:68%">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:6px 0 10px;max-width:68%">Tu as raté une séance : le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
+  ${T.dbl?`<p class="hint" style="margin:6px 0 10px;max-width:68%">${dblRem?'1re séance faite ✓. Reste celle-ci, de préférence ce soir.':T.plan2?(h>=14?`Matin : ${esc(DAYS[sd].t)} · Soir : ${esc(DAYS[T.plan2].t)}. Il est tard pour faire les deux : commence par ${esc(DAYS[sd].t)}, et si tu manques de temps, touche « Une seule séance aujourd’hui ».`:`Matin : ${esc(DAYS[sd].t)} · Soir : ${esc(DAYS[T.plan2].t)}. Laisse au moins 6 h et un vrai repas entre les deux.`):''}</p>`:''}
   <div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
 
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
-  ${S.cur||T.dbl?'':`<button class="btn ghost small" data-a="startx" data-d="${sd}" style="margin-top:8px">⚡ Mode express (supersets, plus rapide)</button>`}
+  ${S.cur?'':`<button class="btn ghost small" data-a="startx" data-d="${sd}" style="margin-top:8px">⚡ Mode express (supersets, plus rapide)</button>`}
   ${S.cur?'':`<button class="btn ghost small skipbtn" data-a="skip">${catchUp?'Je me repose aujourd’hui':'Pas possible aujourd’hui'}</button>`}
-  ${S.cur||T.dbl||catchUp||dblRem?'':`<button class="btn ghost small skipbtn" data-a="dbl">Fatigué ce soir ? Décaler à mon jour libre (double séance)</button>`}
+  ${S.cur||!T.dbl||!T.plan2||done.length?'':`<button class="btn ghost small skipbtn" data-a="half">Une seule séance aujourd’hui (${esc(DAYS[T.plan2].t)} passe au prochain soir libre)</button>`}
   ${!catchUp&&W.left.length?`<p class="hint" style="margin-top:8px">${W.restAhead?`Tu as ${W.left.length} séance${W.left.length>1?'s':''} de retard : fais-en une sur ton jour de repos pour ne rien sauter.`:`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine : pas grave, tes charges reprennent où tu en étais.`}</p>`:''}</div>`;}
  else if(T.skip){const nx=W.pend[0];html+=`<div class="card today rest ban" ${bgBan('seance-reportee')}><div class="tag warn">Pas de séance aujourd’hui</div><h2>Séance reportée</h2><p class="sub">${nx?`${esc(DAYS[nx].t)} passe au prochain jour d’entraînement. Tes charges ne bougent pas.`:'Profite pour récupérer.'}</p>${nextHint(k)}${W.left.length?`<p class="hint" style="margin-top:6px">${W.restAhead?'Ton jour de repos pourra servir à rattraper.':`${W.left.map(d=>esc(DAYS[d].t)).join(' et ')} ne rentre${W.left.length>1?'nt':''} plus cette semaine.`}</p>`:''}<button class="btn ghost small skipbtn" data-a="unskip">Finalement je peux m’entraîner</button></div>`;}
+ else if(T.free&&bonusDoneOn(k)){const fl=FREE_DAYS.flatMap(d=>freeArr(d).filter(l=>l.date===k));const bn=(fl.find(l=>l.bonus)||{}).bonus;const n=fl.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0);
+  html+=`<div class="card today done ban" ${bgBan('banniere-repos')}><div class="tag ok">${E('fait')} Bonus fait</div><h2>${esc(bn?DAYS[bn].t:'Séance bonus')}</h2><p class="sub">${n} séries. Repose-toi bien ce soir.</p>${nextHint(k)}</div>`;}
+ else if(T.free&&bonusPlan(k)[k]){const bd=bonusPlan(k)[k],its=dayItems(bd);
+  html+=`<div class="card today ban" ${bgBan('banniere-repos')}><div class="tag">Soirée libre · séance bonus</div><h2>${esc(DAYS[bd].t)}</h2><p class="sub">${esc(DAYS[bd].st)}</p>
+  <p class="hint" style="margin:6px 0 10px;max-width:68%">${bd==='bonusBoxe'?'Tes 6 séances de muscu sont sur tes autres jours. Ce soir : la boxe et les abdos, en un seul bloc.':'Tes 6 séances de muscu sont sur tes autres jours. Ce soir : cou, avant-bras et abdos, en un seul bloc.'}</p>
+  <div class="meta"><span>${E('haltere')} ${its.length} exercices · ${its.reduce((a,it)=>a+it.sets,0)} séries</span></div>
+  <button class="btn" data-a="free" data-d="${bd}">${S.cur&&S.cur.day===bd?'Reprendre':'Commencer'}</button>${nextHint(k)}</div>`;}
  else html+=`<div class="card today rest ban" ${bgBan('banniere-repos')}><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
  html+=duoCard();
  if(!pre)html+=coachCard();
@@ -1230,18 +1264,11 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  else{const pl=plateaus();if(pl.length>=3&&S.logs.length>=12)html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><b>${E('attention')} Tu recules ou stagnes sur ${pl.length} exercices</b><p class="sub">${pl.slice(0,4).map(id=>esc(EXI[id].n)).join(', ')}${pl.length>4?'…':''}. Vérifie d’abord ton sommeil (7 à 9 h) et que ton poids monte. Si c’est bon, fais une semaine allégée.</p><button class="btn small" data-a="dlon">Faire une semaine allégée</button></div>`;}
  // semaine
  const ws=weekStart(pre?S.profile.start:k);if(pre)W=weekProj(S.profile.start);
- html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} ${pre?'Ta première semaine':'Cette semaine'}</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
-  return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small>${(x.done&&x.done.length)||x.plan?sThumb((x.done&&x.done.length)?x.done[0]:x.plan):''}<i>${x.done&&x.done.length?'✓':(x.miss||x.skip)?'✗':x.plan?'':'–'}</i></div>`;}).join('')}</div></div>`;
- // abdos : séance libre, hors des 6 séances
- // séances libres (abdos, cou, avant-bras) : hors des 6 séances. Objectif de séries/semaine + répartition sur plusieurs jours.
- ['abdos','cou','avantbras','boxe'].forEach(fd=>{const cfg=FREE_CFG[fd],n=cfg.sess?freeWeekSessions(fd,k):freeWeekSets(fd,k),nd=freeWeekDays(fd,k),z=n>=cfg.lo&&n<=cfg.hi?'ok':n>cfg.hi?'hi':'lo',u=cfg.sess?'séance':'série',mx=cfg.sess?4:20;
-  const msg=n>=cfg.lo?(n>cfg.hi?'Au-dessus de l’objectif cette semaine : pas besoin d’en faire plus.':'Objectif atteint cette semaine. Bien joué.'):`Encore ${cfg.lo-n} ${u}${cfg.lo-n>1?'s':''} pour atteindre l’objectif cette semaine.`;
-  const spread=cfg.sess?'':nd>1?` Réparti sur ${nd} jours, c’est bien.`:(nd===1&&n>=cfg.hi?' Tout sur un seul jour : étale un peu plus la prochaine fois, le muscle grossit mieux.':'');
-  const verb=fd==='abdos'?'Faire des abdos':fd==='cou'?'Faire le cou':fd==='boxe'?'Faire la boxe':'Faire les avant-bras';
-  html+=`<div class="card abs-c"><div class="row-b"><b>${E(cfg.ic)} ${esc(cfg.t)}</b><span class="pill ${z==='ok'?'ok':z==='hi'?'acc':'gray'}">${n} / ${cfg.lo}${cfg.hi!==cfg.lo?'–'+cfg.hi:''} ${u}s</span></div>
-  <div class="vbar abs-bar"><i class="zone" style="left:${cfg.lo/mx*100}%;width:${Math.max(2,(cfg.hi-cfg.lo)/mx*100)}%"></i><b class="${z}" style="width:${Math.min(100,n/mx*100)}%"></b></div>
-  <p class="hint" style="margin:8px 0 10px">${msg}${spread}</p>
-  <button class="btn small ${n>=cfg.lo?'ghost':''}" data-a="free" data-d="${fd}">${verb}</button></div>`;});
+ html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} ${pre?'Ta première semaine':'Cette semaine'}</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><button class="offline" data-a="offday">Jour off cette semaine : <b>${JOURS[offDay(ws)]}</b> · changer ›</button><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
+  return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small>${(x.done&&x.done.length)||x.plan?sThumb((x.done&&x.done.length)?x.done[0]:x.plan):''}<i>${x.done&&x.done.length?(x.done.length>1||x.plan?'✓':'✓'):(x.miss||x.skip)?'✗':x.plan2?'×2':x.plan?'':x.free?'+':'–'}</i></div>`;}).join('')}</div></div>`;
+ // bonus de la semaine : un seul résumé (les séances bonus des soirs libres remplissent ces objectifs)
+ {const row=fd=>{const cfg=FREE_CFG[fd],n=cfg.sess?freeWeekSessions(fd,k):freeWeekSets(fd,k),z=n>=cfg.lo&&n<=cfg.hi?'ok':n>cfg.hi?'acc':'gray';return `<span class="pill ${z}">${esc(cfg.t)} ${n}/${cfg.lo}${cfg.hi!==cfg.lo?'–'+cfg.hi:''}</span>`;};
+  html+=`<div class="card"><div class="row-b"><b>${E('muscle')} Bonus de la semaine</b><span class="hint">soirs libres</span></div><div class="zones" style="margin:8px 0 6px">${FREE_DAYS.map(row).join('')}</div><p class="hint" style="margin:0 0 8px">Boxe en séances, le reste en séries. Les séances bonus de tes soirs libres remplissent tout ça.</p><button class="btn small ghost" data-a="freepick">Faire une séance à part</button></div>`;}
  // poids de corps
  const bw=lastBw(),tr=bwTrend();
  html+=`<div class="card bg-poids"><div class="row-b"><b>${E('poids')} Poids de corps</b>${S.bw[k]?`<span class="pill ok">pesé aujourd’hui</span>`:''}</div>
@@ -1269,7 +1296,7 @@ function openWeigh(){const k=todayKey();openSheet(`<div class="grab"></div><h2>$
 const dn=d=>{const P=weekPlan();const wd=[1,2,3,4,5,6,0].find(w=>P[w]===d);return JOURS[wd];};
 const dlist=L=>{const P=weekPlan();const o=[1,2,3,4,5,6,0].filter(w=>L.includes(P[w])).map(w=>JOURS[w]);return cap(o.slice(0,-1).join(', ')+(o.length>1?' et ':'')+o[o.length-1]);};
 const CHANGES=()=>[
- ['Ordre de la semaine',`${(()=>{const P=weekPlan();return [1,2,3,4,5,6,0].map(w=>cap(JOURS[w])+' : '+(P[w]?DAYS[P[w]].t:'repos')).join(' · ');})()}. Jambes A, la séance la plus dure, tombe juste après ton jour de repos : tu l’attaques frais. Jambes B arrive 3 jours plus tard, et entre les deux, le haut du corps alterne poussée et tirage pour que chaque muscle ait au moins 48 h de repos.`],
+ ['Ordre de la semaine',`${(()=>{const sl=weekSlots();return [1,2,3,4,5,6,0].map(w=>cap(JOURS[w])+' : '+(sl[w].length?sl[w].map(x=>DAYS[x].t).join(' + '):'bonus')).join(' · ');})()}. Tes deux jours sans travail (ton jour off et le dimanche) portent chacun une double séance : les jambes le matin, quand tu es frais, le haut du corps le soir, au moins 6 h et un vrai repas plus tard. Les deux tirages tombent entre les doubles, pour que chaque muscle ait au moins 48 h de repos. Ça te libère 3 soirs par semaine, pour une séance bonus courte.`],
  ['Les jambes en priorité',`Jambes A le ${dn('legsA')} et Jambes B le ${dn('legsB')}, bien espacées pour récupérer, et chaque fois une séance entière pour elles.`+' Environ 15 séries par semaine pour les quadriceps, 13 pour les ischios et 15 pour les mollets.'],
  ['Quadriceps avec ton matériel','Squat, fentes bulgares, squat talons surélevés et leg extension à la poulie basse avec la sangle de cheville. Le leg extension fait travailler le droit fémoral, que le squat sollicite peu.'],
  ['Ischios sans machine','Soulevé de terre roumain, leg curl assis à la poulie basse (hanche pliée, ischios étirés : c’est ce qui les fait le plus grossir) et nordic curl, les chevilles bloquées sous la barre du rack.'],
@@ -1295,8 +1322,13 @@ const SCI=[
  ['Ischios','Le leg curl hanche pliée (assis) fait grossir les ischios plus que couché. Le nordic curl les fait aussi grossir, surtout le semi-tendineux.','Maeo et al., 2021 · Bourne et al., 2017'],
  ['Cou','Des extensions de la nuque chargées ont augmenté le volume des muscles du cou de 13 %, alors que la musculation classique seule ne l’a pas fait grossir.','Conley et al., 1997'],
  ['Double progression','On monte la charge seulement quand toutes les séries atteignent le haut de la fourchette : c’est la surcharge progressive, le moteur de la prise de muscle.','Principe de surcharge progressive (ACSM, 2009)']];
-function renderPlan(){const plan=weekPlan(),k=todayKey();let html=`<div class="top"><div><h1>Programme</h1><div class="sub">6 séances par semaine · repos le ${JOURS[S.profile.rest]}</div></div></div>`;
- html+=`<div class="card bg-programme">${[1,2,3,4,5,6,0].map(wd=>{const d=plan[wd];const isT=parseKey(k).getDay()===wd;return d?`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(d)}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · ${esc(DAYS[d].t)}</b><span>${esc(DAYS[d].st)} · ${dayItems(d).length} exercices</span></div><span class="go">›</span></button>`:`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · Repos</b><span>Récupération</span></div></div>`;}).join('')}</div>`;
+function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPlan(k,true),ws=weekStart(k);let html=`<div class="top"><div><h1>Programme</h1><div class="sub">6 séances sur 4 jours · doubles le ${JOURS[R]} et le dimanche</div></div></div>`;
+ const row=(d,wd,lab,isT)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(DAYS[d].src?'repos':d)}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])}${lab} · ${esc(DAYS[d].t)}</b><span>${esc(DAYS[d].st)} · ${dayItems(d).length} exercices</span></div><span class="go">›</span></button>`;
+ html+=`<div class="card bg-programme">${[1,2,3,4,5,6,0].map(wd=>{const L=sl[wd],isT=parseKey(k).getDay()===wd,dd=addDays(ws,(wd+6)%7);
+  if(L.length===2)return row(L[0],wd,' matin',isT)+row(L[1],wd,' soir',isT);
+  if(L.length===1)return row(L[0],wd,'',isT);
+  const b=bp[dd];return b?row(b,wd,' · bonus',isT):`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · Repos</b><span>Récupération</span></div></div>`;}).join('')}
+  <button class="btn small ghost" data-a="offday" style="margin-top:10px">Changer mon jour off de la semaine</button></div>`;
  const AD=adaptations();
  if(AD.length)html+=`<details class="card fold bg-bandeau" open><summary>${E('remplacer')} <b>Adapté à ton matériel (${AD.length})</b></summary>${AD.map(a=>`<div class="chg"><b>${esc(DAYS[a.d].t)}</b><p>${a.id?esc(EXI[a.base].n)+' → <b>'+esc(EXI[a.id].n)+'</b>':esc(EXI[a.base].n)+' : retiré, aucun exercice possible avec ton matériel'}</p></div>`).join('')}<button class="btn small ghost" data-a="equip" style="margin-top:10px">Modifier mon matériel</button></details>`;
  const V=plannedVolume();
@@ -1312,13 +1344,12 @@ function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><di
  <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button>`);
  document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">Retour à la séance</button>`));}
 
-/* Planning flexible : un soir de fatigue, la séance passe au prochain jour libre, qui devient une double journée */
-function openDouble(){const k=todayKey(),plan=weekPlan(),we=addDays(weekStart(k),6),opts=[];
- for(let o=1;o<7;o++){const d=addDays(k,o);if(d>we)break;if(plan[parseKey(d).getDay()]!=null)opts.push(d);}
- if(!opts.length){toast('Plus de jour d’entraînement cette semaine pour faire une double séance');return;}
- openSheet(`<div class="grab"></div><h2>Décaler à ton jour libre</h2><p class="lead">Ta séance de ce soir passe à ton jour libre, et ce jour-là tu fais deux séances : les jambes le matin s’il y en a, l’autre le soir. Laisse au moins 6 h et un vrai repas entre les deux. Chaque muscle garde ses 2 séances par semaine.</p><div class="sec-t">Quel jour tu ne travailles pas ?</div><div class="card">${opts.map(d=>{const wd=parseKey(d).getDay();return `<button class="exrow" data-dbl="${d}"><div class="tx"><b>${cap(JOURS[wd])} ${fmtShort(d)}</b><span>${wd===0?'Dimanche · double séance':'Double séance ce jour-là'}</span></div><span class="go">›</span></button>`;}).join('')}</div><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);
- document.querySelectorAll('[data-dbl]').forEach(x=>x.onclick=()=>{const d=x.dataset.dbl;S.skip={};S.skip[k]=1;S.dbl=S.dbl||{};Object.keys(S.dbl).forEach(z=>{if(z<k)delete S.dbl[z];});S.dbl[d]=1;save();closeSheet();render();
-  const D=(weekProj(k).days||{})[d]||{};toast(`${cap(JOURS[parseKey(d).getDay()])} : ${D.plan?DAYS[D.plan].t+' le matin':''}${D.plan2?', '+DAYS[D.plan2].t+' le soir':''}`);});}
+/* Jour off du travail : change chaque semaine, porte la double séance */
+function openOffDay(){const k=todayKey(),ws=weekStart(k),cur=offDay(k);
+ openSheet(`<div class="grab"></div><h2>Ton jour off cette semaine</h2><p class="lead">Ce jour-là : Jambes B le matin, Push B le soir. Le dimanche : Jambes A le matin, Push A le soir. Les tirages se placent tout seuls entre les deux.</p><div class="card">${OFF_OK.map(wd=>{const d=addDays(ws,(wd+6)%7);return `<button class="exrow" data-off="${wd}"><div class="tx"><b>${cap(JOURS[wd])} ${fmtShort(d)}${wd===cur?' ✓':''}</b><span>${d<k?'Déjà passé : les séances non faites se décalent':'Double séance ce jour-là'}</span></div><span class="go">›</span></button>`;}).join('')}</div><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);
+ document.querySelectorAll('[data-off]').forEach(x=>x.onclick=()=>{const wd=+x.dataset.off;S.offWk=S.offWk||{};Object.keys(S.offWk).forEach(z=>{if(z<addDays(ws,-28))delete S.offWk[z];});S.offWk[ws]=wd;S.profile.off=wd;save();closeSheet();render();toast(`${cap(JOURS[wd])} : double séance. Gardé pour les semaines suivantes, change-le quand tu veux.`);});}
+function openFreePick(){openSheet(`<div class="grab"></div><h2>Une séance à part</h2><p class="lead">Normalement, tes séances bonus des soirs libres suffisent. Ici, tu peux en faire une en plus ou une plus courte.</p><div class="card">${['bonusBoxe','bonusRenfo'].concat(FREE_DAYS).map(d=>`<button class="exrow" data-fp="${d}"><div class="tx"><b>${esc(DAYS[d].t)}</b><span>${dayItems(d).length} exercices · ${dayItems(d).reduce((a,it)=>a+it.sets,0)} séries</span></div><span class="go">›</span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);
+ document.querySelectorAll('[data-fp]').forEach(x=>x.onclick=()=>{closeSheet();startWorkout(x.dataset.fp);});}
 
 /* ================= Carnet de séance ================= */
 let restTimer=null;
@@ -1465,8 +1496,8 @@ function xPartner(i){const C=S.cur;if(!C||!C.express||!C.pair)return -1;const p=
 /* Avertissements au début d'une séance */
 function startWarn(day,express){const k=todayKey(),w=[];
  if(/^pull/.test(day)&&S.logs.some(l=>l.date===k&&/^legs/.test(l.day)))w.push('Tes jambes et ton bas du dos ont déjà travaillé ce matin : vas-y plus mesuré sur le rowing barre, garde 1 à 2 reps de plus en réserve.');
- if(day==='boxe'){const t=addDays(k,1),D=(weekProj(t).days||{})[t]||{};if([D.plan,D.plan2].some(x=>/^push/.test(x||'')))w.push('Demain c’est une séance Push : ce soir, travaille la vitesse et la technique plutôt que la puissance maximale, pour garder tes épaules et tes triceps frais.');}
- if(express&&(S.dbl||{})[k])w.push('Double séance aujourd’hui : le mode express ajoute de la fatigue, ralentis si tu es trop essoufflé.');
+ if(day==='boxe'||day==='bonusBoxe'){const t=addDays(k,1),D=(weekProj(t).days||{})[t]||{};if([D.plan,D.plan2].some(x=>/^push/.test(x||'')))w.push('Demain c’est une séance Push : ce soir, travaille la vitesse et la technique plutôt que la puissance maximale, pour garder tes épaules et tes triceps frais.');}
+ if(express&&(weekProj(k).days[k]||{}).dbl)w.push('Double séance aujourd’hui : le mode express ajoute de la fatigue, ralentis si tu es trop essoufflé.');
  return w.join(' ');}
 function swapList(it){const base=EXI[it.base];const L=[it.base].concat(base.alt||[]).concat((EXI[it.id].alt||[]));(base.alt||[]).forEach(a=>(EXI[a]&&EXI[a].alt||[]).forEach(b=>L.push(b)));return L.filter((x,k,a)=>a.indexOf(x)===k&&x!==it.id&&EXI[x]&&avail(x));}
 function lgTick(){const C=S.cur;if(!C)return;const ck=el('lgClock');if(ck)ck.textContent=fmtClock((Date.now()-C.start)/1000);
@@ -1625,9 +1656,9 @@ function coachData(){const k=todayKey(),L=coLogs(),start=S.profile&&S.profile.st
  const last=n=>L.filter(l=>l.date>addDays(k,-n));
  // 1. Régularité
  const days=Math.min(28,diffDays(start,k));const plan=weekPlan();
- if(days>=7){let exp=0;const miss={};for(let o=1;o<=days;o++){const d=addDays(k,-o);const wd=parseKey(d).getDay();if(plan[wd]){exp++;if(!S.logs.some(l=>l.date===d))miss[wd]=(miss[wd]||0)+1;}}
+ if(days>=7){let exp=0;const miss={};for(let o=1;o<=days;o++){const d=addDays(k,-o);const wd=parseKey(d).getDay(),n=slotsOn(d).length;if(n){exp+=n;if(!S.logs.some(l=>l.date===d))miss[wd]=(miss[wd]||0)+1;}}
   const done=S.logs.filter(l=>l.date>addDays(k,-days-1)&&l.date<k).length;const r=exp?done/exp:1;
-  if(r<0.7)I.push({lvl:'warn',pri:90,ico:'semaine',t:`${done} séances sur ${exp} prévues`,d:`Sur les ${days} derniers jours, tu as fait ${Math.round(r*100)} % de ton programme. Les muscles des séances ratées perdent du volume, et c’est le volume qui les fait grossir.`,a:'Utilise « Pas possible aujourd’hui » pour décaler au lieu de sauter, et rattrape sur ton jour de repos.',src:CO_SRC.freq});
+  if(r<0.7)I.push({lvl:'warn',pri:90,ico:'semaine',t:`${done} séances sur ${exp} prévues`,d:`Sur les ${days} derniers jours, tu as fait ${Math.round(r*100)} % de ton programme. Les muscles des séances ratées perdent du volume, et c’est le volume qui les fait grossir.`,a:'Utilise « Pas possible aujourd’hui » pour décaler au lieu de sauter, et le programme rattrape tout seul sur un soir libre.',src:CO_SRC.freq});
   else if(r>=0.9)I.push({lvl:'good',pri:30,ico:'fait',t:`Régularité : ${Math.round(Math.min(1,r)*100)} %`,d:`${done} séances sur ${exp} prévues ces ${days} derniers jours. C’est la base de tout le reste.`});
   const wm=Object.entries(miss).sort((a,b)=>b[1]-a[1])[0];
   if(wm&&wm[1]>=3&&days>=21)I.push({lvl:'tip',pri:70,ico:'semaine',t:`Tu rates souvent le ${JOURS[wm[0]]}`,d:`${wm[1]} ${JOURS[wm[0]]}s sans séance sur les 4 dernières semaines.`,a:`Mets ton jour de repos le ${JOURS[wm[0]]} : Réglages → Mon profil.`});}
@@ -1924,7 +1955,7 @@ const DUO_CFG={viewAct:true,testCopy:true,off:()=>DEMO_ON,me:'louis',myName:'Lou
   Object.entries(S.duoBonus||{}).forEach(([dt,t])=>{if(dt>=from&&dt<=k&&!d[dt])d[dt]=[{t,m:0}];});
   let wk='';for(let i=0;i<7;i++){const x=addDays(ws,i),y=W.days[x]||{};wk+=y.done&&y.done.length?'d':y.miss?'m':y.skip?'s':y.plan?'p':'r';}
   let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
-  return {tz,n:(S.profile&&S.profile.prenom)||'Louis',tg:Object.values(weekPlan()).filter(Boolean).length||6,st:(S.profile&&S.profile.start)||k,wk,wk_ws:ws,d};},
+  return {tz,n:(S.profile&&S.profile.prenom)||'Louis',tg:6,st:(S.profile&&S.profile.start)||k,wk,wk_ws:ws,d};},
  home(){const v=el('v-home');return !!v&&v.classList.contains('on')&&!el('lg');},
  rerender(){if(typeof render==='function')render();}};
 /* En direct : ce que Louis fait en ce moment */
@@ -2231,14 +2262,14 @@ function startOnboarding(edit){const P=S.profile||{};const ob=document.createEle
  <label class="fld"><span>Prénom</span><input id="o_pre" autocomplete="given-name" value="${esc(P.prenom||'')}" placeholder="Ton prénom"></label>
  <div class="row2"><label class="fld"><span>Poids (kg)</span><input id="o_w" inputmode="decimal" autocomplete="off" value="${P.weight?fmtKg(P.weight):''}" placeholder="70"></label><label class="fld"><span>Taille (cm)</span><input id="o_h" inputmode="numeric" autocomplete="off" value="${P.height||''}" placeholder="178"></label></div>
  <div class="row2"><label class="fld"><span>Âge</span><input id="o_a" inputmode="numeric" autocomplete="off" value="${P.age||''}" placeholder="23"></label><label class="fld"><span>Heure des séances</span><input id="o_t" type="time" value="${P.hour||'18:30'}"></label></div>
- <label class="fld"><span>Jour de repos</span><select id="o_r">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${(P.rest!=null?P.rest:6)===d?' selected':''}>${cap(JOURS[d])}</option>`).join('')}</select></label>
+ <label class="fld"><span>Jour off habituel (double séance)</span><select id="o_r">${OFF_OK.map(d=>`<option value="${d}"${(P.off!=null?P.off:3)===d?' selected':''}>${cap(JOURS[d])}</option>`).join('')}</select></label>
  <p class="hint">Les 6 séances s’enchaînent du lundi au dimanche en sautant ton jour de repos.</p>
  <button class="btn" id="o_ok" style="margin-top:14px">${edit?'Enregistrer':'C’est parti'}</button>${edit?'<button class="btn ghost" id="o_x" style="margin-top:8px">Annuler</button>':''}</div>`;
  document.body.appendChild(ob);document.body.style.overflow='hidden';
  if(edit)el('o_x').onclick=()=>{ob.remove();document.body.style.overflow='';};
  el('o_ok').onclick=()=>{const pre=el('o_pre').value.trim(),w=num(el('o_w').value),h=parseInt(el('o_h').value,10),a=parseInt(el('o_a').value,10);
   if(!pre){toast('Entre ton prénom');return;}if(!(w>30&&w<250)){toast('Entre ton poids en kilos');return;}if(!(h>120&&h<230)){toast('Entre ta taille en centimètres');return;}if(!(a>12&&a<100)){toast('Entre ton âge');return;}
-  const old=S.profile;S.profile=Object.assign({},old||{},{prenom:pre,weight:w,height:h,age:a,hour:el('o_t').value||'18:30',rest:+el('o_r').value,start:old&&old.start||todayKey()});
+  const old=S.profile;S.profile=Object.assign({},old||{},{prenom:pre,weight:w,height:h,age:a,hour:el('o_t').value||'18:30',off:+el('o_r').value,start:old&&old.start||todayKey()});S.offWk=S.offWk||{};S.offWk[weekStart(todayKey())]=S.profile.off;
   if(!old)S.bw[todayKey()]=w;save();ob.remove();document.body.style.overflow='';if(!old){openEquip(true);return;}show('home');if(S.remind&&S.remind!==remindKey())openRemind();else toast('Profil enregistré');};}
 function openEquip(first){const cur=new Set((S.profile&&S.profile.eq)||[]);const ob=document.createElement('div');ob.id='ob';ob.className='ob';
  const draw=()=>{ob.innerHTML=`<div class="ob-in"><h1>${first?'Ton matériel':'Mon matériel'}</h1><p class="lead">Coche tout ce que tu as à ta salle (ou chez toi). Le programme s’adapte : chaque exercice impossible est remplacé par le meilleur équivalent.</p>
@@ -2293,7 +2324,7 @@ function openRemind(){const key=remindKey(),changed=S.remind&&S.remind!==key;
 /* ---------- Clics ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){show(t.dataset.tab);return;}
  const b=e.target.closest('[data-a]');if(!b||b.closest('#lg'))return;const a=b.dataset.a;
- if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};S.dbl={};save();render();}else if(a==='dbl')openDouble();else if(a==='startx'){audioInit();startWorkout(b.dataset.d,{express:true});}else if(a==='coach')openCoach();else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
+ if(a==='settings')openSettings();else if(a==='skip'){const k=todayKey();S.skip={};S.skip[k]=1;save();render();toast('Séance reportée : le programme se décale');}else if(a==='unskip'){S.skip={};S.half={};save();render();}else if(a==='half'){const k=todayKey();S.half={};S.half[k]=1;save();render();toast('Une seule séance aujourd’hui : l’autre passe au prochain soir libre');}else if(a==='offday')openOffDay();else if(a==='freepick')openFreePick();else if(a==='startx'){audioInit();startWorkout(b.dataset.d,{express:true});}else if(a==='coach')openCoach();else if(a==='dlon'){S.deload={from:todayKey(),until:addDays(todayKey(),6)};save();render();toast('Semaine allégée activée pour 7 jours');}else if(a==='dloff'){S.deload=null;save();render();toast('Retour au programme normal');}else if(a==='plates')openPlates();else if(a==='start'){audioInit();startWorkout(b.dataset.d);}else if(a==='resume'){audioInit();openWorkout();}
  else if(a==='weigh')openWeigh();else if(a==='abs')startWorkout('abdos');else if(a==='free')startWorkout(b.dataset.d);else if(a==='equip')openEquip(false);else if(a==='remind')openRemind();else if(a==='day')openDay(b.dataset.d);
  else if(a==='exstat')openExStat(b.dataset.id);else if(a==='log')openLog(+b.dataset.n);else if(a==='hist')openHist();else if(a==='meas')openMeas();
  else if(a==='rec')openRec(b.dataset.id);else if(a==='cart')openCart();
