@@ -34,11 +34,16 @@ def lancer(entree):
 if __name__ == "__main__":
     if not TOKEN:
         sys.exit("APIFY_TOKEN manquant")
-    entree = {
-        "mode": "cheapest_dates", "adults": 2, "currency": "EUR", "language": "fr", "country": "fr",
-        "origin": "CDG,BRU", "destination": "PEK,PKX", "departureDate": "2027-10-25", "calendarDays": 3,
-    }
-    run, items = lancer(entree)
-    print("statut", run["status"], "coût $", run.get("usageTotalUsd"), "lignes", len(items))
-    json.dump({"run": {k: run.get(k) for k in ("status", "usageTotalUsd", "stats")}, "items": items},
-              open(os.path.join(DOSSIER, "brut.json"), "w"), ensure_ascii=False, indent=1)
+    base = {"adults": 2, "currency": "EUR", "language": "fr", "country": "fr"}
+    essais = [
+        dict(base, mode="cheapest_dates", origin="BRU", destination="PEK", departureDate="2027-10-25", calendarDays=3),
+        dict(base, mode="flights", origin="CDG", destination="PEK", departureDate="2027-10-28", maxResultsPerSearch=5, sortBy="price"),
+        dict(base, mode="cheapest_dates", origin="CDG", destination="PEK", departureDate="2027-02-10", calendarDays=3),
+        dict(base, mode="flights", origin="CDG,BRU", destination="PEK,PKX,HKG,CAN", departureDate="2027-10-28", maxResultsPerSearch=5, sortBy="price"),
+    ]
+    sortie = []
+    for e in essais:
+        run, items = lancer(e)
+        print("statut", run["status"], "coût $", run.get("usageTotalUsd"), "lignes", len(items), e)
+        sortie.append({"entree": e, "statut": run["status"], "cout": run.get("usageTotalUsd"), "items": items[:6]})
+    json.dump(sortie, open(os.path.join(DOSSIER, "brut.json"), "w"), ensure_ascii=False, indent=1)
