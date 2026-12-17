@@ -985,9 +985,13 @@ function freeWeekDays(day,k){const ws=weekStart(k||todayKey()),we=addDays(ws,6);
  Ordre de la semaine : Pull A · Jambes B + Push B · Pull B · Jambes A + Push A (le même cycle qu'avant, décalé). */
 const ORDER=['pullA','legsB','pushB','pullB','legsA','pushA'];
 const OFF_OK=[2,3,4,5];
-function offDay(k){const ws=weekStart(k||todayKey());const o=(S.offWk||{})[ws];const d=o!=null?o:(S.profile&&S.profile.off!=null?S.profile.off:3);return OFF_OK.includes(+d)?+d:3;}
-/* séances prévues par jour de la semaine (0 = dimanche) */
-function weekSlots(k){const R=offDay(k),pa=Math.round(R/2),pb=Math.round((R+7)/2),sl={0:['legsA','pushA'],1:[],2:[],3:[],4:[],5:[],6:[]};sl[pa]=['pullA'];sl[R]=['legsB','pushB'];sl[pb]=['pullB'];return sl;}
+/* null = pas de double séance cette semaine (6 séances sur 6 jours, un jour de repos) */
+function offDay(k){const ws=weekStart(k||todayKey());const o=(S.offWk||{})[ws];const d=o!=null?o:(S.profile&&S.profile.off!=null?S.profile.off:3);if(d==='none')return null;return OFF_OK.includes(+d)?+d:3;}
+const restDay=()=>S.profile&&S.profile.rest!=null&&S.profile.rest!==0?S.profile.rest:6;
+/* séances prévues par jour de la semaine (0 = dimanche), toujours dans l'ordre ORDER du lundi au dimanche */
+function weekSlots(k){const R=offDay(k),sl={0:[],1:[],2:[],3:[],4:[],5:[],6:[]};
+ if(R==null){const r=restDay();let i=0;[1,2,3,4,5,6,0].forEach(wd=>{if(wd!==r)sl[wd]=[ORDER[i++]];});return sl;}
+ const pa=Math.round(R/2),pb=Math.round((R+7)/2);sl[0]=['legsA','pushA'];sl[pa]=['pullA'];sl[R]=['legsB','pushB'];sl[pb]=['pullB'];return sl;}
 function weekPlan(k){const sl=weekSlots(k),plan={};[0,1,2,3,4,5,6].forEach(wd=>plan[wd]=sl[wd][0]||null);return plan;}
 const slotsOn=d=>weekSlots(d)[parseKey(d).getDay()];
 function dayOf(k){return weekPlan(k)[parseKey(k).getDay()];}
@@ -995,30 +999,42 @@ function plannedOn(k){return dayOf(k);}
 const legsFirst=pl=>{if(pl.length===2&&!/^legs/.test(pl[0])&&/^legs/.test(pl[1]))pl.reverse();return pl;};
 /* Semaine glissante : les séances se font dans l'ordre. Une séance ratée n'est pas perdue : elle passe au jour d'entraînement suivant,
  et s'il n'y a plus assez de place, elle prend la place d'une soirée bonus (une séance max ce soir-là). */
-function weekProj(k){k=k||todayKey();const ws=weekStart(k),sl=weekSlots(k),days={};
- const logs=S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)&&!(l.date>k));
- const doneSet=new Set(logs.map(l=>l.day));let pending=ORDER.filter(d=>!doneSet.has(d));
+/* Une séance qui n'a pas pu se faire la semaine d'avant (ex. un dimanche raté) : on en reporte UNE, les jambes en priorité,
+ sur le premier soir libre de la semaine suivante. Au-delà, ce qui saute saute (tes charges reprennent où tu en étais). */
+function carryIn(ws){const pw=addDays(ws,-1),st=S.profile&&S.profile.start;if(pw>=todayKey()||(st&&addDays(ws,-7)<st)||offDay(ws)==null)return [];const L=weekProj(pw,true).left;const lg=L.filter(x=>/^legs/.test(x)).slice(0,1),up=L.filter(x=>!/^legs/.test(x)).slice(0,1);return lg.concat(up);}
+function weekProj(k,noCarry){k=k||todayKey();const ws=weekStart(k),sl=weekSlots(k),days={};
+ const logs=S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)&&!(l.date>k)).sort((a,b)=>a.date<b.date?-1:1);
+ const sl0=sl,od={};for(let o=0;o<7;o++){const d=addDays(ws,o);sl0[parseKey(d).getDay()].forEach(x=>od[x]=d);}
+ /* séance reportée de la semaine d'avant : elle se place sur un soir libre, sans jamais coller deux jours de jambes */
+ const carry=noCarry?[]:carryIn(ws);
+ let pending=ORDER.slice();logs.forEach(l=>{const c=carry.indexOf(l.day),x=pending.indexOf(l.day);if(c>=0&&(x<0||l.date<od[l.day]))carry.splice(c,1);else if(x>=0)pending.splice(x,1);});
  const st=S.profile&&S.profile.start;if(st&&st>ws){const before=new Set();for(let o=0;o<7;o++){const d=addDays(ws,o);if(d>=st)break;sl[parseKey(d).getDay()].forEach(x=>before.add(x));}pending=pending.filter(d=>!before.has(d));}
- if(S.cur&&S.cur.date===k&&pending.includes(S.cur.day))pending=[S.cur.day].concat(pending.filter(d=>d!==S.cur.day));
+ if(S.cur&&S.cur.date===k&&pending.includes(S.cur.day)){pending.splice(pending.indexOf(S.cur.day),1);pending.unshift(S.cur.day);}
  const capOf=d=>{const c=sl[parseKey(d).getDay()].length;return d===k&&(S.half||{})[k]&&c===2?1:c;};
- const od={};for(let o=0;o<7;o++){const d=addDays(ws,o);sl[parseKey(d).getDay()].forEach(x=>od[x]=d);}
- let restAhead=false;const pend=pending.slice();
+ const isLate=(x,i,d)=>od[x]<d;
+ let restAhead=false;const pend=pending.slice();const legsOn=d=>{const x=days[d];return !!x&&[].concat(x.done||[],x.plan||[],x.plan2||[]).some(y=>/^legs/.test(y));};
  for(let o=0;o<7;o++){const d=addDays(ws,o),wd=parseKey(d).getDay(),c0=sl[wd].length,cap=capOf(d);const dn=logs.filter(l=>l.date===d).map(l=>l.day);
-  if(d<k){days[d]={done:dn,miss:c0>0&&!dn.length&&(!st||d>=st),dbl:c0===2,free:c0===0};continue;}
+  if(d<k||(noCarry&&d===k)){days[d]={done:dn,miss:c0>0&&!dn.length&&(!st||d>=st),dbl:c0===2,free:c0===0};continue;}
   if(d===k&&(S.skip||{})[k]&&!dn.length){days[d]={skip:true,rest:!c0,free:!c0};continue;}
-  let after=0;for(let q=o+1;q<7;q++)after+=capOf(addDays(ws,q));
+  let after=0,afterMax=0;for(let q=o+1;q<7;q++){const c=capOf(addDays(ws,q));after+=c;afterMax+=c||1;}
   let take=Math.max(0,cap-dn.length);
-  if(!c0&&!dn.length&&(pending.length>after||(pending.length&&od[pending[0]]<d)))take=1;
+  if(!c0&&!dn.length&&(pending.length>after||(pending.length&&isLate(pending[0],0,d))))take=1;
   if(d>k&&!c0)restAhead=true;
-  /* plus assez de place d'ici dimanche : on garde les jambes (ta priorité), c'est un haut du corps qui saute */
-  let pick=pending.slice(0,take);if(pending.length>take+after){const lg=pending.filter(x=>/^legs/.test(x)).slice(0,1);pick=lg.concat(pending.filter(x=>!/^legs/.test(x))).slice(0,take);}
+  let pick=pending.slice(0,take);
+  /* vraiment plus assez de place d'ici dimanche : on garde les jambes (ta priorité), c'est un haut du corps qui saute */
+  if(pending.length>take+afterMax){const lg=legsOn(addDays(d,-1))&&(afterMax>0||offDay(addDays(ws,7))!=null)?[]:pending.filter(x=>/^legs/.test(x)).slice(0,1);pick=lg.concat(pending.filter(x=>!/^legs/.test(x))).slice(0,take);}
+  /* jamais deux séances de jambes le même jour, ni deux jours de suite si on peut l'éviter */
   if(pick.length===2&&/^legs/.test(pick[0])&&/^legs/.test(pick[1])){const up=pending.find(x=>!/^legs/.test(x));pick=up?[pick[0],up]:[pick[0]];}
-  pending=pending.filter(x=>!pick.includes(x));const pl=legsFirst(pick);
+  if(pick.length===1&&/^legs/.test(pick[0])&&legsOn(addDays(d,-1))&&pending.length<=take+afterMax-1){const up=pending.find(x=>!/^legs/.test(x));if(up)pick=[up];}
+  pick.forEach(x=>pending.splice(pending.indexOf(x),1));
+  if(!c0&&!pick.length&&!dn.length&&carry.length){const nx=sl[parseKey(addDays(d,1)).getDay()]||[];const ty=x=>x.replace(/[AB]$/,''),prev=days[addDays(d,-1)]||{},pv=[].concat(prev.done||[],prev.plan||[],prev.plan2||[]);let fl=0;for(let q=o+1;q<7;q++)if(!sl[parseKey(addDays(ws,q)).getDay()].length)fl++;
+   const ok=x=>{if(nx.includes(x)||pv.includes(x))return false;if(/^legs/.test(x))return !legsOn(addDays(d,-1))&&!nx.some(y=>/^legs/.test(y))&&o<6;return !(pv.concat(nx)).some(y=>ty(y)===ty(x));};const x=carry.find(ok);if(x){carry.splice(carry.indexOf(x),1);pick=[x];}}
+  const pl=legsFirst(pick.slice());
   days[d]={done:dn,plan:pl[0]||null,plan2:pl[1]||null,dbl:c0===2&&cap===2,free:!c0,extra:!c0&&pl.length>0,rest:!c0&&!pl.length};}
- return {days,left:pending,restAhead,pend};}
+ return {days,left:pending.concat(carry),restAhead,pend,carry};}
 /* Séance bonus de chaque soirée libre : 2 boxe + 1 renfo (cou, avant-bras, abdos) par semaine.
  On évite la boxe la veille d'un Push (épaules, triceps), le renfo la veille d'un tirage (la poigne), et deux boxes d'affilée. */
-function bonusPlan(k,ideal){const ws=weekStart(k||todayKey());let W;if(ideal){const sl=weekSlots(k);W={days:{}};for(let o=0;o<7;o++){const d=addDays(ws,o),L=sl[parseKey(d).getDay()];W.days[d]={plan:L[0]||null,plan2:L[1]||null,free:!L.length};}}else W=weekProj(k);const free=[];for(let o=0;o<7;o++){const d=addDays(ws,o),x=W.days[d];if(x.free&&!x.extra)free.push(d);}
+function bonusPlan(k,ideal){const ws=weekStart(k||todayKey());if(offDay(k)==null)return {};let W;if(ideal){const sl=weekSlots(k);W={days:{}};for(let o=0;o<7;o++){const d=addDays(ws,o),L=sl[parseKey(d).getDay()];W.days[d]={plan:L[0]||null,plan2:L[1]||null,free:!L.length};}}else W=weekProj(k);const free=[];for(let o=0;o<7;o++){const d=addDays(ws,o),x=W.days[d];if(x.free&&!x.extra)free.push(d);}
  const n=free.length,types=n>=3?['bonusRenfo','bonusBoxe','bonusBoxe']:n===2?['bonusRenfo','bonusBoxe']:n===1?['bonusRenfo']:[];
  const next=d=>{const t=addDays(d,1),x=W.days[t]||{};const pl=t<=addDays(ws,6)?[x.plan,x.plan2].concat(x.done||[]):slotsOn(t);return pl.filter(Boolean);};
  let best=null,bs=1e9;const perms=[];const P=(a,r)=>{if(!a.length){perms.push(r);return;}a.forEach((x,i)=>P(a.slice(0,i).concat(a.slice(i+1)),r.concat(x)));};P(types,[]);
@@ -1264,7 +1280,7 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  else{const pl=plateaus();if(pl.length>=3&&S.logs.length>=12)html+=`<div class="card dlcard ban" ${bgBan('semaine-allegee')}><b>${E('attention')} Tu recules ou stagnes sur ${pl.length} exercices</b><p class="sub">${pl.slice(0,4).map(id=>esc(EXI[id].n)).join(', ')}${pl.length>4?'…':''}. Vérifie d’abord ton sommeil (7 à 9 h) et que ton poids monte. Si c’est bon, fais une semaine allégée.</p><button class="btn small" data-a="dlon">Faire une semaine allégée</button></div>`;}
  // semaine
  const ws=weekStart(pre?S.profile.start:k);if(pre)W=weekProj(S.profile.start);
- html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} ${pre?'Ta première semaine':'Cette semaine'}</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><button class="offline" data-a="offday">Jour off cette semaine : <b>${JOURS[offDay(ws)]}</b> · changer ›</button><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
+ html+=`<div class="card bg-semaine"><div class="row-b"><b>${E('semaine')} ${pre?'Ta première semaine':'Cette semaine'}</b><span class="hint">${new Set(S.logs.filter(l=>l.date>=ws&&l.date<=addDays(ws,6)).map(l=>l.day)).size} / 6 séances</span></div><button class="offline" data-a="offday">${offDay(ws)==null?`Cette semaine : <b>pas de double séance</b> · changer ›`:`Jour off cette semaine : <b>${JOURS[offDay(ws)]}</b> · changer ›`}</button><div class="week">${[0,1,2,3,4,5,6].map(o=>{const d=addDays(ws,o),wd=parseKey(d).getDay(),x=W.days[d];const lab=x.done&&x.done.length?'✓':x.plan?DAYS[x.plan].t.replace('Jambes','Jbs').replace(' ',''):(x.miss||x.skip)?'✗':'–';
   return `<div class="wd ${d===k?'tdy':''} ${x.done&&x.done.length?'dn':''} ${x.miss||x.skip?'miss':''} ${!x.plan&&!(x.done&&x.done.length)&&!x.miss&&!x.skip?'off':''}"><small>${JC[wd]}</small>${(x.done&&x.done.length)||x.plan?sThumb((x.done&&x.done.length)?x.done[0]:x.plan):''}<i>${x.done&&x.done.length?(x.done.length>1||x.plan?'✓':'✓'):(x.miss||x.skip)?'✗':x.plan2?'×2':x.plan?'':x.free?'+':'–'}</i></div>`;}).join('')}</div></div>`;
  // bonus de la semaine : un seul résumé (les séances bonus des soirs libres remplissent ces objectifs)
  {const row=fd=>{const cfg=FREE_CFG[fd],n=cfg.sess?freeWeekSessions(fd,k):freeWeekSets(fd,k),z=n>=cfg.lo&&n<=cfg.hi?'ok':n>cfg.hi?'acc':'gray';return `<span class="pill ${z}">${esc(cfg.t)} ${n}/${cfg.lo}${cfg.hi!==cfg.lo?'–'+cfg.hi:''}</span>`;};
@@ -1322,13 +1338,13 @@ const SCI=[
  ['Ischios','Le leg curl hanche pliée (assis) fait grossir les ischios plus que couché. Le nordic curl les fait aussi grossir, surtout le semi-tendineux.','Maeo et al., 2021 · Bourne et al., 2017'],
  ['Cou','Des extensions de la nuque chargées ont augmenté le volume des muscles du cou de 13 %, alors que la musculation classique seule ne l’a pas fait grossir.','Conley et al., 1997'],
  ['Double progression','On monte la charge seulement quand toutes les séries atteignent le haut de la fourchette : c’est la surcharge progressive, le moteur de la prise de muscle.','Principe de surcharge progressive (ACSM, 2009)']];
-function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPlan(k,true),ws=weekStart(k);let html=`<div class="top"><div><h1>Programme</h1><div class="sub">6 séances sur 4 jours · doubles le ${JOURS[R]} et le dimanche</div></div></div>`;
+function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPlan(k,true),ws=weekStart(k);let html=`<div class="top"><div><h1>Programme</h1><div class="sub">${R==null?`6 séances sur 6 jours · repos le ${JOURS[restDay()]}`:`6 séances sur 4 jours · doubles le ${JOURS[R]} et le dimanche`}</div></div></div>`;
  const row=(d,wd,lab,isT)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(DAYS[d].src?'repos':d)}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])}${lab} · ${esc(DAYS[d].t)}</b><span>${esc(DAYS[d].st)} · ${dayItems(d).length} exercices</span></div><span class="go">›</span></button>`;
  html+=`<div class="card bg-programme">${[1,2,3,4,5,6,0].map(wd=>{const L=sl[wd],isT=parseKey(k).getDay()===wd,dd=addDays(ws,(wd+6)%7);
   if(L.length===2)return row(L[0],wd,' matin',isT)+row(L[1],wd,' soir',isT);
   if(L.length===1)return row(L[0],wd,'',isT);
   const b=bp[dd];return b?row(b,wd,' · bonus',isT):`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · Repos</b><span>Récupération</span></div></div>`;}).join('')}
-  <button class="btn small ghost" data-a="offday" style="margin-top:10px">Changer mon jour off de la semaine</button></div>`;
+  <button class="btn small ghost" data-a="offday" style="margin-top:10px">Changer mon jour off ou passer sans double séance</button></div>`;
  const AD=adaptations();
  if(AD.length)html+=`<details class="card fold bg-bandeau" open><summary>${E('remplacer')} <b>Adapté à ton matériel (${AD.length})</b></summary>${AD.map(a=>`<div class="chg"><b>${esc(DAYS[a.d].t)}</b><p>${a.id?esc(EXI[a.base].n)+' → <b>'+esc(EXI[a.id].n)+'</b>':esc(EXI[a.base].n)+' : retiré, aucun exercice possible avec ton matériel'}</p></div>`).join('')}<button class="btn small ghost" data-a="equip" style="margin-top:10px">Modifier mon matériel</button></details>`;
  const V=plannedVolume();
@@ -1346,8 +1362,12 @@ function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><di
 
 /* Jour off du travail : change chaque semaine, porte la double séance */
 function openOffDay(){const k=todayKey(),ws=weekStart(k),cur=offDay(k);
- openSheet(`<div class="grab"></div><h2>Ton jour off cette semaine</h2><p class="lead">Ce jour-là : Jambes B le matin, Push B le soir. Le dimanche : Jambes A le matin, Push A le soir. Les tirages se placent tout seuls entre les deux.</p><div class="card">${OFF_OK.map(wd=>{const d=addDays(ws,(wd+6)%7);return `<button class="exrow" data-off="${wd}"><div class="tx"><b>${cap(JOURS[wd])} ${fmtShort(d)}${wd===cur?' ✓':''}</b><span>${d<k?'Déjà passé : les séances non faites se décalent':'Double séance ce jour-là'}</span></div><span class="go">›</span></button>`;}).join('')}</div><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);
- document.querySelectorAll('[data-off]').forEach(x=>x.onclick=()=>{const wd=+x.dataset.off;S.offWk=S.offWk||{};Object.keys(S.offWk).forEach(z=>{if(z<addDays(ws,-28))delete S.offWk[z];});S.offWk[ws]=wd;S.profile.off=wd;save();closeSheet();render();toast(`${cap(JOURS[wd])} : double séance. Gardé pour les semaines suivantes, change-le quand tu veux.`);});}
+ const set=v=>{S.offWk=S.offWk||{};Object.keys(S.offWk).forEach(z=>{if(z<addDays(ws,-28))delete S.offWk[z];});S.offWk[ws]=v;S.profile.off=v;save();closeSheet();render();};
+ openSheet(`<div class="grab"></div><h2>Ta semaine</h2><p class="lead">Avec doubles : ton jour off = Jambes B le matin + Push B le soir, le dimanche = Jambes A le matin + Push A le soir, les tirages se placent entre les deux. Les 6 séances et toutes leurs séries restent les mêmes dans tous les cas.</p>
+ <div class="sec-t">Mon jour off cette semaine</div><div class="card">${OFF_OK.map(wd=>{const d=addDays(ws,(wd+6)%7);return `<button class="exrow" data-off="${wd}"><div class="tx"><b>${cap(JOURS[wd])} ${fmtShort(d)}${wd===cur?' ✓':''}</b><span>${d<k?'Déjà passé : les séances non faites se décalent':'Double séance ce jour-là et le dimanche'}</span></div><span class="go">›</span></button>`;}).join('')}</div>
+ <div class="card"><button class="exrow" data-off="none"><div class="tx"><b>Pas de double séance${cur==null?' ✓':''}</b><span>6 séances sur 6 jours, une par soir, repos le ${JOURS[restDay()]}</span></div><span class="go">›</span></button></div>
+ <p class="hint">Ton choix est gardé pour les semaines suivantes. Tu peux le changer à tout moment, même en milieu de semaine : rien n’est perdu, les séances se recalent.</p><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);
+ document.querySelectorAll('[data-off]').forEach(x=>x.onclick=()=>{const v=x.dataset.off==='none'?'none':+x.dataset.off;set(v);toast(v==='none'?`Sans double séance : 6 soirs, repos le ${JOURS[restDay()]}`:`${cap(JOURS[v])} et dimanche : doubles séances`);});}
 function openFreePick(){openSheet(`<div class="grab"></div><h2>Une séance à part</h2><p class="lead">Normalement, tes séances bonus des soirs libres suffisent. Ici, tu peux en faire une en plus ou une plus courte.</p><div class="card">${['bonusBoxe','bonusRenfo'].concat(FREE_DAYS).map(d=>`<button class="exrow" data-fp="${d}"><div class="tx"><b>${esc(DAYS[d].t)}</b><span>${dayItems(d).length} exercices · ${dayItems(d).reduce((a,it)=>a+it.sets,0)} séries</span></div><span class="go">›</span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Annuler</button>`);
  document.querySelectorAll('[data-fp]').forEach(x=>x.onclick=()=>{closeSheet();startWorkout(x.dataset.fp);});}
 
@@ -2262,14 +2282,14 @@ function startOnboarding(edit){const P=S.profile||{};const ob=document.createEle
  <label class="fld"><span>Prénom</span><input id="o_pre" autocomplete="given-name" value="${esc(P.prenom||'')}" placeholder="Ton prénom"></label>
  <div class="row2"><label class="fld"><span>Poids (kg)</span><input id="o_w" inputmode="decimal" autocomplete="off" value="${P.weight?fmtKg(P.weight):''}" placeholder="70"></label><label class="fld"><span>Taille (cm)</span><input id="o_h" inputmode="numeric" autocomplete="off" value="${P.height||''}" placeholder="178"></label></div>
  <div class="row2"><label class="fld"><span>Âge</span><input id="o_a" inputmode="numeric" autocomplete="off" value="${P.age||''}" placeholder="23"></label><label class="fld"><span>Heure des séances</span><input id="o_t" type="time" value="${P.hour||'18:30'}"></label></div>
- <label class="fld"><span>Jour off habituel (double séance)</span><select id="o_r">${OFF_OK.map(d=>`<option value="${d}"${(P.off!=null?P.off:3)===d?' selected':''}>${cap(JOURS[d])}</option>`).join('')}</select></label>
+ <label class="fld"><span>Jour off habituel (double séance)</span><select id="o_r">${OFF_OK.map(d=>`<option value="${d}"${(P.off!=null?P.off:3)===d?' selected':''}>${cap(JOURS[d])}</option>`).join('')}<option value="none"${P.off==='none'?' selected':''}>Pas de double séance</option></select></label>
  <p class="hint">Les 6 séances s’enchaînent du lundi au dimanche en sautant ton jour de repos.</p>
  <button class="btn" id="o_ok" style="margin-top:14px">${edit?'Enregistrer':'C’est parti'}</button>${edit?'<button class="btn ghost" id="o_x" style="margin-top:8px">Annuler</button>':''}</div>`;
  document.body.appendChild(ob);document.body.style.overflow='hidden';
  if(edit)el('o_x').onclick=()=>{ob.remove();document.body.style.overflow='';};
  el('o_ok').onclick=()=>{const pre=el('o_pre').value.trim(),w=num(el('o_w').value),h=parseInt(el('o_h').value,10),a=parseInt(el('o_a').value,10);
   if(!pre){toast('Entre ton prénom');return;}if(!(w>30&&w<250)){toast('Entre ton poids en kilos');return;}if(!(h>120&&h<230)){toast('Entre ta taille en centimètres');return;}if(!(a>12&&a<100)){toast('Entre ton âge');return;}
-  const old=S.profile;S.profile=Object.assign({},old||{},{prenom:pre,weight:w,height:h,age:a,hour:el('o_t').value||'18:30',off:+el('o_r').value,start:old&&old.start||todayKey()});S.offWk=S.offWk||{};S.offWk[weekStart(todayKey())]=S.profile.off;
+  const old=S.profile;S.profile=Object.assign({},old||{},{prenom:pre,weight:w,height:h,age:a,hour:el('o_t').value||'18:30',off:el('o_r').value==='none'?'none':+el('o_r').value,start:old&&old.start||todayKey()});S.offWk=S.offWk||{};S.offWk[weekStart(todayKey())]=S.profile.off;
   if(!old)S.bw[todayKey()]=w;save();ob.remove();document.body.style.overflow='';if(!old){openEquip(true);return;}show('home');if(S.remind&&S.remind!==remindKey())openRemind();else toast('Profil enregistré');};}
 function openEquip(first){const cur=new Set((S.profile&&S.profile.eq)||[]);const ob=document.createElement('div');ob.id='ob';ob.className='ob';
  const draw=()=>{ob.innerHTML=`<div class="ob-in"><h1>${first?'Ton matériel':'Mon matériel'}</h1><p class="lead">Coche tout ce que tu as à ta salle (ou chez toi). Le programme s’adapte : chaque exercice impossible est remplacé par le meilleur équivalent.</p>
