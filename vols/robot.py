@@ -35,11 +35,14 @@ if __name__ == "__main__":
     if not TOKEN:
         sys.exit("APIFY_TOKEN manquant")
     base = {"adults": 2, "currency": "EUR", "language": "fr", "country": "fr"}
+    F = dict(base, mode="flights", departureDate="2027-10-28", maxResultsPerSearch=4, sortBy="price")
     essais = [
-        dict(base, mode="cheapest_dates", origin="BRU", destination="PEK", departureDate="2027-10-25", calendarDays=3),
-        dict(base, mode="flights", origin="CDG", destination="PEK", departureDate="2027-10-28", maxResultsPerSearch=5, sortBy="price"),
-        dict(base, mode="cheapest_dates", origin="CDG", destination="PEK", departureDate="2027-02-10", calendarDays=3),
-        dict(base, mode="flights", origin="CDG,BRU", destination="PEK,PKX,HKG,CAN", departureDate="2027-10-28", maxResultsPerSearch=5, sortBy="price"),
+        dict(F, origin="BRU", destination="CAN"),
+        dict(F, origin="BRU", destination="CAN", adults=1),
+        dict(F, origin="BRU", destination="PEK"),
+        dict(F, origin="BRU", destination="HKG,CAN"),
+        dict(F, origin="CDG,BRU", destination="PEK,PKX"),
+        dict(F, origin="CDG", destination="HKG"),
     ]
     sortie = []
     for e in essais:
