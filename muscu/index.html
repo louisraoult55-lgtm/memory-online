@@ -406,6 +406,8 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .fx-rc2{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:4px 0 6px}
 
 .offline{display:block;width:100%;margin:8px 0 2px;padding:6px 0;background:none;border:0;color:var(--mut,#aab);font:inherit;font-size:13px;text-align:left}.offline b{color:var(--tx,#fff)}
+
+.dblbox{border:2px solid var(--acc);border-radius:16px;background:var(--acc-soft);padding:8px 12px 2px;margin:10px 0}.dblbox .dblh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:2px 0 2px}.dblbox .exrow:last-child{border-bottom:0}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1323,7 +1325,8 @@ function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPla
  const off=(wd,t,sub)=>`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · ${t}</b><span>${sub}</span></div></div>`;
  html+=`<div class="sec-t">Cette semaine, avec ce que tu as déjà fait</div><div class="card bg-programme">${[0,1,2,3,4,5,6].map(o=>{const dd=addDays(ws,o),wd=parseKey(dd).getDay(),x=W.days[dd]||{},isT=dd===k;
   const L=[].concat((x.done||[]).map(d=>[d,1]),[x.plan,x.plan2].filter(Boolean).map(d=>[d,0]));
-  if(L.length===2)return row(L[0][0],wd,' matin',isT,L[0][1])+row(L[1][0],wd,' soir',isT,L[1][1]);
+  if(L.length===2){const r2=(d,lab,ok)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb">${sThumb(d)}</span><div class="tx"><b>${lab} · ${esc(DAYS[d].t)}${ok?' ✓':''}</b><span>${ok?'Faite':esc(DAYS[d].st)+' · '+dayItems(d).length+' exercices'}</span></div><span class="go">›</span></button>`;
+   return `<div class="dblbox"><div class="dblh">${cap(JOURS[wd])} · double séance${isT?' · aujourd’hui':''}</div>${r2(L[0][0],'Matin',L[0][1])}${r2(L[1][0],'Soir',L[1][1])}</div>`;}
   if(L.length===1)return row(L[0][0],wd,'',isT,L[0][1]);
   if(x.miss)return off(wd,'Séance ratée','Elle se décale sur un jour suivant');
   if(x.skip)return off(wd,'Pas de séance','Décalée');
