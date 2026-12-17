@@ -934,6 +934,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const sImg=n=>'img/s/'+n+'.webp';
 const sThumb=(d,cls)=>`<img class="sth ${cls||''}" src="${sImg('seance-'+(d||'repos'))}" alt="" onerror="this.style.visibility='hidden'">`;
 const bgBan=n=>`style="--ban:url('${sImg(n)}')"`;
+/* image de séance si elle existe, sinon celle du repos (séances bonus) */
+const hasS=n=>typeof ALL_IMGS!=='undefined'&&ALL_IMGS.includes('img/s/'+n+'.webp');const thumbOf=d=>hasS('seance-'+d)?d:'repos';const banOf=d=>hasS('banniere-'+d)?'banniere-'+d:'banniere-repos';
 
 /* ================= Programme =================
  Chaque exercice : [id, séries, reps min, reps max, repos (s), RIR visé, charge de départ (kg) ou null] */
@@ -1268,7 +1270,7 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  else if(T.free&&bonusDoneOn(k)){const fl=FREE_DAYS.flatMap(d=>freeArr(d).filter(l=>l.date===k));const bn=(fl.find(l=>l.bonus)||{}).bonus;const n=fl.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0);
   html+=`<div class="card today done ban" ${bgBan('banniere-repos')}><div class="tag ok">${E('fait')} Bonus fait</div><h2>${esc(bn?DAYS[bn].t:'Séance bonus')}</h2><p class="sub">${n} séries. Repose-toi bien ce soir.</p>${nextHint(k)}</div>`;}
  else if(T.free&&bonusPlan(k)[k]){const bd=bonusPlan(k)[k],its=dayItems(bd);
-  html+=`<div class="card today ban" ${bgBan('banniere-repos')}><div class="tag">Soirée libre · séance bonus</div><h2>${esc(DAYS[bd].t)}</h2>
+  html+=`<div class="card today ban" ${bgBan(banOf(bd))}><div class="tag">Soirée libre · séance bonus</div><h2>${esc(DAYS[bd].t)}</h2>
   <button class="btn" data-a="free" data-d="${bd}">${S.cur&&S.cur.day===bd?'Reprendre':'Commencer'}</button>${nextHint(k)}</div>`;}
  else html+=`<div class="card today rest ban" ${bgBan('banniere-repos')}><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
  /* duo avec Kira masqué pour l'instant (la synchro continue en arrière-plan) */
@@ -1334,7 +1336,7 @@ const SCI=[
  ['Cou','Des extensions de la nuque chargées ont augmenté le volume des muscles du cou de 13 %, alors que la musculation classique seule ne l’a pas fait grossir.','Conley et al., 1997'],
  ['Double progression','On monte la charge seulement quand toutes les séries atteignent le haut de la fourchette : c’est la surcharge progressive, le moteur de la prise de muscle.','Principe de surcharge progressive (ACSM, 2009)']];
 function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPlan(k),W=weekProj(k),ws=weekStart(k);let html=`<div class="top"><div><h1>Programme</h1></div></div>`;
- const row=(d,wd,lab,isT,ok,ms)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(DAYS[d].src?'repos':d)}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])}${lab} · ${esc(DAYS[d].t)}${ok?' ✓':''}</b></div><span class="go">›</span></button>`;
+ const row=(d,wd,lab,isT,ok,ms)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb ${isT?'on':''}">${sThumb(thumbOf(d))}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])}${lab} · ${esc(DAYS[d].t)}${ok?' ✓':''}</b></div><span class="go">›</span></button>`;
  const off=(wd,t,sub)=>`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · ${t}</b></div></div>`;
  html+=`<div class="card bg-programme">${[0,1,2,3,4,5,6].map(o=>{const dd=addDays(ws,o),wd=parseKey(dd).getDay(),x=W.days[dd]||{},isT=dd===k;
   const L=[].concat((x.done||[]).map(d=>[d,1]),[x.plan,x.plan2].filter(Boolean).map(d=>[d,0]));
@@ -1351,7 +1353,7 @@ function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPla
  el('v-plan').innerHTML=html;}
 function volBars(V,planned){const max=24;return Object.keys(MU).filter(m=>m!=='abdos').map(m=>{const v=Math.round(V[m]*2)/2;const p=Math.min(100,v/max*100);const z=v>=10&&v<=20?'ok':v>20?'hi':'lo';
  return `<div class="vb"><span>${MU[m]}</span><div class="vbar"><i class="zone"></i><b class="${z}" style="width:${p}%"></b></div><em>${String(v).replace('.',',')}</em></div>`;}).join('');}
-function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><div class="sheetban"><img src="${sImg('banniere-'+d)}" alt=""></div><h2>${esc(DAYS[d].t)}</h2><p class="hint" style="margin-bottom:10px">${esc(DAYS[d].st)} · environ ${fmtDur(estDur(d))}</p>
+function openDay(d){const its=dayItems(d);openSheet(`<div class="grab"></div><div class="sheetban"><img src="${sImg(banOf(d))}" alt=""></div><h2>${esc(DAYS[d].t)}</h2><p class="hint" style="margin-bottom:10px">${esc(DAYS[d].st)} · environ ${fmtDur(estDur(d))}</p>
  <div class="card">${its.map(it=>{const e=EXI[it.id],sg=suggest(it);return `<button class="exrow" data-ex="${it.id}">${exImg(e,'th')}<div class="tx"><b>${esc(e.n)}</b><span>${it.sets} × ${it.min}–${it.max} · repos ${fmtRest(it.rest)} · RIR ${it.rir.replace('-',' à ')} · tempo ${it.tempo}${+sg.w>0?' · '+wLabel(e,sg.w):''}</span>${it.id!==it.base?`<span class="hint">Remplace : ${esc(EXI[it.base].n)}</span>`:''}</div><span class="go">›</span></button>`;}).join('')}</div>
  <button class="btn" onclick="closeSheet();startWorkout('${d}')">${S.cur&&S.cur.day===d?'Reprendre cette séance':'Commencer cette séance'}</button>`);
  document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>openSheet(howHTML(EXI[b.dataset.ex],its.find(x=>x.id===b.dataset.ex))+`<button class="btn ghost" style="margin-top:8px" onclick="openDay('${d}')">Retour à la séance</button>`));}
