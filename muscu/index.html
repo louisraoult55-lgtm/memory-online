@@ -1019,6 +1019,11 @@ function weekProj(k,noCarry){k=k||todayKey();const ws=weekStart(k),sl=weekSlots(
    const ok=x=>{if(nx.includes(x)||pv.includes(x))return false;if(/^legs/.test(x))return !legsOn(addDays(d,-1))&&!nx.some(y=>/^legs/.test(y))&&o<6;return !(pv.concat(nx)).some(y=>ty(y)===ty(x));};const x=carry.find(ok);if(x){carry.splice(carry.indexOf(x),1);pick=[x];}}
   const pl=legsFirst(pick.slice());
   days[d]={done:dn,plan:pl[0]||null,plan2:pl[1]||null,dbl:c0===2&&cap===2,free:!c0,extra:!c0&&pl.length>0,rest:!c0&&!pl.length};}
+ /* dimanche double avec une seule séance (ex. Push A déjà faite plus tôt) : la séance seule du samedi le rejoint le soir,
+  et le samedi devient libre. Jamais deux jambes, et seulement si samedi n'est pas déjà passé ou en cours. */
+ {const sat=addDays(ws,5),sun=addDays(ws,6),A=days[sat],B=days[sun];
+  if(!noCarry&&sat>=k&&!(S.cur&&S.cur.date===sat)&&A&&B&&sl[0].length===2&&B.plan&&!B.plan2&&!(B.done||[]).length&&A.plan&&!A.plan2&&!(A.done||[]).length&&!(/^legs/.test(A.plan)&&/^legs/.test(B.plan))){
+   const pl=legsFirst([B.plan,A.plan]);days[sun]=Object.assign({},B,{plan:pl[0],plan2:pl[1],dbl:true});days[sat]=Object.assign({},A,{plan:null,plan2:null,extra:false,rest:true,moved:true});}}
  return {days,left:pending.concat(carry),restAhead,pend,carry};}
 /* Séance bonus de chaque soirée libre : 2 boxe + 1 renfo (cou, avant-bras, abdos) par semaine.
  On évite la boxe la veille d'un Push (épaules, triceps), le renfo la veille d'un tirage (la poigne), et deux boxes d'affilée. */
