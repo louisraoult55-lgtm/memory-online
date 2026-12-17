@@ -408,6 +408,8 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .offline{display:block;width:100%;margin:8px 0 2px;padding:6px 0;background:none;border:0;color:var(--mut,#aab);font:inherit;font-size:13px;text-align:left}.offline b{color:var(--tx,#fff)}
 
 .dblbox{border:2px solid var(--acc);border-radius:16px;background:var(--acc-soft);padding:8px 12px 2px;margin:10px 0}.dblbox .dblh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:2px 0 2px}.dblbox .exrow:last-child{border-bottom:0}
+
+.dpair{display:flex;align-items:center;gap:6px;flex:none}.dpair .dsep{width:2px;height:40px;border-radius:2px;background:var(--acc);opacity:.85}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1037,16 +1039,25 @@ function weekProj(k,noCarry){k=k||todayKey();const ws=weekStart(k),sl=weekSlots(
   et le samedi devient libre. Jamais deux jambes, et seulement si samedi n'est pas déjà passé ou en cours. */
  {const sat=addDays(ws,5),sun=addDays(ws,6),A=days[sat],B=days[sun];
   if(!noCarry&&sat>=k&&!(S.cur&&S.cur.date===sat)&&A&&B&&sl[0].length===2&&B.plan&&!B.plan2&&!(B.done||[]).length&&A.plan&&!A.plan2&&!(A.done||[]).length&&!(/^legs/.test(A.plan)&&/^legs/.test(B.plan))){
-   const pl=legsFirst([B.plan,A.plan]);days[sun]=Object.assign({},B,{plan:pl[0],plan2:pl[1],dbl:true});days[sat]=Object.assign({},A,{plan:null,plan2:null,extra:false,rest:true,moved:true});}}
+   const pl=legsFirst([B.plan,A.plan]);days[sun]=Object.assign({},B,{plan:pl[0],plan2:pl[1],dbl:true});days[sat]=Object.assign({},A,{plan:null,plan2:null,extra:false,rest:true,free:true,moved:true});}}
  return {days,left:pending.concat(carry),restAhead,pend,carry};}
 /* Séance bonus de chaque soirée libre : 2 boxe + 1 renfo (cou, avant-bras, abdos) par semaine.
  On évite la boxe la veille d'un Push (épaules, triceps), le renfo la veille d'un tirage (la poigne), et deux boxes d'affilée. */
-function bonusPlan(k,ideal){const ws=weekStart(k||todayKey());if(offDay(k)==null)return {};let W;if(ideal){const sl=weekSlots(k);W={days:{}};for(let o=0;o<7;o++){const d=addDays(ws,o),L=sl[parseKey(d).getDay()];W.days[d]={plan:L[0]||null,plan2:L[1]||null,free:!L.length};}}else W=weekProj(k);const free=[];for(let o=0;o<7;o++){const d=addDays(ws,o),x=W.days[d];if(x.free&&!x.extra)free.push(d);}
- const n=free.length,types=n>=3?['bonusRenfo','bonusBoxe','bonusBoxe']:n===2?['bonusRenfo','bonusBoxe']:n===1?['bonusRenfo']:[];
+function bonusPlan(k,ideal){k=k||todayKey();const ws=weekStart(k);if(offDay(k)==null)return {};let W,free=[],types;
+ if(ideal){const sl=weekSlots(k);W={days:{}};for(let o=0;o<7;o++){const d=addDays(ws,o),L=sl[parseKey(d).getDay()];W.days[d]={plan:L[0]||null,plan2:L[1]||null,free:!L.length};if(!L.length)free.push(d);}
+  types=['bonusRenfo','bonusBoxe','bonusBoxe'].slice(0,free.length);}
+ else{/* semaine réelle : seulement les soirs libres d'aujourd'hui à dimanche, avec ce qu'il reste à faire (2 boxe + 1 renfo).
+   Les soirs libres en trop restent de vrais repos. */
+  W=weekProj(k);for(let o=0;o<7;o++){const d=addDays(ws,o),x=W.days[d];if(d>=k&&x.free&&!x.extra)free.push(d);}
+  const inWk=l=>l.date>=ws&&l.date<=addDays(ws,6)&&l.date<k;
+  const boxe=freeArr('boxe').filter(inWk).length,renfo=FREE_DAYS.filter(d=>d==='cou'||d==='avantbras').some(d=>freeArr(d).some(inWk));
+  types=(renfo?[]:['bonusRenfo']).concat(Array(Math.max(0,2-boxe)).fill('bonusBoxe'));
+  while(types.length<free.length)types.push(null);}
  const next=d=>{const t=addDays(d,1),x=W.days[t]||{};const pl=t<=addDays(ws,6)?[x.plan,x.plan2].concat(x.done||[]):slotsOn(t);return pl.filter(Boolean);};
- let best=null,bs=1e9;const perms=[];const P=(a,r)=>{if(!a.length){perms.push(r);return;}a.forEach((x,i)=>P(a.slice(0,i).concat(a.slice(i+1)),r.concat(x)));};P(types,[]);
- perms.forEach(pm=>{let sc=0;pm.forEach((t,i)=>{const nx=next(free[i]);if(t==='bonusBoxe'&&nx.some(x=>/^push/.test(x)))sc+=2;if(t==='bonusRenfo'&&nx.some(x=>/^pull/.test(x)))sc+=1;if(t==='bonusBoxe'&&i>0&&pm[i-1]==='bonusBoxe'&&addDays(free[i-1],1)===free[i])sc+=1;});if(sc<bs){bs=sc;best=pm;}});
- const r={};free.forEach((d,i)=>{if(best&&best[i]&&i<types.length)r[d]=best[i];});return r;}
+ let best=null,bs=1e9;const seen=new Set();const P=(a,r)=>{if(r.length===free.length||!a.length){const key=r.join();if(seen.has(key))return;seen.add(key);
+   let sc=0;r.forEach((t,i)=>{const nx=next(free[i]);if(t==='bonusBoxe'&&nx.some(x=>/^push/.test(x)))sc+=2;if(t==='bonusRenfo'&&nx.some(x=>/^pull/.test(x)))sc+=1;if(t==='bonusBoxe'&&i>0&&r[i-1]==='bonusBoxe'&&addDays(free[i-1],1)===free[i])sc+=1;});
+   sc-=r.filter(Boolean).length*3;if(sc<bs){bs=sc;best=r;}return;}a.forEach((x,i)=>P(a.slice(0,i).concat(a.slice(i+1)),r.concat(x)));};P(types,[]);
+ const r={};free.forEach((d,i)=>{if(best&&best[i])r[d]=best[i];});return r;}
 /* Tempo lisible */
 function tempoTxt(t){const [d,p,m]=String(t||'2-0-1').split('-').map(Number);return `descente ${d} s${p?`, pause ${p} s en bas`:''}, montée ${m} s`;}
 /* ---------- Matériel ---------- */
@@ -1341,13 +1352,13 @@ function renderPlan(){const k=todayKey(),sl=weekSlots(k),R=offDay(k),bp=bonusPla
  const off=(wd,t,sub)=>`<div class="exrow off"><span class="dthumb">${sThumb('repos')}<i>${JC[wd]}</i></span><div class="tx"><b>${cap(JOURS[wd])} · ${t}</b></div></div>`;
  html+=`<div class="card bg-programme">${[0,1,2,3,4,5,6].map(o=>{const dd=addDays(ws,o),wd=parseKey(dd).getDay(),x=W.days[dd]||{},isT=dd===k;
   const L=[].concat((x.done||[]).map(d=>[d,1]),[x.plan,x.plan2].filter(Boolean).map(d=>[d,0]));
-  if(L.length===2){const r2=(d,lab,ok)=>`<button class="exrow" data-a="day" data-d="${d}"><span class="dthumb">${sThumb(d)}</span><div class="tx"><b>${lab} · ${esc(DAYS[d].t)}${ok?' ✓':''}</b></div><span class="go">›</span></button>`;
-   return `<div class="dblbox"><div class="dblh">${cap(JOURS[wd])} · double séance${isT?' · aujourd’hui':''}</div>${r2(L[0][0],'Matin',L[0][1])}${r2(L[1][0],'Soir',L[1][1])}</div>`;}
+  if(L.length===2){const [a,b]=L,nx=(a[1]?b:a)[0];
+   return `<button class="exrow" data-a="day" data-d="${nx}"><span class="dpair"><span class="dthumb ${isT?'on':''}">${sThumb(a[0])}<i>${JC[wd]}</i></span><span class="dsep"></span><span class="dthumb ${isT?'on':''}">${sThumb(b[0])}</span></span><div class="tx"><b>${cap(JOURS[wd])} · ${esc(DAYS[a[0]].t)}${a[1]?' ✓':''} + ${esc(DAYS[b[0]].t)}${b[1]?' ✓':''}</b></div><span class="go">›</span></button>`;}
   if(L.length===1)return row(L[0][0],wd,'',isT,L[0][1]);
   if(x.miss)return off(wd,'Séance ratée','Elle se décale sur un jour suivant');
   if(x.skip)return off(wd,'Pas de séance','Décalée');
   if(dd<k)return off(wd,bonusDoneOn(dd)?'Bonus fait ✓':'Soirée libre',bonusDoneOn(dd)?'Séance bonus':'Pas de séance prévue');
-  const b=bp[dd];return b?row(b,wd,' · bonus',isT,0):off(wd,'Repos','Récupération');}).join('')}
+  const b=bp[dd];return b?row(b,wd,'',isT,0):off(wd,'Repos','Récupération');}).join('')}
   <button class="btn small ghost" data-a="offday" style="margin-top:10px">Changer mon jour off ou passer sans double séance</button></div>`;
  const AD=adaptations();
  if(AD.length)html+=`<details class="card fold bg-bandeau" open><summary>${E('remplacer')} <b>Adapté à ton matériel (${AD.length})</b></summary>${AD.map(a=>`<div class="chg"><b>${esc(DAYS[a.d].t)}</b><p>${a.id?esc(EXI[a.base].n)+' → <b>'+esc(EXI[a.id].n)+'</b>':esc(EXI[a.base].n)+' : retiré, aucun exercice possible avec ton matériel'}</p></div>`).join('')}<button class="btn small ghost" data-a="equip" style="margin-top:10px">Modifier mon matériel</button></details>`;
