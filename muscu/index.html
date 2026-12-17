@@ -410,6 +410,8 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .dblbox{border:2px solid var(--acc);border-radius:16px;background:var(--acc-soft);padding:8px 12px 2px;margin:10px 0}.dblbox .dblh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:2px 0 2px}.dblbox .exrow:last-child{border-bottom:0}
 
 .dpair{display:flex;align-items:center;gap:6px;flex:none}.dpair .dsep{width:2px;height:40px;border-radius:2px;background:var(--acc);opacity:.85}
+
+.rk-live{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rk-live input{width:58px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;text-align:center}.rk-live .btn.small{padding:7px 14px;width:auto;margin:0}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1219,8 +1221,12 @@ const rackLbl=id=>{const r=RACK.find(x=>x[0]===id);return r&&r[2]||'Supports';};
 const RACK_IDS=new Set(RACK.map(r=>r[0]));
 const rackOf=id=>(S.rack||{})[id]||{};
 function rackTxt(e){if(!e||!RACK_IDS.has(e.id))return '';const r=rackOf(e.id);
- if(!r.s&&!r.p)return e.id==='dips'?'Rack : note le n° de tes poignées de dips dans Réglages › Mon rack':'Rack : note le n° de tes supports dans Réglages › Mon rack';
+ if(!r.s&&!r.p)return '';
  return e.id==='dips'?'Rack : poignées de dips n°'+(r.s||'?'):'Rack : supports n°'+(r.s||'?')+(r.p?' · sécurités n°'+r.p:'');}
+/* pas encore de numéro : on le note en direct pendant la séance, une seule fois */
+const rackNeeds=e=>!!e&&RACK_IDS.has(e.id)&&!rackOf(e.id).s;
+function rackForm(e){const id=e.id,sec=(RACK.find(x=>x[0]===id)||[])[1],d=(S.cur&&S.cur.rackDraft||{})[id]||{};
+ return `<div class="pl rk-live">${E('equipement')} <span>${id==='dips'?'N° des poignées':'N° des supports'}</span><input data-rkls="${id}" inputmode="numeric" maxlength="3" placeholder="n°" value="${esc(d.s||'')}">${sec?`<span>sécurités</span><input data-rklp="${id}" inputmode="numeric" maxlength="3" placeholder="n°" value="${esc(d.p||'')}">`:''}<button class="btn small" data-l="rackok" data-id="${id}">OK</button></div>`;}
 /* exercices de MON programme qui passent par le rack (en tenant compte des remplacements) */
 function rackList(){const used=new Set();ORDER.forEach(d=>dayItems(d).forEach(it=>{if(RACK_IDS.has(it.id))used.add(it.id);}));return RACK.filter(r=>used.has(r[0]));}
 function rackRow(){const L=rackList();if(!L.length)return '';const n=L.filter(r=>rackOf(r[0]).s).length;
@@ -1429,9 +1435,9 @@ function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it
 /* Ce qu’il faut préparer : réglage du matériel et disques à mettre */
 function prepCard(it,j,rest){const e=EXI[it.id],s=it.sets[j],w=s&&s.w!==''&&s.w!=null?+s.w:null,sg=it.sg||{};const newEx=!it.sets.some(x=>x.done);
  const prevW=(()=>{const d=it.sets.filter(x=>x.done);return d.length?+d[d.length-1].w:null;})();const changed=newEx||prevW==null||w!==prevW;
- const lt=w!=null&&changed?loadTxt(e,w):'';const su=newEx?setupTxt(e):'';const tg=sg.tg&&sg.tg[j]!=null?sg.tg[j]+' reps':it.min+'–'+it.max+' reps';if(!rest&&!su&&!lt)return '';
+ const lt=w!=null&&changed?loadTxt(e,w):'';const su=newEx?setupTxt(e):'';const rf=newEx&&rackNeeds(e)?rackForm(e):'';const tg=sg.tg&&sg.tg[j]!=null?sg.tg[j]+' reps':it.min+'–'+it.max+' reps';if(!rest&&!su&&!lt&&!rf)return '';
  return `<div class="prep">${rest?`<div class="prep-h">${exImg(e,'th')}<div><small>${newEx?'Prépare le prochain exercice':'Prochaine série'}</small><b>${esc(e.n)}</b><span>Série ${j+1}/${it.sets.length} · ${w!=null?wLabel(e,w):'charge à choisir à la 1re série'} · ${tg}${sg.up&&newEx?' <em class="arrow">↑</em>':''}</span></div></div>`:''}
- ${su?`<div class="pl">${E('equipement')} <span>${esc(su)}</span></div>`:''}${lt?`<div class="pl big">${E('poids')} <span>${!newEx&&prevW!=null?'Change les disques : ':''}${esc(lt)}</span></div>`:''}</div>`;}
+ ${su?`<div class="pl">${E('equipement')} <span>${esc(su)}</span></div>`:''}${rf}${lt?`<div class="pl big">${E('poids')} <span>${!newEx&&prevW!=null?'Change les disques : ':''}${esc(lt)}</span></div>`:''}</div>`;}
 function restView(){const C=S.cur,left=(C.restEnd-Date.now())/1000;const nx=nextSet(C.pos!=null?C.pos:0);const L=C.last&&C.items[C.last.i];const adv=L&&L.adv&&nx&&nx.i===C.last.i?L.adv:null;
  const R=92,c=2*Math.PI*R;
  return `<div class="fx-phase">Repos</div><div class="fx-ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" class="rg-bg"/><circle id="rgFg" cx="110" cy="110" r="${R}" class="rg-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*Math.max(0,Math.min(1,1-left/C.restTot))).toFixed(1)}"/></svg><b id="rbT">${fmtClock(left)}</b></div>
@@ -1441,12 +1447,14 @@ function restView(){const C=S.cur,left=(C.restEnd-Date.now())/1000;const nx=next
  ${nx?prepCard(nx.it,nx.j,true):''}`;}
 function lgInput(ev){const t=ev.target;if(!S.cur)return;
  if(t.dataset.w){const [i,j]=t.dataset.w.split(':').map(Number);S.cur.items[i].sets[j].w=t.value===''?'':num(t.value);S.cur.items[i].sets[j].wEd=1;save();const it=S.cur.items[i];const p=document.querySelector('#fx .plates');const w=num(t.value);if(p&&w!=null){const tx=platesTxt(EXI[it.id],w);if(tx)p.lastChild.textContent=' '+tx;}}
+ if(t.dataset.rkls||t.dataset.rklp){const id=t.dataset.rkls||t.dataset.rklp,v=t.value.replace(/[^0-9A-Za-z]/g,'').slice(0,3);if(t.value!==v)t.value=v;const D=(S.cur.rackDraft=S.cur.rackDraft||{})[id]=S.cur.rackDraft[id]||{};D[t.dataset.rkls?'s':'p']=v;save();return;}
  if(t.dataset.r){const [i,j]=t.dataset.r.split(':').map(Number);const v=parseInt(t.value,10);S.cur.items[i].sets[j].r=isNaN(v)?'':v;save();}}
 /* Prochaine série à faire (à partir de l’exercice i) */
 function nextSet(from){const C=S.cur;for(let k=0;k<C.items.length;k++){const i=(from+k)%C.items.length,it=C.items[i];const j=it.sets.findIndex(s=>!s.done);if(j>=0)return {i,j,it};}return null;}
 function startRest(sec){const C=S.cur;C.restTot=sec;C.restEnd=Date.now()+sec*1000;C.restBeep=null;C.half=false;save();}
 function endRest(){const C=S.cur;C.restEnd=0;save();drawWorkout();}
 function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b||b.disabled)return;const a=b.dataset.l,i=+b.dataset.i,C=S.cur;audioInit();
+ if(a==='rackok'){const id=b.dataset.id,D=(C.rackDraft||{})[id]||{};if(!D.s){toast('Entre le numéro des supports');return;}S.rack=S.rack||{};S.rack[id]={s:D.s};if(D.p)S.rack[id].p=D.p;delete C.rackDraft[id];save();toast('Noté : il s’affichera à chaque séance');drawWorkout();return;}
  if(a==='min'){closeWorkout();toast('Séance en pause : reprends-la depuis l’accueil');}
  else if(a==='goto'){if(i<0||i>=C.items.length)return;C.pos=i;C.restEnd=0;save();drawWorkout();}
  else if(a==='tick'){const j=+b.dataset.j,it=C.items[i],s=it.sets[j];if(!s||s.done)return;
