@@ -1260,7 +1260,7 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  else if(done.length&&!dblRem){const l=done[done.length-1];const sets=l.ex.reduce((a,x)=>a+x.sets.length,0);
   html+=`<div class="card today done ban" ${bgBan('banniere-'+l.day)}><div class="tag ok">${E('fait')} Séance faite</div><h2>${esc(DAYS[l.day].t)}</h2><p class="sub">${sets} séries · ${fmtDur(l.dur)}</p>${nextHint(k)}</div>`;}
  else if(sd){const its=dayItems(sd);
-  html+=`<div class="card today ban" ${bgBan('banniere-'+sd)}>${T.dbl?`<div class="tag">⚡ Double séance${dblRem?' · 2e séance':''}</div>`:T.extra?`<div class="tag warn">Séance à rattraper</div>`:catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2>
+  html+=`<div class="card today ban" ${bgBan('banniere-'+sd)}>${T.dbl?`<div class="tag">⚡ Double séance${dblRem?' · 2e séance':''}</div>`:T.extra?`<div class="tag warn">Séance à rattraper</div>`:catchUp?`<div class="tag warn">Séance en retard</div>`:shifted?`<div class="tag warn">Séance décalée</div>`:`<div class="tag">Séance du jour</div>`}<h2>${esc(DAYS[sd].t)}</h2><div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(sd))}</span></div>
   ${T.extra?`<p class="hint" style="margin:6px 0 10px;max-width:68%">Elle remplace ta séance bonus de ce soir.</p>`:catchUp?`<p class="hint" style="margin:6px 0 10px;max-width:68%">C’est ton jour de repos, mais tu as raté une séance cette semaine. Fais-la aujourd’hui pour ne rien perdre, sinon ${esc(DAYS[W.left[W.left.length-1]].t)} sautera.</p>`:shifted?`<p class="hint" style="margin:6px 0 10px;max-width:68%">Le programme continue dans l’ordre${W.left.length?'':', rien n’est perdu'}.</p>`:''}
 
   <button class="btn" data-a="start" data-d="${sd}">${S.cur&&S.cur.day===sd?'Reprendre la séance':'Commencer'}</button>
@@ -1270,7 +1270,7 @@ function renderHome(){let P=S.profile,k=todayKey(),h=new Date().getHours(),done=
  else if(T.free&&bonusDoneOn(k)){const fl=FREE_DAYS.flatMap(d=>freeArr(d).filter(l=>l.date===k));const bn=(fl.find(l=>l.bonus)||{}).bonus;const n=fl.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0);
   html+=`<div class="card today done ban" ${bgBan('banniere-repos')}><div class="tag ok">${E('fait')} Bonus fait</div><h2>${esc(bn?DAYS[bn].t:'Séance bonus')}</h2><p class="sub">${n} séries. Repose-toi bien ce soir.</p>${nextHint(k)}</div>`;}
  else if(T.free&&bonusPlan(k)[k]){const bd=bonusPlan(k)[k],its=dayItems(bd);
-  html+=`<div class="card today ban" ${bgBan(banOf(bd))}><div class="tag">Soirée libre · séance bonus</div><h2>${esc(DAYS[bd].t)}</h2>
+  html+=`<div class="card today ban" ${bgBan(banOf(bd))}><div class="tag">Soirée libre · séance bonus</div><h2>${esc(DAYS[bd].t)}</h2><div class="meta"><span>${E('chrono')} environ ${fmtDur(estDur(bd))}</span></div>
   <button class="btn" data-a="free" data-d="${bd}">${S.cur&&S.cur.day===bd?'Reprendre':'Commencer'}</button>${nextHint(k)}</div>`;}
  else html+=`<div class="card today rest ban" ${bgBan('banniere-repos')}><div class="tag">${E('repos')} Jour de repos</div><h2>Récupération</h2><p class="sub">Les muscles grossissent pendant le repos. Mange bien, dors 7 à 9 h.</p>${nextHint(k)}</div>`;
  /* duo avec Kira masqué pour l'instant (la synchro continue en arrière-plan) */
