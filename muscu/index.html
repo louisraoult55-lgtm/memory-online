@@ -1135,7 +1135,10 @@ function progW0(id){for(const d of ORDER){const r=DAYS[d].ex.find(x=>x[0]===id&&
 function rirOf(it){const p=String(it.rir||'2-1').split('-').map(Number);return {hi:Math.max(p[0],p[1]||0),lo:Math.min(p[0],p[1]==null?p[0]:p[1])};}
 /* Historique utilisé pour la progression : sans les semaines allégées */
 function histProg(id){const H=[];allLogs().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(l=>{if(l.dl)return;l.ex.forEach(x=>{if(x.id===id){const d=x.sets.filter(s=>s.done&&s.r>0);if(d.length)H.push({date:l.date,sets:d,min:x.min,max:x.max});}});});return H;}
-function workOf(h,nSets){const w=Math.max(...h.sets.map(s=>+s.w||0));const ws=h.sets.filter(s=>(+s.w||0)===w).slice(0,nSets);return {w,ws,tot:ws.reduce((a,s)=>a+s.r,0)};}
+/* Charge de travail d'une séance : la plus lourde, SAUF si tu as dû baisser la charge en cours de route
+ (ex. 8 → 6 → 4 kg) : la plus lourde n'était pas tenable, on prend alors la charge du milieu. */
+function workOf(h,nSets){const W=h.sets.map(s=>+s.w||0);let w=Math.max(...W);
+ const drop=W.some((x,i)=>W.slice(0,i).some(y=>y>x));if(drop&&W.length>=3){const so=W.slice().sort((a,b)=>a-b);w=so[Math.floor((so.length-1)/2)];}const ws=h.sets.filter(s=>(+s.w||0)===w).slice(0,nSets);return {w,ws,tot:ws.reduce((a,s)=>a+s.r,0)};}
 const effR=(s,lo)=>s.r+(s.rir!=null?s.rir:lo);
 /* Charge pour viser tR reps avec lo reps en réserve, d’après la force moyenne de tes séries (Epley) */
 function estW(e,ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(realW(e,s.w),effR(s,lo)),0)/ws.length;return m/(1+(tR+lo)/30)-baseOf(e);}
