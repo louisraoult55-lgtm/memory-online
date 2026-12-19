@@ -412,6 +412,8 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .dpair{display:flex;align-items:center;gap:6px;flex:none}.dpair .dsep{width:2px;height:40px;border-radius:2px;background:var(--acc);opacity:.85}
 
 .rk-live{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rk-live input{width:58px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;text-align:center}.rk-live .btn.small{padding:7px 14px;width:auto;margin:0}
+
+.fx-phase.wk{color:#4FC3F7}.fx-ring.wk .rg-fg{stroke:#4FC3F7}.fx-ring.wk.hard .rg-fg{stroke:#FF6A3D}.wk-ph{text-align:center;font-size:22px;font-weight:800;margin:6px 0 12px;color:#4FC3F7}.wk-ph.hard{color:#FF6A3D}.wk-ph small{font-size:15px;opacity:.75;margin-left:6px}.fx-ex-n{text-align:center;font-weight:700;opacity:.85;margin:-4px 0 6px}.fx-chrono{background:linear-gradient(135deg,#29B6F6,#0288D1)!important}.fx-manual{display:block;margin:10px auto 0}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -1407,7 +1409,7 @@ function drawWorkout(){const C=S.cur,ov=el('lg');if(!C||!ov)return;const i=curPo
  const resting=C.restEnd&&C.restEnd>Date.now()&&!(C.items[i]&&C.items[i].pq!=null);
  const prog=`<div class="fx-prog">${C.items.map((it,k)=>{const d=it.sets.every(s=>s.done),p=it.sets.some(s=>s.done);return `<button data-l="goto" data-i="${k}" class="${d?'d':''} ${k===i&&!resting?'c':''} ${!d&&p?'p':''}" aria-label="Exercice ${k+1}"></button>`;}).join('')}</div>`;
  ov.innerHTML=`<div class="lg-top"><button class="lg-x" data-l="min" aria-label="Réduire">‹</button><div class="lg-tt"><b>${esc(DAYS[C.day].t)}${C.dl?' · allégée':''}${C.express?' · ⚡ express':''}</b><small id="lgClock">${fmtClock((Date.now()-C.start)/1000)}</small></div><button class="btn small" data-l="finish">Terminer</button></div>${prog}
- <div class="fx" id="fx">${resting?restView():exView(i)}</div>`;
+ <div class="fx" id="fx">${C.work?workView():resting?restView():exView(i)}</div>`;
  ov.classList.toggle('resting',!!resting);const ci=C.items[i];if(!(ci&&ci.pq!=null))ov.scrollTop=0;}
 const drawRest=()=>drawWorkout();const redrawCard=()=>drawWorkout();
 function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it),last=lastOf(it.id);const j=it.sets.findIndex(s=>!s.done);const n=C.items.length;
@@ -1430,7 +1432,7 @@ function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it
  ${adv&&j>=0?`<div class="adv ${adv.k}"><span>${esc(adv.txt)}</span>${adv.w!=null?`<button data-l="advok" data-i="${i}">Appliquer</button>`:''}<button class="x" data-l="advx" data-i="${i}" aria-label="Ignorer">×</button></div>`:''}`;
  if(s){h+=`<div class="fx-in"><label><span>${unitOf(e)}</span><input inputmode="decimal" autocomplete="off" data-w="${i}:${j}" value="${s.w===''||s.w==null?'':fmtKg(s.w)}" placeholder="${sg.w!=null?fmtKg(sg.w):'kg'}"></label><label><span>reps</span><input inputmode="numeric" autocomplete="off" data-r="${i}:${j}" value="${s.r||''}" placeholder="${tr}"></label></div>
   ${it.pq===j?`<div class="rirq big" id="rirq">${C.restEnd>Date.now()?`<small class="rq-t">⏱ Repos lancé : <b id="rqT">${fmtClock((C.restEnd-Date.now())/1000)}</b></small>`:''}<span>Combien de reps tu aurais encore pu faire ?</span><div>${[0,1,2,3,4].map(v=>`<button data-l="rirset" data-i="${i}" data-j="${j}" data-v="${v}">${v===4?'4+':v}</button>`).join('')}</div><small>0 = tu ne pouvais plus en faire une seule · <button class="lnk" data-l="rircancel" data-i="${i}">corriger</button></small></div>`
-   :`<button class="btn fx-go" data-l="tick" data-i="${i}" data-j="${j}">✓ Série ${j+1} faite</button>`}`;}
+   :`${TIMED[it.id]?`<button class="btn fx-go fx-chrono" data-l="workstart" data-i="${i}" data-j="${j}">⏱ Lancer le chrono · ${fmtClock(workPlan(it).tot)}</button><button class="lnk fx-manual" data-l="tick" data-i="${i}" data-j="${j}">Noter la série sans chrono</button>`:`<button class="btn fx-go" data-l="tick" data-i="${i}" data-j="${j}">✓ Série ${j+1} faite</button>`}`}`;}
  else if(allDone)h+=`<div class="fx-end">${E('bravo')}<b>Toutes les séries sont faites</b></div><button class="btn fx-go" data-l="finish">Enregistrer la séance</button>`;
  else{const nx=nextSet(i);h+=`<div class="fx-end">${E('fait')}<b>Exercice terminé</b></div>${nx?`<button class="btn fx-go" data-l="goto" data-i="${nx.i}">Exercice suivant : ${esc(EXI[nx.it.id].n)}</button>`:''}`;}
  h+=`<div class="fx-info"><div class="tempo">Tempo ${it.tempo||'2-0-1'} : ${tempoTxt(it.tempo)}</div>
@@ -1464,6 +1466,9 @@ function lgClick(ev){const b=ev.target.closest('[data-l]');if(!b||b.disabled)ret
  if(a==='rackok'){const id=b.dataset.id,D=(C.rackDraft||{})[id]||{};if(!D.s){toast('Entre le numéro des supports');return;}S.rack=S.rack||{};S.rack[id]={s:D.s};if(D.p)S.rack[id].p=D.p;delete C.rackDraft[id];save();toast('Noté : il s’affichera à chaque séance');drawWorkout();return;}
  if(a==='min'){closeWorkout();toast('Séance en pause : reprends-la depuis l’accueil');}
  else if(a==='goto'){if(i<0||i>=C.items.length)return;C.pos=i;C.restEnd=0;save();drawWorkout();}
+ else if(a==='workstart'){const j=+b.dataset.j,it=C.items[i];if(!it||!it.sets[j]||it.sets[j].done)return;const P=workPlan(it);C.restEnd=0;C.work={i,j,start:Date.now(),tot:P.tot,ph:P.ph,k:-1,bp:null};save();drawWorkout();beep(880,.12);say(P.ph[0][1]);}
+ else if(a==='workstop'){C.work=null;save();drawWorkout();}
+ else if(a==='workend'){workFinish();}
  else if(a==='tick'){const j=+b.dataset.j,it=C.items[i],s=it.sets[j];if(!s||s.done)return;
   const box=el('fx');const wv=box.querySelector('[data-w]').value,rv=box.querySelector('[data-r]').value;
   const w=wv===''?(it.sg&&it.sg.w!=null?it.sg.w:(EXI[it.id].bw?0:null)):num(wv);const r=parseInt(rv,10);
@@ -1536,6 +1541,7 @@ function startWarn(day,express){const k=todayKey(),w=[];
  return w.join(' ');}
 function swapList(it){const base=EXI[it.base];const L=[it.base].concat(base.alt||[]).concat((EXI[it.id].alt||[]));(base.alt||[]).forEach(a=>(EXI[a]&&EXI[a].alt||[]).forEach(b=>L.push(b)));return L.filter((x,k,a)=>a.indexOf(x)===k&&x!==it.id&&EXI[x]&&avail(x));}
 function lgTick(){const C=S.cur;if(!C)return;const ck=el('lgClock');if(ck)ck.textContent=fmtClock((Date.now()-C.start)/1000);
+ if(C.work){workTick();return;}
  if(!C.restEnd)return;const left=(C.restEnd-Date.now())/1000;const t=el('rbT'),f=el('rgFg');
  {const ci=C.items[curPos()];if(ci&&ci.pq!=null&&left>0){const q=el('rqT');if(q)q.textContent=fmtClock(left);return;}}
  if(left>0&&(!t||!f)){drawWorkout();return;}
@@ -1579,6 +1585,27 @@ function finishWorkout(){const C=S.cur;const done=C.items.reduce((a,it)=>a+it.se
  ${downs.length?`<div class="sec-t">${E('recycler')} On recule pour mieux repartir</div><div class="card">${downs.map(u=>`<div class="prrow"><b>${esc(u.e.n)}</b><span>${wLabel(u.e,u.w)}</span></div>`).join('')}</div>`:''}
  <button class="btn" onclick="closeSheet()" style="margin-top:12px">Super</button>`);
 }
+
+/* Chrono d'effort pour les exercices au temps (boxe) : un compte à rebours comme le repos, mais pour la série elle-même.
+   Shadow boxing : 1 rep = 1 minute. Sac de frappe : 1 round = 10 s à fond, 20 s calme, deux fois. */
+const TIMED={'shadow-boxing':{rep:60,lab:'Shadow boxing'},'sac-frappe':{ph:[[10,'À fond !'],[20,'Calme'],[10,'À fond !'],[20,'Calme']]}};
+function workPlan(it){const T=TIMED[it.id];if(T.ph)return {tot:T.ph.reduce((a,p)=>a+p[0],0),ph:T.ph};const n=Math.max(1,it.max||1),ph=[];for(let k=0;k<n;k++)ph.push([T.rep,n>1?`${T.lab} · minute ${k+1}/${n}`:T.lab]);return {tot:n*T.rep,ph};}
+function workState(){const W=S.cur.work,el_=(Date.now()-W.start)/1000;let acc=0,k=0;for(;k<W.ph.length;k++){if(el_<acc+W.ph[k][0])break;acc+=W.ph[k][0];}
+ return {el:el_,left:Math.max(0,W.tot-el_),k:Math.min(k,W.ph.length-1),pl:Math.max(0,(k<W.ph.length?acc+W.ph[k][0]:W.tot)-el_),done:el_>=W.tot};}
+function workView(){const C=S.cur,W=C.work,it=C.items[W.i],st=workState(),R=92,c=2*Math.PI*R,ph=W.ph[st.k],hard=/fond/.test(ph[1]);
+ return `<div class="fx-phase wk">Chrono · série ${W.j+1} sur ${it.sets.length}</div><div class="fx-ex-n">${esc(EXI[it.id].n.split(' (')[0].split(' :')[0])}</div>
+ <div class="fx-ring wk ${hard?'hard':''}"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" class="rg-bg"/><circle id="wkFg" cx="110" cy="110" r="${R}" class="rg-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*Math.min(1,st.el/W.tot)).toFixed(1)}"/></svg><b id="wkT">${fmtClock(st.left)}</b></div>
+ <div class="wk-ph ${hard?'hard':''}" id="wkPh">${esc(ph[1])}${W.ph.length>1?` <small id="wkPl">${Math.ceil(st.pl)} s</small>`:''}</div>
+ <div class="fx-rc"><button data-l="workstop">Annuler</button><button data-l="workend" class="sk">Terminer la série</button></div>`;}
+function workTick(){const C=S.cur,W=C.work,st=workState();if(st.done){workFinish();return;}
+ if(st.k!==W.k){const first=W.k<0;W.k=st.k;if(!first){beep(/fond/.test(W.ph[st.k][1])?990:520,.18);try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}say(W.ph[st.k][1]);}drawWorkout();return;}
+ const t=el('wkT'),f=el('wkFg'),p=el('wkPl');if(!t){drawWorkout();return;}t.textContent=fmtClock(st.left);if(p)p.textContent=Math.ceil(st.pl)+' s';
+ if(f){const c=+f.getAttribute('stroke-dasharray');f.setAttribute('stroke-dashoffset',(c*Math.min(1,st.el/W.tot)).toFixed(1));}
+ if(st.left<=3.05&&st.left>0){const k=Math.ceil(st.left);if(W.bp!==k){W.bp=k;beep(740,.1);}}}
+function workFinish(){const C=S.cur,W=C.work;if(!W)return;const it=C.items[W.i],s=it.sets[W.j];C.work=null;
+ if(!s||s.done){save();drawWorkout();return;}const full=(Date.now()-W.start)/1000>=W.tot-1;
+ if(!full){const r=Math.max(1,Math.round((Date.now()-W.start)/1000/(TIMED[it.id].rep||W.tot)));s.r=TIMED[it.id].rep?Math.min(it.max,r):it.max;}else s.r=it.max;
+ s.w=0;ding();try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}completeSet(W.i,W.j);}
 
 /* ================= Progrès ================= */
 const MEAS=[['bras','Tour de bras','contracté, au plus gros, bras droit'],['poitrine','Tour de poitrine','sous les aisselles, poitrine relâchée'],['epaules','Tour d’épaules','au plus large des épaules'],['cou','Tour de cou','sous la pomme d’Adam'],['cuisse','Tour de cuisse','au plus large, jambe droite'],['mollet','Tour de mollet','au plus gros'],['taille','Tour de taille','au niveau du nombril']];
