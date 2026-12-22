@@ -1042,7 +1042,7 @@ function bonusPlan(k,ideal){k=k||todayKey();const ws=weekStart(k);if(offDay(k)==
    Les soirs libres en trop restent de vrais repos. */
   W=weekProj(k);for(let o=0;o<7;o++){const d=addDays(ws,o),x=W.days[d];if(d>=k&&x.free&&!x.extra)free.push(d);}
   const inWk=l=>l.date>=ws&&l.date<=addDays(ws,6)&&l.date<k;
-  const boxe=freeArr('boxe').filter(inWk).length,renfo=FREE_DAYS.filter(d=>d==='cou'||d==='avantbras').some(d=>freeArr(d).some(inWk));
+  const boxe=freeArr('boxe').filter(inWk).length,renfo=FREE_DAYS.filter(d=>d==='cou'||d==='avantbras').some(d=>freeArr(d).some(l=>inWk(l)&&l.bonus!=='bonusBoxe'));
   types=(renfo?[]:['bonusRenfo']).concat(Array(Math.max(0,2-boxe)).fill('bonusBoxe'));
   while(types.length<free.length)types.push(null);}
  const next=d=>{const t=addDays(d,1),x=W.days[t]||{};const pl=t<=addDays(ws,6)?[x.plan,x.plan2].concat(x.done||[]):slotsOn(t);return pl.filter(Boolean);};
@@ -2425,6 +2425,8 @@ if(!S.migEc1210){S.logs.forEach(l=>{if(l.date==='2026-12-10'&&l.day==='pushB')l.
 if(!S.migNoShrug){if(S.swap)delete S.swap['pullB:5'];if(S.swapCnt)delete S.swapCnt['pullB:5'];S.migNoShrug=1;save();}
 /* 20 déc. : cou et avant-bras sortis des séances de muscu (Pull A, Push B, Pull B), faits dans les séances bonus */
 if(!S.migNeckOut){['pullA:7','pushB:7','pushB:8','pullB:8','pullB:9'].forEach(k=>{if(S.swap)delete S.swap[k];if(S.swapCnt)delete S.swapCnt[k];});S.migNeckOut=1;save();}
+/* 22 déc. : jour off passé au vendredi (cette semaine et les suivantes) */
+if(!S.migOff5){S.profile.off=5;S.offWk=S.offWk||{};S.offWk[weekStart(todayKey())]=5;S.migOff5=1;save();}
 if(!S.migNoSkip){S.skip={};S.half={};S.migNoSkip=1;save();}
 /* Charges notées = disques seuls : on retire la barre / la poignée des anciennes séances */
 if(!S.mig4){const fix=x=>{const e=EXI[x.id];const B=e?baseOf(e):0;if(B)x.sets.forEach(st=>{if(st.w!==''&&st.w!=null)st.w=Math.max(0,Math.round((+st.w-B)*100)/100);});};S.logs.forEach(l=>l.ex.forEach(fix));if(S.cur)S.cur.items.forEach(it=>{fix(it);if(it.sg&&it.sg.w!=null&&baseOf(EXI[it.id]))it.sg.w=Math.max(0,it.sg.w-baseOf(EXI[it.id]));});S.mig4=1;save();}
