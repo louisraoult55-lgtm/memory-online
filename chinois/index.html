@@ -91,6 +91,7 @@ main{max-width:620px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top))
 #car .sy svg{display:block;width:62px;height:44px;margin:0 auto 2px}
 #car .sy .x{color:#FF9F2E}#car .sy .v{color:#1FD18B}
 #car .ln{margin-top:18px;font:500 26px/1.25 var(--s);color:#B9C2D9}
+#car .hd{position:relative;min-height:58px;margin:0 22px 10px;display:flex;align-items:flex-end;font:500 21px/1.25 var(--s);color:#8E98B3;overflow-wrap:anywhere}#car .hd[data-s=live]{color:#7FA8FF}#car .hd[data-s=faible],#car .hd[data-s=rien],#car .hd[data-s=bruit],#car .hd[data-s=flou]{color:#FF9F2E}
 #car .lv{position:relative;height:10px;margin:0 22px 16px;border-radius:9px;background:#161A28;overflow:hidden}#car .lv u{display:block;height:100%;width:0;background:var(--c)}
 #car .bt{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 12px 12px}
 #car .bt button{height:96px;border-radius:24px;background:#1B2030;text-align:center;font:700 22px/1.1 var(--f)}
@@ -100,7 +101,7 @@ main{max-width:620px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top))
 #car .sum h1{font-size:52px}
 #car .sum div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #2A3044;padding-top:14px;color:#B9C2D9;font-size:20px}
 #car .sum b{font:700 34px/1 var(--f);color:#fff;font-variant-numeric:tabular-nums}
-@media (orientation:landscape) and (max-height:500px){#car .bt button{height:58px;font-size:19px}#car .q{height:36px}#car .fr{font-size:38px}#car .fr.m{font-size:32px}#car .fr.l{font-size:26px}#car .sy{margin-top:10px}#car .lv{margin-bottom:10px}}
+@media (orientation:landscape) and (max-height:500px){#car .hd{min-height:28px;font-size:18px;margin-bottom:6px}#car .bt button{height:58px;font-size:19px}#car .q{height:36px}#car .fr{font-size:38px}#car .fr.m{font-size:32px}#car .fr.l{font-size:26px}#car .sy{margin-top:10px}#car .lv{margin-bottom:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -110,6 +111,7 @@ main{max-width:620px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top))
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetin"></div></div>
 <div id="car" hidden><div class="glow" id="glow"></div><div class="top"><u id="cp"></u></div><div class="st"><span id="cs"></span><span id="ct"></span></div>
 <div class="mid" id="cm"><div class="fr" id="cf"></div><div class="sy" id="cy"></div><div class="ln" id="cl"></div></div><div class="sum" id="csum" hidden></div>
+<div class="hd" id="ch" data-s=""></div>
 <div class="lv" id="clv"><u id="cv"></u></div>
 <div class="bt" id="cb"><button data-k="repete">Répéter</button><button data-k="pause" id="bp">Pause</button><button data-k="suivant">Passer</button></div><button class="q" id="cq">Terminer</button></div>
 <script src="audio.js"></script><script src="session.js"></script><script src="app.js"></script>

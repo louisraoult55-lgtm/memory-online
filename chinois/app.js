@@ -85,13 +85,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 const LB={parle:"Écoute",ecoute:"À toi",pense:"…",bon:"Réussi",presque:"Presque",rate:"À revoir",tete:"Dans ta tête",pause:"Pause"};
 let last={},t0=0,bud=0;
 function carUI(o){Object.assign(last,o);const l=last,c=$("car"),f=$("cf");c.dataset.m=l.mode;$("cs").textContent=l.mode==="parle"&&l.tag?l.tag:LB[l.mode]||"";$("bp").textContent=l.mode==="pause"?"Reprendre":"Pause";
-  if(l.mode==="bilan"){const s=l.sum;$("cm").hidden=$("clv").hidden=$("cb").hidden=true;$("csum").hidden=false;$("cs").textContent="";$("cq").textContent="Fermer";env.over=true;const p=a=>a[1]?pct(a[0]/a[1])+" %":"–";
+  if(l.mode==="bilan"){const s=l.sum;$("cm").hidden=$("clv").hidden=$("cb").hidden=$("ch").hidden=true;$("csum").hidden=false;$("cs").textContent="";$("cq").textContent="Fermer";env.over=true;const p=a=>a[1]?pct(a[0]/a[1])+" %":"–";
     $("csum").innerHTML=`<h1>Bien joué</h1><div>Nouvelles phrases<b>${s.neu}</b></div><div>Retrouvées<b>${s.n?s.ok+" / "+s.n:"–"}</b></div><div>Tons<b>${p(s.tn)}</b></div><div>Réponses comprises<b>${p(s.cp)}</b></div><div>Prêt pour la Chine<b>${pct(s.ready)} %</b></div>`;return;}
   if("fr"in o||"item"in o||"line"in o){f.textContent=l.fr||"";const n=(l.fr||"").length;f.className="fr"+(n>38?" l":n>20?" m":"");}
   if("item"in o||"res"in o||"line"in o){const i=l.item,y=$("cy");$("cl").textContent=!i&&l.line?l.line.join(" "):"";
     if(!i)y.innerHTML="";else{const R=l.res&&l.res.syl;y.className="sy"+(i.s.length>5?" n":"");y.innerHTML=i.s.map((s,k)=>{const r=R&&R[k],t=tone(i,k);let g=glyph(t,62,44,r?"#4A5370":"#C9D3EA",r?5:5);
         if(r&&r.u&&r.r){const m=r.r.concat(r.u),lo=Math.min(...m,-3),hi=Math.max(...m,3),q=v=>v.map(z=>1-(z-lo)/(hi-lo));g=`<svg viewBox="0 0 62 44"><path d="${curve(q(r.r),62,44)}" fill="none" stroke="#4A5370" stroke-width="5" stroke-linecap="round"/><path d="${curve(q(r.u),62,44)}" fill="none" stroke="${r.off?"#FF9F2E":"#1FD18B"}" stroke-width="5" stroke-linecap="round"/></svg>`;}
         return`<div class="${r?(r.off?"x":"v"):""}">${g}${s[4]}</div>`;}).join("");}}
+  if("heard"in o){const h=$("ch"),t=o.heard;h.dataset.s=o.hs;h.textContent={rien:"Rien entendu",bruit:"Trop de bruit",flou:"Pas compris",faible:"Micro faible : "+t}[o.hs]||(t?"Entendu : "+t:"");}
   $("cv").style.width="0";}
 async function wake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request("screen");lock.onrelease=()=>{lock=null;};}}catch(e){}}
 function closeCar(){$("car").hidden=true;Son.level(null);Son.micOff();if(lock){lock.release();lock=null;}env=null;last={};theme=theme&&D.themes.find(t=>t.id===theme.id);render();}
@@ -102,7 +103,7 @@ async function start(kind,arg){if(busy)return;busy=true;try{
   sheet(`<h1>On se prépare</h1><div class="meter"><u id="mt"></u></div>`);
   try{await Son.micOn();}catch(e){sheet(`<h1>Micro bloqué</h1><p>Autorise le micro pour Chinois dans les réglages de l'iPhone, puis relance.</p><button class="btn p" id="ok1">Fermer</button>`);$("ok1").onclick=()=>$("sheet").hidden=true;busy=false;return;}
   await voices();await engine(p=>{const m=$("mt");if(m)m.style.width=p*100+"%";});
-  $("sheet").hidden=true;Son.fxVol=st.opt.fx;const c=$("car");c.hidden=false;$("cm").hidden=$("clv").hidden=$("cb").hidden=false;$("csum").hidden=true;$("cq").textContent="Terminer";last={};wake();
+  $("sheet").hidden=true;Son.fxVol=st.opt.fx;const c=$("car");c.hidden=false;$("cm").hidden=$("clv").hidden=$("cb").hidden=$("ch").hidden=false;$("ch").textContent="";$("csum").hidden=true;$("cq").textContent="Terminer";last={};wake();
   t0=Date.now();bud=(kind==="court"?10:kind==="theme"?20:kind==="plein"?st.opt.min:0)*6e4;const tick=setInterval(()=>{if(!env||env.over)return clearInterval(tick);const e=Date.now()-t0;$("cp").style.width=bud?Math.min(100,e/bud*100)+"%":"0";$("ct").textContent=bud?Math.max(0,Math.ceil((bud-e)/6e4))+" min":"";},1000);
   Son.level(v=>{$("cv").style.width=v*100+"%";});
   env={D,st,Son,ask,ui:carUI,save};carUI({mode:"parle",fr:"",item:null,line:null,tag:""});busy=false;const me=env;

@@ -62,7 +62,7 @@ A.level=f=>{onLevel=f||(()=>{});};
 let cancelL=null;A.cancelListen=()=>{if(cancelL)cancelL("stop");};
 // Attend une prise de parole. -> Float32Array 16 kHz, null si silence, "stop" si annulé
 A.listen=function(o){o=o||{};const max=o.max||8000,wait=o.wait||8000,hang=o.hang||700,sr=ctx.sampleRate;
-  return new Promise(res=>{let buf=[],pre=[],on=false,hot=0,quiet=0,voiced=0,t=0,skip=.12*sr,lp=0;
+  return new Promise(res=>{let buf=[],pre=[],on=false,hot=0,quiet=0,voiced=0,t=0,since=0,busyP=false,skip=.12*sr,lp=0;
     const end=v=>{clearTimeout(wd);sink=null;cancelL=null;onLevel(0);res(v);};cancelL=end;const wd=setTimeout(()=>end(null),wait+max+3000);
     sink=x=>{const ms=x.length/sr*1000;if(skip>0){skip-=x.length;return;}t+=ms;
       let e=0,l=lp;const k=Math.exp(-2*Math.PI*220/sr);for(let i=0;i<x.length;i++){l=k*l+(1-k)*x[i];const h=x[i]-l;e+=h*h;}lp=l;e=Math.sqrt(e/x.length);
@@ -71,6 +71,7 @@ A.listen=function(o){o=o||{};const max=o.max||8000,wait=o.wait||8000,hang=o.hang
       onLevel(Math.min(1,e/(th*4)));
       if(!on){pre.push(x);while(pre.length*ms>420)pre.shift();if(e>th){hot++;if(hot*ms>=80){on=true;A.loud=e;buf=pre.slice();voiced=hot*ms;quiet=0;}}else hot=0;if(!on&&t>wait)end(null);}
       else{buf.push(x);A.loud=Math.max(A.loud,e);if(e>th&&e>A.loud*.07){voiced+=ms;quiet=0;}else quiet+=ms;
+        since+=ms;if(o.part&&!busyP&&since>=450&&voiced>=200&&quiet<200){since=0;busyP=true;const n=buf.reduce((a,b)=>a+b.length,0),y=new Float32Array(n);let p=0;for(const b of buf){y.set(b,p);p+=b.length;}const z=down(y,sr);let m=0;for(const v of z)m=Math.max(m,Math.abs(v));const g=m>0?Math.min(.6/m,40):1;for(let i=0;i<z.length;i++)z[i]*=g;Promise.resolve(o.part(z)).catch(()=>{}).then(()=>{busyP=false;});}
         if(quiet>=hang||buf.length*ms>max){if(voiced<130){on=false;hot=0;buf=[];pre=[];return;}
           const n=buf.reduce((a,b)=>a+b.length,0),y=new Float32Array(n);let p=0;for(const b of buf){y.set(b,p);p+=b.length;}
           const z=down(y,sr);let m=0;for(const v of z)m=Math.max(m,Math.abs(v));const g=m>0?Math.min(.6/m,40):1;for(let i=0;i<z.length;i++)z[i]*=g;end(z);}}

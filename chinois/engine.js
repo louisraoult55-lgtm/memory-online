@@ -190,3 +190,16 @@ E.verdict=function(f,level,one){const L=LV[level===undefined?1:level],d=f.d-(one
   return near&&n>1&&f.loc[k]>=3?{v:"syll",k}:{v:"non"};};
 E.contour=contour;E.compare=compare;
 })(typeof self!=="undefined"?self:globalThis);
+
+;(function(G){
+"use strict";
+// Sons entendus -> phonétique à la française (mêmes règles que les phrases de l'appli)
+const E=G.Engine,FIN={"a": "a", "ai": "aï", "an": "ann", "ang": "ang", "ao": "ao", "e": "eu", "ei": "eï", "en": "eunn", "eng": "eung", "er": "eur", "i": "i", "ia": "ia", "ie": "ié", "iao": "iao", "iu": "iô", "ian": "iènn", "in": "inn", "iang": "iang", "ing": "ing", "iong": "ioung", "ong": "oung", "ou": "ô", "u": "ou", "ua": "oua", "uo": "ouo", "uai": "ouaï", "ui": "oueï", "uan": "ouann", "un": "ouenn", "uang": "ouang", "ü": "u", "üe": "ué", "üan": "uènn", "ün": "unn", "o": "o"},SPE={"yi": "yi", "ya": "ya", "yan": "yènn", "yang": "yang", "yao": "yao", "ye": "yé", "yin": "yinn", "ying": "ying", "yong": "young", "you": "yô", "yu": "yu", "yuan": "yuènn", "yue": "yué", "yun": "yunn", "wu": "wou", "wa": "wa", "wo": "wo", "wai": "waï", "wei": "weï", "wan": "wann", "wang": "wang", "wen": "weunn", "a": "a", "e": "eu", "er": "eur", "o": "o", "an": "ann", "ai": "aï"};
+const INI={p:"p'h",t:"t'h",k:"k'h",ch:"tch",q:"tch",sh:"ch",r:"j",c:"ts",s:"s",m:"m",f:"f",n:"n",l:"l",b:"b",d:"d",g:"g",zh:"dj",j:"dj",x:"s",h:"rh",z:"dz"};
+const plain=f=>{const t=E.split(f);return t?t[0]+t[1]+t[2]:f;};
+function ph(i,f){f=plain(f);const s=i+f;if(SPE[s])return SPE[s];if(!i||i==="y"||i==="w")return FIN[f]||s;
+  if("jqx".includes(i)&&f[0]==="u")f="ü"+f.slice(1);if(f==="i"&&["zh","ch","sh","r","z","c","s"].includes(i))f="e";
+  let F=FIN[f]||f,I=INI[i]||i;if(I==="g"&&"eéèiïuù".includes(F[0]))I="gu";if(I==="ch"&&F==="ao")F="a-o";return I+F;}
+E.phon=ph;
+E.heard=function(t){const o=[];let i="";for(const k of t){if(k in INI||k==="y"||k==="w"){i=k;continue;}if(/^[A-Z<#]/.test(k)){i="";continue;}o.push(ph(i,k));i="";}return o.join(" ");};
+})(typeof self!=="undefined"?self:globalThis);

@@ -31,20 +31,23 @@ S.run=async function(env,kind,arg){
   const fx=async(k,n)=>{alive();await Son.fx(k,n);};
   const count=async()=>{const n=Date.now();day.t+=Math.min(6e4,n-mark);mark=n;save();};
   async function paused(quiet){const p0=Date.now();hurry=null;ui({mode:"pause"});if(!quiet){await fx("pause");await say("pause");}
-    for(;;){alive();if(hurry){hurry=null;break;}const x=await Son.listen({wait:20000,max:3500});alive();if(hurry)continue;if(!x||x==="stop")continue;const r=await ask({t:"cmd",pcm:x});
+    for(;;){alive();if(hurry){hurry=null;break;}const x=await Son.listen({wait:20000,max:3500,part:hear("fr")});alive();if(hurry)continue;if(!x||x==="stop")continue;const r=await ask({t:"cmd",pcm:x});heard(r);
       if(r.c&&r.c.ok&&["reprends","suivant","repete"].includes(r.c.id))break;if(r.c&&r.c.ok&&r.c.id==="stop"){await quit();}}
     idle+=Date.now()-p0;mark=Date.now();await fx("reprise");}
   async function quit(){await say("stopq");throw new Stop();}
+  // Montre au fur et à mesure ce que l'appli comprend
+  let ear=0;const hear=lang=>{const n=++ear;ui({heard:"",hs:"live"});return async z=>{const h=await ask({t:"part",pcm:z,lang});if(n===ear&&h)ui({heard:h,hs:"live"});};};
+  const heard=r=>{ear++;ui({heard:r.heard||"",hs:r.heard?(Son.loud<.006?"faible":"fin"):"flou"});},mute=()=>{ear++;ui({heard:"",hs:Son.noise>.02?"bruit":"rien"});};
   // Pose une question et attend : gère toutes les commandes. prompt(rejoue) ; judge(pcm)->résultat du moteur
   async function turn(o){if(slow&&--slowN<0)slow=false;let miss=0,unclear=0,first=true;
     for(;;){alive();
       if(!hurry)await o.prompt(!first);first=false;alive();
       let r=null,x=null;
-      if(!hurry){await fx("parle");ui({mode:"ecoute"});x=await Son.listen({wait:o.wait||8000,max:o.max||7000,hang:o.hang||750});alive();}
+      if(!hurry){await fx("parle");ui({mode:"ecoute"});x=await Son.listen({wait:o.wait||8000,max:o.max||7000,hang:o.hang||750,part:hear(o.lang||"fr")});alive();}
       let cmd=null;
       if(hurry){cmd=hurry;hurry=null;}
-      else if(!x||x==="stop"){silent++;miss++;ui({mode:"parle"});if(silent>=5){silent=0;await say("silent");await paused(true);miss=0;continue;}if(miss>=2)return{give:true,mute:true};continue;}
-      else{silent=0;Son.fx("recu");ui({mode:"pense"});r=await o.judge(x);alive();ui({mode:"parle"});if(r.c&&r.c.ok)cmd=r.c.id;}
+      else if(!x||x==="stop"){mute();silent++;miss++;ui({mode:"parle"});if(silent>=5){silent=0;await say("silent");await paused(true);miss=0;continue;}if(miss>=2)return{give:true,mute:true};continue;}
+      else{silent=0;Son.fx("recu");ui({mode:"pense"});r=await o.judge(x);alive();heard(r);ui({mode:"parle"});if(r.c&&r.c.ok)cmd=r.c.id;}
       if(cmd){
         if(cmd==="repete")continue;
         if(cmd==="lent"){slow=true;slowN=4;await say("slower");continue;}
@@ -67,7 +70,7 @@ S.run=async function(env,kind,arg){
   const show=(i,o)=>ui(Object.assign({mode:"parle",fr:i.fr,item:null,res:null,tag:""},o));
   const model=(i,s)=>say(i.a[(s||slow)?1:0]);
   async function speak(i,o){o=o||{};const key=await ref(i);
-    return turn({sens:i.f,wait:o.wait||9000,hang:i.s.length>4?1000:800,prompt:o.prompt,judge:x=>ask({t:"say",pcm:x,syl:i.s,ref:key,level:st.opt.strict}),
+    return turn({lang:"zh",sens:i.f,wait:o.wait||9000,hang:i.s.length>4?1000:800,prompt:o.prompt,judge:x=>ask({t:"say",pcm:x,syl:i.s,ref:key,level:st.opt.strict}),
       read:r=>{const j=r.j;if(!j)return"flou";if(j.v==="non")return o.recall||j.f.d<.42?"non":"flou";return j.v==="syll"?"syll":j.syl.some(s=>s.off)?"tons":"oui";}});}
   function tones(i,r){if(!r||!r.j)return;r.j.syl.forEach((s,k)=>{if(!s.want)return;const w=wanted(i,k),t=st.tone[w];t[1]++;sum.tn[1]++;day.tn[1]++;if(!s.off){t[0]++;sum.tn[0]++;day.tn[0]++;}if(t[1]>200){t[0]/=2;t[1]/=2;}});}
   async function good(i,r,talk){combo++;const all=r&&r.j&&r.j.syl.every(s=>!s.off)&&r.j.f.d<.2;ui({mode:"bon",item:i,res:r&&r.j});await fx(all?"parfait":"ok",combo);if(talk)await say(rnd(["good1","good2","good3","good4","good5"]));}

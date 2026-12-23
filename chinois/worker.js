@@ -35,23 +35,24 @@ async function judge(x,q){const r=await zh.judge(x,q.syl.map(s=>({i:s[1],f:s[2]}
   const ref=refs.get(q.ref),me=seg(r.H,x),ds=ref.seg.map(g=>zh.dist(me,g)),dur=ref.seg.map(g=>me.ms/g.ms).sort((a,b)=>Math.abs(Math.log(a))-Math.abs(Math.log(b)))[0];
   const cmp=E.compare(ref.x,x,ref.at);
   r.syl.forEach((s,k)=>{const acc=q.syl[k][3],d=cmp[k].d,m=acc.includes(s.best)?0:s.diff;s.score=s.want?.5*Math.min(d,12)+m:0;s.off=s.want>0&&s.score>4;s.r=down(cmp[k].r);s.u=down(cmp[k].u);});
-  return{f:{d:Math.min(...ds),loc:r.loc,gap:r.gap,dur},gap:r.gap,syl:r.syl.map(s=>({want:s.want,best:s.best,off:s.off,score:s.score,r:s.r,u:s.u}))};}
+  return{heard:E.heard(r.heard),f:{d:Math.min(...ds),loc:r.loc,gap:r.gap,dur},gap:r.gap,syl:r.syl.map(s=>({want:s.want,best:s.best,off:s.off,score:s.score,r:s.r,u:s.u}))};}
 function down(a){if(!a||a.length<4)return null;const n=a.length,o=[];for(let i=0;i<5;i++){const c=i*(n-1)/4,w=Math.max(1.5,n/7);let q=0,z=0;for(let k=0;k<n;k++){const g=Math.exp(-.5*((k-c)/w)**2);q+=g*a[k];z+=g;}o.push(+(q/z).toFixed(2));}return o;}
 const H={
   async zh(m){await loadZh(m.files);return true;},
   async fr(m){await loadFr(m.files);return true;},
   async ref(m){if(refs.has(m.key))return true;const r=await zh.judge(m.pcm[0],m.syl.map(s=>({i:s[1],f:s[2]}))),S=[seg(r.H,m.pcm[0])];for(const p of m.pcm.slice(1))S.push(seg(await zh.encode(p),p));
     refs.set(m.key,{x:m.pcm[0],at:r.syl.map(s=>s.at*4-10),seg:S});if(refs.size>60)refs.delete(refs.keys().next().value);return true;},
-  async say(m){const j=await judge(m.pcm,m);let c=null;if(fr){const L=await fr.logp(m.pcm);c=command(L);if(j)j.f.conf=fr.greedy(L).conf;}
+  async say(m){const j=await judge(m.pcm,m);let c=null,frt="";if(fr){const L=await fr.logp(m.pcm);c=command(L);const g=fr.greedy(L);frt=g.text;if(j)j.f.conf=g.conf;}
     if(j){const v=E.verdict(j.f,m.level,refs.get(m.ref).seg.length===1);j.v=v.v;j.bad=v.k;if(c&&c.ok&&v.v==="oui"&&c.gap>1.5)c.ok=false;if(v.k!==undefined&&v.v==="syll")j.syl[v.k].off=true;}
-    return{j,c};},
-  async cmd(m){if(!fr)return{c:null};return{c:command(await fr.logp(m.pcm),m.extra)};},
+    const isFr=(c&&c.ok)||(j&&j.v==="non"&&j.f.conf>-.4&&frt.length>1);return{j,c,heard:isFr?(c&&c.ok?c.phrase:frt):j?j.heard:frt,lang:isFr?"fr":"zh"};},
+  async part(m){if(m.lang==="fr"){if(!fr)return"";return fr.greedy(await fr.logp(m.pcm)).text;}return E.heard((await zh.greedy(await zh.encode(m.pcm))).toks);},
+  async cmd(m){if(!fr)return{c:null};const c=command(await fr.logp(m.pcm),m.extra);return{c,heard:c.ok?c.phrase:c.heard,lang:"fr"};},
   async mean(m){if(!fr)return{ok:null};const L=await fr.logp(m.pcm),g=fr.greedy(L),h=" "+flat(g.text)+" ";
     const hit=m.exact?null:m.accept.find(k=>h.includes(" "+flat(k)+" ")||(k.length>5&&h.includes(flat(k))));
     if(hit)return{ok:true,heard:g.text};
     const l=m.accept.map(k=>["=",k]).concat(m.others.map(k=>["#"+k,k])),r=fr.best(L,LIST.concat(l));
     if(r.id==="=")return{ok:r.gap<(m.exact?5:3.5)&&r.margin>1,sure:true,heard:g.text};
-    if(r.id[0]!=="#"&&r.gap<7&&r.margin>1)return{c:Object.assign(r,{ok:true})};
+    if(r.id[0]!=="#"&&r.gap<7&&r.margin>1)return{c:Object.assign(r,{ok:true}),heard:r.phrase};
     return{ok:false,num:r.id[0]==="#"?r.phrase:null,heard:g.text,sure:r.gap<6};}
 };
 let chain=Promise.resolve();
