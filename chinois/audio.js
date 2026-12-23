@@ -44,6 +44,7 @@ A.pcm=async function(i){const b=await A.clip(i);return down(b.getChannelData(0),
 A.stop=function(){if(cur){const c=cur;cur=null;try{c.s.stop();}catch(e){}c.done(false);}};
 A.play=async function(i,rate){const b=await A.clip(i);A.stop();return new Promise(res=>{const s=ctx.createBufferSource();s.buffer=b;if(rate)s.playbackRate.value=rate;voice.gain.value=A.vol;s.connect(voice);
   const c={s,done:v=>{clearTimeout(tm);if(cur===c)cur=null;res(v);}};const tm=setTimeout(()=>c.done(true),b.duration*1000/(rate||1)+900);s.onended=()=>c.done(true);cur=c;s.start();});};
+A.last=null;A.playLast=async function(){if(!A.last)return false;const b=ctx.createBuffer(1,A.last.length,16000);b.getChannelData(0).set(A.last);A.stop();return new Promise(res=>{const s=ctx.createBufferSource();s.buffer=b;voice.gain.value=A.vol;s.connect(voice);const c={s,done:v=>{clearTimeout(tm);if(cur===c)cur=null;res(v);}};const tm=setTimeout(()=>c.done(true),b.duration*1000+900);s.onended=()=>c.done(true);cur=c;s.start();});};
 A.dur=async i=>(await A.clip(i)).duration;
 /* ---------- Micro ---------- */
 function down(x,sr){ if(sr===16000)return new Float32Array(x);const r=sr/16000,n=Math.floor(x.length/r),o=new Float32Array(n),W=Math.ceil(12*r),fc=7200/sr*2;
@@ -52,6 +53,9 @@ let sink=null,hist=[],floor=[];
 A.micOn=async function(){if(stream&&stream.getAudioTracks().some(t=>t.readyState==="live"&&!t.muted))return;
   A.micOff();try{if(navigator.audioSession)navigator.audioSession.type="play-and-record";}catch(e){}
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  // en Bluetooth, le micro de la voiture coupe la moitié des sons : on préfère celui de l'iPhone
+  try{const own=/iphone|ipad|intégré|built-in|internal/i;let l=stream.getAudioTracks()[0].label;if(A.mic!=="auto"&&!own.test(l)){const d=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==="audioinput"&&own.test(d.label));
+    if(d){const n=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:d.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});stream.getTracks().forEach(t=>t.stop());stream=n;l=d.label;}}A.micName=l;}catch(e){}
   if(ctx.state!=="running")await ctx.resume();
   if(!A._w){await ctx.audioWorklet.addModule("mic.js");A._w=true;}
   const src=ctx.createMediaStreamSource(stream),hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=70;

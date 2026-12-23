@@ -36,8 +36,8 @@ S.run=async function(env,kind,arg){
     idle+=Date.now()-p0;mark=Date.now();await fx("reprise");}
   async function quit(){await say("stopq");throw new Stop();}
   // Montre au fur et à mesure ce que l'appli comprend
-  let ear=0;const hear=lang=>{const n=++ear;ui({heard:"",hs:"live"});return async z=>{const h=await ask({t:"part",pcm:z,lang});if(n===ear&&h)ui({heard:h,hs:"live"});};};
-  const heard=r=>{ear++;ui({heard:r.heard||"",hs:r.heard?(Son.loud<.006?"faible":"fin"):"flou"});},mute=()=>{ear++;ui({heard:"",hs:Son.noise>.02?"bruit":"rien"});};
+  let ear=0;const hear=lang=>{const n=++ear;ui({heard:"",ears:null,hs:"live",live:null});return async z=>{const h=await ask({t:"part",pcm:z,lang});if(n!==ear||!h)return;if(h.line)ui({live:h.line});else ui({heard:h,hs:"live"});};};
+  const heard=r=>{ear++;ui({heard:r.heard||"",ears:r.hs||null,hs:r.heard?(!r.hs&&r.lang==="zh"?"autre":Son.loud<.006?"faible":"fin"):"flou"});},mute=()=>{ear++;ui({heard:"",hs:Son.noise>.02?"bruit":"rien"});};
   // Pose une question et attend : gère toutes les commandes. prompt(rejoue) ; judge(pcm)->résultat du moteur
   async function turn(o){if(slow&&--slowN<0)slow=false;let miss=0,unclear=0,first=true;
     for(;;){alive();
@@ -50,6 +50,7 @@ S.run=async function(env,kind,arg){
       else{silent=0;Son.fx("recu");ui({mode:"pense"});r=await o.judge(x);alive();heard(r);ui({mode:"parle"});if(r.c&&r.c.ok)cmd=r.c.id;}
       if(cmd){
         if(cmd==="repete")continue;
+        if(cmd==="moi"){if(Son.last){await say("you");await Son.playLast();await sleep(250);if(o.model){await say("lady",o.model);}}continue;}
         if(cmd==="lent"){slow=true;slowN=4;await say("slower");continue;}
         if(cmd==="vite"){slow=false;await say("faster");continue;}
         if(cmd==="pause"){await paused();continue;}
@@ -70,7 +71,8 @@ S.run=async function(env,kind,arg){
   const show=(i,o)=>ui(Object.assign({mode:"parle",fr:i.fr,item:null,res:null,tag:""},o));
   const model=(i,s)=>say(i.a[(s||slow)?1:0]);
   async function speak(i,o){o=o||{};const key=await ref(i);
-    return turn({lang:"zh",sens:i.f,wait:o.wait||9000,hang:i.s.length>4?1000:800,prompt:o.prompt,judge:x=>ask({t:"say",pcm:x,syl:i.s,ref:key,level:st.opt.strict}),
+    const line=await ask({t:"ref",key,pcm:null}).catch(()=>null);ui({line0:line,melo:null});
+    return turn({lang:"zh",model:i.a[0],sens:i.f,wait:o.wait||9000,hang:i.s.length>4?1000:800,prompt:o.prompt,judge:async x=>{const k=x.slice(0),r=await ask({t:"say",pcm:x,syl:i.s,ref:key,level:st.opt.strict});if(!(r.c&&r.c.ok))Son.last=k;if(r.j)ui({melo:r.j.line});return r;},
       read:r=>{const j=r.j;if(!j)return"flou";if(j.v==="non")return o.recall||j.f.d<.42?"non":"flou";return j.v==="syll"?"syll":j.syl.some(s=>s.off)?"tons":"oui";}});}
   function tones(i,r){if(!r||!r.j)return;r.j.syl.forEach((s,k)=>{if(!s.want)return;const w=wanted(i,k),t=st.tone[w];t[1]++;sum.tn[1]++;day.tn[1]++;if(!s.off){t[0]++;sum.tn[0]++;day.tn[0]++;}if(t[1]>200){t[0]/=2;t[1]/=2;}});}
   async function good(i,r,talk){combo++;const all=r&&r.j&&r.j.syl.every(s=>!s.off)&&r.j.f.d<.2;ui({mode:"bon",item:i,res:r&&r.j});await fx(all?"parfait":"ok",combo);if(talk)await say(rnd(["good1","good2","good3","good4","good5"]));}

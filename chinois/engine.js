@@ -132,13 +132,13 @@ class Chinese{
     const bt=seq.slice();syl.forEach((s,k)=>{const pos=own.findIndex(o=>o[0]===k&&o[1]===1);if(res[k].best!==res[k].want)bt[pos]=this.id.get(res[k].want?withTone(s.f,res[k].best):putTone(s.f,res[k].best));});
     const c2=[];for(let u=0;u<=bt.length;u++)c2.push(this.ctx(bt,u));const R2=await this.table(H,c2),s2=this.viterbi(H,R2,bt,true,g);
     // syllabe par syllabe : ce que le modèle préférait entendre, moins la phrase attendue
-    const at=s2.at,V=this.V,loc=[];let u=0,t0=Math.max(0,at[0]-2);
+    const at=s2.at,V=this.V,loc=[],win=[];let u=0,t0=Math.max(0,at[0]-2);
     syl.forEach((s,k)=>{const f=own.findIndex(o=>o[0]===k&&o[1]===1),t1=k===syl.length-1?Math.min(H.T-1,at[f]+2):at[f];let p=0;
       for(let t=t0;t<=t1;t++){const l=R2.get(this.ctx(bt,u));if(u<bt.length&&at[u]===t){p+=l[t*V+bt[u]];u++;}else p+=l[t*V];}
-      loc.push(+((g.c[t1]-(t0?g.c[t0-1]:0))-p).toFixed(2));t0=t1+1;});
+      loc.push(+((g.c[t1]-(t0?g.c[t0-1]:0))-p).toFixed(2));win.push([t0,t1]);t0=t1+1;});
     const pre=at[0]>2?g.k[at[0]-3]:0,post=g.k[H.T-1]-g.k[Math.min(H.T-1,at[at.length-1]+2)];
     const o={syl:res,gap:(g.s-Math.max(s2.s,base.s))/syl.length,loc,pre,post,heard:g.toks,T:H.T,span:at[at.length-1]-at[0]+1,n:g.toks.length};
-    Object.defineProperty(o,"H",{value:H});return o;}
+    Object.defineProperty(o,"H",{value:H});o.near=win.map(([a,b])=>g.toks.filter((_,i)=>g.at[i]>=a&&g.at[i]<=b));return o;}
   // distance entre deux enregistrements dans l'espace des sons du modèle (0 = pareil)
   dist(A,B){const D=320,N=(H,a,b)=>{const n=b-a,o=new Float32Array(n*D);for(let t=0;t<n;t++){let q=0;for(let d=0;d<D;d++)q+=H.d[(a+t)*D+d]**2;q=Math.sqrt(q)+1e-6;for(let d=0;d<D;d++)o[t*D+d]=H.d[(a+t)*D+d]/q;}return{o,n};},x=N(A.H,A.a,A.b),y=N(B.H,B.a,B.b);
     let p=new Float32Array(y.n+1).fill(1e9),pl=new Float32Array(y.n+1);p[0]=0;
@@ -169,8 +169,11 @@ function dtw(a,b){const n=a.n,m=b.n,D=a.D,c=new Float32Array(n*m).fill(1e9),w=ne
     if(!i&&!j){c[0]=d;continue;}let v=1e9,s=0;if(i&&j&&c[(i-1)*m+j-1]<v){v=c[(i-1)*m+j-1];s=0;}if(i&&c[(i-1)*m+j]+d*.5<v){v=c[(i-1)*m+j]+d*.5;s=1;}if(j&&c[i*m+j-1]+d*.5<v){v=c[i*m+j-1]+d*.5;s=2;}
     c[i*m+j]=v+d;w[i*m+j]=s;}
   const map=Array.from({length:n},()=>[]);let i=n-1,j=m-1;while(i>=0&&j>=0){map[i].push(j);const s=w[i*m+j];if(s===0){i--;j--;}else if(s===1)i--;else j--;}return map;}
+// courbe allégée pour l'écran : un point toutes les 20 ms, lissée, null quand la voix se tait
+function thin(a){const o=[];for(let i=0;i<a.length;i+=2){let s=0,w=0;for(let k=-3;k<=3;k++){const v=a[i+k];if(v===v&&v!==undefined){const g=4-Math.abs(k);s+=v*g;w+=g;}}o.push(w>=8?+Math.max(-9,Math.min(9,s/w)).toFixed(1):null);}return o;}
 // ref/usr : contours ; at : instants des finales dans la référence (trames 10 ms)
 function compare(ref,usr,at){const A=contour(ref),Bc=contour(usr),map=dtw(mel(ref),mel(usr)),K=at.length,out=[];
+  out.line={r:thin(A),u:thin(Bc)};
   for(let k=0;k<K;k++){const e=at[k]+6,s=k?at[k-1]+4:Math.max(0,at[k]-34),r=[],u=[];
     for(let t=Math.max(0,s);t<Math.min(A.length,e);t++){if(A[t]!==A[t])continue;const q=(map[t]||[]).map(j=>Bc[j]).filter(v=>v===v&&v!==undefined);if(q.length){r.push(A[t]);u.push(q.reduce((a,b)=>a+b,0)/q.length);}}
     if(r.length<6){out.push({d:0,n:r.length,r,u});continue;}
@@ -188,7 +191,7 @@ E.verdict=function(f,level,one){const L=LV[level===undefined?1:level],d=f.d-(one
   if(f.conf>-.22&&d>.24)return{v:"non"};
   if(d<(n===1?L.d-.02:L.d)&&f.loc[k]<L.w&&f.gap<L.g&&f.dur>.45&&f.dur<2.2)return{v:"oui"};
   return near&&n>1&&f.loc[k]>=3?{v:"syll",k}:{v:"non"};};
-E.contour=contour;E.compare=compare;
+E.thin=thin;E.contour=contour;E.compare=compare;
 })(typeof self!=="undefined"?self:globalThis);
 
 ;(function(G){
@@ -202,4 +205,22 @@ function ph(i,f){f=plain(f);const s=i+f;if(SPE[s])return SPE[s];if(!i||i==="y"||
   let F=FIN[f]||f,I=INI[i]||i;if(I==="g"&&"eéèiïuù".includes(F[0]))I="gu";if(I==="ch"&&F==="ao")F="a-o";return I+F;}
 E.phon=ph;
 E.heard=function(t){const o=[];let i="";for(const k of t){if(k in INI||k==="y"||k==="w"){i=k;continue;}if(/^[A-Z<#]/.test(k)){i="";continue;}o.push(ph(i,k));i="";}return o.join(" ");};
+})(typeof self!=="undefined"?self:globalThis);
+;(function(G){
+"use strict";
+// Ce que l'appli a compris, syllabe par syllabe : pour chaque syllabe attendue, quel son colle le mieux à ce qui a été dit ?
+const E=G.Engine,I=["b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s","y","w"],
+F=["a","o","e","ai","ei","ao","ou","an","en","ang","eng","i","ia","ie","iao","iu","ian","in","iang","ing","u","ua","uo","uai","ui","uan","un","uang","ong"];
+const VOW=/[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
+const put=(f,t)=>{let k=f.indexOf("a");if(k<0)k=f.indexOf("e");if(k<0)k=f.indexOf("o");if(k<0)for(let i=0;i<f.length;i++)if("iuü".includes(f[i]))k=i;const T={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};return f.slice(0,k)+T[f[k]][t-1]+f.slice(k+1);};
+const plain=f=>{const s=E.split(f);return s?s[0]+s[1]+s[2]:f;};
+E.Chinese.prototype.hearAs=async function(H,syl,best,margin){margin=margin||2;const g=await this.greedy(H),seq=[],own=[];
+  syl.forEach((s,k)=>{if(s.i){seq.push(this.id.get(s.i));own.push([k,0]);}let v;for(const t of[best[k],4,1,2,3])if(v===undefined)v=t?this.id.get(put(plain(s.f),t)):this.id.get(s.f);seq.push(v);own.push([k,1]);});
+  const alts=[];own.forEach(([k,w],pos)=>{const c=w?F.filter(f=>f!==plain(syl[k].f)).map(f=>{let v,u;for(const t of[best[k]||4,4,1,2,3])if(v===undefined){v=this.id.get(put(f,t));u=f;}return[v,u];}):I.filter(i=>i!==syl[k].i).map(i=>[this.id.get(i),i]);
+    for(const[v,n]of c)if(v!==undefined){const q=seq.slice();q[pos]=v;alts.push({k,w,n,q,pos});}});
+  const ctx=[];for(let u=0;u<=seq.length;u++)ctx.push(this.ctx(seq,u));for(const a of alts)for(let u=a.pos;u<=Math.min(seq.length,a.pos+2);u++)ctx.push(this.ctx(a.q,u));
+  const R=await this.table(H,ctx),b=this.viterbi(H,R,seq,false,g),out=syl.map(s=>({i:s.i,f:plain(s.f),gi:0,gf:0}));
+  for(const a of alts){const d=this.viterbi(H,R,a.q,false,g)-b,o=out[a.k];if(a.w){if(d>margin&&d>o.gf){o.gf=d;o.f=a.n;}}else if(d>margin&&d>o.gi){o.gi=d;o.i=a.n;}}
+  return out.map((o,k)=>{// on ne change qu'un des deux sons à la fois : le plus sûr
+    const s=syl[k];let i=o.i,f=o.f;if(o.gi&&o.gf){if(o.gi>o.gf*1.6)f=plain(s.f);else if(o.gf>o.gi*1.6)i=s.i;}return{t:E.phon(i,f),same:i===s.i&&f===plain(s.f)};});};
 })(typeof self!=="undefined"?self:globalThis);

@@ -61,6 +61,7 @@ function render(){const v=$("view");document.querySelectorAll("#tabs button").fo
     <div class="sec"><h2>Régularité</h2><span>5 semaines</span></div><div class="cal">${cells}</div>
     ${me.length?`<div class="sec"><h2>Ce qui marche sur toi</h2></div><div class="list">${me.map(k=>`<div class="row"><span class="g"><b>${ms[k]}</b></span><em>${pct(st.meth[k][0]/st.meth[k][1])} %</em></div>`).join("")}</div>`:""}
     <div class="sec"><h2>Correction</h2></div><div class="seg">${["Souple","Normale","Stricte"].map((n,k)=>`<button data-strict="${k}" aria-pressed="${st.opt.strict===k}">${n}</button>`).join("")}</div>
+    <div class="sec"><h2>Micro</h2></div><div class="seg">${[["iPhone","iphone"],["Voiture","auto"]].map(x=>`<button data-mic="${x[1]}" aria-pressed="${(st.opt.mic||"iphone")===x[1]}">${x[0]}</button>`).join("")}</div>
     <div class="sec"><h2>Effets sonores</h2></div><div class="seg">${[["Sans",0],["Doux",.5],["Normaux",1]].map(x=>`<button data-fx="${x[1]}" aria-pressed="${st.opt.fx===x[1]}">${x[0]}</button>`).join("")}</div>`;}
 }
 async function playOne(c){try{await Son.init();await voices();Son.play(+c);}catch(e){prepare(()=>playOne(c));}}
@@ -77,8 +78,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if("scene"in d)start("scene",theme);
   else if("nums"in d)start("chiffres");
   else if(d.strict){st.opt.strict=+d.strict;save();render();}
+  else if(d.mic){st.opt.mic=d.mic;save();render();}
   else if(d.fx!==undefined&&b.closest("#view")){st.opt.fx=+d.fx;Son.fxVol=st.opt.fx;save();render();Son.init().then(()=>Son.fx("ok",2));}
-  else if(d.k&&env){if(env.over)return;if(d.k==="pause"&&$("car").dataset.m==="pause")env.tap("reprends");else env.tap(d.k);}
+  else if(d.k&&env){if(env.over)return;if(d.k==="moi"&&(!Son.last||$("car").dataset.m==="pause"))return;if(d.k==="pause"&&$("car").dataset.m==="pause")env.tap("reprends");else env.tap(d.k);}
   else if(b.id==="cq"){if(env&&!env.over)env.quit();else closeCar();}
 });
 /* ---------- Mode voiture ---------- */
@@ -89,11 +91,19 @@ function carUI(o){Object.assign(last,o);const l=last,c=$("car"),f=$("cf");c.data
     $("csum").innerHTML=`<h1>Bien joué</h1><div>Nouvelles phrases<b>${s.neu}</b></div><div>Retrouvées<b>${s.n?s.ok+" / "+s.n:"–"}</b></div><div>Tons<b>${p(s.tn)}</b></div><div>Réponses comprises<b>${p(s.cp)}</b></div><div>Prêt pour la Chine<b>${pct(s.ready)} %</b></div>`;return;}
   if("fr"in o||"item"in o||"line"in o){f.textContent=l.fr||"";const n=(l.fr||"").length;f.className="fr"+(n>38?" l":n>20?" m":"");}
   if("item"in o||"res"in o||"line"in o){const i=l.item,y=$("cy");$("cl").textContent=!i&&l.line?l.line.join(" "):"";
-    if(!i)y.innerHTML="";else{const R=l.res&&l.res.syl;y.className="sy"+(i.s.length>5?" n":"");y.innerHTML=i.s.map((s,k)=>{const r=R&&R[k],t=tone(i,k);let g=glyph(t,62,44,r?"#4A5370":"#C9D3EA",r?5:5);
-        if(r&&r.u&&r.r){const m=r.r.concat(r.u),lo=Math.min(...m,-3),hi=Math.max(...m,3),q=v=>v.map(z=>1-(z-lo)/(hi-lo));g=`<svg viewBox="0 0 62 44"><path d="${curve(q(r.r),62,44)}" fill="none" stroke="#4A5370" stroke-width="5" stroke-linecap="round"/><path d="${curve(q(r.u),62,44)}" fill="none" stroke="${r.off?"#FF9F2E":"#1FD18B"}" stroke-width="5" stroke-linecap="round"/></svg>`;}
-        return`<div class="${r?(r.off?"x":"v"):""}">${g}${s[4]}</div>`;}).join("");}}
-  if("heard"in o){const h=$("ch"),t=o.heard;h.dataset.s=o.hs;h.textContent={rien:"Rien entendu",bruit:"Trop de bruit",flou:"Pas compris",faible:"Micro faible : "+t}[o.hs]||(t?"Entendu : "+t:"");}
+    if(!i)y.innerHTML="";else{const R=l.res&&l.res.syl;y.className="sy"+(i.s.length>5?" n":"");y.innerHTML=i.s.map((s,k)=>{const r=R&&R[k],t=tone(i,k);const g=glyph(t,62,44,r?(r.off?"#FF9F2E":"#1FD18B"):"#C9D3EA",5);
+        const bad=R&&(l.res.hs?!l.res.hs[k].same:false)||(l.res&&l.res.bad===k&&l.res.v==="syll");return`<div class="${r?(bad?"x":"v"):""}">${g}${s[4]}</div>`;}).join("");}}
+  if("heard"in o){const h=$("ch"),t=esc(o.heard),e=o.ears;h.dataset.s=o.hs;h.innerHTML={rien:"Rien entendu",bruit:"Trop de bruit",flou:"Pas compris",autre:"Entendu autre chose : "+t,faible:"Micro faible : "+t}[o.hs]||(e?"Entendu : "+e.map(x=>x.same?esc(x.t):`<b>${esc(x.t)}</b>`).join(" "):t?"Entendu : "+t:"");}
+  if("live"in o||"melo"in o||"line0"in o||"item"in o)melody(l);
   $("cv").style.width="0";}
+// La mélodie de la phrase, de grave à aigu : le modèle en gris, ta voix par-dessus
+function path(a,n){let d="",on=false;a.forEach((v,i)=>{if(v===null){on=false;return;}d+=(on?"L":"M")+(i/(n-1)*392+4).toFixed(1)+" "+(65-v*6.6).toFixed(1);on=true;});return d;}
+function trim(a){let i=0,j=a.length;while(i<j&&a[i]===null)i++;while(j>i&&a[j-1]===null)j--;return a.slice(i,j);}
+function melody(l){const g=$("cg"),P=(d,c,w)=>d?`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:"";let h="";
+  if(l.item&&l.melo&&(l.mode==="bon"||l.mode==="presque"||l.mode==="rate"||l.mode==="pense"||l.res)){const r=l.melo.r;let i=0,j=r.length;while(i<j&&r[i]===null)i++;while(j>i&&r[j-1]===null)j--;h=P(path(r.slice(i,j),j-i),"#4A5370",9)+(u=>P(path(u,u.length),l.mode==="bon"?"#1FD18B":l.mode==="presque"||l.mode==="rate"?"#FF9F2E":"#7FA8FF",6))(trim(l.melo.u));}
+  else if(l.item&&l.line0){const r=trim(l.line0);h=P(path(r,r.length),"#4A5370",9);if(l.live){const u=trim(l.live);h+=P(path(u,Math.max(r.length,u.length)),"#7FA8FF",6);}}
+  else if(l.live){const u=trim(l.live);h=P(path(u,Math.max(70,u.length)),"#7FA8FF",6);}
+  g.innerHTML=h;}
 async function wake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request("screen");lock.onrelease=()=>{lock=null;};}}catch(e){}}
 function closeCar(){$("car").hidden=true;Son.level(null);Son.micOff();if(lock){lock.release();lock=null;}env=null;last={};theme=theme&&D.themes.find(t=>t.id===theme.id);render();}
 async function start(kind,arg){if(busy)return;busy=true;try{
@@ -101,7 +111,7 @@ async function start(kind,arg){if(busy)return;busy=true;try{
   // une scène pas encore apprise s'écoute seulement
   if(kind==="scene"&&!arg.scene.every(l=>l.o||(st.cards[l.id]&&st.cards[l.id].lv))){await voices();const m=arg;for(const l of m.scene){if(theme!==m)break;await Son.play(l.o?l.a:find(l.id).a[0]);await sleep(450);}busy=false;return;}
   sheet(`<h1>On se prépare</h1><div class="meter"><u id="mt"></u></div>`);
-  try{await Son.micOn();}catch(e){sheet(`<h1>Micro bloqué</h1><p>Autorise le micro pour Chinois dans les réglages de l'iPhone, puis relance.</p><button class="btn p" id="ok1">Fermer</button>`);$("ok1").onclick=()=>$("sheet").hidden=true;busy=false;return;}
+  Son.mic=st.opt.mic||"iphone";Son.last=null;try{await Son.micOn();}catch(e){sheet(`<h1>Micro bloqué</h1><p>Autorise le micro pour Chinois dans les réglages de l'iPhone, puis relance.</p><button class="btn p" id="ok1">Fermer</button>`);$("ok1").onclick=()=>$("sheet").hidden=true;busy=false;return;}
   await voices();await engine(p=>{const m=$("mt");if(m)m.style.width=p*100+"%";});
   $("sheet").hidden=true;Son.fxVol=st.opt.fx;const c=$("car");c.hidden=false;$("cm").hidden=$("clv").hidden=$("cb").hidden=$("ch").hidden=false;$("ch").textContent="";$("csum").hidden=true;$("cq").textContent="Terminer";last={};wake();
   t0=Date.now();bud=(kind==="court"?10:kind==="theme"?20:kind==="plein"?st.opt.min:0)*6e4;const tick=setInterval(()=>{if(!env||env.over)return clearInterval(tick);const e=Date.now()-t0;$("cp").style.width=bud?Math.min(100,e/bud*100)+"%":"0";$("ct").textContent=bud?Math.max(0,Math.ceil((bud-e)/6e4))+" min":"";},1000);
