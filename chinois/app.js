@@ -30,12 +30,12 @@ function curve(v,w,h){const n=v.length,p=v.map((y,i)=>[w*(.12+.76*i/(n-1)),h*(.1
 const COL={1:"#1B49D6",2:"#0E8A5F",3:"#9A5B00",4:"#D2342A",0:"#7C89AC"};
 function arc(v,w,h){const X=[.12,.5,.88].map(x=>x*w),Y=v.map(y=>h*(.1+.8*y));return`M${X[0]} ${Y[0]} Q${X[1]} ${2*Y[1]-(Y[0]+Y[2])/2} ${X[2]} ${Y[2]}`;}
 function glyph(t,w,h,c,sw){return`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${arc(SH[t],w,h)}" fill="none" stroke="${c}" stroke-width="${sw||5}" stroke-linecap="round"/></svg>`;}
-const tone=(i,k)=>S.wanted(i,k),py=i=>i.s.map((s,k)=>`<span class="t${tone(i,k)}">${s[0]}</span>`).join(" ");
+const tone=(i,k)=>S.wanted(i,k),py=i=>i.s.map((s,k)=>`<span class="t${tone(i,k)}">${s[4]}</span>`).join(" ");
 function waveHome(){const w=600,h=92,seq=[3,3,1,4,2,3,4,1,2,4];const r=S.ready(st,D);let o="";seq.forEach((t,k)=>{const on=k/seq.length<Math.max(r,.04);o+=`<path transform="translate(${k*60} 0)" d="${arc(SH[t],60,h)}" fill="none" stroke="${on?"#1B49D6":"#C3D1EC"}" stroke-width="9" stroke-linecap="round"/>`;});return`<svg class="wave" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`;}
 /* ---------- Pages ---------- */
 const dot=i=>{const c=st.cards[i.id];if(!c||!c.lv)return"";if(c.lap>=2)return"w";return c.lv>=4?"c":c.lv>=2?"b":"a";};
-function row(i){const o=open===i.id;return`<div class="list" style="border-radius:0;background:none"><button class="row" data-open="${i.id}" aria-expanded="${o}"><span class="dot ${dot(i)}"></span><span class="g"><b>${esc(i.fr)}</b><i>${i.s.map(s=>s[0]).join(" ")}</i></span></button>${o?detail(i):""}</div>`;}
-function detail(i){return`<div class="det"><div class="py">${py(i)}</div>${i.c?`<div class="ch">${i.c.map(c=>`<button data-play="${c[3]}"><b>${i.s.slice(c[0],c[1]).map(s=>s[0]).join(" ")}</b><i>${esc(c[2])}</i></button>`).join("")}</div>`:""}
+function row(i){const o=open===i.id;return`<div class="list" style="border-radius:0;background:none"><button class="row" data-open="${i.id}" aria-expanded="${o}"><span class="dot ${dot(i)}"></span><span class="g"><b>${esc(i.fr)}</b><i>${i.s.map(s=>s[4]).join(" ")}</i></span></button>${o?detail(i):""}</div>`;}
+function detail(i){return`<div class="det"><div class="py">${py(i)}</div>${i.c?`<div class="ch">${i.c.map(c=>`<button data-play="${c[3]}"><b>${i.s.slice(c[0],c[1]).map(s=>s[4]).join(" ")}</b><i>${esc(c[2])}</i></button>`).join("")}</div>`:""}
   ${i.r?`<button class="rep" data-play="${i.r.a}"><span>On te répond</span><b>${esc(i.r.fr)}</b><br>${i.r.s.join(" ")}</button>`:""}
   <div class="acts"><button class="btn" data-play="${i.a[0]}">Écouter</button><button class="btn" data-play="${i.a[1]}">Lentement</button><button class="btn p" style="grid-column:1/3" data-train="${i.id}">M'entraîner</button></div></div>`;}
 const all=()=>D.themes.flatMap(t=>t.items),find=id=>all().find(i=>i.id===id);
@@ -91,7 +91,7 @@ function carUI(o){Object.assign(last,o);const l=last,c=$("car"),f=$("cf");c.data
   if("item"in o||"res"in o||"line"in o){const i=l.item,y=$("cy");$("cl").textContent=!i&&l.line?l.line.join(" "):"";
     if(!i)y.innerHTML="";else{const R=l.res&&l.res.syl;y.className="sy"+(i.s.length>5?" n":"");y.innerHTML=i.s.map((s,k)=>{const r=R&&R[k],t=tone(i,k);let g=glyph(t,62,44,r?"#4A5370":"#C9D3EA",r?5:5);
         if(r&&r.u&&r.r){const m=r.r.concat(r.u),lo=Math.min(...m,-3),hi=Math.max(...m,3),q=v=>v.map(z=>1-(z-lo)/(hi-lo));g=`<svg viewBox="0 0 62 44"><path d="${curve(q(r.r),62,44)}" fill="none" stroke="#4A5370" stroke-width="5" stroke-linecap="round"/><path d="${curve(q(r.u),62,44)}" fill="none" stroke="${r.off?"#FF9F2E":"#1FD18B"}" stroke-width="5" stroke-linecap="round"/></svg>`;}
-        return`<div class="${r?(r.off?"x":"v"):""}">${g}${s[0]}</div>`;}).join("");}}
+        return`<div class="${r?(r.off?"x":"v"):""}">${g}${s[4]}</div>`;}).join("");}}
   $("cv").style.width="0";}
 async function wake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request("screen");lock.onrelease=()=>{lock=null;};}}catch(e){}}
 function closeCar(){$("car").hidden=true;Son.level(null);Son.micOff();if(lock){lock.release();lock=null;}env=null;last={};theme=theme&&D.themes.find(t=>t.id===theme.id);render();}

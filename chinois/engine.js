@@ -55,8 +55,8 @@ class French{
   async logp(x){const f=featFr(x),o=this.ort;
     const r=await this.s.run({audio_signal:new o.Tensor("float32",f.data,[1,80,f.n]),length:new o.Tensor("int64",BigInt64Array.from([BigInt(f.n)]),[1])});
     const t=r.logprobs||r[Object.keys(r)[0]];return{d:t.data,T:t.dims[1]};}
-  greedy(L){let p=-1,s="",sc=0;for(let t=0;t<L.T;t++){let b=this.blk,v=-1e9;for(let k=0;k<this.V;k++){const q=L.d[t*this.V+k];if(q>v){v=q;b=k;}}sc+=v;if(b!==p&&b!==this.blk)s+=this.tok[b];p=b;}
-    return{text:s.replace(/▁/g," ").trim(),score:sc};}
+  greedy(L){let p=-1,s="",sc=0,nb=0,nsc=0;for(let t=0;t<L.T;t++){let b=this.blk,v=-1e9;for(let k=0;k<this.V;k++){const q=L.d[t*this.V+k];if(q>v){v=q;b=k;}}sc+=v;if(b!==this.blk){nb++;nsc+=v;}if(b!==p&&b!==this.blk)s+=this.tok[b];p=b;}
+    return{text:s.replace(/▁/g," ").trim(),score:sc,conf:nb?nsc/nb:-9,nb};}
   graph(text){ // toutes les découpes possibles de la phrase en morceaux du modèle
     let g=this.graphs.get(text);if(g)return g;
     const s="▁"+norm(text).replace(/ /g,"▁"),n=s.length,nodes=[];
@@ -130,8 +130,20 @@ class Chinese{
       let best=p?p[3]:0;for(const t in sc)if(sc[t]>sc[best])best=+t;return{want:p?p[3]:0,best,diff:p?sc[best]-sc[p[3]]:0,at:base.at[own.findIndex(o=>o[0]===k&&o[1]===1)]};});
     // justesse des sons : écart entre lecture imposée (meilleurs tons) et lecture libre
     const bt=seq.slice();syl.forEach((s,k)=>{const pos=own.findIndex(o=>o[0]===k&&o[1]===1);if(res[k].best!==res[k].want)bt[pos]=this.id.get(res[k].want?withTone(s.f,res[k].best):putTone(s.f,res[k].best));});
-    const c2=[];for(let u=0;u<=bt.length;u++)c2.push(this.ctx(bt,u));const s2=this.viterbi(H,await this.table(H,c2),bt,false,g);
-    return{syl:res,gap:(g.s-Math.max(s2,base.s))/syl.length,heard:g.toks,T:H.T};}
+    const c2=[];for(let u=0;u<=bt.length;u++)c2.push(this.ctx(bt,u));const R2=await this.table(H,c2),s2=this.viterbi(H,R2,bt,true,g);
+    // syllabe par syllabe : ce que le modèle préférait entendre, moins la phrase attendue
+    const at=s2.at,V=this.V,loc=[];let u=0,t0=Math.max(0,at[0]-2);
+    syl.forEach((s,k)=>{const f=own.findIndex(o=>o[0]===k&&o[1]===1),t1=k===syl.length-1?Math.min(H.T-1,at[f]+2):at[f];let p=0;
+      for(let t=t0;t<=t1;t++){const l=R2.get(this.ctx(bt,u));if(u<bt.length&&at[u]===t){p+=l[t*V+bt[u]];u++;}else p+=l[t*V];}
+      loc.push(+((g.c[t1]-(t0?g.c[t0-1]:0))-p).toFixed(2));t0=t1+1;});
+    const pre=at[0]>2?g.k[at[0]-3]:0,post=g.k[H.T-1]-g.k[Math.min(H.T-1,at[at.length-1]+2)];
+    const o={syl:res,gap:(g.s-Math.max(s2.s,base.s))/syl.length,loc,pre,post,heard:g.toks,T:H.T,span:at[at.length-1]-at[0]+1,n:g.toks.length};
+    Object.defineProperty(o,"H",{value:H});return o;}
+  // distance entre deux enregistrements dans l'espace des sons du modèle (0 = pareil)
+  dist(A,B){const D=320,N=(H,a,b)=>{const n=b-a,o=new Float32Array(n*D);for(let t=0;t<n;t++){let q=0;for(let d=0;d<D;d++)q+=H.d[(a+t)*D+d]**2;q=Math.sqrt(q)+1e-6;for(let d=0;d<D;d++)o[t*D+d]=H.d[(a+t)*D+d]/q;}return{o,n};},x=N(A.H,A.a,A.b),y=N(B.H,B.a,B.b);
+    let p=new Float32Array(y.n+1).fill(1e9),pl=new Float32Array(y.n+1);p[0]=0;
+    for(let i=0;i<x.n;i++){const c=new Float32Array(y.n+1).fill(1e9),cl=new Float32Array(y.n+1);for(let j=0;j<y.n;j++){let d=0;for(let k=0;k<D;k++)d+=x.o[i*D+k]*y.o[j*D+k];d=1-d;let v=p[j],l=pl[j];if(p[j+1]+.1<v){v=p[j+1]+.1;l=pl[j+1];}if(c[j]+.1<v){v=c[j]+.1;l=cl[j];}c[j+1]=v+d;cl[j+1]=l+1;}p=c;pl=cl;}
+    return p[y.n]/Math.max(1,pl[y.n]);}
 }
 /* ---------- Mélodie de la voix ---------- */
 function pitch(x){const hop=160,win=640,out=[];const y=new Float32Array(x.length);let a=0,p=0;for(let i=0;i<x.length;i++){a=x[i]-p+.97*a;p=x[i];y[i]=a;}
@@ -165,5 +177,16 @@ function compare(ref,usr,at){const A=contour(ref),Bc=contour(usr),map=dtw(mel(re
     const f=v=>{const n=v.length,m=v.reduce((a,b)=>a+b,0)/n;let sl=0,q=0;for(let i=0;i<n;i++){const z=i/(n-1)-.5;sl+=z*v[i];q+=z*z;}return[m,sl/q];},a=f(r),b=f(u);
     out.push({n:r.length,r,u,lv:b[0]-a[0],sl:b[1]-a[1],d:Math.hypot((b[0]-a[0])*.8,(b[1]-a[1])*.5)});}
   return out;}
+// zone où l'on parle vraiment, bruit de la voiture mis à part ; en trames du modèle
+E.span=function(x,T){const e=[];let m=0;for(let i=0;i+160<=x.length;i+=160){let v=0,p=0;for(let k=1;k<160;k++){const d=x[i+k]-.6*x[i+k-1];v+=d*d;}e.push(v);if(v>m)m=v;}
+  const s=e.slice().sort((a,b)=>a-b),th=Math.min(m*.25,Math.max(m*.02,(s[Math.floor(s.length*.12)]||0)*4));let a=0,b=e.length-1;const up=i=>e[i]>th&&(e[i+1]>th||e[i-1]>th);while(a<b&&!up(a))a++;while(b>a&&!up(b))b--;
+  return{a:Math.max(0,Math.floor((a+10)/4)-1),b:Math.min(T,Math.ceil((b+10)/4)+3),ms:(b-a+1)*10};};
+// Verdict : la phrase entière doit ressembler au modèle ET chaque syllabe doit être bonne
+const LV=[{d:.33,w:9,g:4.5},{d:.30,w:7,g:3.8},{d:.27,w:5,g:3}];
+E.verdict=function(f,level,one){const L=LV[level===undefined?1:level],d=f.d-(one?.02:0),n=f.loc.length,near=d<L.d+.06&&f.gap<L.g+2.5&&f.dur>.42&&f.dur<2.4;
+  let k=0;f.loc.forEach((v,i)=>{if(v>f.loc[k])k=i;});
+  if(f.conf>-.22&&d>.24)return{v:"non"};
+  if(d<(n===1?L.d-.02:L.d)&&f.loc[k]<L.w&&f.gap<L.g&&f.dur>.45&&f.dur<2.2)return{v:"oui"};
+  return near&&n>1&&f.loc[k]>=3?{v:"syll",k}:{v:"non"};};
 E.contour=contour;E.compare=compare;
 })(typeof self!=="undefined"?self:globalThis);

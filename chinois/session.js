@@ -63,27 +63,27 @@ S.run=async function(env,kind,arg){
         continue;}
       const v=o.read(r);if(v==="flou"){if(++unclear<2){await say("nothear");continue;}return{give:true,mute:true};}
       return{v,r};}}
-  const refs=new Set();async function ref(i){const k=i.id;if(!refs.has(k)){refs.add(k);await ask({t:"ref",key:k,pcm:await Son.pcm(i.a[0]),syl:i.s});}return k;}
-  const limit=()=>{const g=st.gap.slice().sort((a,b)=>a-b),m=g.length>8?g[Math.floor(g.length*.6)]:3;return[6.9,5.8,4.4][st.opt.strict]+Math.max(0,Math.min(1.2,(m-2.5)*.6));};
+  const refs=new Set();async function ref(i){const k=i.id;if(!refs.has(k)){refs.add(k);await ask({t:"ref",key:k,pcm:await Promise.all([...new Set(i.a)].map(a=>Son.pcm(a))),syl:i.s});}return k;}
   const show=(i,o)=>ui(Object.assign({mode:"parle",fr:i.fr,item:null,res:null,tag:""},o));
   const model=(i,s)=>say(i.a[(s||slow)?1:0]);
   async function speak(i,o){o=o||{};const key=await ref(i);
-    return turn({sens:i.f,wait:o.wait||9000,hang:i.s.length>4?1000:800,prompt:o.prompt,judge:x=>ask({t:"say",pcm:x,syl:i.s,ref:key}),
-      read:r=>{const j=r.j;if(!j)return"flou";const L=limit();if(j.gap>L+5&&(!r.c||r.c.gap>9))return o.recall?"non":"flou";return j.gap<=L?(j.syl.some(s=>s.off)?"tons":"oui"):"non";}});}
+    return turn({sens:i.f,wait:o.wait||9000,hang:i.s.length>4?1000:800,prompt:o.prompt,judge:x=>ask({t:"say",pcm:x,syl:i.s,ref:key,level:st.opt.strict}),
+      read:r=>{const j=r.j;if(!j)return"flou";if(j.v==="non")return o.recall||j.f.d<.42?"non":"flou";return j.v==="syll"?"syll":j.syl.some(s=>s.off)?"tons":"oui";}});}
   function tones(i,r){if(!r||!r.j)return;r.j.syl.forEach((s,k)=>{if(!s.want)return;const w=wanted(i,k),t=st.tone[w];t[1]++;sum.tn[1]++;day.tn[1]++;if(!s.off){t[0]++;sum.tn[0]++;day.tn[0]++;}if(t[1]>200){t[0]/=2;t[1]/=2;}});}
-  async function good(i,r,talk){combo++;const all=r&&r.j&&r.j.syl.every(s=>!s.off)&&r.j.gap<2;ui({mode:"bon",item:i,res:r&&r.j});await fx(all?"parfait":"ok",combo);if(talk)await say(rnd(["good1","good2","good3","good4","good5"]));}
+  async function good(i,r,talk){combo++;const all=r&&r.j&&r.j.syl.every(s=>!s.off)&&r.j.f.d<.2;ui({mode:"bon",item:i,res:r&&r.j});await fx(all?"parfait":"ok",combo);if(talk)await say(rnd(["good1","good2","good3","good4","good5"]));}
   async function toneHelp(i,r){let b=-1;r.j.syl.forEach((s,k)=>{if(s.off&&(b<0||s.score>r.j.syl[b].score))b=k;});if(b<0)return;ui({mode:"presque",item:i,res:r.j,focus:b});await say("syl"+Math.min(8,b+1),"tone"+(wanted(i,b)||4));}
+  async function sylHelp(i,r){const b=r.j.bad;ui({mode:"presque",item:i,res:r.j,focus:b});await fx("presque");await say("syl"+Math.min(8,b+1),"badsyl");}
   // Répéter après le modèle : deux essais, sans jamais bloquer
   async function repeat(i,first){
-    for(let n=0;n<2;n++){const q=await speak(i,{prompt:async again=>{show(i,{item:i,tag:"Répète"});await model(i,n>0||again&&slow);if(first&&!n&&!again)await say("youtry");}});
+    for(let n=0;n<3;n++){const q=await speak(i,{prompt:async again=>{show(i,{item:i,tag:"Répète"});await model(i,n>0||again&&slow);if(first&&!n&&!again)await say("youtry");}});
       if(q.skip||q.easy||q.hard)return q;if(q.give)return q;tones(i,q.r);
-      if(q.r.j.gap<12){st.gap.push(+q.r.j.gap.toFixed(1));if(st.gap.length>40)st.gap.shift();}
       if(q.v==="oui"){await good(i,q.r,first&&!n);return q;}
-      if(q.v==="tons"){await fx("presque");if(!n){await toneHelp(i,q.r);await say("listen");continue;}return q;}
-      combo=0;ui({mode:"presque",item:i,res:q.r.j});await fx("presque");if(!n)await say("retry");}
+      if(q.v==="syll"){combo=0;await sylHelp(i,q.r);continue;}
+      if(q.v==="tons"){await fx("presque");if(n<2){await toneHelp(i,q.r);await say("listen");continue;}return q;}
+      combo=0;ui({mode:"presque",item:i,res:q.r.j});await fx("presque");if(n<2)await say("retry");}
     return{v:"non"};}
   async function pieces(i,auto){if(!i.c)return;await say("pieces");for(const[a,b,g,zc,fc]of i.c){const sub={id:i.id+":"+a,fr:g,s:i.s.slice(a,b),f:fc,a:[zc,zc,zc]};
-      const q=await speak(sub,{wait:6000,prompt:async()=>{show(sub,{item:sub,tag:"Morceau"});await say(fc,zc);}});if(q.skip)return q;if(q.v==="oui"||q.v==="tons"){combo++;ui({mode:"bon",item:sub,res:q.r.j});await fx("ok",combo);}else if(q.v){await fx("presque");await say(zc);}}
+      const q=await speak(sub,{wait:6000,prompt:async()=>{show(sub,{item:sub,tag:"Morceau"});await say(fc,zc);}});if(q.skip)return q;if(q.v==="oui"||q.v==="tons"){combo++;ui({mode:"bon",item:sub,res:q.r.j});await fx("ok",combo);}else if(q.v){combo=0;ui({mode:"presque",item:sub,res:q.r.j});await fx("presque");await say(zc);const z=await speak(sub,{wait:6000,prompt:async()=>{}});if(z.skip)return z;const y=z.v==="oui"||z.v==="tons";ui({mode:y?"bon":"presque",item:sub,res:z.r&&z.r.j});await fx(y?"ok":"presque",0);}}
     await say("together");}
   async function inHead(i,times){for(let n=0;n<(times||1);n++){show(i,{item:i,tag:"Dans ta tête"});if(!n)await say("inhead");await model(i);ui({mode:"tete"});await nap((await Son.dur(i.a[0]))*1400+900);}}
   // Rappel actif : du français vers le chinois, sans modèle
@@ -96,7 +96,8 @@ S.run=async function(env,kind,arg){
       if(o.via==="situation"){const t=D.themes.find(t=>t.items.includes(i));await say(t.if,"situation",i.f);}else await say("howsay",i.f);}});
     if(q.skip)return q;if(q.easy){grade(i,true,true);return q;}
     sum.n++;day.n++;
-    if(q.v==="oui"||q.v==="tons"){sum.ok++;day.ok++;tones(i,q.r);if(q.v==="oui"){await good(i,q.r,false);await say(i.a[0]);}else{combo++;await fx("ok",0);await toneHelp(i,q.r);await say(i.a[0]);}return{ok:true,q};}
+    if(q.v==="oui"||q.v==="tons"){sum.ok++;day.ok++;tones(i,q.r);if(q.v==="oui"){await good(i,q.r,false);await say(i.a[0]);}else{ui({mode:"presque",item:i,res:q.r.j});await fx("presque");await toneHelp(i,q.r);await say(i.a[0]);}return{ok:true,q};}
+    if(q.v==="syll"){combo=0;await sylHelp(i,q.r);const z=await repeat(i),y=z.v==="oui"||z.v==="tons";return{ok:y,q};}
     combo=0;ui({mode:"rate",item:i,res:q.r&&q.r.j});if(!q.give)await fx("rate");
     await say("answeris");const z=await repeat(i);if(z.v==="oui"||z.v==="tons");else await say("noworry");
     return{ok:false,hard:q.hard};}
