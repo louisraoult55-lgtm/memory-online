@@ -1,0 +1,3 @@
+Voix chinoises : Kokoro v1.1-zh (Apache 2.0). Voix française : Piper, corpus SIWIS (CC BY 4.0).
+Écoute du français : NVIDIA NeMo FastConformer multilingue (CC BY 4.0). Écoute du chinois : icefall / k2-fsa, WenetSpeech (Apache 2.0).
+Moteur : ONNX Runtime Web (MIT). Police : Bricolage Grotesque (OFL).

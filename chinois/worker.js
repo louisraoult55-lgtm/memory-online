@@ -1,0 +1,54 @@
+// Écoute et jugement, hors du fil d'affichage
+importScripts("lib/ort.wasm.min.js","engine.js");
+ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL("lib/",self.location.href).href;ort.env.logLevel="error";
+const E=self.Engine;let zh=null,fr=null;const refs=new Map();
+const CMD={
+repete:["répète","répétez","répète s'il te plaît","tu peux répéter","encore","encore une fois","redis","redis-le","redis-moi ça","refais","refais-la","j'ai pas entendu","j'ai mal entendu","réécoute","remets"],
+lent:["plus lentement","moins vite","ralentis","doucement","trop vite","c'est trop vite","parle plus lentement","va moins vite"],
+vite:["plus vite","vitesse normale","accélère","trop lent"],
+suivant:["suivant","suivante","passe","on passe","la suite","phrase suivante","passe à la suite","la prochaine","on avance"],
+pause:["pause","mets pause","mets en pause","attends","attends deux secondes","deux secondes","attends un peu","une minute"],
+reprends:["reprends","on reprend","on y va","c'est reparti","vas-y","continue","c'est bon","on continue","tu peux reprendre"],
+stop:["stop","arrête","arrête-toi","on arrête","on arrête là","termine la séance","fin de la séance","c'est fini","j'arrête"],
+reponse:["donne la réponse","donne-moi la réponse","c'est quoi la réponse","la réponse","aide-moi","aide","un indice","je sais pas","je ne sais pas","je sais plus","j'ai oublié","je m'en souviens plus","aucune idée"],
+facile:["trop facile","c'est facile","facile","je la connais","je la connais déjà","je connais"],
+dur:["trop dur","c'est trop dur","trop difficile","c'est difficile","j'y arrive pas","je bloque"],
+sens:["ça veut dire quoi","ça veut dire quoi déjà","j'ai pas compris","je comprends pas","traduis","c'est quoi"],
+menu:["qu'est-ce que je peux dire","les commandes","quelles commandes"],
+reste:["il reste combien de temps","combien de temps il reste","j'en suis où","où j'en suis"]};
+const LIST=[];for(const k in CMD)for(const p of CMD[k])LIST.push([k,p]);
+const flat=s=>E.norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
+async function big(name,parts){const c=await caches.open("chinois-gros"),bs=[];let n=0;
+  for(const u of parts){let r=await c.match(u);if(!r){r=await fetch(u);if(!r.ok)throw new Error("fichier manquant "+u);}const b=new Uint8Array(await r.arrayBuffer());bs.push(b);n+=b.length;}
+  if(bs.length===1)return bs[0];const o=new Uint8Array(n);let k=0;while(bs.length){const b=bs.shift();o.set(b,k);k+=b.length;}return o;}
+const opt={executionProviders:["wasm"],graphOptimizationLevel:"all",enableCpuMemArena:true,enableMemPattern:false};
+async function loadZh(m){const S=[];for(const k of["enc","dec","joi"])S.push(await ort.InferenceSession.create(await big(k,m[k]),opt));
+  const t=await(await fetch("models/zh-tokens.txt")).text(),s=await(await fetch("models/zh-states.json")).json();
+  zh=new E.Chinese(ort,S[0],S[1],S[2],t.trimEnd().split("\n").map(l=>l.split(" ")[0]),s);}
+async function loadFr(m){let b=await big("fr",m.fr);const s=await ort.InferenceSession.create(b,opt);b=null;
+  const t=await(await fetch("models/fr-tokens.txt")).text();
+  fr=new E.French(ort,s,t.trimEnd().split("\n").map(l=>l.slice(0,l.lastIndexOf(" "))));
+  await fr.logp(new Float32Array(16000));}
+function command(L,extra){const r=fr.best(L,extra?LIST.concat(extra):LIST);r.ok=r.gap<7&&r.margin>2.5;return r;}
+async function judge(x,q){const r=await zh.judge(x,q.syl.map(s=>({i:s[1],f:s[2]})));if(!r)return null;
+  let cmp=null;const ref=refs.get(q.ref);if(ref)cmp=E.compare(ref.x,x,ref.at);
+  r.syl.forEach((s,k)=>{const acc=q.syl[k][3],d=cmp?cmp[k].d:0;let m=acc.includes(s.best)?0:s.diff;s.score=s.want?.5*Math.min(d,12)+m:0;s.off=s.want>0&&s.score>4;
+    if(cmp){s.r=down(cmp[k].r);s.u=down(cmp[k].u);}});
+  return{gap:r.gap,syl:r.syl.map(s=>({want:s.want,best:s.best,off:s.off,score:s.score,r:s.r,u:s.u}))};}
+function down(a){if(!a||a.length<4)return null;const n=a.length,o=[];for(let i=0;i<5;i++){const c=i*(n-1)/4,w=Math.max(1.5,n/7);let q=0,z=0;for(let k=0;k<n;k++){const g=Math.exp(-.5*((k-c)/w)**2);q+=g*a[k];z+=g;}o.push(+(q/z).toFixed(2));}return o;}
+const H={
+  async zh(m){await loadZh(m.files);return true;},
+  async fr(m){await loadFr(m.files);return true;},
+  async ref(m){if(refs.has(m.key))return true;const r=await zh.judge(m.pcm,m.syl.map(s=>({i:s[1],f:s[2]})));if(r)refs.set(m.key,{x:m.pcm,at:r.syl.map(s=>s.at*4-10)});if(refs.size>60)refs.delete(refs.keys().next().value);return true;},
+  async say(m){const j=await judge(m.pcm,m);let c=null;const short=m.syl.length<3;if(fr&&(short||!(j&&j.gap<2.5))){c=command(await fr.logp(m.pcm));if(j&&j.gap<4.5&&c.gap>(j.gap<2.5?2.2:3))c.ok=false;}return{j,c};},
+  async cmd(m){if(!fr)return{c:null};return{c:command(await fr.logp(m.pcm),m.extra)};},
+  async mean(m){if(!fr)return{ok:null};const L=await fr.logp(m.pcm),g=fr.greedy(L),h=" "+flat(g.text)+" ";
+    const hit=m.exact?null:m.accept.find(k=>h.includes(" "+flat(k)+" ")||(k.length>5&&h.includes(flat(k))));
+    if(hit)return{ok:true,heard:g.text};
+    const l=m.accept.map(k=>["=",k]).concat(m.others.map(k=>["#"+k,k])),r=fr.best(L,LIST.concat(l));
+    if(r.id==="=")return{ok:r.gap<9,sure:r.gap<9,heard:g.text};
+    if(r.id[0]!=="#"&&r.gap<7&&r.margin>1)return{c:Object.assign(r,{ok:true})};
+    return{ok:false,num:r.id[0]==="#"?r.phrase:null,heard:g.text,sure:r.gap<6};}
+};
+let chain=Promise.resolve();
+onmessage=e=>{const m=e.data;chain=chain.then(()=>H[m.t](m)).then(r=>postMessage({id:m.id,r}),x=>postMessage({id:m.id,err:String(x&&x.message||x)}));};
