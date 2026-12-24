@@ -69,7 +69,7 @@ main{max-width:620px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top))
 .rep span{color:var(--mut);font-size:14px;display:block}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal div{aspect-ratio:1;border-radius:9px;background:var(--soft)}
-.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
 .sheet .in{max-width:520px;min-height:100%;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end}
 .sheet h1{font-size:44px;margin-bottom:12px}
 .sheet p{color:var(--mut);font-size:18px;margin:0 0 20px}
@@ -99,6 +99,7 @@ main{max-width:620px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top))
 #car .bt button:active{background:#2C3450}
 #car .q{position:relative;height:52px;text-align:center;color:#8A93A8;font-weight:600;width:100%}
 #car .sum{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px;gap:18px}
+#car .sum .exp{height:64px;border-radius:20px;background:#fff;color:#000;text-align:center;font:700 22px/1 var(--f);margin-top:6px}
 #car .sum h1{font-size:52px}
 #car .sum div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #2A3044;padding-top:14px;color:#B9C2D9;font-size:20px}
 #car .sum b{font:700 34px/1 var(--f);color:#fff;font-variant-numeric:tabular-nums}
@@ -115,6 +116,6 @@ main{max-width:620px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top))
 <button class="hd" id="ch" data-k="moi" data-s=""></button>
 <div class="lv" id="clv"><u id="cv"></u></div>
 <div class="bt" id="cb"><button data-k="repete">Répéter</button><button data-k="pause" id="bp">Pause</button><button data-k="suivant">Passer</button></div><button class="q" id="cq">Terminer</button></div>
-<script src="audio.js"></script><script src="session.js"></script><script src="app.js"></script>
+<script src="journal.js"></script><script src="audio.js"></script><script src="session.js"></script><script src="app.js"></script>
 </body>
 </html>

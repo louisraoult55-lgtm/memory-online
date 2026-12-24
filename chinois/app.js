@@ -62,7 +62,8 @@ function render(){const v=$("view");document.querySelectorAll("#tabs button").fo
     ${me.length?`<div class="sec"><h2>Ce qui marche sur toi</h2></div><div class="list">${me.map(k=>`<div class="row"><span class="g"><b>${ms[k]}</b></span><em>${pct(st.meth[k][0]/st.meth[k][1])} %</em></div>`).join("")}</div>`:""}
     <div class="sec"><h2>Correction</h2></div><div class="seg">${["Souple","Normale","Stricte"].map((n,k)=>`<button data-strict="${k}" aria-pressed="${st.opt.strict===k}">${n}</button>`).join("")}</div>
     <div class="sec"><h2>Micro</h2></div><div class="seg">${[["iPhone","iphone"],["Voiture","auto"]].map(x=>`<button data-mic="${x[1]}" aria-pressed="${(st.opt.mic||"iphone")===x[1]}">${x[0]}</button>`).join("")}</div>
-    <div class="sec"><h2>Effets sonores</h2></div><div class="seg">${[["Sans",0],["Doux",.5],["Normaux",1]].map(x=>`<button data-fx="${x[1]}" aria-pressed="${st.opt.fx===x[1]}">${x[0]}</button>`).join("")}</div>`;}
+    <div class="sec"><h2>Effets sonores</h2></div><div class="seg">${[["Sans",0],["Doux",.5],["Normaux",1]].map(x=>`<button data-fx="${x[1]}" aria-pressed="${st.opt.fx===x[1]}">${x[0]}</button>`).join("")}</div>
+    <div class="sec"><h2>Régler l'appli sur ma voix</h2></div><button class="btn p" style="width:100%" data-exp>Envoyer mes essais à Claude</button>`;}
 }
 async function playOne(c){try{await Son.init();await voices();Son.play(+c);}catch(e){prepare(()=>playOne(c));}}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -80,15 +81,29 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.strict){st.opt.strict=+d.strict;save();render();}
   else if(d.mic){st.opt.mic=d.mic;save();render();}
   else if(d.fx!==undefined&&b.closest("#view")){st.opt.fx=+d.fx;Son.fxVol=st.opt.fx;save();render();Son.init().then(()=>Son.fx("ok",2));}
-  else if(d.k&&env){if(env.over)return;if(d.k==="moi"&&(!Son.last||$("car").dataset.m==="pause"))return;if(d.k==="pause"&&$("car").dataset.m==="pause")env.tap("reprends");else env.tap(d.k);}
+  else if("exp"in d)send();
+  else if(d.k&&env){if(env.over)return;if(d.k!=="moi")Journal.add({type:"bouton",bouton:d.k,attendu:last.fr||""});if(d.k==="moi"&&(!Son.last||$("car").dataset.m==="pause"))return;if(d.k==="pause"&&$("car").dataset.m==="pause")env.tap("reprends");else env.tap(d.k);}
   else if(b.id==="cq"){if(env&&!env.over)env.quit();else closeCar();}
 });
+/* ---------- Envoi de la séance ---------- */
+// garde chaque essai : le son, la phrase attendue, le verdict
+async function askLog(m){const keep=(m.t==="say"||m.t==="cmd"||m.t==="mean")&&m.pcm?m.pcm.slice(0):null;if(!keep)return ask(m);
+  const t=Date.now(),o={type:m.t,attendu:last.fr||"",etape:last.tag||"",phrase:m.ref||null,phon:m.syl?m.syl.map(s=>s[4]).join(" "):null,officiel:m.syl?m.syl.map(s=>s[0]).join(" "):null,accepte:m.accept||null,niveau:m.level,force:+(Son.loud||0).toFixed(4),bruit:+(Son.noise||0).toFixed(4)};let r;
+  try{r=await ask(m);}catch(e){Journal.add(Object.assign(o,{erreur:String(e.message||e)}),keep);throw e;}
+  Object.assign(o,{ms:Date.now()-t,entendu:r.heard||"",langue:r.lang||null,ordre:r.c&&r.c.ok?r.c.id:null,ordreEcart:r.c?+r.c.gap.toFixed(2):null,compris:r.ok});
+  if(r.j)Object.assign(o,{verdict:r.j.v,peuNet:!!r.j.weak,mesures:r.j.f,syllabes:r.j.syl.map((s,k)=>({ton:s.want,tonEntendu:s.best,faux:s.off,note:+s.score.toFixed(1),son:r.j.hs?r.j.hs[k].t:null}))});
+  Journal.add(o,keep);return r;}
+let ready=null;
+async function send(){try{const f=ready||await Journal.file({version:F.audio[0].u,micro:Son.micName||"",reglageMicro:st.opt.mic||"iphone",correction:st.opt.strict,appareil:navigator.userAgent});ready=null;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){if(e.name==="NotAllowedError"){ready=f;sheet(`<h1>C'est prêt</h1><button class="btn p" data-exp>Partager</button><button class="btn" id="ok1" style="margin-top:8px">Fermer</button>`);$("ok1").onclick=()=>{ready=null;$("sheet").hidden=true;};return;}}}
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);}
+  $("sheet").hidden=true;}catch(e){console.error(e);sheet(`<h1>Ça n'a pas marché</h1><p class="err">${esc(e.message||e)}</p><button class="btn p" id="ok1">Fermer</button>`);$("ok1").onclick=()=>$("sheet").hidden=true;}}
 /* ---------- Mode voiture ---------- */
 const LB={parle:"Écoute",ecoute:"À toi",pense:"…",bon:"Réussi",presque:"Presque",rate:"À revoir",tete:"Dans ta tête",pause:"Pause"};
 let last={},t0=0,bud=0;
 function carUI(o){Object.assign(last,o);const l=last,c=$("car"),f=$("cf");c.dataset.m=l.mode;$("cs").textContent=l.mode==="parle"&&l.tag?l.tag:LB[l.mode]||"";$("bp").textContent=l.mode==="pause"?"Reprendre":"Pause";
   if(l.mode==="bilan"){const s=l.sum;$("cm").hidden=$("clv").hidden=$("cb").hidden=$("ch").hidden=true;$("csum").hidden=false;$("cs").textContent="";$("cq").textContent="Fermer";env.over=true;const p=a=>a[1]?pct(a[0]/a[1])+" %":"–";
-    $("csum").innerHTML=`<h1>Bien joué</h1><div>Nouvelles phrases<b>${s.neu}</b></div><div>Retrouvées<b>${s.n?s.ok+" / "+s.n:"–"}</b></div><div>Tons<b>${p(s.tn)}</b></div><div>Réponses comprises<b>${p(s.cp)}</b></div><div>Prêt pour la Chine<b>${pct(s.ready)} %</b></div>`;return;}
+    $("csum").innerHTML=`<h1>Bien joué</h1><div>Nouvelles phrases<b>${s.neu}</b></div><div>Retrouvées<b>${s.n?s.ok+" / "+s.n:"–"}</b></div><div>Tons<b>${p(s.tn)}</b></div><div>Réponses comprises<b>${p(s.cp)}</b></div><div>Prêt pour la Chine<b>${pct(s.ready)} %</b></div><button class="exp" data-exp>Envoyer à Claude</button>`;return;}
   if("fr"in o||"item"in o||"line"in o){f.textContent=l.fr||"";const n=(l.fr||"").length;f.className="fr"+(n>38?" l":n>20?" m":"");}
   if("item"in o||"res"in o||"line"in o){const i=l.item,y=$("cy");$("cl").textContent=!i&&l.line?l.line.join(" "):"";
     if(!i)y.innerHTML="";else{const R=l.res&&l.res.syl;y.className="sy"+(i.s.length>5?" n":"");y.innerHTML=i.s.map((s,k)=>{const r=R&&R[k],t=tone(i,k);const non=R&&l.res.v==="non",g=glyph(t,62,44,!r?"#C9D3EA":r.off?"#FF9F2E":non?"#8A93A8":"#1FD18B",5);
@@ -116,7 +131,7 @@ async function start(kind,arg){if(busy)return;busy=true;try{
   $("sheet").hidden=true;Son.fxVol=st.opt.fx;const c=$("car");c.hidden=false;$("cm").hidden=$("clv").hidden=$("cb").hidden=$("ch").hidden=false;$("ch").textContent="";$("csum").hidden=true;$("cq").textContent="Terminer";last={};wake();
   t0=Date.now();bud=(kind==="court"?10:kind==="theme"?20:kind==="plein"?st.opt.min:0)*6e4;const tick=setInterval(()=>{if(!env||env.over)return clearInterval(tick);const e=Date.now()-t0;$("cp").style.width=bud?Math.min(100,e/bud*100)+"%":"0";$("ct").textContent=bud?Math.max(0,Math.ceil((bud-e)/6e4))+" min":"";},1000);
   Son.level(v=>{$("cv").style.width=v*100+"%";});
-  env={D,st,Son,ask,ui:carUI,save};carUI({mode:"parle",fr:"",item:null,line:null,tag:""});busy=false;const me=env;
+  Journal.trim();env={D,st,Son,ask:askLog,ui:carUI,save};carUI({mode:"parle",fr:"",item:null,line:null,tag:""});busy=false;const me=env;
   try{await S.run(env,kind,arg);}catch(e){console.error(e);if(env===me){env.over=true;carUI({mode:"pause",fr:"Un souci, relance la séance",item:null});$("cb").hidden=true;$("cq").textContent="Fermer";}}
   Son.micOff();
   }catch(e){console.error(e);busy=false;sheet(`<h1>Ça n'a pas marché</h1><p class="err">${esc(e.message||e)}</p><button class="btn p" id="ok1">Fermer</button>`);$("ok1").onclick=()=>$("sheet").hidden=true;}}
