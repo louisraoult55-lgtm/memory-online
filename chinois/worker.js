@@ -30,7 +30,7 @@ async function loadFr(m){let b=await big("fr",m.fr);const s=await ort.InferenceS
   const t=await(await fetch("models/fr-tokens.txt")).text();
   fr=new E.French(ort,s,t.trimEnd().split("\n").map(l=>l.slice(0,l.lastIndexOf(" "))));
   await fr.logp(new Float32Array(16000));}
-function command(L,extra){const r=fr.best(L,extra?LIST.concat(extra):LIST);r.ok=r.gap<7&&r.margin>2.5;return r;}
+function command(L,extra){const own=extra&&new Set(extra.map(e=>e[1])),r=fr.best(L,extra?LIST.filter(e=>!own.has(e[1])).concat(extra):LIST);r.ok=r.gap<7&&r.margin>2.5;return r;}
 const seg=(H,x)=>Object.assign({H},E.span(x,H.T));
 // plusieurs essais dans le même enregistrement : on garde le meilleur
 async function judgeAll(pcm,m){const T=E.takes(pcm);let best=null;const R={oui:3,syll:2,non:1},one=refs.get(m.ref).seg.length===1;
@@ -49,20 +49,27 @@ const H={
   async fr(m){await loadFr(m.files);return true;},
   async ref(m){if(refs.has(m.key))return refs.get(m.key).line;const r=await zh.judge(m.pcm[0],m.syl.map(s=>({i:s[1],f:s[2]}))),S=[seg(r.H,m.pcm[0])];for(const p of m.pcm.slice(1))S.push(seg(await zh.encode(p),p));
     refs.set(m.key,{x:m.pcm[0],at:r.syl.map(s=>s.at*4-10),seg:S,line:E.thin(E.contour(m.pcm[0]))});if(refs.size>60)refs.delete(refs.keys().next().value);return refs.get(m.key).line;},
-  async say(m){const{best,all}=await judgeAll(m.pcm,m),j=best&&best.j;let c=null,frt="";if(fr){const L=await fr.logp(all);c=command(L);frt=fr.greedy(L).text.replace(/^je+J?(?=\s|$)/i,"je");}
+  async say(m){const{best,all}=await judgeAll(m.pcm,m),j=best&&best.j;let c=null,frt="";if(fr){const L=await fr.logp(E.clean(m.pcm));c=command(L);frt=fr.greedy(L).text.replace(/^je+J?(?=\s|$)/i,"je");}
     if(j){const v=best.v;j.v=v.v;j.bad=v.k;if(c&&c.ok&&v.v==="oui"&&c.gap>1.5)c.ok=false;if(v.k!==undefined&&v.v==="syll")j.syl[v.k].off=true;
       // refusé alors que chaque son a l'air bon : on montre la syllabe la moins nette
       if(v.v!=="oui"&&j.f.same){let k=v.k||0;if(v.k===undefined)j.f.loc.forEach((x,i)=>{if(x>j.f.loc[k])k=i;});j.hs[k].same=false;j.weak=true;j.bad=k;}}
     const isFr=(c&&c.ok)||(j&&j.v==="non"&&j.f.conf>-.4&&frt.length>1);return{j,c,heard:isFr?(c&&c.ok?c.phrase:frt):j?j.heard:frt,hs:isFr?null:j&&j.hs,weak:!isFr&&!!(j&&j.weak),lang:isFr?"fr":"zh"};},
-  async part(m){if(m.lang==="fr"){if(!fr)return"";return fr.greedy(await fr.logp(E.takes(m.pcm).all)).text;}return{line:E.thin(E.contour(E.takes(m.pcm).all))};},
-  async cmd(m){if(!fr)return{c:null};const c=command(await fr.logp(E.takes(m.pcm).all),m.extra);return{c,heard:c.ok?c.phrase:c.heard,lang:"fr"};},
-  async mean(m){if(!fr)return{ok:null};const L=await fr.logp(E.takes(m.pcm).all),g=fr.greedy(L),h=" "+flat(g.text)+" ";
+  async part(m){if(m.lang==="fr"){if(!fr)return"";return fr.greedy(await fr.logp(E.clean(m.pcm))).text;}return{line:E.thin(E.contour(E.takes(m.pcm).all))};},
+  // pendant la répétition dans la tête : « OK », un ordre, ou la phrase dite tout haut
+  async boucle(m){const T=E.takes(m.pcm),c=fr?command(await fr.logp(E.clean(m.pcm)),m.extra):null,j=await judgeAll(m.pcm,m),b=j.best,near=b&&(b.v.v!=="non"||b.j.f.d<.33),dur=T.all.length/16000-.36;
+    if(c&&c.ok&&!(near&&b.j.f.d<.3&&c.gap>.8))return{c,heard:c.phrase,lang:"fr"};
+    if(near)return{c:null,heard:b.j.heard,lang:"zh"};
+    return dur>.12&&dur<1.15?{c:{id:"ok",ok:true,phrase:"ok",gap:0},heard:"ok",lang:"fr"}:{c:null,heard:"",lang:"fr"};},
+  async cmd(m){if(!fr)return{c:null};const c=command(await fr.logp(E.clean(m.pcm)),m.extra);return{c,heard:c.ok?c.phrase:c.heard,lang:"fr"};},
+  // deux écoutes, avec et sans filtre : la première qui reconnaît la bonne réponse gagne
+  async mean(m){const a=await H.mean1(m);if(a.ok||a.c||!fr)return a;const b=await H.mean1(Object.assign({},m,{brut:true}));return b.ok||b.c?b:a;},
+  async mean1(m){if(!fr)return{ok:null};const L=await fr.logp(m.brut?m.pcm:E.clean(m.pcm)),g=fr.greedy(L),h=" "+flat(g.text)+" ";
     const hit=m.exact?null:m.accept.find(k=>h.includes(" "+flat(k)+" ")||(k.length>5&&h.includes(flat(k))));
     if(hit)return{ok:true,heard:g.text};
     // « un » tout seul ressort souvent en « en », « hein », « 1 »
     if(m.accept[0]==="un"&&/^ (un|en|hein|1|ein|one|an|in|ain|and) $/.test(h))return{ok:true,heard:"un"};
     const l=m.accept.map(k=>["=",k]).concat(m.others.map(k=>["#"+k,k])),r=fr.best(L,LIST.concat(l));
-    if(r.id==="=")return{ok:r.gap<(m.exact?5:3.5)&&r.margin>1,sure:true,heard:g.text};
+    if(r.id==="=")return{ok:r.gap<(m.exact?7:3.5)&&r.margin>1,sure:true,heard:g.text};
     if(r.id[0]!=="#"&&r.gap<7&&r.margin>1)return{c:Object.assign(r,{ok:true}),heard:r.phrase};
     return{ok:false,num:r.id[0]==="#"?r.phrase:null,heard:g.text,sure:r.gap<6};}
 };

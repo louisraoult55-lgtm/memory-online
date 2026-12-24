@@ -90,7 +90,22 @@ S.run=async function(env,kind,arg){
   async function pieces(i,auto){if(!i.c)return;await say("pieces");for(const[a,b,g,zc,fc]of i.c){const sub={id:i.id+":"+a,fr:g,s:i.s.slice(a,b),f:fc,a:[zc,zc,zc]};
       const q=await speak(sub,{wait:6000,prompt:async()=>{show(sub,{item:sub,tag:"Morceau"});await say(fc,zc);}});if(q.skip)return q;if(q.v==="oui"||q.v==="tons"){combo++;ui({mode:"bon",item:sub,res:q.r.j});await fx("ok",combo);}else if(q.v){combo=0;ui({mode:"presque",item:sub,res:q.r.j});await fx("presque");await say(zc);const z=await speak(sub,{wait:6000,prompt:async()=>{}});if(z.skip)return z;const y=z.v==="oui"||z.v==="tons";ui({mode:y?"bon":"presque",item:sub,res:z.r&&z.r.j});await fx(y?"ok":"presque",0);}}
     await say("together");}
-  async function inHead(i,times){for(let n=0;n<(times||1);n++){show(i,{item:i,tag:"Dans ta tête"});if(!n)await say("inhead");await model(i);ui({mode:"tete"});await nap((await Son.dur(i.a[0]))*1400+900);}}
+const OK=["ok","okay","ok c'est bon","c'est ok","ok suivant","c'est bon","c'est rentré","ça y est","je l'ai","je la connais","j'ai retenu"].map(x=>["ok",x]);
+  // En boucle : la voix redit la phrase, tu la répètes dans ta tête, et tu dis « OK » quand elle est rentrée
+  let told=0;async function inHead(i,times,short){times=times||8;const key=await ref(i);show(i,{item:i,tag:"Dans ta tête"});await say(told++<4&&!short?"loopin":"loopshort");
+    for(let n=0;n<times;n++){alive();ui({mode:"parle",tag:"Dans ta tête"});if(!hurry)await say(i.a[slow||n===1?1:0]);
+      let c=hurry;hurry=null;
+      if(!c){ui({mode:"tete"});const x=await Son.listen({wait:(await Son.dur(i.a[0]))*1500+1300,max:3000,hang:450});alive();c=hurry;hurry=null;
+        if(!c&&x&&x!=="stop"){const r=await ask({t:"boucle",pcm:x,extra:OK,syl:i.s,ref:key,level:0});if(r.c&&r.c.ok)c=r.c.id;}}
+      if(!c)continue;
+      if(c==="ok"||c==="suivant"||c==="reprends"||c==="facile"){silent=0;await Son.fx("recu");return true;}
+      if(c==="pause"){await paused();n--;continue;}
+      if(c==="stop")await quit();
+      if(c==="lent"||c==="dur"){slow=true;slowN=4;}
+      if(c==="vite")slow=false;
+      if(c==="sens")await say("means",i.f);
+      if(c==="lent"||c==="repete"||c==="sens"||c==="dur")n=Math.max(-1,n-2);}
+    return false;}
   // Rappel actif : du français vers le chinois, sans modèle
   async function recall(i,o){o=o||{};const c=S.card(st,i.id);
     if(o.via==="contraste"){const oth=rnd(D.themes.find(t=>t.items.includes(i)).items.filter(k=>k!==i&&Math.abs(k.s.length-i.s.length)<4))||rnd(D.themes[0].items.filter(k=>k!==i)),fst=Math.random()<.5,A=fst?i:oth,B=fst?oth:i;
@@ -104,7 +119,7 @@ S.run=async function(env,kind,arg){
     if(q.v==="oui"||q.v==="tons"){sum.ok++;day.ok++;tones(i,q.r);if(q.v==="oui"){await good(i,q.r,false);await say(i.a[0]);}else{ui({mode:"presque",item:i,res:q.r.j});await fx("presque");await toneHelp(i,q.r);await say(i.a[0]);}return{ok:true,q};}
     if(q.v==="syll"){combo=0;await sylHelp(i,q.r);const z=await repeat(i),y=z.v==="oui"||z.v==="tons";return{ok:y,q};}
     combo=0;ui({mode:"rate",item:i,res:q.r&&q.r.j});if(!q.give)await fx("rate");
-    await say("answeris");const z=await repeat(i);if(z.v==="oui"||z.v==="tons");else await say("noworry");
+    await say("answeris");const z=await repeat(i);if(z.skip)return z;if(!o.learn)await inHead(i,5,true);
     return{ok:false,hard:q.hard};}
   function grade(i,ok,easy){const c=S.card(st,i.id),T=today();
     if((c.g===T||c.new===T)&&!easy){if(!ok)c.due=T+1;return;}
@@ -116,13 +131,16 @@ S.run=async function(env,kind,arg){
   // Change de méthode sur une phrase qui résiste, en prenant celle qui te réussit le mieux
   async function change(i){const c=S.card(st,i.id);if(!c.sw)return false;c.sw=false;c.tried=c.tried.concat(c.m);let o=METH.filter(m=>!c.tried.includes(m)&&(m!=="morceaux"||i.c));if(!o.length){c.tried=[c.m];o=METH.filter(m=>m!==c.m&&(m!=="morceaux"||i.c));}
     const sc=m=>{const x=st.meth[m]||[0,0];return(x[0]+1.2)/(x[1]+2)+Math.random()*.08;};c.m=o.sort((a,b)=>sc(b)-sc(a))[0];save();await say("switch");return true;}
-  async function review(i){const c=S.card(st,i.id);if(await change(i)){if(c.m==="morceaux")await pieces(i);if(c.m==="boucle"){await say("loop");await inHead(i,3);}}
+  async function review(i){const c=S.card(st,i.id);if(await change(i)){if(c.m==="morceaux")await pieces(i);if(c.m==="boucle")await inHead(i,6);}
     const r=await recall(i,{via:c.m});if(r.skip)return r;if(!r.easy)grade(i,r.ok);if(r.hard)c.sw=true;return r;}
-  async function teach(i,n){const c=S.card(st,i.id);show(i,{item:i,tag:"Nouveau"});await fx("recu");await say("means",i.f);await model(i);await nap(350);await model(i,true);
+  // Nouvelle phrase : l'entendre, la dire, la répéter dans sa tête, puis la retrouver seul avant de passer à la suite
+  async function teach(i,n){const c=S.card(st,i.id);show(i,{item:i,tag:"Nouveau"});await fx("recu");await say("means",i.f);await model(i);await nap(500);await model(i,true);await nap(500);await model(i);
     const q=await repeat(i,n<2);if(q.skip)return q;if(q.easy){c.lv=3;c.due=today()+7;save();return q;}
-    if(i.c&&i.s.length>3){const p=await pieces(i);if(p&&p.skip)return p;const z=await repeat(i);if(z.skip)return z;}
-    await inHead(i,1);c.lv=Math.max(1,c.lv);c.due=today()+1;c.new=today();seen.push(i);sum.neu++;st.done++;day.s++;save();
-    return{};}
+    if(i.c&&i.s.length>3){const p=await pieces(i);if(p&&p.skip)return p;}
+    const z=await repeat(i);if(z.skip)return z;
+    let ok=false;for(let k=0;k<3&&!ok;k++){await inHead(i,k?5:8,k>0);await say("check");const r=await recall(i,{learn:true});if(r.skip)break;ok=!!r.ok||!!r.easy;if(!ok&&k<2)await say("noyet");}
+    c.lv=Math.max(1,c.lv);c.due=today()+1;c.new=today();seen.push(i);sum.neu++;st.done++;day.s++;save();
+    return{ok};}
   // Comprendre la réponse qu'on te fait
   const pool=mix(D.themes.flatMap(t=>t.items).filter(i=>i.r)),SMALL=["oui","non"];
   async function reply(i,o){if(!i.r)return;const R=i.r,c=S.card(st,i.id),oth=[];for(const k of mix(pool)){if(oth.length>8)break;const w=k.r.k[0];if(k!==i&&!R.k.some(a=>a===w||w.includes(a)||a.includes(w)))oth.push(w);}
@@ -130,10 +148,10 @@ S.run=async function(env,kind,arg){
       judge:x=>ask({t:"mean",pcm:x,accept:R.k,others:oth.concat(R.k.some(a=>SMALL.includes(a))?SMALL.filter(a=>!R.k.includes(a)):[])}),read:r=>r.ok?"oui":r.sure||!r.heard?"non":"non"});
     if(q.skip)return q;const ok=q.v==="oui";c.c[1]++;sum.cp[1]++;day.cp[1]++;if(ok){c.c[0]++;sum.cp[0]++;day.cp[0]++;combo++;}else combo=0;if(c.c[1]>8){c.c[0]/=2;c.c[1]/=2;}
     ui({mode:ok?"bon":"rate",tag:"On te répond",fr:R.fr,line:R.s});await fx(ok?"ok":"presque",combo);await say(R.f);if(!ok)await say(R.as);save();return{ok};}
-  async function numbers(n){await fx("partie");await say("nums");for(let k=0;k<n;k++){const L=st.num.lv,top=[10,20,32,42,D.nums.length][Math.min(4,L-1)],N=D.nums[Math.max(0,(Math.random()*Math.random()<.1?0:(Math.random()*top|0)))];
+  const lastN=[];async function numbers(n){await fx("partie");await say("nums");for(let k=0;k<n;k++){const L=st.num.lv,top=[10,20,32,42,D.nums.length][Math.min(4,L-1)],N=rnd(D.nums.slice(0,top).filter(x=>!lastN.includes(x)));lastN.push(N);if(lastN.length>5)lastN.shift();
       const oth=mix(D.nums.slice(0,Math.max(10,top)).filter(x=>x!==N)).slice(0,9).map(x=>x.fr),acc=[N.fr,N.fr+" yuans","c'est "+N.fr];
-      const q=await turn({wait:7000,prompt:async()=>{ui({mode:"parle",fr:"Combien ?",tag:"Chiffres",item:null,line:null});await Son.play(L>2&&!slow?N.p:N.a,slow?.85:1);},judge:x=>ask({t:"mean",pcm:x,accept:acc,others:oth,exact:true}),read:r=>r.ok?"oui":"non"});
-      if(q.skip)return;const ok=q.v==="oui";st.num.n++;if(ok){st.num.ok++;combo++;st.num.run=(st.num.run||0)+1;}else{combo=0;st.num.run=Math.min(0,(st.num.run||0)-1);}
+      const q=await turn({wait:7000,prompt:async()=>{ui({mode:"parle",fr:"Combien ?",tag:"Chiffres",item:null,line:null});await Son.play(L>2&&!slow?N.p:N.a,slow?.85:1);},judge:x=>ask({t:"mean",pcm:x,accept:acc,others:oth,exact:true}),read:r=>r.ok?"oui":r.num&&r.sure?"non":"flou"});
+      if(q.skip)return;if(q.mute){ui({fr:String(N.n),line:N.s});await say(N.f);continue;}const ok=q.v==="oui";st.num.n++;if(ok){st.num.ok++;combo++;st.num.run=(st.num.run||0)+1;}else{combo=0;st.num.run=Math.min(0,(st.num.run||0)-1);}
       ui({mode:ok?"bon":"rate",fr:String(N.n),tag:"Chiffres",line:N.s});await fx(ok?"ok":"presque",combo);if(!ok){await say(N.f,N.a);}await sleep(250);
       if(st.num.run>=6&&st.num.lv<5){st.num.lv++;st.num.run=0;await fx("debloque");}else if(st.num.run<=-3&&st.num.lv>1){st.num.lv--;st.num.run=0;}save();}}
   async function scene(t){await fx("partie");await say("scene",t.if);let ok=0,n=0;const miss=[];
@@ -170,12 +188,12 @@ S.run=async function(env,kind,arg){
       if(quota&&fresh().length){await fx("partie");await say("new");}
       const tail=kind==="court"?20000:Math.min(budget*.12,6*60000);let played=new Set();
       while(left()>tail){k++;await count();
-        q.sort((a,b)=>a.at-b.at);const f=fresh()[0];
-        if(q.length&&(q[0].at<=k||(!f||nn>=quota))){const e=q.shift();if(e.k==="r"){await reply(e.i);continue;}
+        q.sort((a,b)=>a.at-b.at);const f=fresh()[0],frail=q.filter(e=>e.k!=="r"&&e.n<2).length;
+        if(q.length&&(q[0].at<=k||!f||nn>=quota||frail>=3)){const e=q.shift();if(e.k==="r"){await reply(e.i);continue;}
           const r=await recall(e.i,{});if(r.skip)continue;tot++;if(r.ok)good++;const c=S.card(st,e.i.id);
-          if(r.ok){e.n++;if(e.n===1&&e.i.r)q.push({i:e.i,k:"r",at:k+2});if(e.n<3)q.push({i:e.i,at:k+[0,5,11][e.n],n:e.n});}else{q.push({i:e.i,at:k+2,n:Math.max(0,e.n-1),bad:(e.bad||0)+1});if((e.bad||0)===1&&e.i.c)await pieces(e.i);}
+          if(r.ok){e.n++;if(e.n===1&&e.i.r)q.push({i:e.i,k:"r",at:k+2});if(e.n<4)q.push({i:e.i,at:k+[0,3,6,12][e.n],n:e.n});}else{q.push({i:e.i,at:k+2,n:Math.max(0,e.n-1),bad:(e.bad||0)+1});if((e.bad||0)===1&&e.i.c)await pieces(e.i);}
           continue;}
-        if(f&&nn<quota&&q.filter(e=>e.k!=="r").length<7){const r=await teach(f,nn);if(r.skip||r.easy){skipped.add(f.id);continue;}nn++;q.push({i:f,at:k+2,n:0});continue;}
+        if(f&&nn<quota&&frail<3){const r=await teach(f,nn);if(r.skip||r.easy){skipped.add(f.id);continue;}nn++;q.push({i:f,at:k+(r.ok?2:1),n:r.ok?1:0});continue;}
         if(!numd&&spent()>budget*.45){numd=true;await numbers(10);continue;}
         const sc=ready().filter(t=>!played.has(t.id)&&(kind!=="theme"||t===arg)).sort((a,b)=>(st.scenes[a.id]||0)-(st.scenes[b.id]||0))[0];
         if(sc&&spent()>budget*.3){played.add(sc.id);await scene(sc);continue;}

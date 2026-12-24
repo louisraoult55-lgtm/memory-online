@@ -87,7 +87,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 });
 /* ---------- Envoi de la séance ---------- */
 // garde chaque essai : le son, la phrase attendue, le verdict
-async function askLog(m){const keep=(m.t==="say"||m.t==="cmd"||m.t==="mean")&&m.pcm?m.pcm.slice(0):null;if(!keep)return ask(m);
+async function askLog(m){const keep=(m.t==="say"||m.t==="cmd"||m.t==="mean"||m.t==="boucle")&&m.pcm?m.pcm.slice(0):null;if(!keep)return ask(m);
   const t=Date.now(),o={type:m.t,attendu:last.fr||"",etape:last.tag||"",phrase:m.ref||null,phon:m.syl?m.syl.map(s=>s[4]).join(" "):null,officiel:m.syl?m.syl.map(s=>s[0]).join(" "):null,accepte:m.accept||null,niveau:m.level,force:+(Son.loud||0).toFixed(4),bruit:+(Son.noise||0).toFixed(4)};let r;
   try{r=await ask(m);}catch(e){Journal.add(Object.assign(o,{erreur:String(e.message||e)}),keep);throw e;}
   Object.assign(o,{ms:Date.now()-t,entendu:r.heard||"",langue:r.lang||null,ordre:r.c&&r.c.ok?r.c.id:null,ordreEcart:r.c?+r.c.gap.toFixed(2):null,compris:r.ok});
@@ -101,7 +101,7 @@ async function send(){try{const f=ready||await Journal.file({version:F.audio[0].
 /* ---------- Mode voiture ---------- */
 const LB={parle:"Écoute",ecoute:"À toi",pense:"…",bon:"Réussi",presque:"Presque",rate:"À revoir",tete:"Dans ta tête",pause:"Pause"};
 let last={},t0=0,bud=0;
-function carUI(o){Object.assign(last,o);const l=last,c=$("car"),f=$("cf");c.dataset.m=l.mode;$("cs").textContent=l.mode==="parle"&&l.tag?l.tag:LB[l.mode]||"";$("bp").textContent=l.mode==="pause"?"Reprendre":"Pause";
+function carUI(o){Object.assign(last,o);const l=last,c=$("car"),f=$("cf");c.dataset.m=l.mode;$("cs").textContent=l.mode==="parle"&&l.tag?l.tag:LB[l.mode]||"";$("bp").textContent=l.mode==="pause"?"Reprendre":"Pause";$("bs").textContent=l.tag==="Dans ta tête"&&l.mode!=="pause"?"OK":"Passer";
   if(l.mode==="bilan"){const s=l.sum;$("cm").hidden=$("clv").hidden=$("cb").hidden=$("ch").hidden=true;$("csum").hidden=false;$("cs").textContent="";$("cq").textContent="Fermer";env.over=true;const p=a=>a[1]?pct(a[0]/a[1])+" %":"–";
     $("csum").innerHTML=`<h1>Bien joué</h1><div>Nouvelles phrases<b>${s.neu}</b></div><div>Retrouvées<b>${s.n?s.ok+" / "+s.n:"–"}</b></div><div>Tons<b>${p(s.tn)}</b></div><div>Réponses comprises<b>${p(s.cp)}</b></div><div>Prêt pour la Chine<b>${pct(s.ready)} %</b></div><button class="exp" data-exp>Envoyer à Claude</button>`;return;}
   if("fr"in o||"item"in o||"line"in o){f.textContent=l.fr||"";const n=(l.fr||"").length;f.className="fr"+(n>38?" l":n>20?" m":"");}
