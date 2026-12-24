@@ -37,7 +37,7 @@ S.run=async function(env,kind,arg){
   async function quit(){await say("stopq");throw new Stop();}
   // Montre au fur et à mesure ce que l'appli comprend
   let ear=0;const hear=lang=>{const n=++ear;ui({heard:"",ears:null,hs:"live",live:null});return async z=>{const h=await ask({t:"part",pcm:z,lang});if(n!==ear||!h)return;if(h.line)ui({live:h.line});else ui({heard:h,hs:"live"});};};
-  const heard=r=>{ear++;ui({heard:r.heard||"",ears:r.hs||null,hs:r.weak?"net":r.heard?(!r.hs&&r.lang==="zh"?"autre":Son.loud<.006?"faible":"fin"):"flou"});},mute=()=>{ear++;ui({heard:"",hs:Son.noise>.02?"bruit":"rien"});};
+  const heard=r=>{ear++;ui({heard:r.heard||"",ears:r.hs||null,hs:r.weak?"net":r.heard?(!r.hs&&r.lang==="zh"?"autre":Son.loud<Son.noise*3.5?"bruit2":Son.loud<.0012?"faible":"fin"):"flou"});},mute=()=>{ear++;ui({heard:"",hs:Son.noise>.006?"bruit":"rien"});};
   // Pose une question et attend : gère toutes les commandes. prompt(rejoue) ; judge(pcm)->résultat du moteur
   async function turn(o){if(slow&&--slowN<0)slow=false;let miss=0,unclear=0,first=true;
     for(;;){alive();

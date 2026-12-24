@@ -32,6 +32,10 @@ async function loadFr(m){let b=await big("fr",m.fr);const s=await ort.InferenceS
   await fr.logp(new Float32Array(16000));}
 function command(L,extra){const r=fr.best(L,extra?LIST.concat(extra):LIST);r.ok=r.gap<7&&r.margin>2.5;return r;}
 const seg=(H,x)=>Object.assign({H},E.span(x,H.T));
+// plusieurs essais dans le même enregistrement : on garde le meilleur
+async function judgeAll(pcm,m){const T=E.takes(pcm);let best=null;const R={oui:3,syll:2,non:1},one=refs.get(m.ref).seg.length===1;
+  for(const x of T.list){const j=await judge(x,m);if(!j)continue;const g=fr?fr.greedy(await fr.logp(x)):null;if(g)j.f.conf=g.conf;const v=E.verdict(j.f,m.level,one),c={j,v,x,n:R[v.v]-j.f.d};if(!best||c.n>best.n)best=c;if(v.v==="oui")break;}
+  return{best,all:T.all};}
 async function judge(x,q){const r=await zh.judge(x,q.syl.map(s=>({i:s[1],f:s[2]})));if(!r)return null;
   const ref=refs.get(q.ref),me=seg(r.H,x),ds=ref.seg.map(g=>zh.dist(me,g)),dur=ref.seg.map(g=>me.ms/g.ms).sort((a,b)=>Math.abs(Math.log(a))-Math.abs(Math.log(b)))[0];
   const cmp=E.compare(ref.x,x,ref.at);
@@ -45,16 +49,18 @@ const H={
   async fr(m){await loadFr(m.files);return true;},
   async ref(m){if(refs.has(m.key))return refs.get(m.key).line;const r=await zh.judge(m.pcm[0],m.syl.map(s=>({i:s[1],f:s[2]}))),S=[seg(r.H,m.pcm[0])];for(const p of m.pcm.slice(1))S.push(seg(await zh.encode(p),p));
     refs.set(m.key,{x:m.pcm[0],at:r.syl.map(s=>s.at*4-10),seg:S,line:E.thin(E.contour(m.pcm[0]))});if(refs.size>60)refs.delete(refs.keys().next().value);return refs.get(m.key).line;},
-  async say(m){const j=await judge(m.pcm,m);let c=null,frt="";if(fr){const L=await fr.logp(m.pcm);c=command(L);const g=fr.greedy(L);frt=g.text.replace(/^jeJ/,"je");if(j)j.f.conf=g.conf;}
-    if(j){const v=E.verdict(j.f,m.level,refs.get(m.ref).seg.length===1);j.v=v.v;j.bad=v.k;if(c&&c.ok&&v.v==="oui"&&c.gap>1.5)c.ok=false;if(v.k!==undefined&&v.v==="syll")j.syl[v.k].off=true;
+  async say(m){const{best,all}=await judgeAll(m.pcm,m),j=best&&best.j;let c=null,frt="";if(fr){const L=await fr.logp(all);c=command(L);frt=fr.greedy(L).text.replace(/^je+J?(?=\s|$)/i,"je");}
+    if(j){const v=best.v;j.v=v.v;j.bad=v.k;if(c&&c.ok&&v.v==="oui"&&c.gap>1.5)c.ok=false;if(v.k!==undefined&&v.v==="syll")j.syl[v.k].off=true;
       // refusé alors que chaque son a l'air bon : on montre la syllabe la moins nette
       if(v.v!=="oui"&&j.f.same){let k=v.k||0;if(v.k===undefined)j.f.loc.forEach((x,i)=>{if(x>j.f.loc[k])k=i;});j.hs[k].same=false;j.weak=true;j.bad=k;}}
     const isFr=(c&&c.ok)||(j&&j.v==="non"&&j.f.conf>-.4&&frt.length>1);return{j,c,heard:isFr?(c&&c.ok?c.phrase:frt):j?j.heard:frt,hs:isFr?null:j&&j.hs,weak:!isFr&&!!(j&&j.weak),lang:isFr?"fr":"zh"};},
-  async part(m){if(m.lang==="fr"){if(!fr)return"";return fr.greedy(await fr.logp(m.pcm)).text;}return{line:E.thin(E.contour(m.pcm))};},
-  async cmd(m){if(!fr)return{c:null};const c=command(await fr.logp(m.pcm),m.extra);return{c,heard:c.ok?c.phrase:c.heard,lang:"fr"};},
-  async mean(m){if(!fr)return{ok:null};const L=await fr.logp(m.pcm),g=fr.greedy(L),h=" "+flat(g.text)+" ";
+  async part(m){if(m.lang==="fr"){if(!fr)return"";return fr.greedy(await fr.logp(E.takes(m.pcm).all)).text;}return{line:E.thin(E.contour(E.takes(m.pcm).all))};},
+  async cmd(m){if(!fr)return{c:null};const c=command(await fr.logp(E.takes(m.pcm).all),m.extra);return{c,heard:c.ok?c.phrase:c.heard,lang:"fr"};},
+  async mean(m){if(!fr)return{ok:null};const L=await fr.logp(E.takes(m.pcm).all),g=fr.greedy(L),h=" "+flat(g.text)+" ";
     const hit=m.exact?null:m.accept.find(k=>h.includes(" "+flat(k)+" ")||(k.length>5&&h.includes(flat(k))));
     if(hit)return{ok:true,heard:g.text};
+    // « un » tout seul ressort souvent en « en », « hein », « 1 »
+    if(m.accept[0]==="un"&&/^ (un|en|hein|1|ein|one|an|in|ain|and) $/.test(h))return{ok:true,heard:"un"};
     const l=m.accept.map(k=>["=",k]).concat(m.others.map(k=>["#"+k,k])),r=fr.best(L,LIST.concat(l));
     if(r.id==="=")return{ok:r.gap<(m.exact?5:3.5)&&r.margin>1,sure:true,heard:g.text};
     if(r.id[0]!=="#"&&r.gap<7&&r.margin>1)return{c:Object.assign(r,{ok:true}),heard:r.phrase};

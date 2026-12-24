@@ -49,7 +49,7 @@ A.dur=async i=>(await A.clip(i)).duration;
 /* ---------- Micro ---------- */
 function down(x,sr){ if(sr===16000)return new Float32Array(x);const r=sr/16000,n=Math.floor(x.length/r),o=new Float32Array(n),W=Math.ceil(12*r),fc=7200/sr*2;
   for(let i=0;i<n;i++){const c=i*r,a=Math.max(0,Math.ceil(c-W)),b=Math.min(x.length-1,Math.floor(c+W));let s=0,q=0;for(let k=a;k<=b;k++){const d=k-c,p=Math.PI*d*fc,w=(d===0?1:Math.sin(p)/p)*(.5+.5*Math.cos(Math.PI*d/W));s+=x[k]*w;q+=w;}o[i]=q?s/q:0;}return o;}
-let sink=null,hist=[],floor=[];
+let sink=null,vad=null;
 A.micOn=async function(){if(stream&&stream.getAudioTracks().some(t=>t.readyState==="live"&&!t.muted))return;
   A.micOff();try{if(navigator.audioSession)navigator.audioSession.type="play-and-record";}catch(e){}
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
@@ -65,20 +65,14 @@ A.micOff=function(){sink=null;if(A._n){A._n.forEach(n=>{try{n.disconnect();}catc
 A.level=f=>{onLevel=f||(()=>{});};
 let cancelL=null;A.cancelListen=()=>{if(cancelL)cancelL("stop");};
 // Attend une prise de parole. -> Float32Array 16 kHz, null si silence, "stop" si annulé
-A.listen=function(o){o=o||{};const max=o.max||8000,wait=o.wait||8000,hang=o.hang||700,sr=ctx.sampleRate;
-  return new Promise(res=>{let buf=[],pre=[],on=false,hot=0,quiet=0,voiced=0,t=0,since=0,busyP=false,skip=.12*sr,lp=0;
-    const end=v=>{clearTimeout(wd);sink=null;cancelL=null;onLevel(0);res(v);};cancelL=end;const wd=setTimeout(()=>end(null),wait+max+3000);
-    sink=x=>{const ms=x.length/sr*1000;if(skip>0){skip-=x.length;return;}t+=ms;
-      let e=0,l=lp;const k=Math.exp(-2*Math.PI*220/sr);for(let i=0;i<x.length;i++){l=k*l+(1-k)*x[i];const h=x[i]-l;e+=h*h;}lp=l;e=Math.sqrt(e/x.length);
-      if(!on){floor.push(e);if(floor.length>90)floor.shift();}
-      const s=floor.slice().sort((a,b)=>a-b),nf=s.length?s[Math.floor(s.length*.3)]:.002,th=Math.max(nf*(on?1.9:2.8),on?.0022:.0035);A.noise=nf;
-      onLevel(Math.min(1,e/(th*4)));
-      if(!on){pre.push(x);while(pre.length*ms>420)pre.shift();if(e>th){hot++;if(hot*ms>=80){on=true;A.loud=e;buf=pre.slice();voiced=hot*ms;quiet=0;}}else hot=0;if(!on&&t>wait)end(null);}
-      else{buf.push(x);A.loud=Math.max(A.loud,e);if(e>th&&e>A.loud*.07){voiced+=ms;quiet=0;}else quiet+=ms;
-        since+=ms;if(o.part&&!busyP&&since>=450&&voiced>=200&&quiet<200){since=0;busyP=true;const n=buf.reduce((a,b)=>a+b.length,0),y=new Float32Array(n);let p=0;for(const b of buf){y.set(b,p);p+=b.length;}const z=down(y,sr);let m=0;for(const v of z)m=Math.max(m,Math.abs(v));const g=m>0?Math.min(.6/m,40):1;for(let i=0;i<z.length;i++)z[i]*=g;Promise.resolve(o.part(z)).catch(()=>{}).then(()=>{busyP=false;});}
-        if(quiet>=hang||buf.length*ms>max){if(voiced<130){on=false;hot=0;buf=[];pre=[];return;}
-          const n=buf.reduce((a,b)=>a+b.length,0),y=new Float32Array(n);let p=0;for(const b of buf){y.set(b,p);p+=b.length;}
-          const z=down(y,sr);let m=0;for(const v of z)m=Math.max(m,Math.abs(v));const g=m>0?Math.min(.6/m,40):1;for(let i=0;i<z.length;i++)z[i]*=g;end(z);}}
-    };});};
+A.listen=function(o){o=o||{};const sr=ctx.sampleRate;if(!vad||vad.sr!==sr)vad=new Vad(sr);vad.reset({max:o.max||8000,wait:o.wait||8000,hang:o.hang||700});
+  return new Promise(res=>{let buf=[],pre=[],skip=.12*sr,since=0,busyP=false;
+    const end=v=>{clearTimeout(wd);sink=null;cancelL=null;onLevel(0);res(v);};cancelL=end;const wd=setTimeout(()=>end(null),(o.wait||8000)+(o.max||8000)+3000);
+    const join=()=>{const n=buf.reduce((a,b)=>a+b.length,0),y=new Float32Array(n);let p=0;for(const b of buf){y.set(b,p);p+=b.length;}const z=down(y,sr);let m=0;for(const v of z)m=Math.max(m,Math.abs(v));const g=m>0?Math.min(.6/m,40):1;for(let i=0;i<z.length;i++)z[i]*=g;return z;};
+    sink=x=>{const ms=x.length/sr*1000;if(skip>0){skip-=x.length;return;}const r=vad.push(x);A.noise=vad.noise;A.loud=vad.loud;onLevel(vad.level);
+      if(r==="avant"||r==="rien"||r==="debut"){pre.push(x);while(pre.length*ms>420)pre.shift();if(r==="debut"){buf=pre.slice();since=0;}if(r==="rien")end(null);return;}
+      if(r==="faux"){buf=[];pre=[];return;}
+      buf.push(x);if(r==="fin")return end(join());
+      since+=ms;if(o.part&&!busyP&&since>=450&&vad.voiced>=200&&vad.quiet<200){since=0;busyP=true;Promise.resolve(o.part(join())).catch(()=>{}).then(()=>{busyP=false;});}};});};
 G.Son=A;G.sleep=sleep;
 })(self);

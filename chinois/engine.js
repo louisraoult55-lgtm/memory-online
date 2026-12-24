@@ -149,7 +149,7 @@ class Chinese{
 function pitch(x){const hop=160,win=640,out=[];const y=new Float32Array(x.length);let a=0,p=0;for(let i=0;i<x.length;i++){a=x[i]-p+.97*a;p=x[i];y[i]=a;}
   let mx=0;const en=[];for(let s=0;s+win*2<x.length;s+=hop){let e=0;for(let i=0;i<win;i++)e+=y[s+i]*y[s+i];en.push(e);if(e>mx)mx=e;}
   en.forEach((e,n)=>{if(e<mx*.01){out.push(0);return;}const s=n*hop;let best=0,bl=0;const c=[];
-    for(let l=36;l<=230;l++){let d=0,q=0;for(let i=0;i<win;i+=2){const v=y[s+i],w=y[s+i+l]||0;d+=v*w;q+=w*w;}c[l]=d/Math.sqrt((e/2)*q+1e-12);if(c[l]>best){best=c[l];bl=l;}}
+    for(let l=36;l<=205;l++){let d=0,q=0;for(let i=0;i<win;i+=2){const v=y[s+i],w=y[s+i+l]||0;d+=v*w;q+=w*w;}c[l]=d/Math.sqrt((e/2)*q+1e-12);if(c[l]>best){best=c[l];bl=l;}}
     if(best<.55){out.push(0);return;}for(let l=36;l<bl;l++)if(c[l]>best*.93&&c[l]>=(c[l-1]||0)&&c[l]>=(c[l+1]||0)){bl=l;break;}
     out.push(16000/bl);});
   return out;}
@@ -159,10 +159,8 @@ E.Chinese=Chinese;E.pitch=pitch;E.split=split;E.withTone=withTone;
 "use strict";
 const E=G.Engine;
 /* ---------- Comparaison de mélodie avec la voix modèle ---------- */
-// énergie des aigus : la voix en a, un ronron (ventilation, moteur) presque pas
-function bright(x){const e=[];for(let i=0;i+160<=x.length;i+=160){let v=0;for(let k=1;k<160;k++){const d=x[i+k]-.95*x[i+k-1];v+=d*d;}e.push(v);}return e;}
-function contour(x){const p=E.pitch(x).map(v=>v?12*Math.log2(v/100):NaN),n=p.length;
-  const e=bright(x),so=e.slice().sort((a,b)=>a-b),mx=so[Math.floor(so.length*.97)]||0,th=Math.min(mx*.2,Math.max(mx*.012,(so[Math.floor(so.length*.12)]||0)*5));
+function contour(x){const p=E.pitch(E.hp(x,110,.707)).map(v=>v?12*Math.log2(v/100):NaN),n=p.length;
+  const e=E.voice(x).map(v=>v*v),so=e.slice().sort((a,b)=>a-b),mx=so[Math.floor(so.length*.97)]||0,th=Math.min(mx*.2,Math.max(mx*.012,(so[Math.floor(so.length*.12)]||0)*5));
   for(let i=0;i<n;i++)if(Math.max(e[i+1]||0,e[i+2]||0)<th)p[i]=NaN;
   // un petit bout isolé, coupé du reste, n'est pas de la voix
   for(let i=0;i<n;){if(p[i]!==p[i]){i++;continue;}let j=i;while(j<n&&p[j]===p[j])j++;if(j-i<5)for(let k=i;k<j;k++)p[k]=NaN;i=j;}
@@ -231,4 +229,25 @@ E.Chinese.prototype.hearAs=async function(H,syl,best,margin){margin=margin||2;co
   for(const a of alts){const d=this.viterbi(H,R,a.q,false,g)-b,o=out[a.k];if(a.w){if(d>margin&&d>o.gf){o.gf=d;o.f=a.n;}}else if(d>margin&&d>o.gi){o.gi=d;o.i=a.n;}}
   return out.map((o,k)=>{// on ne change qu'un des deux sons à la fois : le plus sûr
     const s=syl[k];let i=o.i,f=o.f;if(o.gi&&o.gf){if(o.gi>o.gf*1.6)f=plain(s.f);else if(o.gf>o.gi*1.6)i=s.i;}return{t:E.phon(i,f),same:i===s.i&&f===plain(s.f)};});};
+})(typeof self!=="undefined"?self:globalThis);
+
+;(function(G){
+"use strict";
+const E=G.Engine;
+function hp(x,f,q){const w=2*Math.PI*f/16000,c=Math.cos(w),a=Math.sin(w)/(2*q),n=1+a,b0=(1+c)/2/n,b1=-(1+c)/n,a1=-2*c/n,a2=(1-a)/n,y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=b0*x[i]+b1*x1+b0*x2-a1*y1-a2*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v;}return y;}
+const lev=(x,g)=>{let m=0;for(const v of x)m=Math.max(m,Math.abs(v));if(m>0)for(let i=0;i<x.length;i++)x[i]*=g/m;return x;};
+E.hp=hp;
+// énergie de la voix par tranche de 10 ms, sans le grondement
+E.voice=function(x){const y=hp(hp(x,400,.541),400,1.307),e=[];for(let i=0;i+160<=y.length;i+=160){let v=0;for(let k=0;k<160;k++)v+=y[i+k]*y[i+k];e.push(Math.sqrt(v/160));}return e;};
+// morceaux parlés : [[début, fin], ...] en tranches de 10 ms
+E.pieces=function(x,gap,hard){gap=gap||45;const e=E.voice(x),n=e.length,sm=e.map((_,i)=>{let s=0,c=0;for(let k=-2;k<=2;k++)if(e[i+k]!==undefined){s+=e[i+k];c++;}return s/c;}),so=sm.slice().sort((a,b)=>a-b),m=so[Math.floor(n*.99)]||0,fl=so[Math.floor(n*.15)]||0,th=hard?m*.3:Math.min(m*.3,Math.max(m*.07,fl*2.2)),o=[];let a=-1,z=0;
+  for(let i=0;i<n;i++){if(sm[i]>th){if(a<0)a=i;z=i;}else if(a>=0&&i-z>=gap){if(z-a>=8)o.push([a,z+1]);a=-1;}}if(a>=0&&z-a>=8)o.push([a,z+1]);return o;};
+E.clean=function(x){return lev(hp(hp(x,CUT,.541),CUT,1.307),.6);};
+const CUT=90;
+// prépare un enregistrement : grondement retiré, silences coupés. Plusieurs essais d'affilée -> plusieurs morceaux
+E.takes=function(x){const y=E.clean(x),p=E.pieces(y);if(!p.length)return{all:y,list:[y]};const f=(a,b)=>lev(E.cut(y,a,b),.6),all=f(p[0][0],p[p.length-1][1]);const list=[all];if(p.length>1)list.push(...p.slice(-3).map(q=>f(q[0],q[1])));
+  // bruit qui dure autour de la phrase : on resserre sur ce qui dépasse nettement
+  if(p.some(q=>q[1]-q[0]>200))list.push(...E.pieces(y,30,true).sort((a,b)=>b[1]-b[0]-a[1]+a[0]).slice(0,2).map(q=>f(q[0],q[1])));
+  return{all,list};};
+E.cut=function(x,a,b){return x.slice(Math.max(0,(a-18)*160),Math.min(x.length,(b+18)*160));};
 })(typeof self!=="undefined"?self:globalThis);
