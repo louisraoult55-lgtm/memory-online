@@ -91,9 +91,9 @@ function carUI(o){Object.assign(last,o);const l=last,c=$("car"),f=$("cf");c.data
     $("csum").innerHTML=`<h1>Bien joué</h1><div>Nouvelles phrases<b>${s.neu}</b></div><div>Retrouvées<b>${s.n?s.ok+" / "+s.n:"–"}</b></div><div>Tons<b>${p(s.tn)}</b></div><div>Réponses comprises<b>${p(s.cp)}</b></div><div>Prêt pour la Chine<b>${pct(s.ready)} %</b></div>`;return;}
   if("fr"in o||"item"in o||"line"in o){f.textContent=l.fr||"";const n=(l.fr||"").length;f.className="fr"+(n>38?" l":n>20?" m":"");}
   if("item"in o||"res"in o||"line"in o){const i=l.item,y=$("cy");$("cl").textContent=!i&&l.line?l.line.join(" "):"";
-    if(!i)y.innerHTML="";else{const R=l.res&&l.res.syl;y.className="sy"+(i.s.length>5?" n":"");y.innerHTML=i.s.map((s,k)=>{const r=R&&R[k],t=tone(i,k);const g=glyph(t,62,44,r?(r.off?"#FF9F2E":"#1FD18B"):"#C9D3EA",5);
-        const bad=R&&(l.res.hs?!l.res.hs[k].same:false)||(l.res&&l.res.bad===k&&l.res.v==="syll");return`<div class="${r?(bad?"x":"v"):""}">${g}${s[4]}</div>`;}).join("");}}
-  if("heard"in o){const h=$("ch"),t=esc(o.heard),e=o.ears;h.dataset.s=o.hs;h.innerHTML={rien:"Rien entendu",bruit:"Trop de bruit",flou:"Pas compris",autre:"Entendu autre chose : "+t,faible:"Micro faible : "+t}[o.hs]||(e?"Entendu : "+e.map(x=>x.same?esc(x.t):`<b>${esc(x.t)}</b>`).join(" "):t?"Entendu : "+t:"");}
+    if(!i)y.innerHTML="";else{const R=l.res&&l.res.syl;y.className="sy"+(i.s.length>5?" n":"");y.innerHTML=i.s.map((s,k)=>{const r=R&&R[k],t=tone(i,k);const non=R&&l.res.v==="non",g=glyph(t,62,44,!r?"#C9D3EA":r.off?"#FF9F2E":non?"#8A93A8":"#1FD18B",5);
+        const bad=R&&(l.res.hs?!l.res.hs[k].same:false)||(R&&l.res.bad===k&&l.res.v!=="oui")||(non&&(!l.res.hs||l.res.f.conf>-.4));return`<div class="${r?(bad?"x":"v"):""}">${g}${s[4]}</div>`;}).join("");}}
+  if("heard"in o){const h=$("ch"),t=esc(o.heard),e=o.ears;h.dataset.s=o.hs;h.innerHTML={rien:"Rien entendu",bruit:"Trop de bruit",flou:"Pas compris",autre:"Entendu autre chose : "+t,faible:"Micro faible : "+t,net:"Pas assez net : "+(e||[]).map(x=>x.same?esc(x.t):`<b>${esc(x.t)}</b>`).join(" ")}[o.hs]||(e?"Entendu : "+e.map(x=>x.same?esc(x.t):`<b>${esc(x.t)}</b>`).join(" "):t?"Entendu : "+t:"");}
   if("live"in o||"melo"in o||"line0"in o||"item"in o)melody(l);
   $("cv").style.width="0";}
 // La mélodie de la phrase, de grave à aigu : le modèle en gris, ta voix par-dessus

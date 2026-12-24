@@ -37,7 +37,7 @@ S.run=async function(env,kind,arg){
   async function quit(){await say("stopq");throw new Stop();}
   // Montre au fur et à mesure ce que l'appli comprend
   let ear=0;const hear=lang=>{const n=++ear;ui({heard:"",ears:null,hs:"live",live:null});return async z=>{const h=await ask({t:"part",pcm:z,lang});if(n!==ear||!h)return;if(h.line)ui({live:h.line});else ui({heard:h,hs:"live"});};};
-  const heard=r=>{ear++;ui({heard:r.heard||"",ears:r.hs||null,hs:r.heard?(!r.hs&&r.lang==="zh"?"autre":Son.loud<.006?"faible":"fin"):"flou"});},mute=()=>{ear++;ui({heard:"",hs:Son.noise>.02?"bruit":"rien"});};
+  const heard=r=>{ear++;ui({heard:r.heard||"",ears:r.hs||null,hs:r.weak?"net":r.heard?(!r.hs&&r.lang==="zh"?"autre":Son.loud<.006?"faible":"fin"):"flou"});},mute=()=>{ear++;ui({heard:"",hs:Son.noise>.02?"bruit":"rien"});};
   // Pose une question et attend : gère toutes les commandes. prompt(rejoue) ; judge(pcm)->résultat du moteur
   async function turn(o){if(slow&&--slowN<0)slow=false;let miss=0,unclear=0,first=true;
     for(;;){alive();
@@ -85,7 +85,7 @@ S.run=async function(env,kind,arg){
       if(q.v==="oui"){await good(i,q.r,first&&!n);return q;}
       if(q.v==="syll"){combo=0;await sylHelp(i,q.r);continue;}
       if(q.v==="tons"){await fx("presque");if(n<2){await toneHelp(i,q.r);await say("listen");continue;}return q;}
-      combo=0;ui({mode:"presque",item:i,res:q.r.j});await fx("presque");if(n<2)await say("retry");}
+      combo=0;ui({mode:"presque",item:i,res:q.r.j});await fx("presque");if(n<2)await say(q.r.j.weak&&!(q.r.lang==="fr")?"weak":"retry");}
     return{v:"non"};}
   async function pieces(i,auto){if(!i.c)return;await say("pieces");for(const[a,b,g,zc,fc]of i.c){const sub={id:i.id+":"+a,fr:g,s:i.s.slice(a,b),f:fc,a:[zc,zc,zc]};
       const q=await speak(sub,{wait:6000,prompt:async()=>{show(sub,{item:sub,tag:"Morceau"});await say(fc,zc);}});if(q.skip)return q;if(q.v==="oui"||q.v==="tons"){combo++;ui({mode:"bon",item:sub,res:q.r.j});await fx("ok",combo);}else if(q.v){combo=0;ui({mode:"presque",item:sub,res:q.r.j});await fx("presque");await say(zc);const z=await speak(sub,{wait:6000,prompt:async()=>{}});if(z.skip)return z;const y=z.v==="oui"||z.v==="tons";ui({mode:y?"bon":"presque",item:sub,res:z.r&&z.r.j});await fx(y?"ok":"presque",0);}}

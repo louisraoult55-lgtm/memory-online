@@ -159,7 +159,13 @@ E.Chinese=Chinese;E.pitch=pitch;E.split=split;E.withTone=withTone;
 "use strict";
 const E=G.Engine;
 /* ---------- Comparaison de mélodie avec la voix modèle ---------- */
+// énergie des aigus : la voix en a, un ronron (ventilation, moteur) presque pas
+function bright(x){const e=[];for(let i=0;i+160<=x.length;i+=160){let v=0;for(let k=1;k<160;k++){const d=x[i+k]-.95*x[i+k-1];v+=d*d;}e.push(v);}return e;}
 function contour(x){const p=E.pitch(x).map(v=>v?12*Math.log2(v/100):NaN),n=p.length;
+  const e=bright(x),so=e.slice().sort((a,b)=>a-b),mx=so[Math.floor(so.length*.97)]||0,th=Math.min(mx*.2,Math.max(mx*.012,(so[Math.floor(so.length*.12)]||0)*5));
+  for(let i=0;i<n;i++)if(Math.max(e[i+1]||0,e[i+2]||0)<th)p[i]=NaN;
+  // un petit bout isolé, coupé du reste, n'est pas de la voix
+  for(let i=0;i<n;){if(p[i]!==p[i]){i++;continue;}let j=i;while(j<n&&p[j]===p[j])j++;if(j-i<5)for(let k=i;k<j;k++)p[k]=NaN;i=j;}
   for(let i=0;i<n;i++){const w=[];for(let k=-3;k<=3;k++)if(p[i+k]===p[i+k]&&p[i+k]!==undefined)w.push(p[i+k]);w.sort((a,b)=>a-b);if(p[i]===p[i]&&Math.abs(p[i]-w[w.length>>1])>4)p[i]=NaN;}
   const v=p.filter(q=>q===q).sort((a,b)=>a-b),med=v.length?v[v.length>>1]:0;return p.map(q=>q-med);}
 function mel(x){const f=E.featZh(x),n=f.n,D=20,o=new Float32Array(n*D);for(let t=0;t<n;t++)for(let d=0;d<D;d++){let s=0;for(let k=0;k<4;k++)s+=f.data[t*80+d*4+k];o[t*D+d]=s/4;}
@@ -190,6 +196,8 @@ E.verdict=function(f,level,one){const L=LV[level===undefined?1:level],d=f.d-(one
   let k=0;f.loc.forEach((v,i)=>{if(v>f.loc[k])k=i;});
   if(f.conf>-.22&&d>.24)return{v:"non"};
   if(d<(n===1?L.d-.02:L.d)&&f.loc[k]<L.w&&f.gap<L.g&&f.dur>.45&&f.dur<2.2)return{v:"oui"};
+  // autre voix, mais tous les sons et tons sont bons : la différence de timbre ne compte pas
+  if(f.same&&f.tone&&d<.40&&f.loc[k]<2&&f.gap<1.5&&f.conf<-.3&&f.dur>.4&&f.dur<2.6)return{v:"oui"};
   return near&&n>1&&f.loc[k]>=3?{v:"syll",k}:{v:"non"};};
 E.thin=thin;E.contour=contour;E.compare=compare;
 })(typeof self!=="undefined"?self:globalThis);
