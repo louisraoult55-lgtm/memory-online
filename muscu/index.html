@@ -414,6 +414,8 @@ body::after{content:'';position:fixed;inset:0;z-index:-4;background:linear-gradi
 .rk-live{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rk-live input{width:58px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;text-align:center}.rk-live .btn.small{padding:7px 14px;width:auto;margin:0}
 
 .fx-phase.wk{color:#4FC3F7}.fx-ring.wk .rg-fg{stroke:#4FC3F7}.fx-ring.wk.hard .rg-fg{stroke:#FF6A3D}.wk-ph{text-align:center;font-size:22px;font-weight:800;margin:6px 0 12px;color:#4FC3F7}.wk-ph.hard{color:#FF6A3D}.wk-ph small{font-size:15px;opacity:.75;margin-left:6px}.fx-ex-n{text-align:center;font-weight:700;opacity:.85;margin:-4px 0 6px}.fx-chrono{background:linear-gradient(135deg,#29B6F6,#0288D1)!important}.fx-manual{display:block;margin:10px auto 0}
+
+.fx-back{display:block;width:100%;margin:4px 0 8px;padding:11px 14px;border-radius:12px;background:rgba(255,106,61,.14);border:1px solid rgba(255,106,61,.45);color:#FF8A5C;font-weight:800;font-size:15px;text-align:left}
 /* ================= À deux ================= */
 .card.duo{position:relative;overflow:hidden}
 .card.duo.win{box-shadow:0 0 0 2px rgba(255,190,60,.55),0 10px 30px rgba(255,170,40,.18)}
@@ -948,7 +950,7 @@ const DAYS={
  legsA:{t:'Jambes A',st:'Quadriceps, ischios, mollets, tibias',ex:[['squat',4,6,10,180,'2-1',20,'3-0-1'],['bulgare',3,8,12,120,'2-1',0,'2-1-1'],['leg-ext-poulie',3,12,20,90,'1-0',null,'2-0-1'],['leg-curl-poulie',3,10,15,90,'1-0',null,'3-0-1'],['mollets-halt',4,8,12,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,90,'1-0',0,'1-0-1']]},
  pushA:{t:'Push A',st:'Haut des pecs, épaules, triceps',ex:[['di-barre',4,6,10,180,'2-1',30,'3-0-1'],['dc-halteres',3,8,12,120,'2-1',20,'3-1-1'],['dips',3,8,12,120,'2-1',0,'2-1-1'],['el-poulie',4,12,20,90,'1-0',null,'2-0-1'],['ext-tri-poulie',3,10,15,90,'1-0',null,'2-1-1']]},
  pullA:{t:'Pull A',st:'Largeur du dos (le V), biceps',ex:[['tractions-pro',4,6,10,180,'2-1',0,'2-0-1'],['tirage-genou',3,10,12,120,'2-1',null,'2-1-1'],['row-halt',3,8,12,120,'2-1',null,'2-1-1'],['pullover-poulie',3,12,15,90,'1-0',null,'2-1-1'],['curl-incline',3,8,12,90,'1-0',8,'3-0-1'],['curl-poulie',2,12,15,90,'1-0',null,'2-0-1'],['face-pull',3,15,20,90,'1-0',null,'2-0-1']]},
- legsB:{t:'Jambes B',st:'Ischios, quadriceps, adducteurs, mollets',ex:[['rdl',4,6,10,180,'2-1',24,'3-1-1'],['squat-talons',3,8,12,150,'2-1',null,'3-0-1'],['leg-ext-poulie',2,12,20,90,'1-0',null,'2-0-1'],['leg-curl-poulie',5,12,15,90,'1-0',null,'2-0-1'],['adducteurs-poulie',2,12,15,90,'1-0',null,'2-0-1'],['mollets-halt',4,10,15,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,90,'1-0',0,'1-0-1']]},
+ legsB:{t:'Jambes B',st:'Ischios, quadriceps, adducteurs, mollets',ex:[['rdl',4,6,10,180,'2-1',24,'3-1-1'],['squat-talons',3,8,12,150,'2-1',null,'3-0-1'],['leg-ext-poulie',2,12,20,90,'1-0',null,'2-0-1'],['leg-curl-poulie',4,12,15,90,'1-0',null,'2-0-1'],['adducteurs-poulie',2,12,15,90,'1-0',null,'2-0-1'],['mollets-halt',4,10,15,90,'1-0',null,'2-2-1'],['tibialis',2,15,25,90,'1-0',0,'1-0-1']]},
  pushB:{t:'Push B',st:'Épaules larges, pecs, triceps, mollets',ex:[['dm-halteres',4,6,10,150,'2-1',10,'2-0-1'],['dc-barre',3,6,10,180,'2-1',50,'3-0-1'],['ecarte-incline',3,10,15,90,'1-0',10,'3-1-1'],['el-halteres',4,12,20,90,'1-0',4,'2-0-1'],['ext-tri-couche',3,10,12,90,'1-0',null,'3-0-1'],['pushdown',2,12,15,90,'1-0',null,'2-0-1'],['mollets-halt',3,10,15,90,'1-0',null,'2-2-1']]},
  pullB:{t:'Pull B',st:'Épaisseur du dos, épaules, bras',ex:[['row-barre',4,6,10,150,'2-1',34,'2-1-1'],['tractions-sup',3,6,10,180,'2-1',0,'2-0-1'],['row-poulie',3,10,12,90,'1-0',null,'2-1-1'],['el-poulie',3,12,20,90,'1-0',null,'2-0-1'],['oiseau-poulie',3,12,20,90,'1-0',null,'2-0-1'],['el-halteres',3,12,20,90,'1-0',null,'2-0-1'],['curl-barre',3,8,12,90,'1-0',10,'3-0-1'],['curl-marteau',2,10,12,90,'1-0',16,'2-0-1']]}
 };
@@ -1419,7 +1421,8 @@ function exView(i){const C=S.cur,it=C.items[i],e=EXI[it.id],sg=it.sg||suggest(it
  const tr=s?(sg.tg&&sg.tg[j]!=null?String(sg.tg[j]):it.min+'–'+it.max):'';
  const dn0=it.sets.filter(x=>x.done),pw0=dn0.length?+dn0[dn0.length-1].w:null;const sgB=(pw0!=null&&sg.w!=null&&sg.w!==''&&pw0!==+sg.w&&!e.band)?{w:pw0,reps:sg.reps,why:'La charge de ta série précédente (au départ : '+wLabel(e,sg.w)+')'}:sg;
  const sugH=`<div class="sug ${sgB.up?'up':sgB.down?'down':''}">${E(sgB.up?'courbe':'objectifs')} ${sgB.w!=null&&sgB.w!==''?`<b>${wLabel(e,sgB.w)}</b> × ${sgB.reps}`:`<b>${sgB.reps} reps</b>`}${sgB.up?' <em class="arrow">↑</em>':sgB.down?' <em class="arrow dn">↓</em>':''}<small>${esc(sgB.why)}</small></div>`;
- let h=`<div class="fx-phase">Exercice ${i+1}/${n} · ${j>=0?`Série ${j+1} sur ${it.sets.length}`:'Terminé'}</div>
+ const bk=C.last&&C.last.i!==i&&!(C.express&&C.pair&&(C.pair[i]===C.last.i||C.pair[C.last.i]===i))&&C.items[C.last.i]&&C.items[C.last.i].sets.some(x=>!x.done)&&!it.sets.some(x=>x.done)?C.last.i:null;
+ let h=`${bk!=null?`<button class="fx-back" data-l="goto" data-i="${bk}">↩ Retour : ${esc(EXI[C.items[bk].id].n)}</button>`:''}<div class="fx-phase">Exercice ${i+1}/${n} · ${j>=0?`Série ${j+1} sur ${it.sets.length}`:'Terminé'}</div>
  ${exImg(e,'fx-pic')}
  <div class="fx-h"><h2>${esc(e.n)}</h2><button class="fx-sw" data-l="swap" data-i="${i}">${E('remplacer')} Changer</button><button class="iconbtn" data-l="menu" data-i="${i}" aria-label="Options">⋯</button></div>
  <div class="fx-meta"><span>${it.min}–${it.max} reps</span><span>RIR ${it.rir.replace('-',' à ')}</span></div>
@@ -2426,6 +2429,7 @@ if(!S.migNoShrug){if(S.swap)delete S.swap['pullB:5'];if(S.swapCnt)delete S.swapC
 /* 20 déc. : cou et avant-bras sortis des séances de muscu (Pull A, Push B, Pull B), faits dans les séances bonus */
 if(!S.migNeckOut){['pullA:7','pushB:7','pushB:8','pullB:8','pullB:9'].forEach(k=>{if(S.swap)delete S.swap[k];if(S.swapCnt)delete S.swapCnt[k];});S.migNeckOut=1;save();}
 /* 22 déc. : jour off passé au vendredi (cette semaine et les suivantes) */
+if(!S.migAdd1225){S.logs.forEach(l=>{if(l.date==='2026-12-25'&&l.day==='legsB')l.ex.forEach(x=>{if(x.id==='adducteurs-poulie'&&x.sets.length>=2){Object.assign(x.sets[0],{w:4,r:15,rir:3});Object.assign(x.sets[1],{w:4,r:15,rir:2});}});});S.migAdd1225=1;save();}
 if(!S.migOff5){S.profile.off=5;S.offWk=S.offWk||{};S.offWk[weekStart(todayKey())]=5;S.migOff5=1;save();}
 if(!S.migNoSkip){S.skip={};S.half={};S.migNoSkip=1;save();}
 /* Charges notées = disques seuls : on retire la barre / la poignée des anciennes séances */
