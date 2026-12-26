@@ -35,6 +35,8 @@ li .x{flex:none;background:none;border:0;color:var(--muted);font-size:20px;width
 .add input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font-size:16px}
 .add button{background:var(--acc);border:0;color:#fff;font-weight:800;border-radius:12px;padding:0 16px;font-size:16px}
 .empty{color:var(--muted);text-align:center;padding:18px 0}
+.rc{flex:none;background:none;border:0;color:var(--line);font-size:19px;width:30px;height:30px;font-weight:800}.rc.on{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}.toast.on{opacity:1;transform:translate(-50%,0)}
 .sync{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
@@ -46,6 +48,7 @@ li .x{flex:none;background:none;border:0;color:var(--muted);font-size:20px;width
 <ul id="list"></ul>
 <form class="add" id="add"><input id="inp" placeholder="Ajouter un objectif" autocomplete="off" enterkeyhint="done"><button>+</button></form>
 <div class="sync" id="sync"></div>
+<div class="toast" id="toast"></div>
 </main>
 <script>
 const DB='https://duo-sport-default-rtdb.europe-west1.firebasedatabase.app/duo/j8f0bmbjlprst01ws22lf6/obj/louis.json';
@@ -67,18 +70,24 @@ async function push(){try{const r=await fetch(DB,{method:'PUT',body:JSON.stringi
 async function pull(){try{const r=await fetch(DB,{cache:'no-store'});if(!r.ok)return;const o=await r.json();
  if(o&&o.weeks&&(o.ts||0)>(S.ts||0)){S=o;saveLocal();render();}else if((S.ts||0)>((o&&o.ts)||0))push();}catch(e){}}
 const el=id=>document.getElementById(id);
+function toast(t){const d=el('toast');d.textContent=t;d.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>d.classList.remove('on'),1600);}
 const items=()=>((S.weeks[W]||{}).items)||[];
+/* Objectifs récurrents (S.rec) : ajoutés tout seuls à chaque semaine, à partir de la semaine en cours. */
+function fillRec(){if(!(S.rec||[]).length||W<weekOf(new Date()))return false;S.weeks[W]=S.weeks[W]||{items:[]};const L=S.weeks[W].items;let ch=false;
+ const sk=S.weeks[W].skip||[];S.rec.forEach(t=>{if(!sk.includes(t)&&!L.some(x=>x.t===t)){L.push({t,done:false,rec:1,at:Date.now()});ch=true;}});return ch;}
 function render(){
+ if(fillRec()){S.ts=Date.now();saveLocal();clearTimeout(pushT);pushT=setTimeout(push,400);}
  const a=parse(W),b=parse(addD(W,6));
  const cur=weekOf(new Date());
  el('wkl').textContent=(W===cur?'Cette semaine · ':W===addD(cur,7)?'Semaine prochaine · ':W===addD(cur,-7)?'Semaine dernière · ':'')+a.getDate()+' '+(a.getMonth()===b.getMonth()?'':M[a.getMonth()]+' ')+'– '+b.getDate()+' '+M[b.getMonth()];
  const L=items(),n=L.filter(x=>x.done).length;
  el('prog').innerHTML=L.length?`<b>${n} / ${L.length}</b><small>${n===L.length?'Tout est fait 🎉':'fait'+(n>1?'s':'')}</small><div class="bar"><i class="${n===L.length?'full':''}" style="width:${L.length?n/L.length*100:0}%"></i></div>`:'<span class="empty">Aucun objectif pour cette semaine</span>';
- el('list').innerHTML=L.map((x,i)=>`<li class="${x.done?'d':''}"><button class="ck" data-i="${i}" aria-label="Fait">${x.done?'✓':''}</button><span class="t">${esc(x.t)}</span><button class="x" data-x="${i}" aria-label="Supprimer">×</button></li>`).join('');
+ el('list').innerHTML=L.map((x,i)=>`<li class="${x.done?'d':''}"><button class="ck" data-i="${i}" aria-label="Fait">${x.done?'✓':''}</button><span class="t">${esc(x.t)}</span><button class="rc ${(S.rec||[]).includes(x.t)?'on':''}" data-r="${i}" aria-label="Chaque semaine">↻</button><button class="x" data-x="${i}" aria-label="Supprimer">×</button></li>`).join('');
 }
 el('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=items();
  if(b.dataset.i!=null){const x=L[+b.dataset.i];x.done=!x.done;x.doneAt=x.done?Date.now():null;save();}
- else if(b.dataset.x!=null){const x=L[+b.dataset.x];if(confirm('Supprimer « '+x.t+' » ?')){L.splice(+b.dataset.x,1);save();}}});
+ else if(b.dataset.r!=null){const t=L[+b.dataset.r].t;S.rec=S.rec||[];const k=S.rec.indexOf(t);if(k>=0){S.rec.splice(k,1);toast('Plus chaque semaine');}else{S.rec.push(t);toast('Revient chaque semaine');}save();}
+ else if(b.dataset.x!=null){const x=L[+b.dataset.x];if(confirm('Supprimer « '+x.t+' »'+((S.rec||[]).includes(x.t)?' pour cette semaine ?':' ?'))){if((S.rec||[]).includes(x.t)){const w=S.weeks[W];w.skip=w.skip||[];w.skip.push(x.t);}L.splice(+b.dataset.x,1);save();}}});
 el('add').addEventListener('submit',e=>{e.preventDefault();const t=el('inp').value.trim();if(!t)return;
  S.weeks[W]=S.weeks[W]||{items:[]};S.weeks[W].items.push({t,done:false,at:Date.now()});el('inp').value='';save();});
 el('prev').onclick=()=>{W=addD(W,-7);render();};
