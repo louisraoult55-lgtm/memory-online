@@ -73,8 +73,11 @@ const el=id=>document.getElementById(id);
 function toast(t){const d=el('toast');d.textContent=t;d.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>d.classList.remove('on'),1600);}
 const items=()=>((S.weeks[W]||{}).items)||[];
 /* Objectifs récurrents (S.rec) : ajoutés tout seuls à chaque semaine, à partir de la semaine en cours. */
-function fillRec(){if(!(S.rec||[]).length||W<weekOf(new Date()))return false;S.weeks[W]=S.weeks[W]||{items:[]};const L=S.weeks[W].items;let ch=false;
- const sk=S.weeks[W].skip||[];S.rec.forEach(t=>{if(!sk.includes(t)&&!L.some(x=>x.t===t)){L.push({t,done:false,rec:1,at:Date.now()});ch=true;}});return ch;}
+function fillRec(){if(W<weekOf(new Date()))return false;S.rec=S.rec||[];S.weeks[W]=S.weeks[W]||{items:[]};const L=S.weeks[W].items;let ch=false;
+ const sk=S.weeks[W].skip||[];
+ /* Ce qui n'a pas été fait la semaine dernière est reporté dans la semaine en cours (une seule fois). */
+ if(W===weekOf(new Date())){const P=(S.weeks[addD(W,-7)]||{}).items||[];P.forEach(x=>{if(!x.done&&!x.rec&&!x.moved){x.moved=1;if(!L.some(y=>y.t===x.t))L.push({t:x.t,done:false,at:Date.now()});ch=true;}});}
+S.rec.forEach(t=>{if(!sk.includes(t)&&!L.some(x=>x.t===t)){L.push({t,done:false,rec:1,at:Date.now()});ch=true;}});return ch;}
 function render(){
  if(fillRec()){S.ts=Date.now();saveLocal();clearTimeout(pushT);pushT=setTimeout(push,400);}
  const a=parse(W),b=parse(addD(W,6));
