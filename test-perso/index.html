@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6F1">
+<title>Ta personnalité, version scientifique</title>
+<style>
+:root{--bg:#FBF6F1;--card:#FFFFFF;--ink:#24181A;--muted:#7A6B6D;--line:#EADFD8;--acc:#C8323C;--acc2:#E9737A;--soft:#FBE7E6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 32px)}
+.k{color:var(--acc);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px}
+h1{font-size:30px;line-height:1.15;margin:6px 0 12px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 6px}
+p{margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(80,30,30,.04)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;background:var(--acc);color:#fff}
+.btn.ghost{background:none;color:var(--acc);border:1.5px solid var(--acc);margin-top:10px}
+.muted{color:var(--muted);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 22px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.qn{color:var(--muted);font-size:14px;font-weight:700}
+.q{font-size:23px;font-weight:700;line-height:1.3;margin:8px 0 22px;min-height:90px}
+.opts button{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:9px;font-size:16.5px;color:var(--ink)}
+.opts button.sel{border-color:var(--acc);background:var(--soft);font-weight:700}
+.back{background:none;border:0;color:var(--muted);font-size:15px;padding:8px 0;margin-top:6px}
+.tr{margin:18px 0 4px}
+.tr .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tr .h b{font-size:18px}
+.tr .h span{font-weight:800;color:var(--acc);font-size:18px;white-space:nowrap}
+.sc{position:relative;height:12px;border-radius:12px;background:linear-gradient(90deg,#F3D9D7,#E9737A,#C8323C);margin:8px 0 4px}
+.sc i{position:absolute;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ink);transform:translateX(-50%)}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.tx{margin-top:8px}
+.hl{background:var(--soft);border-radius:14px;padding:14px 16px;margin:14px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="intro">
+  <div class="k">Pour Kira</div>
+  <h1>Ta personnalité, version scientifique</h1>
+  <p>Ce test mesure les <b>cinq grands traits de personnalité</b> (le modèle « Big Five »), celui qu'utilisent les chercheurs en psychologie. Pas de signe astrologique ni de couleur préférée : 50 affirmations, et un calcul.</p>
+  <p>À la fin, tu vois où tu te situes <b>par rapport aux autres</b>, en pourcentage, comme pour un test de QI.</p>
+  <div class="card">
+    <p style="margin:0"><b>Environ 7 minutes.</b> Réponds spontanément, comme tu es vraiment au quotidien, pas comme tu aimerais être. Il n'y a pas de bonne réponse.</p>
+  </div>
+  <button class="btn" id="go">Commencer</button>
+  <p class="muted" style="margin-top:14px">Tes réponses restent sur ton téléphone : rien n'est envoyé.</p>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="qn" id="qn"></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="q" id="qt"></div>
+  <div class="opts" id="opts"></div>
+  <button class="back" id="bk">‹ Question précédente</button>
+</section>
+
+<section id="res" class="hidden"></section>
+</main>
+<script>
+/* 50 items IPIP « Big-Five Factor Markers » (Goldberg, 1992 ; domaine public), traduits en français.
+   f : E extraversion, A amabilité, C conscience, N stabilité émotionnelle, O ouverture/intellect. k : +1 ou -1 (item inversé). */
+const Q=[
+['E',1,"Je suis souvent l'animation d'une soirée."],['A',-1,"Je me sens peu concernée par les autres."],['C',1,"Je suis toujours préparée."],['N',-1,"Je stresse facilement."],['O',1,"J'ai un vocabulaire riche."],
+['E',-1,"Je ne parle pas beaucoup."],['A',1,"Les gens m'intéressent."],['C',-1,"Je laisse traîner mes affaires."],['N',1,"Je suis détendue la plupart du temps."],['O',-1,"J'ai du mal à comprendre les idées abstraites."],
+['E',1,"Je me sens à l'aise avec les gens."],['A',-1,"Il m'arrive d'insulter les gens."],['C',1,"Je fais attention aux détails."],['N',-1,"Je m'inquiète pour beaucoup de choses."],['O',1,"J'ai une imagination débordante."],
+['E',-1,"Je reste en retrait."],['A',1,"Je comprends ce que ressentent les autres."],['C',-1,"Je mets le désordre partout."],['N',1,"Je me sens rarement triste."],['O',-1,"Les idées abstraites ne m'intéressent pas."],
+['E',1,"C'est moi qui lance les conversations."],['A',-1,"Les problèmes des autres ne m'intéressent pas."],['C',1,"Je fais les corvées tout de suite."],['N',-1,"Je suis facilement perturbée."],['O',1,"J'ai d'excellentes idées."],
+['E',-1,"Je n'ai pas grand-chose à dire."],['A',1,"J'ai le cœur tendre."],['C',-1,"J'oublie souvent de ranger les choses à leur place."],['N',-1,"Je m'énerve facilement."],['O',-1,"Je n'ai pas beaucoup d'imagination."],
+['E',1,"En soirée, je parle avec beaucoup de gens différents."],['A',-1,"Les autres ne m'intéressent pas vraiment."],['C',1,"J'aime l'ordre."],['N',-1,"Mon humeur change souvent."],['O',1,"Je comprends vite les choses."],
+['E',-1,"Je n'aime pas attirer l'attention sur moi."],['A',1,"Je prends du temps pour les autres."],['C',-1,"J'évite mes obligations."],['N',-1,"J'ai souvent des sautes d'humeur."],['O',1,"J'utilise des mots recherchés."],
+['E',1,"Ça ne me dérange pas d'être au centre de l'attention."],['A',1,"Je ressens les émotions des autres."],['C',1,"Je suis un planning."],['N',-1,"Je suis vite agacée."],['O',1,"Je passe du temps à réfléchir aux choses."],
+['E',-1,"Je suis discrète avec les inconnus."],['A',1,"Je mets les gens à l'aise."],['C',1,"Je suis exigeante dans mon travail."],['N',-1,"Je me sens souvent déprimée."],['O',1,"Je suis pleine d'idées."]];
+const OPT=["Pas du tout d'accord","Plutôt pas d'accord","Ni d'accord ni pas d'accord","Plutôt d'accord","Tout à fait d'accord"];
+/* Repères : moyennes et écarts-types (score de 10 à 50) d'un grand échantillon en ligne du même test
+   (Open-Source Psychometrics Project) ; conscience : estimation. */
+const NORM={E:[29.3,9.2],N:[29.3,8.6],A:[37.6,7.4],O:[39.3,6.2],C:[33.5,7.4]};
+const LS='bigfive.kira.v1';
+let A=[],i=0;try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.a)){A=s.a;i=Math.min(s.i||0,Q.length-1);}}catch(e){}
+const $=id=>document.getElementById(id);
+function show(id){['intro','quiz','res'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0);}
+function store(){try{localStorage.setItem(LS,JSON.stringify({a:A,i}));}catch(e){}}
+function draw(){const q=Q[i];$('qn').textContent='Question '+(i+1)+' sur '+Q.length;$('pb').style.width=(i/Q.length*100)+'%';$('qt').textContent=q[2];
+ $('opts').innerHTML=OPT.map((o,k)=>`<button data-v="${k+1}" class="${A[i]===k+1?'sel':''}">${o}</button>`).join('');$('bk').style.visibility=i?'visible':'hidden';}
+$('go').onclick=()=>{if(A.length>=Q.length&&A.every(Boolean)){results();return;}show('quiz');draw();};
+if(A.length){$('go').textContent=A.length>=Q.length&&A.every(Boolean)?'Voir mes résultats':'Reprendre le test';}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;A[i]=+b.dataset.v;store();
+ [...$('opts').children].forEach(x=>x.classList.toggle('sel',x===b));
+ setTimeout(()=>{if(i<Q.length-1){i++;store();draw();}else{results();}},180);};
+$('bk').onclick=()=>{if(i>0){i--;store();draw();}};
+function cdf(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2);let p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+const T={
+O:{n:"Ouverture d'esprit",lo:"Concrète",hi:"Curieuse et imaginative",
+ h:"Tu as besoin de nouveauté et de stimulation intellectuelle : idées abstraites, imagination, beauté, sujets complexes. C'est le trait le plus lié à la créativité, et le seul des cinq qui soit modérément lié à l'intelligence. Le revers : la routine t'ennuie vite, et tu peux t'éparpiller entre trop de centres d'intérêt.",
+ m:"Tu aimes découvrir et réfléchir, mais tu restes ancrée dans le concret. Tu peux apprécier une idée originale autant qu'une méthode qui a fait ses preuves, selon le sujet.",
+ l:"Tu préfères ce qui est concret, utile et éprouvé aux grandes théories. Tu vas droit au but, tu es pragmatique et tu te perds rarement dans des idées sans application."},
+C:{n:"Conscience et organisation",lo:"Spontanée",hi:"Organisée et persévérante",
+ h:"Tu es organisée, fiable et tu tiens tes objectifs dans la durée. C'est le trait qui prédit le mieux la réussite dans les études et au travail, et même une meilleure santé et une vie plus longue. Le revers : tu peux être perfectionniste et avoir du mal à lâcher prise.",
+ m:"Tu sais t'organiser quand c'est important, sans être rigide. Tu alternes entre périodes très carrées et moments plus libres.",
+ l:"Tu es spontanée et flexible : tu préfères t'adapter au moment plutôt que tout planifier. Tu gères bien l'imprévu, mais les tâches longues et répétitives te demandent plus d'efforts qu'à d'autres."},
+E:{n:"Extraversion",lo:"Introvertie",hi:"Extravertie",
+ h:"Tu tires ton énergie des autres : les échanges, l'action et les sorties te rechargent. Les extravertis ressentent en moyenne plus souvent des émotions positives. Le revers : la solitude prolongée peut te peser plus vite qu'à d'autres.",
+ m:"Tu es entre les deux, ce que les psychologues appellent « ambivertie », et c'est le cas le plus courant. Tu apprécies le monde, mais tu as aussi besoin de moments au calme pour te ressourcer.",
+ l:"Tu te ressources au calme, seule ou avec peu de personnes. Ça ne veut pas dire timide : tu préfères simplement les échanges profonds aux grandes foules. Les introvertis réfléchissent souvent davantage avant de parler."},
+A:{n:"Amabilité",lo:"Franche et directe",hi:"Bienveillante et empathique",
+ h:"Tu es chaleureuse, attentive aux autres et tu cherches l'harmonie. Les gens se sentent bien avec toi. Le revers : tu peux avoir du mal à dire non, ou passer les besoins des autres avant les tiens.",
+ m:"Tu es bienveillante, mais tu sais aussi défendre ton point de vue quand c'est nécessaire. Un bon équilibre entre gentillesse et franchise.",
+ l:"Tu es directe et tu dis ce que tu penses, même quand ça dérange. Tu es difficile à manipuler et tu défends bien tes intérêts. Le revers : tu peux paraître dure sans le vouloir."},
+N:{n:"Sensibilité émotionnelle",lo:"Calme et stable",hi:"Très sensible",
+ h:"Tu ressens les émotions intensément, les bonnes comme les difficiles : le stress, l'inquiétude et les contrariétés te touchent plus que la moyenne. C'est aussi ce qui te rend attentive aux détails émotionnels que d'autres ne voient pas. Ce trait évolue avec l'âge : il baisse en moyenne au fil des années.",
+ m:"Tu ressens le stress comme tout le monde, mais tu retrouves ton équilibre assez vite. Ni à fleur de peau, ni insensible.",
+ l:"Tu restes calme sous la pression et les contrariétés glissent sur toi. C'est un vrai atout dans les situations difficiles, et les autres peuvent compter sur ta stabilité."}};
+const ORDER=['O','C','E','A','N'];
+function results(){
+ const sc={E:0,A:0,C:0,N:0,O:0};Q.forEach((q,k)=>{const v=A[k]||3;sc[q[0]]+=q[1]>0?v:6-v;});
+ const P={};Object.keys(sc).forEach(f=>{const[m,s]=NORM[f];P[f]=Math.round(cdf((sc[f]-m)/s)*100);});
+ P.N=100-P.N; /* le test mesure la stabilité émotionnelle : on affiche la sensibilité */
+ Object.keys(P).forEach(f=>P[f]=Math.max(1,Math.min(99,P[f])));
+ const top=ORDER.slice().sort((a,b)=>Math.abs(P[b]-50)-Math.abs(P[a]-50))[0];
+ const lvl=p=>p>=70?'h':p<=30?'l':'m';
+ const line=f=>`${T[f].n} : ${P[f]} %`;
+ $('res').innerHTML=`<div class="k">Tes résultats</div><h1>Ton profil Big Five</h1>
+ <p class="muted">Chaque pourcentage indique la part des gens qui ont un score plus bas que toi. Par exemple, 80 % veut dire que tu es au-dessus de 80 personnes sur 100.</p>
+ <div class="hl"><b>Ton trait le plus marqué :</b> ${T[top].n.toLowerCase()}, à ${P[top]} %. ${P[top]>=50?'Tu es nettement au-dessus de la moyenne.':'Tu es nettement en dessous de la moyenne.'}</div>
+ ${ORDER.map(f=>`<div class="card tr"><div class="h"><b>${T[f].n}</b><span>${P[f]} %</span></div>
+  <div class="sc"><i style="left:${P[f]}%"></i></div><div class="ends"><span>${T[f].lo}</span><span>${T[f].hi}</span></div>
+  <p class="tx">${T[f][lvl(P[f])]}</p></div>`).join('')}
+ <div class="card"><p style="margin:0" class="muted">Aucun trait n'est bon ou mauvais : chacun a ses forces et ses revers. Les pourcentages sont une estimation : ce test court de 50 questions est fiable pour te situer, mais pas au pourcent près. Les traits sont assez stables à l'âge adulte, tout en évoluant doucement avec la vie.</p></div>
+ <button class="btn" id="sh">Partager mes résultats</button>
+ <button class="btn ghost" id="rs">Refaire le test</button>`;
+ show('res');
+ $('sh').onclick=async()=>{const t='Mon profil Big Five\n'+ORDER.map(line).join('\n');try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('sh').textContent='Copié !';}}catch(e){}};
+ $('rs').onclick=()=>{if(!confirm('Effacer tes réponses et recommencer ?'))return;A=[];i=0;store();$('go').textContent='Commencer';show('intro');};
+}
+</script>
+</body>
+</html>
