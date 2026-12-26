@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Objectifs">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mes objectifs</title>
+<style>
+:root{--bg:#14161B;--card:#1D2027;--card2:#262A33;--line:#2F3440;--ink:#F2F3F5;--muted:#8D93A1;--acc:#FF6A3D;--ok:#3DDC97}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+h1{font-size:30px;margin:0;letter-spacing:-.02em}
+.wk{display:flex;align-items:center;gap:8px;margin:4px 0 16px;color:var(--muted);font-size:15px}
+.wk button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:34px;height:34px;font-size:18px}
+.wk span{flex:1}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.prog b{font-size:22px}.prog small{color:var(--muted);margin-left:6px}
+.bar{height:8px;background:var(--card2);border-radius:8px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .3s}
+.bar i.full{background:var(--ok)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 12px;margin-bottom:8px}
+li .ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:none;color:#14161B;font-weight:900;font-size:16px;display:grid;place-items:center}
+li.d .ck{background:var(--ok);border-color:var(--ok)}
+li .t{flex:1;font-size:16.5px}
+li.d .t{color:var(--muted);text-decoration:line-through}
+li .x{flex:none;background:none;border:0;color:var(--muted);font-size:20px;width:30px;height:30px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font-size:16px}
+.add button{background:var(--acc);border:0;color:#fff;font-weight:800;border-radius:12px;padding:0 16px;font-size:16px}
+.empty{color:var(--muted);text-align:center;padding:18px 0}
+.sync{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Objectifs</h1>
+<div class="wk"><button id="prev" aria-label="Semaine précédente">‹</button><span id="wkl"></span><button id="next" aria-label="Semaine suivante">›</button></div>
+<div class="prog" id="prog"></div>
+<ul id="list"></ul>
+<form class="add" id="add"><input id="inp" placeholder="Ajouter un objectif" autocomplete="off" enterkeyhint="done"><button>+</button></form>
+<div class="sync" id="sync"></div>
+</main>
+<script>
+const DB='https://duo-sport-default-rtdb.europe-west1.firebasedatabase.app/duo/j8f0bmbjlprst01ws22lf6/obj/louis.json';
+const LK='objectifs.v1';
+const M=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c);};
+const addD=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d);};
+/* La semaine va du dimanche au samedi soir. */
+const weekOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return key(x);};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={weeks:{},ts:0};try{const l=JSON.parse(localStorage.getItem(LK));if(l&&l.weeks)S=l;}catch(e){}
+let W=weekOf(new Date());
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S));}catch(e){}}
+let pushT=null;
+function save(){S.ts=Date.now();saveLocal();clearTimeout(pushT);pushT=setTimeout(push,400);render();}
+async function push(){try{const r=await fetch(DB,{method:'PUT',body:JSON.stringify(S)});el('sync').textContent=r.ok?'Enregistré':'Pas de connexion : enregistré sur le téléphone';}catch(e){el('sync').textContent='Pas de connexion : enregistré sur le téléphone';}}
+async function pull(){try{const r=await fetch(DB,{cache:'no-store'});if(!r.ok)return;const o=await r.json();
+ if(o&&o.weeks&&(o.ts||0)>(S.ts||0)){S=o;saveLocal();render();}else if((S.ts||0)>((o&&o.ts)||0))push();}catch(e){}}
+const el=id=>document.getElementById(id);
+const items=()=>((S.weeks[W]||{}).items)||[];
+function render(){
+ const a=parse(W),b=parse(addD(W,6));
+ const cur=weekOf(new Date());
+ el('wkl').textContent=(W===cur?'Cette semaine · ':W===addD(cur,7)?'Semaine prochaine · ':W===addD(cur,-7)?'Semaine dernière · ':'')+a.getDate()+' '+(a.getMonth()===b.getMonth()?'':M[a.getMonth()]+' ')+'– '+b.getDate()+' '+M[b.getMonth()];
+ const L=items(),n=L.filter(x=>x.done).length;
+ el('prog').innerHTML=L.length?`<b>${n} / ${L.length}</b><small>${n===L.length?'Tout est fait 🎉':'fait'+(n>1?'s':'')}</small><div class="bar"><i class="${n===L.length?'full':''}" style="width:${L.length?n/L.length*100:0}%"></i></div>`:'<span class="empty">Aucun objectif pour cette semaine</span>';
+ el('list').innerHTML=L.map((x,i)=>`<li class="${x.done?'d':''}"><button class="ck" data-i="${i}" aria-label="Fait">${x.done?'✓':''}</button><span class="t">${esc(x.t)}</span><button class="x" data-x="${i}" aria-label="Supprimer">×</button></li>`).join('');
+}
+el('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=items();
+ if(b.dataset.i!=null){const x=L[+b.dataset.i];x.done=!x.done;x.doneAt=x.done?Date.now():null;save();}
+ else if(b.dataset.x!=null){const x=L[+b.dataset.x];if(confirm('Supprimer « '+x.t+' » ?')){L.splice(+b.dataset.x,1);save();}}});
+el('add').addEventListener('submit',e=>{e.preventDefault();const t=el('inp').value.trim();if(!t)return;
+ S.weeks[W]=S.weeks[W]||{items:[]};S.weeks[W].items.push({t,done:false,at:Date.now()});el('inp').value='';save();});
+el('prev').onclick=()=>{W=addD(W,-7);render();};
+el('next').onclick=()=>{W=addD(W,7);render();};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){W=weekOf(new Date());render();pull();}});
+render();pull();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
