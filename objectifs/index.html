@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Objectifs">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Mes objectifs</title>
 <style>
 :root{--bg:#14161B;--card:#1D2027;--card2:#262A33;--line:#2F3440;--ink:#F2F3F5;--muted:#8D93A1;--acc:#FF6A3D;--ok:#3DDC97}
@@ -37,6 +39,7 @@ li .x{flex:none;background:none;border:0;color:var(--muted);font-size:20px;width
 .empty{color:var(--muted);text-align:center;padding:18px 0}
 .rc{flex:none;background:none;border:0;color:var(--line);font-size:19px;width:30px;height:30px;font-weight:800}.rc.on{color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}.toast.on{opacity:1;transform:translate(-50%,0)}
+.notif{display:block;margin:18px auto 0;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 16px;font-size:15px}.hint{color:var(--muted);font-size:13px;text-align:center;margin-top:14px}
 .sync{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
@@ -47,6 +50,8 @@ li .x{flex:none;background:none;border:0;color:var(--muted);font-size:20px;width
 <div class="prog" id="prog"></div>
 <ul id="list"></ul>
 <form class="add" id="add"><input id="inp" placeholder="Ajouter un objectif" autocomplete="off" enterkeyhint="done"><button>+</button></form>
+<button class="notif" id="notif" hidden>🔔 Activer les rappels</button>
+<div class="hint" id="hint" hidden></div>
 <div class="sync" id="sync"></div>
 <div class="toast" id="toast"></div>
 </main>
@@ -98,6 +103,25 @@ el('next').onclick=()=>{W=addD(W,7);render();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){W=weekOf(new Date());render();pull();}});
 render();pull();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Rappels : notification chaque jour à 12h20 avec le logo de l'appli (envoyée par GitHub Actions). */
+const VAPID='BIHPqHhZ28COwfj2o6WDTjSF0zyOEUWWhVblPONC1fx32CyDqKts6eMY7Z05jjIKPUOWRTG0hapa2xyNXjQslKM';
+const PUSHDB='https://duo-sport-default-rtdb.europe-west1.firebasedatabase.app/duo/j8f0bmbjlprst01ws22lf6/obj/louis_push/subs/';
+const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
+async function saveSub(sub){const j=sub.toJSON();const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(j.endpoint));
+ const id=[...new Uint8Array(h)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('');
+ await fetch(PUSHDB+id+'.json',{method:'PUT',body:JSON.stringify({endpoint:j.endpoint,keys:j.keys,at:Date.now()})});}
+async function initNotif(){const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  if(/iPhone|iPad/.test(navigator.userAgent)&&!standalone){el('hint').textContent='Pour recevoir les rappels : Partager → « Sur l’écran d’accueil », puis ouvre l’appli depuis l’icône.';el('hint').hidden=false;}return;}
+ const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+ if(sub&&Notification.permission==='granted'){saveSub(sub).catch(()=>{});return;}
+ if(Notification.permission==='denied'){el('hint').textContent='Notifications bloquées : Réglages → Notifications → Objectifs.';el('hint').hidden=false;return;}
+ el('notif').hidden=false;}
+el('notif').onclick=async()=>{try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications refusées');return;}
+ const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+ await saveSub(sub);el('notif').hidden=true;toast('Rappels activés 🔔');}catch(e){toast('Impossible d’activer les rappels');}};
+initNotif().catch(()=>{});
+
 </script>
 </body>
 </html>

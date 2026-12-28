@@ -1,0 +1,26 @@
+name: Objectifs - rappel quotidien
+on:
+  schedule:
+    # 12h20 à Paris (hiver : 11:20 UTC, été : 10:20 UTC). Le script n'envoie qu'une fois par jour.
+    - cron: '20 10 * * *'
+    - cron: '20 11 * * *'
+    - cron: '50 11 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Envoyer maintenant (test)'
+        type: boolean
+        default: true
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save web-push@3
+      - run: node objectifs/rappel.js
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          FORCE: ${{ inputs.force }}
