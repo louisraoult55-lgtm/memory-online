@@ -1142,7 +1142,7 @@ function histProg(id){const H=[];allLogs().sort((a,b)=>a.date<b.date?-1:a.date>b
 /* Charge de travail d'une séance : la plus lourde, SAUF si tu as dû baisser la charge en cours de route
  (ex. 8 → 6 → 4 kg) : la plus lourde n'était pas tenable, on prend alors la charge du milieu. */
 function workOf(h,nSets){const W=h.sets.map(s=>+s.w||0);let w=Math.max(...W);
- const drop=W.some((x,i)=>W.slice(0,i).some(y=>y>x));if(drop&&W.length>=3){const so=W.slice().sort((a,b)=>a-b);w=so[Math.floor((so.length-1)/2)];}const ws=h.sets.filter(s=>(+s.w||0)===w).slice(0,nSets);return {w,ws,tot:ws.reduce((a,s)=>a+s.r,0)};}
+ const drop=W.some((x,i)=>W.slice(0,i).some(y=>y>x));if(drop&&W.length>=3){const so=W.slice().sort((a,b)=>a-b);w=so[Math.floor((so.length-1)/2)];}const ws=h.sets.filter(s=>(+s.w||0)===w).slice(0,nSets);return {w,ws,drop,tot:ws.reduce((a,s)=>a+s.r,0)};}
 const effR=(s,lo)=>s.r+(s.rir!=null?s.rir:lo);
 /* Charge pour viser tR reps avec lo reps en réserve, d’après la force moyenne de tes séries (Epley) */
 function estW(e,ws,lo,tR){const m=ws.reduce((a,s)=>a+e1rm(realW(e,s.w),effR(s,lo)),0)/ws.length;return m/(1+(tR+lo)/30)-baseOf(e);}
@@ -1165,13 +1165,13 @@ function suggest(it){if(Array.isArray(it.sets))it=Object.assign({},it,{sets:it.s
  const allTop=(full&&reps.every(r=>r>=it.max))||(last.sets.length>=it.sets&&last.sets.every(s=>s.r>=it.max)&&n>=Math.ceil(it.sets/2));
  const near=W2=>W2.ws.length>=it.sets&&W2.ws.every(s=>s.r>=it.max-1)&&W2.ws.filter(s=>s.r>=it.max).length>=Math.ceil(it.sets/2);
  const nearTwice=near(W)&&samePrev&&(near(PW)||PW.ws.every(s=>s.r>=it.max));
- const over=ws.some(s=>s.r>=it.max+2||(s.rir!=null&&s.rir>=hi+2&&s.r+s.rir-lo>it.max));const logged=ws.filter(s=>s.rir!=null);const easy=logged.length===n&&n>0&&logged.reduce((a,s)=>a+s.rir,0)/n>=hi+2&&reps.every(r=>r>=it.min);
+ const anyUnder=ws.some(s=>s.r<it.min);const over=!anyUnder&&ws.some(s=>s.r>=it.max+2||(s.rir!=null&&s.rir>=hi+2&&s.r+s.rir-lo>it.max));const logged=ws.filter(s=>s.rir!=null);const easy=logged.length===n&&n>0&&logged.reduce((a,s)=>a+s.rir,0)/n>=hi+2&&reps.every(r=>r>=it.min);
  const up=(nw,why)=>({w:nw,why,reps:R,up:true});
  if(allTop||nearTwice||over||easy){
   if(e.band)return {w:w+1,why:`Tu es au plafond de ${it.max} reps : passe à l’élastique plus dur`,reps:R,up:true};
   if(!inc)return {w,why:'Tu es au plafond : ralentis la descente et fais une pause en bas pour rendre l’exercice plus dur',reps:R};
-  let nw=w+inc,why;
-  if((over||easy)&&!e.bw&&wr>0){const tR=Math.round(it.min+(it.max-it.min)*0.35);const est=estW(e,ws,lo,tR);nw=Math.max(w+inc,Math.min(est,wr*1.15-B));
+  const stepW=loadKind(e)==='h'&&w<10?Math.max(w+0.01,snapW(e,w+0.01,1)):w+inc;let nw=stepW,why;
+  if((over||easy)&&!e.bw&&wr>0){const tR=Math.round(it.min+(it.max-it.min)*0.35);const est=estW(e,ws,lo,tR);nw=Math.max(stepW,Math.min(est,wr*1.15-B));
    why=over?(ws.some(s=>s.r>=it.max+2)?`Tu as dépassé ${it.max} reps`:`Tu avais trop de reps en réserve`)+` : charge calculée sur ta force pour retomber vers ${tR} reps`:`Tu avais 4 reps ou plus en réserve : charge calculée pour retomber vers ${tR} reps`;}
   else why=allTop?`Toutes tes séries ont atteint ${it.max} reps : on monte`:`2 séances de suite au plafond à 1 rep près : on monte`;
   nw=snapW(e,nw,(over||easy)?0:1);if(nw<=w)nw=snapW(e,w+0.01,1);if(nw<=w)nw=w+inc;
@@ -1180,7 +1180,8 @@ function suggest(it){if(Array.isArray(it.sets))it=Object.assign({},it,{sets:it.s
  const crash=ws.length&&ws[0].r<=it.min-3;
  if(!e.bw&&!e.band&&wr>0){
   if(crash){const est=estW(e,ws,lo,it.min+1);const nw=snapW(e,Math.max(0,Math.min(w-inc,est)),-1);return {w:nw,why:`1re série à ${ws[0].r} reps, bien sous ${it.min} : charge recalculée sur ta force`,reps:R,down:true,tg:Array(it.sets).fill(it.min+1)};}
-  if(under&&prevUnder){const nw=snapW(e,Math.max(0,Math.min(w-inc,wr*0.9-B)),-1);return {w:nw,why:'2 séances de suite sous '+it.min+' reps : on redescend d’environ 10 % pour repartir',reps:R,down:true,tg:Array(it.sets).fill(it.min+2)};}
+  if(under&&prevUnder&&W.tot<=PW.tot){const nw=snapW(e,Math.max(0,Math.min(w-inc,wr*0.9-B)),-1);return {w:nw,why:'2 séances de suite sous '+it.min+' reps : on redescend d’environ 10 % pour repartir',reps:R,down:true,tg:Array(it.sets).fill(it.min+2)};}
+  if(W.drop&&ws.some(s=>s.r<=it.min-2)){const nw=snapW(e,Math.max(0,w-0.01),-1);if(nw<w)return {w:nw,why:'Tu as dû baisser la charge en cours de séance : on repart un cran plus bas',reps:R,down:true,tg:Array(it.sets).fill(it.min+1)};}
   /* stagnation : 3 séances à la même charge sans une rep de plus */
   if(H.length>=3){const L3=H.slice(-3).map(h=>workOf(h,it.sets));if(L3.every(x=>x.w===w&&x.ws.length>=it.sets)&&L3[2].tot<=L3[0].tot){const nw=snapW(e,Math.max(0,Math.min(w-inc,wr*0.9-B)),-1);
    return {w:nw,why:'3 séances à '+wLabel(e,w)+' sans gagner une rep : on repart à −10 % et tu remontes, tu dépasseras ton ancien niveau en 2 à 3 semaines',reps:R,down:true,plateau:true,tg:Array(it.sets).fill(Math.min(it.max,it.min+3))};}}}
